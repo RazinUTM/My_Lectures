@@ -60,6 +60,9 @@ students to scan from the projector; when a page shows its Explorer, the code op
 that is open. The code is made in the browser (`shared/rz-share.js`, the source of record for the other courses,
 with QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
 
+A printed QR poster for the classroom, `qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
 ## Dr RJ, the guide panel
 
 Each part page has the guide panel with Dr RJ (Dr Razin Junior), the lecturer's avatar, beside the

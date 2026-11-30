@@ -223,6 +223,7 @@ TABS = [("start", "Start", "Mula", False), ("notes", "Notes", "Nota", True), ("s
         ("exercises", "Exercises", "Latihan", True), ("lab", "Explorer", "Explorer", True), ("glossary", "Glossary", "Glosari", False)]
 
 SHARE = (ROOT / "shared" / "rz-share.js").read_text(encoding="utf-8")   # the QR button, inlined in the part page and the home
+ANNOT = (ROOT / "shared" / "annotate.js").read_text(encoding="utf-8")   # the annotation toolbar (a copy of SEAA4243-FEM/shared/annotate.js), likewise
 HEAD_PREFS = """<script>
 /* preferences before first paint (rz-settings-buttons): {lang, theme, font} in one key per app */
 (function(){var p={};try{p=JSON.parse(localStorage.getItem("%s")||"{}")}catch(e){}var d=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches,
@@ -267,7 +268,7 @@ def page(svgs) -> str:
     return ("<!doctype html>\n<html lang=\"ms\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23830f3e'/%3E%3Cpath d='M3 12C5 3 11 3 13 12' stroke='%23e3a130' stroke-width='2' fill='none'/%3E%3C/svg%3E\">\n"
             f"<title>{M['title']}</title>\n<meta name=\"description\" content=\"B-splines, NURBS and reproducing kernels for research students: notes, slides, worked examples, exercises with new numbers, an interactive Explorer and a guide.\">\n"
             + HEAD_PREFS % M["prefs"] + f"\n<style>\n{css}\n</style>\n</head>\n<body>\n<div class=\"wrap\">\n{header}\n{nav}\n<main>\n{body}\n</main>\n{footer}\n</div>\n"
-            + f"<script>window.COURSE={json.dumps(course, ensure_ascii=False)};var EX={{specs:{{}}}};</script>\n<script>{C.EXERCISE_JS}</script>\n<script>\n{js}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
+            + f"<script>window.COURSE={json.dumps(course, ensure_ascii=False)};var EX={{specs:{{}}}};</script>\n<script>{C.EXERCISE_JS}</script>\n<script>\n{js}</script>\n<script>\n{ANNOT}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
 
 
 HOME_JS = r"""
@@ -399,7 +400,7 @@ a.partcard:hover, a.partcard:focus-visible { border-color: var(--accent); }
 """
     return ("<!doctype html>\n<html lang=\"ms\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23830f3e'/%3E%3Cpath d='M3 12C5 3 11 3 13 12' stroke='%23e3a130' stroke-width='2' fill='none'/%3E%3C/svg%3E\">\n"
             "<title>NURBS–meshfree research primer · UTM</title>\n<meta name=\"description\" content=\"A self-study primer on NURBS-based meshfree methods for research students: parts, an interactive Explorer, Python code.\">\n"
-            + HEAD_PREFS % M["prefs"] + f"\n<style>\n{css}\n{home_css}</style>\n</head>\n<body>\n<div class=\"wrap\">\n{header}\n<main class=\"home\">\n{main}\n</main>\n{footer}\n</div>\n<script>{HOME_JS}</script>\n<script>\n{SHARE}</script>\n</body>\n</html>\n")
+            + HEAD_PREFS % M["prefs"] + f"\n<style>\n{css}\n{home_css}</style>\n</head>\n<body>\n<div class=\"wrap\">\n{header}\n<main class=\"home\">\n{main}\n</main>\n{footer}\n</div>\n<script>{HOME_JS}</script>\n<script>\n{ANNOT}</script>\n<script>\n{SHARE}</script>\n</body>\n</html>\n")
 
 
 def endpoint() -> str:

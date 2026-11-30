@@ -48,6 +48,9 @@ Every page also has a QR button among the settings buttons (before ⓘ): it show
 the screen, at its public address, for students to scan from the projector. The code is made in the browser (`web/src/rz-share.js`, a copy of the SEAA 4243 file, with
 QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
 
+A printed QR poster for the classroom, `../qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
 Two things leave the browser. A question typed to Dr RJ once his AI is switched on goes through the course's
 rz-tutor Worker to the Claude API (Anthropic) to be answered; the Worker keeps counts (questions, the sections
 he points to), never the text, and the panel asks students not to type names, matric numbers or other personal

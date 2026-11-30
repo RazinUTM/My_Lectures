@@ -247,6 +247,28 @@ async function tablet(browser){
   await ctx.close();
 }
 
+async function unit8(browser){
+  group('Unit 8 page: task 7 on the bars and links of tab 7');
+  const { ctx, page, errs } = await open(browser, { vp: { width: 1440, height: 900 } });
+  const U8 = BASE + '/SEAA4333-RCD2/08-columns-2/index.html';
+  await page.goto(U8 + '#start'); await page.waitForFunction(() => window.RZ && window.COURSE);
+  await page.evaluate(() => { localStorage.removeItem('seaa4333-lab-column'); localStorage.removeItem('seaa4333-u8-v1'); }); await page.reload(); await page.waitForFunction(() => window.RZ && window.COURSE);
+  const M = await page.evaluate(() => ({ms: COURSE.lab.milestones.map(m => m.id), box: (document.querySelector('#v-notes aside.try[data-tasks~="links3d"]') || {}).id, note: /max\(φ, 20 mm\)/.test(document.getElementById('n5').textContent)}));
+  ok(M.ms.join(' ') === 'jig bal b8 we81 link s8 links3d', 'seven tasks, links3d last: ' + M.ms.join(' '));
+  ok(M.box === 'try-n6', 'links3d sits in the box of Notes §6 (links): ' + M.box);
+  ok(M.note, 'Notes §5 states the clear gap max(φ, 20 mm) of the Lab warning');
+  await page.evaluate(() => RZ.show('notes')); const btn = page.locator('#try-n6 button[data-try="links3d"]'); await btn.scrollIntoViewIfNeeded(); await btn.click();
+  await page.waitForFunction(() => { const f = document.getElementById('labframe'); try { return f.contentWindow.location.hash === '#3d' && f.contentWindow.eval('v3State') === 'ready'; } catch (e) { return false; } }, null, { timeout: 25000 });
+  const fr = page.frameLocator('#labframe');
+  await fr.locator('#m3Lay button[data-v="bars"]').click(); await fr.locator('#m3View button[data-v="elev"]').click();
+  ok(!(await page.evaluate(() => (JSON.parse(localStorage.getItem('seaa4333-u8-v1') || '{}').lab || {}).links3d)), 'the elevation alone does not tick task 7');
+  await fr.locator('#m3View button[data-v="sect"]').click(); await page.waitForTimeout(600);
+  const T = await page.evaluate(() => JSON.parse(localStorage.getItem('seaa4333-u8-v1') || '{}').lab || {});
+  ok(T.links3d && Object.keys(T).length === 1, 'the elevation and the section with bars on tick task 7, and nothing else: ' + JSON.stringify(T));
+  ok(errs.length === 0, 'Unit 8: console free of errors: ' + errs.join(' ; '));
+  await ctx.close();
+}
+
 async function inUnitPage(browser){
   for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]){
     const tag = vp.width + ' px', { ctx, page, errs } = await open(browser, { vp, touch: vp.width < 500 });
@@ -290,7 +312,7 @@ async function inUnitPage(browser){
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  try { await labAlone(browser); await looks(browser); await tablet(browser); await inUnitPage(browser); }
+  try { await labAlone(browser); await looks(browser); await tablet(browser); await inUnitPage(browser); await unit8(browser); }
   catch (e) { fails++; console.log('   FAIL the test stopped: ' + (e && e.stack || e)); }
   await browser.close();
   console.log(`${total} checks, ${fails} failure${fails === 1 ? '' : 's'}`);

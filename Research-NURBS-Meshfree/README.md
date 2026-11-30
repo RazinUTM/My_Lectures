@@ -42,6 +42,13 @@ public address, for students to scan from the projector; when the part page show
 Explorer itself. The code is made in the browser (`shared/rz-share.js`, a copy of the SEAA 4243 file, with QR Code
 Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
 
+A printed QR poster for the classroom, `qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
+Every page also has the annotation toolbar (the pencil at the bottom right) for writing on the screen while presenting:
+a copy of `SEAA4243-FEM/shared/annotate.js`, inlined by `web/build.py`. What is written is never stored or sent; only
+the pen and the toolbar's place are remembered (`rz-annotate`).
+
 ## Build
 
 Requires Python 3.9+ and Node 18+ (MathJax runs at build time only).

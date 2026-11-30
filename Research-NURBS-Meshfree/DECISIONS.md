@@ -61,3 +61,9 @@ Decision: the fixes of the independent review of 30 Nov (the public address of a
 Alternatives: none.
 Rationale: see SEAA4243-FEM/DECISIONS.md, 30 Nov 2026.
 Decided by: Claude, after the author's choice of the design.
+
+## 2026-11-30 Annotation toolbar and QR poster
+Decision: the annotation toolbar (`shared/annotate.js`, a copy of SEAA 4243's file, the source of record) inlined in the part page and the primer home by `web/build.py`, as in the other courses; the Explorer alone has none, as in the other courses. A printed QR poster, `qr/qr-poster.pdf`, made by `SEAA4243-FEM/src/tools/make_qr_posters.cjs`.
+Alternatives: leave the primer without the toolbar.
+Rationale: the same tools on every page of the lecturer's site; the primer is presented in group meetings too.
+Decided by: the author (approval of the list, 30 Nov 2026).

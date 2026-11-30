@@ -701,11 +701,13 @@ with sync_playwright() as p:
 
     # --- built pages: the Dr RJ panel is on Parts 1-2; at 390 px the header keeps two rows
     ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    HDR = "() => ({ rj: !!document.getElementById('rzguide') && !!document.querySelector('meta[name=rz-tutor]'), h: document.querySelector('header.top .tools').getBoundingClientRect().height })"
+    pg, errs = new_page(ctx, P3); h3 = pg.evaluate(HDR)["h"]; pg.close()      # the same header without the notebook button
     for path in (P1, P2):
         pg, errs = new_page(ctx, path)
-        r = pg.evaluate("() => ({ rj: !!document.getElementById('rzguide') && !!document.querySelector('meta[name=rz-tutor]'), h: document.querySelector('header.top .tools').getBoundingClientRect().height })")
+        r = pg.evaluate(HDR)
         check(r["rj"], f"{R} {path}: the Dr RJ panel is on the page")
-        check(r["h"] < 80, f"{R} {path} at 390 px: the header tools keep to two rows (height {r['h']})")
+        check(r["h"] <= h3 + 1, f"{R} {path} at 390 px: the notebook button adds no header row (height {r['h']}, Part 3 {h3})")
         check(not errs, f"{R} {path} 390 px: no page errors {errs[:2]}")
         pg.close()
     ctx.close()

@@ -363,7 +363,7 @@ langHooks.push(syncRead);
    Slides
    ===================================================================== */
 var slides=[].slice.call(document.querySelectorAll("#deck .slide")),slideIdx=Math.min(ST.slide||0,slides.length-1);
-slides.forEach(function(s,i){var f=document.createElement("div");f.className="foot";f.innerHTML="<span><img class=\"fbadge\" src=\""+AVS.badge+"\" alt=\"\">© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia · SEAA 3012 Lab S2</span><span>"+(i+1)+" / "+slides.length+"</span>";s.appendChild(f)});
+slides.forEach(function(s,i){var f=document.createElement("div");f.className="foot";f.innerHTML="<span><img class=\"fbadge\" src=\""+AVS.badge+"\" alt=\"\">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia · SEAA 3012 Lab S2</span><span>"+(i+1)+" / "+slides.length+"</span>";s.appendChild(f)});
 function goSlide(i){slideIdx=Math.max(0,Math.min(slides.length-1,i));slides.forEach(function(s,j){s.classList.toggle("on",j===slideIdx)});
   document.getElementById("scount").textContent=(slideIdx+1)+" / "+slides.length;
   var sc=document.getElementById("sscrub");sc.max=slides.length;sc.value=slideIdx+1;
@@ -837,7 +837,7 @@ var REGIONS=[
   [".htitle","Title and description","Tajuk dan penerangan","The arrow button folds the description away; the page remembers your choice.","Butang anak panah melipat penerangan; halaman mengingati pilihan anda."],
   ["#hsearch","Search","Carian","Finds notes sections, slides, Explorer tasks, exercises, lab steps and glossary terms on this page. Press / to jump here. Nothing is sent anywhere.","Mencari seksyen nota, slides, tugasan Explorer, latihan, langkah makmal dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini. Tiada apa-apa dihantar keluar."],
   ["#snbtn","Short notes","Nota ringkas","A one-page summary of the formulae and sign conventions, in a side drawer.","Ringkasan satu halaman bagi formula dan sign convention, dalam laci sisi."],
-  [".prefs","Settings","Tetapan","Language (BM / EN), light or dark theme, text size (AA: four sizes in turn), and this guide (ⓘ).","Bahasa (BM / EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), dan panduan ini (ⓘ)."],
+  [".prefs","Settings","Tetapan","Language (BM / EN), light or dark theme, text size (AA: four sizes in turn), a QR code that opens this page on a phone, and this guide (ⓘ).","Bahasa (BM / EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), kod QR untuk membuka halaman ini di telefon, dan panduan ini (ⓘ)."],
   [".navrow","Tabs","Tab","The house goes to the SEAA 3012 course page. Each tab is one part of the session (the last, Feedback, is where you tell the lecturer what to improve); the small badge counts what you have done out of the total.","Ikon rumah membawa ke laman kursus SEAA 3012. Setiap tab ialah satu bahagian sesi (yang terakhir, Maklum balas, ialah tempat anda memberitahu pensyarah apa yang perlu ditambah baik); badge kecil mengira apa yang telah anda selesaikan daripada jumlahnya."],
   [".prog","Progress","Kemajuan","Your overall progress across Notes, Slides, Explorer, Exercises and Lab. It is your own record, kept in this browser, not a gradebook.","Kemajuan keseluruhan anda merentas Nota, Slides, Explorer, Latihan dan Makmal. Ia rekod anda sendiri dalam pelayar ini, bukan buku gred."],
   ["main","Contents","Kandungan","The tab you are on. Start shows your next step and your learning record.","Tab yang sedang dibuka. Mula menunjukkan langkah seterusnya dan rekod pembelajaran anda."],

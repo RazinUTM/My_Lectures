@@ -99,6 +99,14 @@ Every page has a pencil button at the bottom right: the annotation toolbar (`sha
 SEAA 4243 file), for writing on the screen while teaching. What is written stays only while the page is open and is
 never stored or sent; the browser remembers only the pen and where the toolbar was put (`rz-annotate`).
 
+Every page also has a QR button among the settings buttons (before ⓘ): it shows a large QR code of the page on
+the screen, at its public address, for students to scan from the projector; when a page shows its Explorer, the code
+opens the Explorer itself on the tab that is open. The code is made in the browser (`shared/rz-share.js`, with
+QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
+
+A printed QR poster for the classroom, `qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
 ## Records and licence
 
 [`DECISIONS.md`](DECISIONS.md) · [`AI_USAGE.md`](AI_USAGE.md) · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).

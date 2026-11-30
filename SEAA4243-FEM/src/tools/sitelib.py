@@ -26,10 +26,10 @@ def P(en, ms, cls=None):
     return f'<p{c}>{B(en, ms)}</p>'
 
 LICENCE_URL = "https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md"
-COPY_EN = ("© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia (Faculty of Civil Engineering). "
+COPY_EN = ("© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). "
            "Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. "
            "The lecturer's avatar and some other items are excepted: see the ")
-COPY_MS = ("© 2026 Ahmad Razin Zainal Abidin dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). "
+COPY_MS = ("© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). "
            "Bebas dikongsi dan diubah suai untuk pengajaran dan pembelajaran bukan komersial, dengan kredit (CC BY-NC-SA 4.0); kod di bawah lesen MIT. "
            "Avatar pensyarah dan beberapa item lain dikecualikan: lihat ")
 
@@ -103,7 +103,7 @@ REGIONS = [
     ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."],
     [".partsw", "Parts of this topic", "Bahagian topik ini", "Moves to the other parts of the same topic. Each part keeps its own progress.", "Bertukar ke bahagian lain dalam topik yang sama. Setiap bahagian menyimpan kemajuannya sendiri."],
     ["#snbtn", "Short notes", "Nota ringkas", "The formulas and steps of the part on one sheet, for revision.", "Formula dan langkah bahagian ini pada satu helaian, untuk ulang kaji."],
-    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA: four sizes in turn), and this guide. The choice is kept for every part of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), dan panduan ini. Pilihan disimpan untuk setiap bahagian kursus."],
+    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA: four sizes in turn), a QR code that opens this page on a phone, and this guide. The choice is kept for every part of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), kod QR untuk membuka halaman ini di telefon, dan panduan ini. Pilihan disimpan untuk setiap bahagian kursus."],
     [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer, Glossary and Feedback. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer, Glosari dan Maklum balas. Lencana menunjukkan selesai daripada jumlah."],
     [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."],
     ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."],
@@ -365,7 +365,8 @@ def slides_block(deck_dir, blob_map, img_out, img_rel="slides/img"):
 def page(cfg, body, head_extra="", script_extra=""):
     css = (SHARED / "course.css").read_text(); js = (SHARED / "course.js").read_text()
     annot = (SHARED / "annotate.js").read_text()        # the annotation toolbar: its own script, after the engine
-    # My notes (prototype): only on the pages whose course config carries "mynotes", as its own script after annotate.js
+    share = (SHARED / "rz-share.js").read_text()        # the QR button (open this page on a phone): its own script
+    # My notes (prototype): only on the pages whose course config carries "mynotes", as its own script, last
     mynotes = (f'<script>\n{(SHARED / "mynotes.js").read_text()}</script>\n' if cfg["course"].get("mynotes") else "")
     return f"""<!doctype html>
 <html lang="en">
@@ -392,6 +393,8 @@ def page(cfg, body, head_extra="", script_extra=""):
 {script_extra}
 <script>
 {annot}</script>
+<script>
+{share}</script>
 {mynotes}</body>
 </html>
 """

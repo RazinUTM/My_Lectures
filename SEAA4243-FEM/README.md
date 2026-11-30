@@ -55,6 +55,15 @@ writing. What is written stays only while the page is open and
 is never stored or sent; the browser remembers only the pen and where the toolbar was put (`rz-annotate`).
 The code is one file, `shared/annotate.js`: the source of record for the lecturer's other courses, which carry a copy.
 
+Every page also has a QR button among the settings buttons (before ⓘ), or as a round button at the bottom left on
+an Explorer opened on its own: it shows a large QR code of the page on the screen, at its public address, for
+students to scan from the projector; when a page shows its Explorer, the code opens the Explorer itself on the tab
+that is open. The code is made in the browser (`shared/rz-share.js`, the source of record for the other courses,
+with QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
+
+A printed QR poster for the classroom, `qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
 **My notes (prototype, Heat Transfer Parts 1–2, 30 Nov 2026).** Beside every notes section, every worked example
 and the slide in view there is a “+ My note” button: the student writes a note in their own words and may mark it
 ★ Important or ? Not clear yet. The note is tied to the place (its id), not to the screen, so it stays with its
@@ -101,6 +110,8 @@ GitHub Pages and on a local server; other hosts show the scripts with a link her
 
 Text: Mohd Yassin et al., *Two-Dimensional Finite Element Formulations for Heat, Solids and
 Fluids (with Matlab)*, MSNM 2020. Course material: CC BY-NC-SA 4.0; code: MIT. See
-[`LICENSE.md`](LICENSE.md). Third-party images are credited where they appear.
+[`LICENSE.md`](LICENSE.md). Third-party images are credited where they appear. The QR encoder in `shared/rz-share.js` is
+qrcode-generator 2.0.4 (Copyright (c) 2009 Kazuhiko Arase, MIT licence), embedded unmodified with its header; the QR test
+reads the codes back with jsQR (Apache-2.0) and pngjs (MIT), installed outside the repository.
 
 Lecturers: Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin (arazin@utm.my) and Dr. Yip Bao Fang.

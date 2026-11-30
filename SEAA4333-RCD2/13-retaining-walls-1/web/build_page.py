@@ -57,7 +57,7 @@ REGIONS = [
     [".htitle", "This Unit", "Unit ini", "The title and what the Unit covers. The arrow folds the description away.", "Tajuk dan apa yang Unit ini liputi. Anak panah melipat penerangan."],
     ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."],
     ["#snbtn", "Short notes", "Nota ringkas", "The formulas and rules of the Unit on one sheet, for revision.", "Formula dan peraturan Unit pada satu helaian, untuk ulang kaji."],
-    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), and this guide. The choice is kept for every Unit of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), dan panduan ini. Pilihan disimpan untuk setiap Unit kursus."],
+    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), a QR code that opens this page on a phone, and this guide. The choice is kept for every Unit of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), kod QR untuk membuka halaman ini di telefon, dan panduan ini. Pilihan disimpan untuk setiap Unit kursus."],
     [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer and Glossary. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer dan Glosari. Lencana menunjukkan selesai daripada jumlah."],
     [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."],
     ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."],
@@ -147,6 +147,7 @@ def main() -> int:
     css = (course / "shared" / "course.css").read_text(encoding="utf-8")
     js = (course / "shared" / "course.js").read_text(encoding="utf-8")
     annot = (course / "shared" / "annotate.js").read_text(encoding="utf-8")   # the annotation toolbar, its own script
+    share = (course / "shared" / "rz-share.js").read_text(encoding="utf-8")   # the QR button (open this page on a phone), its own script
     ex = (here / "src" / "exercises.js").read_text(encoding="utf-8")
     conf = json.dumps(meta, ensure_ascii=False).replace("</", "<\\/")
     doc = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -155,7 +156,7 @@ def main() -> int:
            '<meta name="claude:viewport-fit-sides" content="cover">\n'
            f'<meta name="description" content="{html.escape(DESCRIPTION, quote=True)}">\n'
            + PREFS + "\n" + FONTS + "\n<style>\n" + css + "</style>\n</head>\n<body>\n"
-           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n<script>\n{annot}</script>\n</body>\n</html>\n")
+           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
     (topic / "index.html").write_text(doc, encoding="utf-8")
     print(f"index.html: {len(doc):,} bytes; {len(eqs)} equations as SVG, {n_img} images sized, "
           f"{len(meta['notes'])} notes sections, {deck_n} slides, {len(meta['examples'])} examples, "

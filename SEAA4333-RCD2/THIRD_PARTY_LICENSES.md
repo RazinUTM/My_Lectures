@@ -1,7 +1,7 @@
 # Third-party components
 
-What the SEAA 4333 pages use that was written by others, how, and under which licence. Two things in this
-list are copied into the repository: the equation glyphs noted under MathJax, and three.js.
+What the SEAA 4333 pages use that was written by others, how, and under which licence. Three things in this
+list are copied into the repository: the equation glyphs noted under MathJax, three.js, and the QR encoder in `shared/rz-share.js`.
 
 | Component | Used for | How it reaches the page | Licence |
 |---|---|---|---|
@@ -11,6 +11,8 @@ list are copied into the repository: the equation glyphs noted under MathJax, an
 | Beautiful Soup 4, lxml | page assembly and the tutor manifest | build time only | MIT; BSD-3-Clause |
 | Playwright with Chromium | the slide PDF (`web/make_slides_pdf.py`) and the page checks | build time only | Apache License 2.0; Chromium BSD-3-Clause |
 | three.js 0.185.1 (`three`, npm; released 1 July 2026) | the solids of the 3D model in tab 7 of the Column Lab (`labs/column3d.js`): WebGL drawing of the column, beams, footing, bars and links | two build files copied unmodified from the npm package `three-0.185.1.tgz` into `labs/vendor/three-0.185.1/` (`three.module.min.js`, SHA-256 `86bcee248b64f44bcfc23c331ae74619061957d59cab040171dcb6fb5900beb6`; `three.core.min.js`, SHA-256 `05b2609338c76cd65daf74f3ac515bc9a5045e1b3b33edc07d8c9bd55250fa90`), with the package's `LICENSE` beside them; each file keeps its copyright and SPDX header. Loaded by the browser from this site, only when tab 7 is first opened. Only the library's core is used: none of its examples or add-ons (the camera control is the Lab's own) | MIT |
+| QR Code Generator for JavaScript (qrcode-generator 2.0.4, npm; Kazuhiko Arase) | the QR code of the QR button | `dist/qrcode.js` embedded unmodified in `shared/rz-share.js`, between the markers `==QRCODE-GENERATOR-BEGIN==` and `==END==`, with its copyright header; inlined in the pages or loaded by the Explorers | MIT (Copyright (c) 2009 Kazuhiko Arase). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED |
+| jsQR 1.4.0, pngjs 7.0.0 | reading the QR codes back in the test `SEAA4243-FEM/src/tools/functest_share.cjs` | test time only, installed outside the repository; not distributed | Apache-2.0; MIT |
 | segno | the QR code on the first slide of each Unit deck (`img/qr_explorer.webp`) | generated once; the image is the output, not the library | BSD-3-Clause |
 
 Own components under the owners' MIT licence, listed for completeness: the course engine (`shared/course.js`,

@@ -43,6 +43,14 @@ Everything a student enters in the tabs is stored only in that student's browser
 answers and progress under `s2-il-v3`, and the preferences (language, theme, text size, folded description)
 under `seaa3012-prefs`, one key for every SEAA 3012 page. What is written with the annotation toolbar is never
 stored; only its pen and its place are remembered (`rz-annotate`).
+
+Every page also has a QR button among the settings buttons (before ⓘ): it shows a large QR code of the page on
+the screen, at its public address, for students to scan from the projector. The code is made in the browser (`web/src/rz-share.js`, a copy of the SEAA 4243 file, with
+QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
+
+A printed QR poster for the classroom, `../qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
+`SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
+
 Two things leave the browser. A question typed to Dr RJ once his AI is switched on goes through the course's
 rz-tutor Worker to the Claude API (Anthropic) to be answered; the Worker keeps counts (questions, the sections
 he points to), never the text, and the panel asks students not to type names, matric numbers or other personal

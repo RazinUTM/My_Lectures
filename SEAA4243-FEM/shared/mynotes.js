@@ -5,7 +5,7 @@
    prototype is adopted.
 
    One self-contained file with no dependencies, inlined by sitelib.page() as its own script after the engine
-   (and after annotate.js) on the pages whose window.COURSE carries a "mynotes" entry:
+   (and after annotate.js and rz-share.js) on the pages whose window.COURSE carries a "mynotes" entry:
      part page   {root: "../", page: "<folder>", title: [en, ms], book: "../notebook.html"}
      notebook    {root: "", mode: "page"}     renders the notebook in #mnbook
      course home {root: "", mode: "home", book: "notebook.html"}   fills #mnhome; window.RZNotes.merge for import

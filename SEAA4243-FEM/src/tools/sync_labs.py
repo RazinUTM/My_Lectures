@@ -21,9 +21,10 @@ for name in ["shape", "heat", "cant", "stress"]:
            '<script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>\n')
     foot = ('<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;'
             'color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px">'
-            '© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia (Faculty of Civil Engineering). '
+            '© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). '
             'Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. '
             f'The lecturer\'s avatar and some other items are excepted: see the <a href="{LICENCE}" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</footer>'
             '<script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>\n')
-    (SITE / "labs" / f"{name}.html").write_text(SK + bar + src + foot + "\n</body>\n</html>\n")
+    share = '<script src="../shared/rz-share.js"></script>\n'   # the QR button, only when the Explorer is opened on its own
+    (SITE / "labs" / f"{name}.html").write_text(SK + bar + src + foot + share + "\n</body>\n</html>\n")
     print(name, "synced", len(src) // 1024, "KB")

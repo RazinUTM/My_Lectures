@@ -188,9 +188,9 @@ const ev = (pg, s) => pg.evaluate(s);
       await pg.click('.rzan-c[data-c="blue"]'); let s0 = await ev(pg, '__slide()'); await stroke(pg, cx - 80, cy, cx + 80, cy);
       await pg.mouse.click(cx + 150, cy + 60); await pg.mouse.wheel(0, 300); await wait(pg, 200);
       check(await ev(pg, '__slide()') === s0 && near(await ev(pg, `__px(${cx}, ${cy})`), BLUE), `${T}: writing, clicking and the wheel on a slide do not turn it`);
-      await toggle(pg); await pg.click(await first(pg, '#svnext', '#snext')); await wait(pg, 250); await toggle(pg);
+      await toggle(pg); await pg.click(await first(pg, '#svnext', '#snext', '[data-sl="next"]'));   /* the Research primer's slide bar */ await wait(pg, 250); await toggle(pg);
       check(await ev(pg, '__slide()') === s0 + 1 && await ev(pg, '__count()') === 0, `${T}: the next slide has no ink of the one before`);
-      await toggle(pg); await pg.click(await first(pg, '#svprev', '#sprev')); await wait(pg, 250); await toggle(pg);
+      await toggle(pg); await pg.click(await first(pg, '#svprev', '#sprev', '[data-sl="prev"]')); await wait(pg, 250); await toggle(pg);
       fr = await ev(pg, "__rect('.sl.on, .slide.on')"); cx = fr.x + fr.w / 2; cy = fr.y + fr.h / 2;
       check(near(await ev(pg, `__px(${cx}, ${cy})`), BLUE), `${T}: back on the slide, its ink is there again`);
       // with a slide on screen the arrow and Page keys turn it while annotation stays on, and each slide shows its own ink
@@ -206,7 +206,7 @@ const ev = (pg, s) => pg.evaluate(s);
       // the slide viewer in full screen takes the toolbar with it
       const fullb = await first(pg, '#svfull', '#sfull');
       await toggle(pg); await pg.click('#t-slides'); await wait(pg, 300); await pg.click(fullb); await wait(pg, 500);
-      const fsx = await ev(pg, "({ el: document.fullscreenElement ? document.fullscreenElement.id : null, inside: !!document.fullscreenElement && document.fullscreenElement.contains(document.querySelector('.rzan')), bar: __rect('.rzan-bar'), vw: innerWidth, vh: innerHeight })");
+      const fsx = await ev(pg, "({ el: document.fullscreenElement ? (document.fullscreenElement.id || document.fullscreenElement.tagName.toLowerCase() + '.' + String(document.fullscreenElement.className).split(' ')[0]) : null, inside: !!document.fullscreenElement && document.fullscreenElement.contains(document.querySelector('.rzan')), bar: __rect('.rzan-bar'), vw: innerWidth, vh: innerHeight })");
       if (fsx.el){
         check(fsx.inside && fsx.bar.shown && fsx.bar.r <= fsx.vw && fsx.bar.b <= fsx.vh && fsx.bar.x >= 0, `${T}: full screen: the toolbar is inside #${fsx.el} and on screen (${J(fsx)})`);
         await toggle(pg); check(await ev(pg, '__count()') === 0, `${T}: full screen starts with no ink`);
@@ -248,7 +248,8 @@ const ev = (pg, s) => pg.evaluate(s);
     await pg.click('#btn-theme'); await wait(pg, 150);
     const dark = await ev(pg, look), panelD = await ev(pg, PANEL);
     check(light.bg === panel && dark.bg === panelD && panel !== panelD, `${T}: the toolbar takes the page's panel colour in both themes (${light.bg} / ${dark.bg})`);
-    check(new Set([light.ink, dark.ink]).size === 2 && [light.ink, dark.ink].includes('Black pen') && [light.ink, dark.ink].includes('White pen') && [light.sw, dark.sw].includes('rgb(17, 17, 17)') && [light.sw, dark.sw].includes('rgb(255, 255, 255)'), `${T}: the black pen is white on the dark theme (${light.ink} / ${dark.ink})`);
+    const inks = [light.ink, dark.ink].join('|');   /* the page may open in Malay (the Research primer does) */
+    check(new Set([light.ink, dark.ink]).size === 2 && (/Black pen/.test(inks) && /White pen/.test(inks) || /Pen hitam/.test(inks) && /Pen putih/.test(inks)) && [light.sw, dark.sw].includes('rgb(17, 17, 17)') && [light.sw, dark.sw].includes('rgb(255, 255, 255)'), `${T}: the black pen is white on the dark theme (${light.ink} / ${dark.ink})`);
     await pg.click('.rzan-toggle'); await ev(pg, SET(1, 100)); const pd = await ev(pg, PAPER);
     check(pd === (dark.theme === 'dark' ? 'rgb(22, 24, 28)' : 'rgb(255, 255, 255)'), `${T}: the blank page is dark on the dark theme and white on the light one (${pd}, theme ${dark.theme})`);
     await ev(pg, SET(1, 0)); await pg.click('.rzan-toggle');

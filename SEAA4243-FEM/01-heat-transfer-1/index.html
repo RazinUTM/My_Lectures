@@ -726,149 +726,6 @@ footer.foot p.copy{margin-top:10px}
 
 </style>
 
-<meta name="rz-tutor" content="https://rz-tutor.arazin.workers.dev/v1/chat">
-<style>
-/* rz guide panel + tutor widget (rz-tutor-worker) */
-/* SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-   Guide panel (rz-tnl-app-template, region 3) — corner-stage layout (decided 8 Nov 2026).
-   The chat bubble takes the full width of the guide box. Dr RJ stands in front of its bottom-right corner,
-   mirrored to face the chat, stepping slightly out of the box. Whatever the student reads or clicks near him —
-   the notice, the last two messages, the status line and the input row — keeps a right margin of --rj-clear,
-   so nothing is hidden; Copy and New conversation are icons at the top-right of the bubble.
-   --rj-clear follows from the avatar's height and its widest corner pose (aspect ≤ 0.58: every pose except the
-   two-armed "explain", which the glue never uses here). Two columns at ≥ 901 px; at ≤ 900 px the panel moves
-   below the contents and a floating head button scrolls to it. */
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--rz-panel-w, 340px); gap: 20px; align-items: start; }
-.explain { --ink: var(--fg, var(--ink, #1b222b)); --card-head: var(--panel2, var(--card-head, #f7f8f5)); --acc-guide: var(--note-line, var(--acc-guide, #d9a21b));
-  --rj-h: 200px; --rj-aspect: 0.58; --rj-out: 8px; --rj-flip: -1;
-  --rj-clear: calc(var(--rj-h) * var(--rj-aspect) - var(--rj-out) - 19px);
-  position: sticky; top: var(--rz-top, 12px); min-width: 0; color: var(--ink); font-family: var(--font-ui, inherit); }
-.explain .ms { display: none; }
-:root[lang="ms"] .explain .ms { display: inline; }
-:root[lang="ms"] .explain .en { display: none; }
-.explain .panelhead { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; opacity: .85; margin: 0 0 8px; }
-.explain .pdot { width: 10px; height: 10px; border-radius: 3px; background: var(--acc-guide); flex: none; }
-.explain .guide { position: relative; border: 1px solid var(--line); border-left: 4px solid var(--acc-guide); border-radius: 10px; background: var(--panel, var(--card-head)); padding: 12px; }
-.explain .bubble { position: relative; z-index: 1; min-height: calc(var(--rj-h) + 96px); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; background: var(--bg, #fbfaf6); }
-.explain .tbadge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--acc-guide); color: #1b2330; border-radius: 999px; padding: 2px 9px; margin-bottom: 6px; }
-.explain .say { font-size: 14px; line-height: 1.45; margin: 0 0 8px; }
-/* Dr RJ in front: decorative (aria-hidden), never catches a click */
-.explain .rjav { position: absolute; right: calc(-1 * var(--rj-out)); bottom: 0; z-index: 3; height: var(--rj-h); width: auto;
-  max-width: calc(var(--rj-h) * var(--rj-aspect)); object-fit: contain; object-position: bottom; pointer-events: none;
-  transform: scaleX(var(--rj-flip)); filter: drop-shadow(-3px 5px 6px rgba(0, 0, 0, .18)); transition: opacity .11s; }
-.explain .rjav.swap { opacity: 0; }
-/* the zone beside him */
-.explain .rzt-gate, .explain .rzt-status, .explain .rzt-form, .explain .rzt-msg:nth-last-child(-n+2) { margin-right: var(--rj-clear); }
-.explain .rzt-log { max-height: 22em; }
-/* icon buttons: Copy and New conversation at the top-right, a round send button */
-.explain .rzt-tools { position: absolute; top: 8px; right: 8px; gap: 4px; }
-.explain .rzt-tools .rzt-tb { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 8px; }
-.explain .rzt-tools .rzt-tb svg, .explain .rzt-send svg { margin: 0; }
-.explain .rzt-tools .rzt-lbl, .explain .rzt-send .rzt-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.explain .rzt-send { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%;
-  border-color: var(--accent, #7a1f3d); background: var(--accent, #7a1f3d); color: var(--accent-fg, #fff); }
-.explain .rzt-send:hover { color: var(--accent-fg, #fff); filter: brightness(1.08); }
-.explain .rzt-in { border-radius: 999px; padding-left: .9em; }
-.coach { outline: 3px solid var(--acc-guide, #d9a21b); outline-offset: 4px; border-radius: 6px; animation: rzcoach 1.4s ease-in-out 3; }
-@keyframes rzcoach { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-guide, #d9a21b) 35%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--acc-guide, #d9a21b) 8%, transparent); } }
-.rjfab { display: none; position: fixed; right: 14px; bottom: 14px; z-index: 50; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2px solid var(--acc-guide, #d9a21b);
-  background: var(--panel, #fff); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); cursor: pointer; place-items: center; }
-.rjfab img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-@media (min-width: 1260px) { .explain { --rj-out: 20px; } }          /* room beside the page: he steps further out */
-@media (max-width: 900px) {
-  .cols { grid-template-columns: minmax(0, 1fr); }
-  .explain { position: static; order: 2; }
-  .rjfab { display: grid; }
-  .rjfab.rj-near { display: none; }                                   /* hidden while the panel itself is on screen */
-}
-@media (prefers-reduced-motion: reduce) { .coach { animation: none; } .explain .rjav { transition: none; } }
-
-/* SPDX-License-Identifier: MIT
-   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-   rz tutor widget — uses the host app's tokens (--line, --radius, --card-head, --ink, --accent, --acc-guide);
-   defaults below keep it readable in a page without them. Sizes in em so the AA text-size setting applies. */
-.rzt { --rzt-line: var(--line, #d8d4cc); --rzt-ink: var(--ink, #1b2330); --rzt-acc: var(--accent, #7a1f3d); --rzt-guide: var(--acc-guide, #d9a21b);
-  --rzt-bg: var(--card-head, #f6f4ef); --rzt-r: var(--radius, 8px); display: flex; flex-direction: column; gap: .5em; font-size: 1em; color: var(--rzt-ink); }
-.rzt [hidden] { display: none !important; }   /* .rzt-form/.rzt-tools are display:flex; the gate hides them with [hidden] */
-.rzt-gate { border: 1px solid var(--rzt-guide); border-radius: var(--rzt-r); padding: .6em .75em; background: color-mix(in srgb, var(--rzt-guide) 10%, transparent); }
-.rzt-gate p { margin: 0 0 .5em; font-size: .92em; line-height: 1.45; }
-.rzt-log { display: flex; flex-direction: column; gap: .5em; max-height: 22em; overflow: auto; scroll-behavior: smooth; }
-.rzt-msg { border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); padding: .5em .7em; background: var(--rzt-bg); }
-.rzt-msg b { display: block; font-size: .78em; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: .2em; }
-.rzt-msg p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
-.rzt-user { background: transparent; }
-.rzt-tutor { border-color: color-mix(in srgb, var(--rzt-acc) 40%, var(--rzt-line)); }
-.rzt-targets { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .5em; }
-.rzt-goto { display: inline-flex; align-items: center; gap: .35em; border: 1px solid var(--rzt-guide); border-radius: 999px; background: var(--rzt-bg); color: var(--rzt-ink);
-  padding: .3em .7em .3em .5em; font: inherit; font-size: .9em; font-weight: 600; cursor: pointer; text-align: left; }
-.rzt-goto:hover, .rzt-goto:focus-visible { border-color: var(--rzt-acc); color: var(--rzt-acc); outline: none; }
-.rzt-goto svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.rzt-meta { display: flex; align-items: center; gap: .4em; margin-top: .4em; font-size: .75em; opacity: .75; }
-.rzt-vote { border: none; background: none; cursor: pointer; font-size: 1.1em; line-height: 1; padding: 0 .15em; }
-.rzt-vote:disabled { opacity: .4; cursor: default; }
-.rzt-status { min-height: 1.2em; font-size: .85em; opacity: .8; }
-.rzt-form { display: flex; gap: .4em; }
-.rzt-in { flex: 1; min-width: 0; border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); padding: .5em .65em; font: inherit; color: inherit; background: transparent; }
-.rzt-in:focus-visible { outline: 2px solid var(--rzt-acc); outline-offset: 1px; }
-.rzt-send, .rzt-tb { border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); background: var(--rzt-bg); color: var(--rzt-ink); padding: .45em .8em; font: inherit; font-weight: 600; cursor: pointer; }
-.rzt-send:hover, .rzt-tb:hover { border-color: var(--rzt-acc); color: var(--rzt-acc); }
-.rzt-send:disabled { opacity: .5; cursor: progress; }
-.rzt-primary { border-color: var(--rzt-acc); background: var(--rzt-acc); color: #fff; }
-.rzt-primary:hover { color: #fff; filter: brightness(1.08); }
-.rzt-tools { display: flex; gap: .4em; }
-.rzt-tools .rzt-tb { font-size: .82em; font-weight: 500; padding: .3em .6em; }
-.rzt-send svg, .rzt-tb svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; margin-right: .35em; }
-.rzt-src { font-weight: 600; color: var(--rzt-acc); }
-.rzt-src.rzt-nc { color: inherit; opacity: .8; }
-.rzt-meta .rzt-src + .rzt-vote { margin-left: auto; }
-@media (prefers-reduced-motion: reduce) { .rzt-log { scroll-behavior: auto; } }
-:root{--rz-top:86px}
-</style>
-<style>
-/* rz feedback tab (rz-tutor-worker) */
-/* SPDX-License-Identifier: MIT
-   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-   rz feedback — the Feedback tab. Uses the template's tokens (--panel, --line, --fg, --muted, --accent,
-   --chip…) with fallbacks, and em units so that the page's text-size button scales it. */
-.rzf { font-family: var(--font-ui, inherit); color: var(--fg, inherit); }
-.rzf-note { background: var(--tint, #eaf2fa); border: 1px solid var(--tint-line, #b9d2ea); border-radius: var(--radius, 10px); padding: .75em 1em; margin-bottom: 1em; }
-.rzf-note p { margin: 0; }
-.rzf-note .rzf-offline { margin-top: .5em; color: var(--muted, #5a6571); font-style: italic; }
-.rzf-grid { columns: 2 22em; column-gap: 1em; }          /* cards of different heights pack without gaps */
-.rzf-card { background: var(--panel, #fff); border: 1px solid var(--line, #d4d9dc); border-radius: var(--radius, 10px); padding: 1em 1.1em; min-width: 0;
-  break-inside: avoid; margin: 0 0 1em; display: inline-block; width: 100%; box-sizing: border-box; }
-.rzf-h { margin: 0 0 .6em; font-size: 1.05em; }
-.rzf-lab { margin: .8em 0 .4em; color: var(--muted, #5a6571); font-size: .92em; }
-.rzf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin-top: .6em; }
-.rzf-stars { display: inline-flex; gap: .15em; }
-.rzf-star { font-size: 1.7em; line-height: 1; padding: .05em .1em; border: 0; background: none; color: var(--line, #c4cbd0); cursor: pointer; border-radius: 6px; }
-.rzf-star.on { color: var(--note-line, #e0a63a); }
-.rzf-star:focus-visible, .rzf-chip:focus-visible, .rzf-btn:focus-visible, .rzf-likebtn:focus-visible { outline: 2px solid var(--accent, #1f6fb2); outline-offset: 2px; }
-.rzf-starlab { color: var(--muted, #5a6571); font-size: .92em; }
-.rzf-chips { display: flex; flex-wrap: wrap; gap: .4em; }
-.rzf-chip { font: inherit; font-size: .88em; padding: .3em .75em; border-radius: 999px; border: 1px solid var(--line, #d4d9dc); background: var(--chip, #eceff2); color: var(--fg, inherit); cursor: pointer; }
-.rzf-chip[aria-pressed="true"] { background: var(--chip-on, #1f6fb2); border-color: var(--chip-on, #1f6fb2); color: var(--chip-on-fg, #fff); }
-.rzf-ta { position: relative; margin-top: .6em; }
-.rzf-text { width: 100%; box-sizing: border-box; font: inherit; font-size: .95em; padding: .5em .6em 1.4em; border: 1px solid var(--line, #d4d9dc); border-radius: 8px; background: var(--panel2, #f7f8f5); color: var(--fg, inherit); resize: vertical; min-height: 4.5em; }
-.rzf-count { position: absolute; right: .6em; bottom: .45em; font-size: .75em; color: var(--muted, #5a6571); font-family: var(--font-num, inherit); }
-.rzf-sel { width: 100%; font: inherit; font-size: .95em; padding: .4em .5em; border: 1px solid var(--line, #d4d9dc); border-radius: 8px; background: var(--panel2, #f7f8f5); color: var(--fg, inherit); }
-.rzf-btn { font: inherit; font-size: .95em; padding: .45em 1.1em; border-radius: 8px; border: 1px solid var(--line, #d4d9dc); background: var(--panel2, #f7f8f5); color: var(--fg, inherit); cursor: pointer; }
-.rzf-btn.rzf-primary { background: var(--accent, #1f6fb2); border-color: var(--accent, #1f6fb2); color: var(--accent-fg, #fff); }
-.rzf-likebtn { display: inline-flex; align-items: center; gap: .5em; font: inherit; padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line, #d4d9dc); background: var(--chip, #eceff2); color: var(--fg, inherit); cursor: pointer; }
-.rzf-likebtn[aria-pressed="true"] { background: var(--good-bg, #e3f3ea); border-color: var(--good, #237a4d); }
-.rzf-heart { font-size: 1.2em; }
-.rzf-counts { margin: .7em 0 0; color: var(--muted, #5a6571); font-size: .92em; }
-.rzf-counts:empty { display: none; }
-.rzf-status { margin: .5em 0 0; font-size: .9em; min-height: 1.2em; }
-.rzf-status.rzf-ok { color: var(--good, #237a4d); }
-.rzf-status.rzf-warn { color: var(--bad, #a3262f); }
-.rzf-newslist { list-style: none; margin: 0; padding: 0; }
-.rzf-newslist li { display: grid; grid-template-columns: 6.5em 1fr; gap: .6em; padding: .35em 0; border-bottom: 1px solid var(--grid, #e6e9eb); }
-.rzf-newslist li:last-child { border-bottom: 0; }
-.rzf-date { color: var(--muted, #5a6571); font-family: var(--font-num, inherit); font-size: .85em; padding-top: .1em; }
-.rzf-off .rzf-card button, .rzf-off .rzf-card textarea, .rzf-off .rzf-card select { opacity: .55; cursor: not-allowed; }
-.rzf button:disabled { cursor: not-allowed; }
-</style>
 </head>
 <body>
 
@@ -925,7 +782,6 @@ footer.foot p.copy{margin-top:10px}
   <div class="tcbar"><button class="btn ghost" type="button" id="tcprev"><span class="en">Back</span><span class="ms">Kembali</span></button><button class="btn" type="button" id="tcnext"><span class="en">Next</span><span class="ms">Seterusnya</span></button><button class="linkbtn" type="button" id="tcclose"><span class="en">Close</span><span class="ms">Tutup</span></button></div>
 </div>
 
-<div class="cols">
 <main>
 
 <section class="view" data-view="start" id="v-start" role="tabpanel" aria-labelledby="t-start">
@@ -10466,24 +10322,6 @@ if __name__ == &quot;__main__&quot;:
 </section>
 <nav class="pagenav" aria-label="Parts"><span class="pprev"></span><a class="phome" href="../index.html"><span aria-hidden="true">⌂</span> <span class="en">Course home</span><span class="ms">Laman kursus</span></a><a class="pnext" href="../02-heat-transfer-2/index.html"><span class="pk"><span class="en">Next →</span><span class="ms">Seterusnya →</span></span><b>2D Heat Transfer — Part 2</b></a></nav>
 </main>
-<!-- SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-     Guide panel fragment (rz-tnl-app-template, region 3), placed after the main column inside the .cols wrapper.
-     Corner-stage layout: the chat bubble takes the full width; Dr RJ stands in front of its bottom-right corner.
-     The avatar <img> gets its first src from the page's own avatar map (data-avsrc) and later poses from the glue. -->
-<aside class="explain" id="rzguide" aria-label="Guide · Dr Razin Junior (RJ)">
-  <div class="panelhead"><span class="pdot"></span><span><span class="en">Guide</span><span class="ms">Panduan</span> · Dr Razin Junior (RJ)</span></div>
-  <section class="guide">
-    <div class="bubble">
-      <span class="tbadge">Dr RJ</span>
-      <div class="say" id="rjsay"><span class="en">Hi, I'm Dr RJ. Ask me anything about this page — I'll answer from the course notes and point you to the right section.</span><span class="ms">Hai, saya Dr RJ. Tanyalah apa-apa tentang halaman ini — saya akan menjawab berdasarkan nota kursus dan menunjukkan bahagian yang berkaitan.</span></div>
-      <div id="tutor"></div>
-    </div>
-    <img id="rjav" class="rjav" data-avsrc="offer" alt="" aria-hidden="true" decoding="async">
-  </section>
-</aside>
-<button type="button" class="rjfab" id="rjfab" aria-label="Dr RJ" title="Dr RJ"><img data-avsrc="badge" alt="" width="40" height="40"></button>
-</div>
-
 <footer class="foot"><p class="lect"><img class="fava" data-avsrc="head" alt="" width="40" height="40" decoding="async">SEAA 4243 Finite Element Method · Faculty of Civil Engineering, Universiti Teknologi Malaysia. <span class="en">Lecturer: Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin.</span><span class="ms">Pensyarah: Prof. Madya Ts. Dr. Ahmad Razin Zainal Abidin.</span></p>
 <p><span class="en">Third-party images are credited where they appear (MIT, BSD, LGPL and CC BY licences).</span><span class="ms">Imej pihak ketiga dikreditkan di tempat ia muncul (lesen MIT, BSD, LGPL dan CC BY).</span></p>
 <p><span class="en">Dr RJ, the guide beside the contents, points to the matching sections of this page. When the AI tutor is switched on, his panel shows a notice first; the questions you then type to him go through the course server to an AI service (Anthropic) to be answered, and the server keeps counts only, not the questions. He can be wrong: check against the notes. Only what you type to Dr RJ and what you send from the Feedback tab leaves the browser; answers and progress are stored in this browser only.</span><span class="ms">Dr RJ, panduan di sebelah kandungan, menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, panelnya memaparkan notis terlebih dahulu; soalan yang anda taip kepadanya selepas itu dihantar melalui pelayan kursus kepada perkhidmatan AI (Anthropic) untuk dijawab, dan pelayan hanya menyimpan kiraan, bukan soalan. Beliau boleh tersilap: semak dengan nota. Hanya apa yang anda taip kepada Dr RJ dan apa yang anda hantar dari tab Maklum balas keluar dari pelayar; jawapan dan kemajuan disimpan dalam pelayar ini sahaja.</span></p>
@@ -10493,7 +10331,7 @@ if __name__ == &quot;__main__&quot;:
 <aside class="drawer" id="drawer" aria-label="Short notes"><div class="dh"><h2><span class="en">Short notes</span><span class="ms">Nota ringkas</span></h2><button class="iconbtn" id="drclose" type="button" aria-label="Close">✕</button></div><h3>§1 <span class="en">Field problem</span><span class="ms">Field problem</span></h3><p><span class="en">One unknown per node, T̂<sub>i</sub>; the element interpolates between nodes. FEM adds no physics.</span><span class="ms">Satu unknown setiap node, T̂<sub>i</sub>; element membuat interpolation antara node. FEM tidak menambah fizik.</span></p><h3>§2 PDE</h3><div class="eqrow"><div class="eqwrap" style="width:408px"><svg style="min-width:253px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="408" height="62" viewBox="0 -1449.5 15667.2 2399" aria-label="e_pde"><defs><path id="e_pde-9-TEX-I-1D715" d="M202 508Q179 508 169 520T158 547Q158 557 164 577T185 624T230 675T301 710L333 715H345Q378 715 384 714Q447 703 489 661T549 568T566 457Q566 362 519 240T402 53Q321 -22 223 -22Q123 -22 73 56Q42 102 42 148V159Q42 276 129 370T322 465Q383 465 414 434T455 367L458 378Q478 461 478 515Q478 603 437 639T344 676Q266 676 223 612Q264 606 264 572Q264 547 246 528T202 508ZM430 306Q430 372 401 400T333 428Q270 428 222 382Q197 354 183 323T150 221Q132 149 132 116Q132 21 232 21Q244 21 250 22Q327 35 374 112Q389 137 409 196T430 306Z"></path><path id="e_pde-9-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="e_pde-9-TEX-S3-28" d="M701 -940Q701 -943 695 -949H664Q662 -947 636 -922T591 -879T537 -818T475 -737T412 -636T350 -511T295 -362T250 -186T221 17T209 251Q209 962 573 1361Q596 1386 616 1405T649 1437T664 1450H695Q701 1444 701 1441Q701 1436 681 1415T629 1356T557 1261T476 1118T400 927T340 675T308 359Q306 321 306 250Q306 -139 400 -430T690 -924Q701 -936 701 -940Z"></path><path id="e_pde-9-TEX-I-1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path><path id="e_pde-9-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_pde-9-TEX-S3-29" d="M34 1438Q34 1446 37 1448T50 1450H56H71Q73 1448 99 1423T144 1380T198 1319T260 1238T323 1137T385 1013T440 864T485 688T514 485T526 251Q526 134 519 53Q472 -519 162 -860Q139 -885 119 -904T86 -936T71 -949H56Q43 -949 39 -947T34 -937Q88 -883 140 -813Q428 -430 428 251Q428 453 402 628T338 922T245 1146T145 1309T46 1425Q44 1427 42 1429T39 1433T36 1436L34 1438Z"></path><path id="e_pde-9-TEX-N-2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path><path id="e_pde-9-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="e_pde-9-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_pde-9-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="e_pde-9-TEX-I-1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path><path id="e_pde-9-TEX-I-210E" d="M137 683Q138 683 209 688T282 694Q294 694 294 685Q294 674 258 534Q220 386 220 383Q220 381 227 388Q288 442 357 442Q411 442 444 415T478 336Q478 285 440 178T402 50Q403 36 407 31T422 26Q450 26 474 56T513 138Q516 149 519 151T535 153Q555 153 555 145Q555 144 551 130Q535 71 500 33Q466 -10 419 -10H414Q367 -10 346 17T325 74Q325 90 361 192T398 345Q398 404 354 404H349Q266 404 205 306L198 293L164 158Q132 28 127 16Q114 -11 83 -11Q69 -11 59 -2T48 16Q48 30 121 320L195 616Q195 629 188 632T149 637H128Q122 643 122 645T124 664Q129 683 137 683Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g transform="translate(506,676)"><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(220,-686)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D465"></use></g></g><rect width="1338" height="60" x="120" y="220"></rect></g><g transform="translate(1578,0)"><g transform="translate(0 -0.5)"><use xlink:href="#e_pde-9-TEX-S3-28"></use></g><g transform="translate(736,0)"><g><use xlink:href="#e_pde-9-TEX-I-1D458"></use></g><g transform="translate(554,-150) scale(0.70)"><use xlink:href="#e_pde-9-TEX-I-1D465"></use></g></g><g transform="translate(1744.5,0)"><g transform="translate(220,676)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D447"></use></g></g><g transform="translate(286,-686)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D465"></use></g></g><rect width="1470" height="60" x="120" y="220"></rect></g><g transform="translate(3454.5,0) translate(0 -0.5)"><use xlink:href="#e_pde-9-TEX-S3-29"></use></g></g><g transform="translate(5990.7,0)"><use xlink:href="#e_pde-9-TEX-N-2B"></use></g><g transform="translate(6990.9,0)"><g transform="translate(465,676)"><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(220,-686)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D466"></use></g></g><rect width="1256" height="60" x="120" y="220"></rect></g><g transform="translate(8486.9,0)"><g transform="translate(0 -0.5)"><use xlink:href="#e_pde-9-TEX-S3-28"></use></g><g transform="translate(736,0)"><g><use xlink:href="#e_pde-9-TEX-I-1D458"></use></g><g transform="translate(554,-150) scale(0.70)"><use xlink:href="#e_pde-9-TEX-I-1D466"></use></g></g><g transform="translate(1686.5,0)"><g transform="translate(220,676)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D447"></use></g></g><g transform="translate(327,-686)"><g><use xlink:href="#e_pde-9-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_pde-9-TEX-I-1D466"></use></g></g><rect width="1470" height="60" x="120" y="220"></rect></g><g transform="translate(3396.5,0) translate(0 -0.5)"><use xlink:href="#e_pde-9-TEX-S3-29"></use></g></g><g transform="translate(12897.2,0)"><use xlink:href="#e_pde-9-TEX-N-3D"></use></g><g transform="translate(13952.9,0)"><use xlink:href="#e_pde-9-TEX-N-2212"></use></g><g transform="translate(14730.9,0)"><g><use xlink:href="#e_pde-9-TEX-I-1D45E"></use></g><g transform="translate(479,-150) scale(0.70)"><use xlink:href="#e_pde-9-TEX-I-210E"></use></g></g></g></g></svg></div><span class="lbl">(2.11)</span></div><div class="eqrow"><div class="eqwrap" style="width:242px"><svg style="min-width:150px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="242" height="30" viewBox="0 -891.7 9285.7 1141.7" aria-label="e_compact"><defs><path id="e_compact-13-TEX-N-7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path><path id="e_compact-13-TEX-I-1D715" d="M202 508Q179 508 169 520T158 547Q158 557 164 577T185 624T230 675T301 710L333 715H345Q378 715 384 714Q447 703 489 661T549 568T566 457Q566 362 519 240T402 53Q321 -22 223 -22Q123 -22 73 56Q42 102 42 148V159Q42 276 129 370T322 465Q383 465 414 434T455 367L458 378Q478 461 478 515Q478 603 437 639T344 676Q266 676 223 612Q264 606 264 572Q264 547 246 528T202 508ZM430 306Q430 372 401 400T333 428Q270 428 222 382Q197 354 183 323T150 221Q132 149 132 116Q132 21 232 21Q244 21 250 22Q327 35 374 112Q389 137 409 196T430 306Z"></path><path id="e_compact-13-TEX-N-7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path><path id="e_compact-13-TEX-N-5B" d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path><path id="e_compact-13-TEX-I-1D438" d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path><path id="e_compact-13-TEX-N-5D" d="M22 710V750H159V-250H22V-210H119V710H22Z"></path><path id="e_compact-13-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_compact-13-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_compact-13-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="e_compact-13-TEX-I-1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path><path id="e_compact-13-TEX-I-210E" d="M137 683Q138 683 209 688T282 694Q294 694 294 685Q294 674 258 534Q220 386 220 383Q220 381 227 388Q288 442 357 442Q411 442 444 415T478 336Q478 285 440 178T402 50Q403 36 407 31T422 26Q450 26 474 56T513 138Q516 149 519 151T535 153Q555 153 555 145Q555 144 551 130Q535 71 500 33Q466 -10 419 -10H414Q367 -10 346 17T325 74Q325 90 361 192T398 345Q398 404 354 404H349Q266 404 205 306L198 293L164 158Q132 28 127 16Q114 -11 83 -11Q69 -11 59 -2T48 16Q48 30 121 320L195 616Q195 629 188 632T149 637H128Q122 643 122 645T124 664Q129 683 137 683Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><use xlink:href="#e_compact-13-TEX-N-7B"></use></g><g transform="translate(500,0)"><use xlink:href="#e_compact-13-TEX-I-1D715"></use></g><g transform="translate(1066,0)"><use xlink:href="#e_compact-13-TEX-N-7D"></use></g><g transform="translate(1566,0)"><g></g></g><g transform="translate(1733,0)"><use xlink:href="#e_compact-13-TEX-N-5B"></use></g><g transform="translate(2011,0)"><use xlink:href="#e_compact-13-TEX-I-1D438"></use></g><g transform="translate(2775,0)"><use xlink:href="#e_compact-13-TEX-N-5D"></use></g><g transform="translate(3053,0)"><g></g></g><g transform="translate(3220,0)"><use xlink:href="#e_compact-13-TEX-N-7B"></use></g><g transform="translate(3720,0)"><use xlink:href="#e_compact-13-TEX-I-1D715"></use></g><g transform="translate(4286,0)"><g><use xlink:href="#e_compact-13-TEX-N-7D"></use></g><g transform="translate(533,413) scale(0.70)"><use xlink:href="#e_compact-13-TEX-I-1D447"></use></g></g><g transform="translate(5366.8,0)"><g></g></g><g transform="translate(5533.8,0)"><use xlink:href="#e_compact-13-TEX-I-1D447"></use></g><g transform="translate(6515.6,0)"><use xlink:href="#e_compact-13-TEX-N-3D"></use></g><g transform="translate(7571.4,0)"><use xlink:href="#e_compact-13-TEX-N-2212"></use></g><g transform="translate(8349.4,0)"><g><use xlink:href="#e_compact-13-TEX-I-1D45E"></use></g><g transform="translate(479,-150) scale(0.70)"><use xlink:href="#e_compact-13-TEX-I-210E"></use></g></g></g></g></svg></div><span class="lbl">(2.13)</span></div><p><span class="en">Units W m<sup>−3</sup>; [E] = diag(k<sub>x</sub>, k<sub>y</sub>).</span><span class="ms">Unit W m<sup>−3</sup>; [E] = diag(k<sub>x</sub>, k<sub>y</sub>).</span></p><h3>§3 <span class="en">Boundary conditions</span><span class="ms">Boundary condition</span></h3><div class="eqrow"><div class="eqwrap" style="width:90px"><svg style="min-width:56px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="90" height="34" viewBox="0 -928 3460.9 1321.1" aria-label="e_dirichlet"><defs><path id="e_dirichlet-16-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_dirichlet-16-TEX-S4-2223" d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path><path id="e_dirichlet-16-TEX-I-1D44F" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z"></path><path id="e_dirichlet-16-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_dirichlet-16-TEX-N-AF" d="M69 544V590H430V544H69Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><use xlink:href="#e_dirichlet-16-TEX-I-1D447"></use></g><g transform="translate(704,0)"><g><g><svg width="278" height="1200" y="-350" x="27.5" viewBox="0 -148.6 278 1200"><use xlink:href="#e_dirichlet-16-TEX-S4-2223" transform="scale(1,1.80)"></use></svg></g></g><g transform="translate(366,-385.4) scale(0.70)"><use xlink:href="#e_dirichlet-16-TEX-I-1D44F"></use></g></g><g transform="translate(1701.1,0)"><use xlink:href="#e_dirichlet-16-TEX-N-3D"></use></g><g transform="translate(2756.9,0)"><g><g><use xlink:href="#e_dirichlet-16-TEX-I-1D447"></use></g><g transform="translate(465.3,238) translate(-250 0)"><use xlink:href="#e_dirichlet-16-TEX-N-AF"></use></g></g></g></g></g></svg></div><span class="lbl">(2.16)</span></div><div class="eqrow"><div class="eqwrap" style="width:397px"><svg style="min-width:246px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="397" height="62" viewBox="0 -1449.5 15266.9 2399" aria-label="e_neumann"><defs><path id="e_neumann-15-TEX-S3-28" d="M701 -940Q701 -943 695 -949H664Q662 -947 636 -922T591 -879T537 -818T475 -737T412 -636T350 -511T295 -362T250 -186T221 17T209 251Q209 962 573 1361Q596 1386 616 1405T649 1437T664 1450H695Q701 1444 701 1441Q701 1436 681 1415T629 1356T557 1261T476 1118T400 927T340 675T308 359Q306 321 306 250Q306 -139 400 -430T690 -924Q701 -936 701 -940Z"></path><path id="e_neumann-15-TEX-I-1D458" d="M121 647Q121 657 125 670T137 683Q138 683 209 688T282 694Q294 694 294 686Q294 679 244 477Q194 279 194 272Q213 282 223 291Q247 309 292 354T362 415Q402 442 438 442Q468 442 485 423T503 369Q503 344 496 327T477 302T456 291T438 288Q418 288 406 299T394 328Q394 353 410 369T442 390L458 393Q446 405 434 405H430Q398 402 367 380T294 316T228 255Q230 254 243 252T267 246T293 238T320 224T342 206T359 180T365 147Q365 130 360 106T354 66Q354 26 381 26Q429 26 459 145Q461 153 479 153H483Q499 153 499 144Q499 139 496 130Q455 -11 378 -11Q333 -11 305 15T277 90Q277 108 280 121T283 145Q283 167 269 183T234 206T200 217T182 220H180Q168 178 159 139T145 81T136 44T129 20T122 7T111 -2Q98 -11 83 -11Q66 -11 57 -1T48 16Q48 26 85 176T158 471L195 616Q196 629 188 632T149 637H144Q134 637 131 637T124 640T121 647Z"></path><path id="e_neumann-15-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="e_neumann-15-TEX-I-1D715" d="M202 508Q179 508 169 520T158 547Q158 557 164 577T185 624T230 675T301 710L333 715H345Q378 715 384 714Q447 703 489 661T549 568T566 457Q566 362 519 240T402 53Q321 -22 223 -22Q123 -22 73 56Q42 102 42 148V159Q42 276 129 370T322 465Q383 465 414 434T455 367L458 378Q478 461 478 515Q478 603 437 639T344 676Q266 676 223 612Q264 606 264 572Q264 547 246 528T202 508ZM430 306Q430 372 401 400T333 428Q270 428 222 382Q197 354 183 323T150 221Q132 149 132 116Q132 21 232 21Q244 21 250 22Q327 35 374 112Q389 137 409 196T430 306Z"></path><path id="e_neumann-15-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_neumann-15-TEX-S4-2223" d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path><path id="e_neumann-15-TEX-I-1D44F" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z"></path><path id="e_neumann-15-TEX-S3-29" d="M34 1438Q34 1446 37 1448T50 1450H56H71Q73 1448 99 1423T144 1380T198 1319T260 1238T323 1137T385 1013T440 864T485 688T514 485T526 251Q526 134 519 53Q472 -519 162 -860Q139 -885 119 -904T86 -936T71 -949H56Q43 -949 39 -947T34 -937Q88 -883 140 -813Q428 -430 428 251Q428 453 402 628T338 922T245 1146T145 1309T46 1425Q44 1427 42 1429T39 1433T36 1436L34 1438Z"></path><path id="e_neumann-15-TEX-I-1D45B" d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path><path id="e_neumann-15-TEX-N-2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path><path id="e_neumann-15-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="e_neumann-15-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_neumann-15-TEX-I-1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g transform="translate(0 -0.5)"><use xlink:href="#e_neumann-15-TEX-S3-28"></use></g><g transform="translate(736,0)"><g><use xlink:href="#e_neumann-15-TEX-I-1D458"></use></g><g transform="translate(554,-150) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D465"></use></g></g><g transform="translate(1744.5,0)"><g transform="translate(220,676)"><g><use xlink:href="#e_neumann-15-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_neumann-15-TEX-I-1D447"></use></g></g><g transform="translate(286,-686)"><g><use xlink:href="#e_neumann-15-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_neumann-15-TEX-I-1D465"></use></g></g><rect width="1470" height="60" x="120" y="220"></rect></g><g transform="translate(3454.5,0)"><g><g><svg width="278" height="1623" y="-561.5" x="27.5" viewBox="0 -201 278 1623"><use xlink:href="#e_neumann-15-TEX-S4-2223" transform="scale(1,2.43)"></use></svg></g></g><g transform="translate(366,-596.9) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D44F"></use></g></g><g transform="translate(4173.8,0) translate(0 -0.5)"><use xlink:href="#e_neumann-15-TEX-S3-29"></use></g></g><g transform="translate(4909.8,0)"><g><use xlink:href="#e_neumann-15-TEX-I-1D45B"></use></g><g transform="translate(633,-150) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D465"></use></g></g><g transform="translate(6219.5,0)"><use xlink:href="#e_neumann-15-TEX-N-2B"></use></g><g transform="translate(7219.7,0)"><g transform="translate(0 -0.5)"><use xlink:href="#e_neumann-15-TEX-S3-28"></use></g><g transform="translate(736,0)"><g><use xlink:href="#e_neumann-15-TEX-I-1D458"></use></g><g transform="translate(554,-150) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D466"></use></g></g><g transform="translate(1686.5,0)"><g transform="translate(220,676)"><g><use xlink:href="#e_neumann-15-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_neumann-15-TEX-I-1D447"></use></g></g><g transform="translate(327,-686)"><g><use xlink:href="#e_neumann-15-TEX-I-1D715"></use></g><g transform="translate(566,0)"><use xlink:href="#e_neumann-15-TEX-I-1D466"></use></g></g><rect width="1470" height="60" x="120" y="220"></rect></g><g transform="translate(3396.5,0)"><g><g><svg width="278" height="1623" y="-561.5" x="27.5" viewBox="0 -201 278 1623"><use xlink:href="#e_neumann-15-TEX-S4-2223" transform="scale(1,2.43)"></use></svg></g></g><g transform="translate(366,-596.9) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D44F"></use></g></g><g transform="translate(4115.8,0) translate(0 -0.5)"><use xlink:href="#e_neumann-15-TEX-S3-29"></use></g></g><g transform="translate(12071.6,0)"><g><use xlink:href="#e_neumann-15-TEX-I-1D45B"></use></g><g transform="translate(633,-150) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D466"></use></g></g><g transform="translate(13378.8,0)"><use xlink:href="#e_neumann-15-TEX-N-3D"></use></g><g transform="translate(14434.6,0)"><g><use xlink:href="#e_neumann-15-TEX-I-1D45E"></use></g><g transform="translate(479,-150) scale(0.70)"><use xlink:href="#e_neumann-15-TEX-I-1D44F"></use></g></g></g></g></svg></div><span class="lbl">(2.15)</span></div><ul><li><span class="en">Dirichlet = essential = imposed.</span><span class="ms">Dirichlet = essential = dikenakan.</span></li><li><span class="en">Neumann = natural = appears from integration by parts; q<sub>b</sub> positive inward.</span><span class="ms">Neumann = natural = muncul daripada integration by parts; q<sub>b</sub> positif ke dalam.</span></li><li><span class="en">Insulated: do nothing.</span><span class="ms">Insulated: tiada tindakan.</span></li></ul><h3>§4 <span class="en">Shape functions</span><span class="ms">Shape function</span></h3><div class="eqrow"><div class="eqwrap" style="width:886px"><svg style="min-width:549px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="886" height="56" viewBox="0 -1460 34053.2 2157" aria-label="e_shape"><defs><path id="e_shape-25-TEX-I-1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path><path id="e_shape-25-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path id="e_shape-25-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_shape-25-TEX-N-28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path><path id="e_shape-25-TEX-I-1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path><path id="e_shape-25-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="e_shape-25-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="e_shape-25-TEX-N-29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path><path id="e_shape-25-TEX-I-1D44F" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z"></path><path id="e_shape-25-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="e_shape-25-TEX-N-2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path><path id="e_shape-25-TEX-N-32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path><path id="e_shape-25-TEX-N-33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z"></path><path id="e_shape-25-TEX-N-34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><use xlink:href="#e_shape-25-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_shape-25-TEX-N-31"></use></g></g><g transform="translate(1517.3,0)"><use xlink:href="#e_shape-25-TEX-N-3D"></use></g><g transform="translate(2573.1,0)"><g transform="translate(220,710)"><g><use xlink:href="#e_shape-25-TEX-N-28"></use></g><g transform="translate(389,0)"><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(1140.2,0)"><use xlink:href="#e_shape-25-TEX-N-2212"></use></g><g transform="translate(2140.4,0)"><use xlink:href="#e_shape-25-TEX-I-1D465"></use></g><g transform="translate(2712.4,0)"><use xlink:href="#e_shape-25-TEX-N-29"></use></g><g transform="translate(3101.4,0)"><use xlink:href="#e_shape-25-TEX-N-28"></use></g><g transform="translate(3490.4,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g><g transform="translate(4141.7,0)"><use xlink:href="#e_shape-25-TEX-N-2212"></use></g><g transform="translate(5141.9,0)"><use xlink:href="#e_shape-25-TEX-I-1D466"></use></g><g transform="translate(5631.9,0)"><use xlink:href="#e_shape-25-TEX-N-29"></use></g></g><g transform="translate(2751.4,-686)"><g><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(529,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g></g><rect width="6220.9" height="60" x="120" y="220"></rect></g><g transform="translate(9034,0)"><use xlink:href="#e_shape-25-TEX-N-2C"></use></g><g transform="translate(9312,0)"><g></g></g><g transform="translate(11478.7,0)"><g><use xlink:href="#e_shape-25-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_shape-25-TEX-N-32"></use></g></g><g transform="translate(12996,0)"><use xlink:href="#e_shape-25-TEX-N-3D"></use></g><g transform="translate(14051.8,0)"><g transform="translate(220,710)"><g><use xlink:href="#e_shape-25-TEX-I-1D465"></use></g><g transform="translate(572,0)"><g></g></g><g transform="translate(739,0)"><use xlink:href="#e_shape-25-TEX-N-28"></use></g><g transform="translate(1128,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g><g transform="translate(1779.2,0)"><use xlink:href="#e_shape-25-TEX-N-2212"></use></g><g transform="translate(2779.4,0)"><use xlink:href="#e_shape-25-TEX-I-1D466"></use></g><g transform="translate(3269.4,0)"><use xlink:href="#e_shape-25-TEX-N-29"></use></g></g><g transform="translate(1570.2,-686)"><g><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(529,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g></g><rect width="3858.4" height="60" x="120" y="220"></rect></g><g transform="translate(18150.2,0)"><use xlink:href="#e_shape-25-TEX-N-2C"></use></g><g transform="translate(18428.2,0)"><g></g></g><g transform="translate(20594.9,0)"><g><use xlink:href="#e_shape-25-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_shape-25-TEX-N-33"></use></g></g><g transform="translate(22112.2,0)"><use xlink:href="#e_shape-25-TEX-N-3D"></use></g><g transform="translate(23168,0)"><g transform="translate(220,676)"><g><use xlink:href="#e_shape-25-TEX-I-1D465"></use></g><g transform="translate(572,0)"><g></g></g><g transform="translate(739,0)"><use xlink:href="#e_shape-25-TEX-I-1D466"></use></g></g><g transform="translate(355.5,-686)"><g><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(529,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g></g><rect width="1429" height="60" x="120" y="220"></rect></g><g transform="translate(24837,0)"><use xlink:href="#e_shape-25-TEX-N-2C"></use></g><g transform="translate(25115,0)"><g></g></g><g transform="translate(27281.7,0)"><g><use xlink:href="#e_shape-25-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_shape-25-TEX-N-34"></use></g></g><g transform="translate(28799,0)"><use xlink:href="#e_shape-25-TEX-N-3D"></use></g><g transform="translate(29854.8,0)"><g transform="translate(220,710)"><g><use xlink:href="#e_shape-25-TEX-I-1D466"></use></g><g transform="translate(490,0)"><g></g></g><g transform="translate(657,0)"><use xlink:href="#e_shape-25-TEX-N-28"></use></g><g transform="translate(1046,0)"><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(1797.2,0)"><use xlink:href="#e_shape-25-TEX-N-2212"></use></g><g transform="translate(2797.4,0)"><use xlink:href="#e_shape-25-TEX-I-1D465"></use></g><g transform="translate(3369.4,0)"><use xlink:href="#e_shape-25-TEX-N-29"></use></g></g><g transform="translate(1620.2,-686)"><g><use xlink:href="#e_shape-25-TEX-I-1D44E"></use></g><g transform="translate(529,0)"><use xlink:href="#e_shape-25-TEX-I-1D44F"></use></g></g><rect width="3958.4" height="60" x="120" y="220"></rect></g></g></g></svg></div><span class="lbl">(2.21)</span></div><div class="eqrow"><div class="eqwrap" style="width:526px"><svg style="min-width:326px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="526" height="34" viewBox="0 -1045 20251.7 1295" aria-label="e_T_N"><defs><path id="e_T_N-26-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_T_N-26-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_T_N-26-TEX-I-1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path><path id="e_T_N-26-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path id="e_T_N-26-TEX-N-5E" d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path><path id="e_T_N-26-TEX-N-2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path><path id="e_T_N-26-TEX-N-32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path><path id="e_T_N-26-TEX-N-33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z"></path><path id="e_T_N-26-TEX-N-34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z"></path><path id="e_T_N-26-TEX-N-7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path><path id="e_T_N-26-TEX-N-7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(981.8,0)"><use xlink:href="#e_T_N-26-TEX-N-3D"></use></g><g transform="translate(2037.6,0)"><g><use xlink:href="#e_T_N-26-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-31"></use></g></g><g transform="translate(3277.1,0)"><g><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_T_N-26-TEX-N-5E"></use></g></g></g><g transform="translate(617,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-31"></use></g></g><g transform="translate(4519.9,0)"><use xlink:href="#e_T_N-26-TEX-N-2B"></use></g><g transform="translate(5520.1,0)"><g><use xlink:href="#e_T_N-26-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-32"></use></g></g><g transform="translate(6759.7,0)"><g><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_T_N-26-TEX-N-5E"></use></g></g></g><g transform="translate(617,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-32"></use></g></g><g transform="translate(8002.4,0)"><use xlink:href="#e_T_N-26-TEX-N-2B"></use></g><g transform="translate(9002.7,0)"><g><use xlink:href="#e_T_N-26-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-33"></use></g></g><g transform="translate(10242.2,0)"><g><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_T_N-26-TEX-N-5E"></use></g></g></g><g transform="translate(617,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-33"></use></g></g><g transform="translate(11485,0)"><use xlink:href="#e_T_N-26-TEX-N-2B"></use></g><g transform="translate(12485.2,0)"><g><use xlink:href="#e_T_N-26-TEX-I-1D441"></use></g><g transform="translate(836,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-34"></use></g></g><g transform="translate(13724.8,0)"><g><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_T_N-26-TEX-N-5E"></use></g></g></g><g transform="translate(617,-150) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-N-34"></use></g></g><g transform="translate(15023.1,0)"><use xlink:href="#e_T_N-26-TEX-N-3D"></use></g><g transform="translate(16078.9,0)"><use xlink:href="#e_T_N-26-TEX-N-7B"></use></g><g transform="translate(16578.9,0)"><use xlink:href="#e_T_N-26-TEX-I-1D441"></use></g><g transform="translate(17466.9,0)"><use xlink:href="#e_T_N-26-TEX-N-7D"></use></g><g transform="translate(17966.9,0)"><use xlink:href="#e_T_N-26-TEX-N-7B"></use></g><g transform="translate(18466.9,0)"><g><g><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_T_N-26-TEX-N-5E"></use></g></g></g><g transform="translate(19170.9,0)"><g><use xlink:href="#e_T_N-26-TEX-N-7D"></use></g><g transform="translate(533,413) scale(0.70)"><use xlink:href="#e_T_N-26-TEX-I-1D447"></use></g></g></g></g></svg></div><span class="lbl">(2.22)</span></div><ul><li><span class="en">Kronecker delta · partition of unity · linear edges.</span><span class="ms">Kronecker delta · partition of unity · tepi linear.</span></li><li><span class="en">(1.5, 0.3): N = 0.175, 0.525, 0.225, 0.075; T = 136.0 K.</span><span class="ms">(1.5, 0.3): N = 0.175, 0.525, 0.225, 0.075; T = 136.0 K.</span></li></ul><h3>§5 <span class="en">Gradient and flux</span><span class="ms">Gradient dan flux</span></h3><div class="eqrow"><div class="eqwrap" style="width:554px"><svg style="min-width:343px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="554" height="62" viewBox="0 -1450 21294.7 2400" aria-label="e_dN"><defs><path id="e_dN-35-TEX-N-7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path><path id="e_dN-35-TEX-I-1D715" d="M202 508Q179 508 169 520T158 547Q158 557 164 577T185 624T230 675T301 710L333 715H345Q378 715 384 714Q447 703 489 661T549 568T566 457Q566 362 519 240T402 53Q321 -22 223 -22Q123 -22 73 56Q42 102 42 148V159Q42 276 129 370T322 465Q383 465 414 434T455 367L458 378Q478 461 478 515Q478 603 437 639T344 676Q266 676 223 612Q264 606 264 572Q264 547 246 528T202 508ZM430 306Q430 372 401 400T333 428Q270 428 222 382Q197 354 183 323T150 221Q132 149 132 116Q132 21 232 21Q244 21 250 22Q327 35 374 112Q389 137 409 196T430 306Z"></path><path id="e_dN-35-TEX-N-7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path><path id="e_dN-35-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_dN-35-TEX-I-1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path><path id="e_dN-35-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_dN-35-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path id="e_dN-35-TEX-I-1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path><path id="e_dN-35-TEX-I-1D44F" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z"></path><path id="e_dN-35-TEX-S3-5B" d="M247 -949V1450H516V1388H309V-887H516V-949H247Z"></path><path id="e_dN-35-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="e_dN-35-TEX-N-28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path><path id="e_dN-35-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="e_dN-35-TEX-N-29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path><path id="e_dN-35-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="e_dN-35-TEX-S3-5D" d="M11 1388V1450H280V-949H11V-887H218V1388H11Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><use xlink:href="#e_dN-35-TEX-N-7B"></use></g><g transform="translate(500,0)"><use xlink:href="#e_dN-35-TEX-I-1D715"></use></g><g transform="translate(1066,0)"><g><use xlink:href="#e_dN-35-TEX-N-7D"></use></g><g transform="translate(533,413) scale(0.70)"><use xlink:href="#e_dN-35-TEX-I-1D447"></use></g></g><g transform="translate(2146.8,0)"><use xlink:href="#e_dN-35-TEX-N-7B"></use></g><g transform="translate(2646.8,0)"><use xlink:href="#e_dN-35-TEX-I-1D441"></use></g><g transform="translate(3534.8,0)"><use xlink:href="#e_dN-35-TEX-N-7D"></use></g><g transform="translate(4312.6,0)"><use xlink:href="#e_dN-35-TEX-N-3D"></use></g><g transform="translate(5368.4,0)"><g transform="translate(449,676)"><use xlink:href="#e_dN-35-TEX-N-31"></use></g><g transform="translate(220,-686)"><g><use xlink:href="#e_dN-35-TEX-I-1D44E"></use></g><g transform="translate(529,0)"><use xlink:href="#e_dN-35-TEX-I-1D44F"></use></g></g><rect width="1158" height="60" x="120" y="220"></rect></g><g transform="translate(6766.4,0)"><g transform="translate(0 -0.5)"><use xlink:href="#e_dN-35-TEX-S3-5B"></use></g><g transform="translate(528,0)"><g transform="translate(0,700)"><g transform="translate(91,0)"><g><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(778,0)"><use xlink:href="#e_dN-35-TEX-N-28"></use></g><g transform="translate(1167,0)"><use xlink:href="#e_dN-35-TEX-I-1D44F"></use></g><g transform="translate(1818.2,0)"><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(2818.4,0)"><use xlink:href="#e_dN-35-TEX-I-1D466"></use></g><g transform="translate(3308.4,0)"><use xlink:href="#e_dN-35-TEX-N-29"></use></g></g><g transform="translate(4879.4,0)"><g><use xlink:href="#e_dN-35-TEX-N-28"></use></g><g transform="translate(389,0)"><use xlink:href="#e_dN-35-TEX-I-1D44F"></use></g><g transform="translate(1040.2,0)"><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(2040.4,0)"><use xlink:href="#e_dN-35-TEX-I-1D466"></use></g><g transform="translate(2530.4,0)"><use xlink:href="#e_dN-35-TEX-N-29"></use></g></g><g transform="translate(8839.9,0)"><g><use xlink:href="#e_dN-35-TEX-I-1D466"></use></g></g><g transform="translate(11287.6,0)"><g><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(778,0)"><use xlink:href="#e_dN-35-TEX-I-1D466"></use></g></g></g><g transform="translate(0,-700)"><g><g><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(778,0)"><use xlink:href="#e_dN-35-TEX-N-28"></use></g><g transform="translate(1167,0)"><use xlink:href="#e_dN-35-TEX-I-1D44E"></use></g><g transform="translate(1918.2,0)"><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(2918.4,0)"><use xlink:href="#e_dN-35-TEX-I-1D465"></use></g><g transform="translate(3490.4,0)"><use xlink:href="#e_dN-35-TEX-N-29"></use></g></g><g transform="translate(5664.2,0)"><g><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(778,0)"><use xlink:href="#e_dN-35-TEX-I-1D465"></use></g></g><g transform="translate(8798.9,0)"><g><use xlink:href="#e_dN-35-TEX-I-1D465"></use></g></g><g transform="translate(10370.9,0)"><g><use xlink:href="#e_dN-35-TEX-N-28"></use></g><g transform="translate(389,0)"><use xlink:href="#e_dN-35-TEX-I-1D44E"></use></g><g transform="translate(1140.2,0)"><use xlink:href="#e_dN-35-TEX-N-2212"></use></g><g transform="translate(2140.4,0)"><use xlink:href="#e_dN-35-TEX-I-1D465"></use></g><g transform="translate(2712.4,0)"><use xlink:href="#e_dN-35-TEX-N-29"></use></g></g></g></g><g transform="translate(14000.3,0) translate(0 -0.5)"><use xlink:href="#e_dN-35-TEX-S3-5D"></use></g></g></g></g></svg></div></div><div class="eqrow"><div class="eqwrap" style="width:321px"><svg style="min-width:199px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="321" height="64" viewBox="0 -1472.5 12351.6 2445" aria-label="e_flux_vec"><defs><path id="e_flux_vec-36-TEX-S3-7B" d="M618 -943L612 -949H582L568 -943Q472 -903 411 -841T332 -703Q327 -682 327 -653T325 -350Q324 -28 323 -18Q317 24 301 61T264 124T221 171T179 205T147 225T132 234Q130 238 130 250Q130 255 130 258T131 264T132 267T134 269T139 272T144 275Q207 308 256 367Q310 436 323 519Q324 529 325 851Q326 1124 326 1154T332 1205Q369 1358 566 1443L582 1450H612L618 1444V1429Q618 1413 616 1411L608 1406Q599 1402 585 1393T552 1372T515 1343T479 1305T449 1257T429 1200Q425 1180 425 1152T423 851Q422 579 422 549T416 498Q407 459 388 424T346 364T297 318T250 284T214 264T197 254L188 251L205 242Q290 200 345 138T416 3Q421 -18 421 -48T423 -349Q423 -397 423 -472Q424 -677 428 -694Q429 -697 429 -699Q434 -722 443 -743T465 -782T491 -816T519 -845T548 -868T574 -886T595 -899T610 -908L616 -910Q618 -912 618 -928V-943Z"></path><path id="e_flux_vec-36-TEX-I-1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path><path id="e_flux_vec-36-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="e_flux_vec-36-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="e_flux_vec-36-TEX-S3-7D" d="M131 1414T131 1429T133 1447T148 1450H153H167L182 1444Q276 1404 336 1343T415 1207Q421 1184 421 1154T423 851L424 531L426 517Q434 462 460 415T518 339T571 296T608 274Q615 270 616 267T618 251Q618 241 618 238T615 232T608 227Q542 194 491 132T426 -15L424 -29L423 -350Q422 -622 422 -652T415 -706Q397 -780 337 -841T182 -943L167 -949H153Q137 -949 134 -946T131 -928Q131 -914 132 -911T144 -904Q146 -903 148 -902Q299 -820 323 -680Q324 -663 325 -349T327 -19Q355 145 541 241L561 250L541 260Q356 355 327 520Q326 537 325 850T323 1181Q315 1227 293 1267T244 1332T193 1374T151 1401T132 1413Q131 1414 131 1429Z"></path><path id="e_flux_vec-36-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="e_flux_vec-36-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="e_flux_vec-36-TEX-N-5B" d="M118 -250V750H255V710H158V-210H255V-250H118Z"></path><path id="e_flux_vec-36-TEX-I-1D438" d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path><path id="e_flux_vec-36-TEX-N-5D" d="M22 710V750H159V-250H22V-210H119V710H22Z"></path><path id="e_flux_vec-36-TEX-N-7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path><path id="e_flux_vec-36-TEX-I-1D715" d="M202 508Q179 508 169 520T158 547Q158 557 164 577T185 624T230 675T301 710L333 715H345Q378 715 384 714Q447 703 489 661T549 568T566 457Q566 362 519 240T402 53Q321 -22 223 -22Q123 -22 73 56Q42 102 42 148V159Q42 276 129 370T322 465Q383 465 414 434T455 367L458 378Q478 461 478 515Q478 603 437 639T344 676Q266 676 223 612Q264 606 264 572Q264 547 246 528T202 508ZM430 306Q430 372 401 400T333 428Q270 428 222 382Q197 354 183 323T150 221Q132 149 132 116Q132 21 232 21Q244 21 250 22Q327 35 374 112Q389 137 409 196T430 306Z"></path><path id="e_flux_vec-36-TEX-N-7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path><path id="e_flux_vec-36-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="e_flux_vec-36-TEX-I-1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path><path id="e_flux_vec-36-TEX-N-5E" d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></defs><g stroke="#1B2330" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g transform="translate(0 -0.5)"><use xlink:href="#e_flux_vec-36-TEX-S3-7B"></use></g><g transform="translate(750,0)"><g transform="translate(0,722.5)"><g><g><g><use xlink:href="#e_flux_vec-36-TEX-I-1D45E"></use></g><g transform="translate(479,-150) scale(0.70)"><use xlink:href="#e_flux_vec-36-TEX-I-1D465"></use></g></g></g></g><g transform="translate(0,-677.5)"><g transform="translate(29,0)"><g><g><use xlink:href="#e_flux_vec-36-TEX-I-1D45E"></use></g><g transform="translate(479,-150) scale(0.70)"><use xlink:href="#e_flux_vec-36-TEX-I-1D466"></use></g></g></g></g></g><g transform="translate(1683.5,0) translate(0 -0.5)"><use xlink:href="#e_flux_vec-36-TEX-S3-7D"></use></g></g><g transform="translate(2711.2,0)"><use xlink:href="#e_flux_vec-36-TEX-N-3D"></use></g><g transform="translate(3767,0)"><use xlink:href="#e_flux_vec-36-TEX-N-2212"></use></g><g transform="translate(4545,0)"><use xlink:href="#e_flux_vec-36-TEX-N-5B"></use></g><g transform="translate(4823,0)"><use xlink:href="#e_flux_vec-36-TEX-I-1D438"></use></g><g transform="translate(5587,0)"><use xlink:href="#e_flux_vec-36-TEX-N-5D"></use></g><g transform="translate(5865,0)"><g></g></g><g transform="translate(6032,0)"><use xlink:href="#e_flux_vec-36-TEX-N-7B"></use></g><g transform="translate(6532,0)"><use xlink:href="#e_flux_vec-36-TEX-I-1D715"></use></g><g transform="translate(7098,0)"><g><use xlink:href="#e_flux_vec-36-TEX-N-7D"></use></g><g transform="translate(533,413) scale(0.70)"><use xlink:href="#e_flux_vec-36-TEX-I-1D447"></use></g></g><g transform="translate(8178.8,0)"><use xlink:href="#e_flux_vec-36-TEX-N-7B"></use></g><g transform="translate(8678.8,0)"><use xlink:href="#e_flux_vec-36-TEX-I-1D441"></use></g><g transform="translate(9566.8,0)"><use xlink:href="#e_flux_vec-36-TEX-N-7D"></use></g><g transform="translate(10066.8,0)"><use xlink:href="#e_flux_vec-36-TEX-N-7B"></use></g><g transform="translate(10566.8,0)"><g><g><use xlink:href="#e_flux_vec-36-TEX-I-1D447"></use></g><g transform="translate(465.3,251) translate(-250 0)"><use xlink:href="#e_flux_vec-36-TEX-N-5E"></use></g></g></g><g transform="translate(11270.8,0)"><g><use xlink:href="#e_flux_vec-36-TEX-N-7D"></use></g><g transform="translate(533,413) scale(0.70)"><use xlink:href="#e_flux_vec-36-TEX-I-1D447"></use></g></g></g></g></svg></div></div><p><span class="en">At (1.5, 0.3), k = 2: ∂T/∂x = ∂T/∂y = 20 K m<sup>−1</sup>; q<sub>x</sub> = q<sub>y</sub> = −40 W m<sup>−2</sup>.</span><span class="ms">Pada (1.5, 0.3), k = 2: ∂T/∂x = ∂T/∂y = 20 K m<sup>−1</sup>; q<sub>x</sub> = q<sub>y</sub> = −40 W m<sup>−2</sup>.</span></p><h3>§6 Pipeline</h3><p><span class="en">1 PDE + BCs · 2 element · 3 Galerkin · 4 integration by parts · 5 [k], {q}, {b} · 6 assembly + impose T̄ · 7 solve.</span><span class="ms">1 PDE + BC · 2 element · 3 Galerkin · 4 integration by parts · 5 [k], {q}, {b} · 6 assembly + kenakan T̄ · 7 selesaikan.</span></p></aside>
 <button class="tpill" id="tpill" type="button" hidden>0:00</button>
 
-<script>window.COURSE = {"part": 1, "key": "seaa4243-p1-v1", "prefs": "seaa4243-prefs", "notes": ["n1", "n2", "n3", "n4", "n5", "n6"], "slides": 49, "examples": ["x1", "x2", "x3"], "lab": {"id": "shape", "milestones": [{"id": "node3"}, {"id": "act4"}, {"id": "diag"}, {"id": "q8n1"}]}, "cando": 4, "targetMin": 30, "prefix": "seaa4243", "lang": "en", "avatarBase": "../shared/avatar/", "regions": [[".crumbs", "Where you are", "Di mana anda berada", "The way back: For My Students, My Lectures, the SEAA 4243 course home, this part.", "Jalan kembali: For My Students, My Lectures, laman kursus SEAA 4243, bahagian ini."], ["#hcontact", "Your lecturer", "Pensyarah anda", "Questions about the course go to this email.", "Soalan tentang kursus dihantar ke e-mel ini."], [".htitle", "This part", "Bahagian ini", "The title and what the part covers. The arrow folds the description away.", "Tajuk dan apa yang bahagian ini liputi. Anak panah melipat penerangan."], ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."], [".partsw", "Parts of this topic", "Bahagian topik ini", "Moves to the other parts of the same topic. Each part keeps its own progress.", "Bertukar ke bahagian lain dalam topik yang sama. Setiap bahagian menyimpan kemajuannya sendiri."], ["#snbtn", "Short notes", "Nota ringkas", "The formulas and steps of the part on one sheet, for revision.", "Formula dan langkah bahagian ini pada satu helaian, untuk ulang kaji."], [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA: four sizes in turn), and this guide. The choice is kept for every part of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), dan panduan ini. Pilihan disimpan untuk setiap bahagian kursus."], [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer, Glossary and Feedback. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer, Glosari dan Maklum balas. Lencana menunjukkan selesai daripada jumlah."], [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."], ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."], ["#rzguide", "Dr RJ, your guide", "Dr RJ, panduan anda", "Ask a question in your own words; Dr RJ points to the matching sections of this page. When the AI tutor is on, a notice in his panel says what is sent.", "Tanya soalan dengan perkataan anda sendiri; Dr RJ menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, notis dalam panelnya menyatakan apa yang dihantar."], ["footer.foot", "Credits and licence", "Kredit dan lesen", "Who made the page, what you may reuse, and what stays in your browser.", "Siapa yang menghasilkan halaman ini, apa yang boleh digunakan semula, dan apa yang kekal dalam pelayar anda."]], "slideTitles": ["2D Heat Transfer Part 1 of 2", "Two topics in five sessions, then one session with ANSYS", "By the end of this session you should be able to", "Six blocks, six short activities, one break", "Why two dimensions?", "FEM is “nothing”: a tool that solves a differential equation", "Heat transfer has one unknown per node; plane stress has two", "The same PDE appears across civil engineering", "A heated plate under a channel flow", "Scalar or vector? Classify each field and count the unknowns per node", "The governing PDE", "Heat enters and leaves a small rectangle dx by dy", "Rate of change of stored energy = net conduction in + heat generated", "Your turn: the y-direction balance, then cancel dx dy", "The energy balance with dx dy cancelled", "Heat flows down the temperature gradient", "Drop the time derivative: the PDE we discretise", "Write the operator as a row vector times [E] times a column vector", "Boundary conditions", "Either T or the normal flux is known at every boundary point", "On a rectangle the normal is a coordinate axis, so (2.15) collapses to one term", "Essential conditions are imposed; natural conditions appear by themselves", "Label the plate: for each edge, type, equation and what FEM does", "Two essential edges, one flux load, one edge that needs nothing", "Break", "The four-node scalar element", "A rectangle a × b, nodes numbered anticlockwise", "Four nodes, four coefficients: 1, x, y and xy", "Each nodal value gives one equation in the coefficients", "Four coefficients in terms of the four nodal temperatures", "The multiplier of each T̂ᵢ is its shape function Nᵢ", "A tent: 1 at its own node, 0 at the other three, straight along every edge", "ANSYS’s four-node element uses these N₁ … N₄", "Kronecker delta, partition of unity, linear edges", "One nodal value lifts one tent", "Evaluate the shape functions at a point and interpolate the temperature", "Node 2 carries half the weight; the four weights sum to one", "Check Activity 4 on your phone, then explore", "Gradient, flux and a look ahead", "Gradient = derivative matrix × nodal temperatures", "Fourier’s law in matrix form is the post-processing formula", "Heat flux at the same point: evaluate the derivatives, then apply Fourier", "Heat flows from the hot side (nodes 2, 3) towards the cold side", "Mid-side nodes, eight monomials, quadratic along each edge", "The pipeline — where today fits", "Today: steps 1 and 2. Next session: steps 3 to 7 on the text’s worked example", "Thirty lines: local matrix, assembly, boundary conditions, solve", "Three questions before you leave — on paper, hand in at the door", "Next session: Galerkin, integration by parts, [k], assembly and the worked example"]};</script>
+<script>window.COURSE = {"part": 1, "key": "seaa4243-p1-v1", "prefs": "seaa4243-prefs", "notes": ["n1", "n2", "n3", "n4", "n5", "n6"], "slides": 49, "examples": ["x1", "x2", "x3"], "lab": {"id": "shape", "milestones": [{"id": "node3"}, {"id": "act4"}, {"id": "diag"}, {"id": "q8n1"}]}, "cando": 4, "targetMin": 30, "prefix": "seaa4243", "lang": "en", "avatarBase": "../shared/avatar/", "regions": [[".crumbs", "Where you are", "Di mana anda berada", "The way back: For My Students, My Lectures, the SEAA 4243 course home, this part.", "Jalan kembali: For My Students, My Lectures, laman kursus SEAA 4243, bahagian ini."], ["#hcontact", "Your lecturer", "Pensyarah anda", "Questions about the course go to this email.", "Soalan tentang kursus dihantar ke e-mel ini."], [".htitle", "This part", "Bahagian ini", "The title and what the part covers. The arrow folds the description away.", "Tajuk dan apa yang bahagian ini liputi. Anak panah melipat penerangan."], ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."], [".partsw", "Parts of this topic", "Bahagian topik ini", "Moves to the other parts of the same topic. Each part keeps its own progress.", "Bertukar ke bahagian lain dalam topik yang sama. Setiap bahagian menyimpan kemajuannya sendiri."], ["#snbtn", "Short notes", "Nota ringkas", "The formulas and steps of the part on one sheet, for revision.", "Formula dan langkah bahagian ini pada satu helaian, untuk ulang kaji."], ["#mnbookbtn", "My notebook", "Buku Nota Saya", "Your own notes for the whole course, in course order: search, filter by ★ Important or ? Not clear yet, open a note where it was written, and save or import a backup file. Write a note with “+ My note” beside a notes section, a worked example or the slide in view.", "Nota anda sendiri untuk seluruh kursus, mengikut susunan kursus: cari, tapis mengikut ★ Penting atau ? Belum faham, buka nota di tempat ia ditulis, dan simpan atau import fail backup. Tulis nota dengan “+ Nota saya” di tepi seksyen nota, contoh atau slide yang sedang dipaparkan."], [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA: four sizes in turn), and this guide. The choice is kept for every part of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA: empat saiz bergilir), dan panduan ini. Pilihan disimpan untuk setiap bahagian kursus."], [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer, Glossary and Feedback. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer, Glosari dan Maklum balas. Lencana menunjukkan selesai daripada jumlah."], [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."], ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."], ["#rzguide", "Dr RJ, your guide", "Dr RJ, panduan anda", "Ask a question in your own words; Dr RJ points to the matching sections of this page. When the AI tutor is on, a notice in his panel says what is sent.", "Tanya soalan dengan perkataan anda sendiri; Dr RJ menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, notis dalam panelnya menyatakan apa yang dihantar."], ["footer.foot", "Credits and licence", "Kredit dan lesen", "Who made the page, what you may reuse, and what stays in your browser.", "Siapa yang menghasilkan halaman ini, apa yang boleh digunakan semula, dan apa yang kekal dalam pelayar anda."]], "slideTitles": ["2D Heat Transfer Part 1 of 2", "Two topics in five sessions, then one session with ANSYS", "By the end of this session you should be able to", "Six blocks, six short activities, one break", "Why two dimensions?", "FEM is “nothing”: a tool that solves a differential equation", "Heat transfer has one unknown per node; plane stress has two", "The same PDE appears across civil engineering", "A heated plate under a channel flow", "Scalar or vector? Classify each field and count the unknowns per node", "The governing PDE", "Heat enters and leaves a small rectangle dx by dy", "Rate of change of stored energy = net conduction in + heat generated", "Your turn: the y-direction balance, then cancel dx dy", "The energy balance with dx dy cancelled", "Heat flows down the temperature gradient", "Drop the time derivative: the PDE we discretise", "Write the operator as a row vector times [E] times a column vector", "Boundary conditions", "Either T or the normal flux is known at every boundary point", "On a rectangle the normal is a coordinate axis, so (2.15) collapses to one term", "Essential conditions are imposed; natural conditions appear by themselves", "Label the plate: for each edge, type, equation and what FEM does", "Two essential edges, one flux load, one edge that needs nothing", "Break", "The four-node scalar element", "A rectangle a × b, nodes numbered anticlockwise", "Four nodes, four coefficients: 1, x, y and xy", "Each nodal value gives one equation in the coefficients", "Four coefficients in terms of the four nodal temperatures", "The multiplier of each T̂ᵢ is its shape function Nᵢ", "A tent: 1 at its own node, 0 at the other three, straight along every edge", "ANSYS’s four-node element uses these N₁ … N₄", "Kronecker delta, partition of unity, linear edges", "One nodal value lifts one tent", "Evaluate the shape functions at a point and interpolate the temperature", "Node 2 carries half the weight; the four weights sum to one", "Check Activity 4 on your phone, then explore", "Gradient, flux and a look ahead", "Gradient = derivative matrix × nodal temperatures", "Fourier’s law in matrix form is the post-processing formula", "Heat flux at the same point: evaluate the derivatives, then apply Fourier", "Heat flows from the hot side (nodes 2, 3) towards the cold side", "Mid-side nodes, eight monomials, quadratic along each edge", "The pipeline — where today fits", "Today: steps 1 and 2. Next session: steps 3 to 7 on the text’s worked example", "Thirty lines: local matrix, assembly, boundary conditions, solve", "Three questions before you leave — on paper, hand in at the door", "Next session: Galerkin, integration by parts, [k], assembly and the worked example"], "mynotes": {"root": "../", "page": "01-heat-transfer-1", "title": ["2D Heat Transfer · Part 1", "2D Heat Transfer · Bahagian 1"], "book": "../notebook.html"}};</script>
 <script>
 /* SEAA 4243 course pages — shared engine (no dependencies).
    Taken from the SEAA 4333 engine on 24 Nov 2026 (the T&L app template), with the SEAA 4243 pieces it lacks:
@@ -11871,604 +11709,525 @@ if __name__ == &quot;__main__&quot;:
 })();
 </script>
 <script>
-/* SPDX-License-Identifier: MIT
-   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+/* My notes: the student's own notes beside the notes sections, the worked examples and the slides, and
+   "My notebook" (Buku Nota Saya), which gathers them in course order for revision.
+   T&L app template, version 0.1 (30 Nov 2026), a prototype on SEAA 4243 Parts 1-2 at the lecturer's request.
+   Source of record: My_Lectures/SEAA4243-FEM/shared/mynotes.js. Change it here first; copies follow if the
+   prototype is adopted.
 
-   rz tutor widget — the AI chat that sits under the guide panel's speech bubble.
-   No dependencies. The host page supplies three callbacks so the widget never touches the
-   page's own engine: goto(target) to navigate and spotlight, pose(name) to change the avatar,
-   lang() for the current UI language. Everything else (notice gate, class code, transcript,
-   quote-mode fallback) is inside.
+   One self-contained file with no dependencies, inlined by sitelib.page() as its own script after the engine
+   (and after annotate.js) on the pages whose window.COURSE carries a "mynotes" entry:
+     part page   {root: "../", page: "<folder>", title: [en, ms], book: "../notebook.html"}
+     notebook    {root: "", mode: "page"}     renders the notebook in #mnbook
+     course home {root: "", mode: "home", book: "notebook.html"}   fills #mnhome; window.RZNotes.merge for import
+   It reads the page and changes nothing in the engine; it uses window.RZ.goTo (the Dr RJ hook) to jump to a
+   note on the same page, window.COURSE_API.saveFile for the backup file, and COURSE_API.state.slide for the
+   slide in view.
 
-   window.RzTutor.mount({
-     root: '#tutor', endpoint: 'https://rz-tutor.<account>.workers.dev/v1/chat', app: 'seaa4243', part: 'p1',
-     manifest: window.TUTOR_MANIFEST,          // optional: {sections:[...]} for offline quote mode and labels
-     lang: () => (document.documentElement.lang === 'ms' ? 'ms' : 'en'),
-     where: () => ({ view: 'notes', anchor: 'n3' }),
-     goto: (t) => {...}, pose: (name) => {...}, onAnswer: (el) => {...},   // onAnswer: typeset math in a rendered answer
-     name: 'Dr RJ', storageKey: 'seaa4243-tutor'
-   });
-*/
+   Where a note can be written (one note per place):
+     every notes section   section.nsec in #v-notes      id p<part>/notes/<section id>
+     every worked example  section.xsec in #v-examples   id p<part>/examples/<example id>
+     the slide in view     the slide bar of #v-slides    id p<part>/slides/<slide number, from 1>
+   A note is plain text (kept as typed, line breaks included) with two marks the student may set: Important
+   (star) and Not clear yet (?). It is tied to the place by its id, never to screen coordinates, so it stays
+   with its section whatever the screen width, language, text size or theme. With each note the place's title
+   and the part's title are kept, in both languages, so that the notebook can list a note without opening its
+   page, and a note still has a heading if the lecturer later renames or removes the section.
+
+   Storage: one localStorage key per course, "<prefix>-mynotes-v1" = {v: 1, notes: {id: note}, backup: time of
+   the last backup file, pa: persistent storage asked}. Every save reads the key afresh, changes one note and
+   writes it back, so two pages open in two tabs do not overwrite each other's notes; the "storage" event
+   refreshes the other tab. A note left with no text and no mark is removed. If the key cannot be read as JSON
+   it is copied once to "<prefix>-mynotes-v1-broken" before anything is written over it. Notes never leave the
+   browser: the only way out is the backup file the student saves, and the only way in is a file the student
+   imports (merged note by note, the newer edit winning; every field is checked and limited, and the text is
+   shown as text, never as HTML). The course home's progress export carries the key too (its prefix is the
+   course's), and its import merges it through window.RZNotes.merge instead of replacing it.
+
+   Known limits of the prototype: a note deleted on one device comes back from an older backup imported later
+   (no tombstones); the browser may clear its storage (private windows, "clear browsing data", Safari after
+   seven days without a visit unless the page is on the Home Screen), which is why the notebook keeps asking
+   for a backup; no sketches, no equations typeset in the note.
+
+   SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia */
 (function () {
   "use strict";
-  const S = {
-    en: {
-      notice: "Questions you type here go to an AI service (Anthropic) through the course server. Do not include names, matric numbers or personal details. The tutor can be wrong: check against the notes. Use {name} to understand, not to copy: anything you hand in for marks must be your own work.",
-      agree: "Faham · I understand", placeholder: "Ask {name}…", send: "Ask", thinking: "{name} is thinking…",
-      goto: "Go to: {label}", copy: "Copy transcript", copied: "Copied.", reset: "New conversation", code: "Class code",
-      codeAsk: "Enter the class code given in class to use the AI tutor.", codeSave: "Save", offline: "The tutor server is not reachable. Try these sections:",
-      offlineNone: "The tutor server is not reachable. Try the Notes or the Glossary.", limit: "Daily limit reached for the AI tutor.", you: "You", mode: "mode",
-      fromNotes: "From the course notes", notInNotes: "Not in the course notes",
-      off: "The AI tutor is not switched on yet. These sections match your question:", offNone: "The AI tutor is not switched on yet. Try the Notes or the Glossary.",
-    },
-    ms: {
-      notice: "Soalan yang anda taip di sini dihantar ke perkhidmatan AI (Anthropic) melalui pelayan kursus. Jangan masukkan nama, nombor matrik atau butiran peribadi. Tutor ini boleh tersilap: semak dengan nota. Guna {name} untuk faham, bukan untuk menyalin: apa sahaja yang anda hantar untuk markah mesti hasil kerja anda sendiri.",
-      agree: "Faham · I understand", placeholder: "Tanya {name}…", send: "Tanya", thinking: "{name} sedang fikir…",
-      goto: "Pergi ke: {label}", copy: "Salin transkrip", copied: "Disalin.", reset: "Perbualan baharu", code: "Kod kelas",
-      codeAsk: "Masukkan kod kelas yang diberi dalam kelas untuk guna tutor AI.", codeSave: "Simpan", offline: "Pelayan tutor tidak dapat dihubungi. Sila cuba bahagian ini:",
-      offlineNone: "Pelayan tutor tidak dapat dihubungi. Sila cuba Nota atau Glosari.", limit: "Had harian tutor AI sudah dicapai.", you: "Anda", mode: "mod",
-      fromNotes: "Daripada nota kursus", notInNotes: "Tiada dalam nota kursus",
-      off: "Tutor AI belum dihidupkan lagi. Bahagian ini berkaitan dengan soalan anda:", offNone: "Tutor AI belum dihidupkan lagi. Cuba Nota atau Glosari.",
-    },
-  };
-  const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: the widget still works */ } };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const ICON = {
-    send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></svg>',
-    reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
-  };
-  const SOURCED = { cited: 1, verified: 1, rewritten: 1 };
-  const sessionId = () => "s_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+  var D = document, H = D.documentElement, C = window.COURSE || {}, M = C.mynotes;
+  if (!M || window.RZNotes || !D.body) return;
 
-  function mount(cfg) {
-    const root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
-    if (!root) return null;
-    const key = cfg.storageKey || (cfg.app + "-tutor");
-    const st = Object.assign({ agreed: false, session: sessionId(), code: "", turns: [], votes: {} }, ld(key, {}));
-    const t = (k, p) => { const L = S[cfg.lang ? cfg.lang() : "en"] || S.en; return (L[k] || S.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => (p && p[n]) != null ? p[n] : (n === "name" ? cfg.name || "the tutor" : "")); };
-    const save = () => sv(key, { agreed: st.agreed, session: st.session, code: st.code, turns: st.turns.slice(-12), votes: st.votes });
-    const pose = (p) => { if (cfg.pose) try { cfg.pose(p); } catch (e) { /* ignore */ } };
-    let busy = false, pending = "";
+  var PFX = String(C.prefix || "seaa4243"), KEY = PFX + "-mynotes-v1";
+  var MAXLEN = 20000, MAXFILE = 5e6, STALE = 14 * 864e5;
+  var VORDER = { notes: 0, examples: 1, slides: 2 };
+  var IDRE = /^p(\d{1,2})\/(notes|examples|slides)\/([A-Za-z0-9_-]{1,40})$/;
+  var PART = +C.part || 0, PAGE = String(M.page || ""), ROOT = String(M.root || ""), MODE = M.mode || "part";
 
-    root.classList.add("rzt");
-    root.innerHTML = "";
-    const log = el("div", "rzt-log"); log.setAttribute("aria-live", "polite");
-    const status = el("div", "rzt-status");
-    const form = el("form", "rzt-form");
-    const input = el("input", "rzt-in"); input.type = "text"; input.maxLength = 1000; input.autocomplete = "off";
-    const send = el("button", "rzt-send"); send.type = "submit";
-    const tools = el("div", "rzt-tools");
-    const copyB = el("button", "rzt-tb"); copyB.type = "button";
-    const resetB = el("button", "rzt-tb"); resetB.type = "button";
-    tools.append(copyB, resetB);
-    form.append(input, send);
-    root.append(log, status, form, tools);
+  /* ---------- small helpers ---------- */
+  function $(s, r) { return (r || D).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function isMs() { return H.getAttribute("data-lang") === "ms"; }
+  function L(en, ms) { return isMs() ? ms : en; }
+  function bi(en, ms) { return '<span class="en">' + en + '</span><span class="ms">' + ms + '</span>'; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function el(tag, cls, html) { var x = D.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
+  function btn(cls, html) { var b = el("button", cls, html); b.type = "button"; return b; }
+  function tip(x, en, ms) { x.setAttribute("data-mn-tt-en", en); x.setAttribute("data-mn-tt-ms", ms); var t = L(en, ms); x.title = t; x.setAttribute("aria-label", t); }
+  function ph(x, en, ms) { x.setAttribute("data-mn-ph-en", en); x.setAttribute("data-mn-ph-ms", ms); x.placeholder = L(en, ms); }
+  function relabel(root) {
+    $$("[data-mn-tt-en]", root).forEach(function (x) { var t = L(x.getAttribute("data-mn-tt-en"), x.getAttribute("data-mn-tt-ms")); x.title = t; x.setAttribute("aria-label", t); });
+    $$("[data-mn-ph-en]", root).forEach(function (x) { x.placeholder = L(x.getAttribute("data-mn-ph-en"), x.getAttribute("data-mn-ph-ms")); });
+  }
+  function norm(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  function now() { return Date.now(); }
+  function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes(); }
+  function day(t, lang) { try { return new Date(t).toLocaleDateString(lang === "ms" ? "ms-MY" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return new Date(t).toISOString().slice(0, 10); } }
+  function biDay(t) { return bi(day(t, "en"), day(t, "ms")); }
+  function href(n) { return ROOT + n.page + "/index.html#" + n.view + "-" + n.anchor; }
 
-    function iconBtn(b, icon, label) { b.innerHTML = icon + '<span class="rzt-lbl">' + esc(label) + "</span>"; b.title = label; b.setAttribute("aria-label", label); }
-    function paintChrome() {
-      input.placeholder = t("placeholder"); input.setAttribute("aria-label", t("placeholder"));
-      iconBtn(send, ICON.send, t("send")); iconBtn(copyB, ICON.copy, t("copy")); iconBtn(resetB, ICON.reset, t("reset"));
-      if (gateEl && gateEl.isConnected) { gateEl.firstChild.textContent = t("notice"); gateEl.lastChild.textContent = t("agree"); }
+  /* ---------- the store ---------- */
+  function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
+  function pair(v) { return Array.isArray(v) ? [norm(str(v[0], 300)), norm(str(v[1], 300))] : ["", ""]; }
+  function num(v) { return typeof v === "number" && isFinite(v) && v >= 0 ? v : 0; }
+  /* every note that enters the store, from this page, from storage or from a file, passes here */
+  function cleanNote(id, n) {
+    var m = IDRE.exec(String(id));
+    if (!m || !n || typeof n !== "object") return null;
+    var o = { page: str(n.page, 80).replace(/[^A-Za-z0-9_-]/g, ""), view: m[2], anchor: m[3], part: +m[1],
+      ord: num(n.ord), t: pair(n.t), pt: pair(n.pt), text: str(n.text, MAXLEN), star: n.star === true, q: n.q === true, c: num(n.c), u: num(n.u) };
+    if (!o.page || (!o.text.trim() && !o.star && !o.q)) return null;
+    return o;
+  }
+  function cleanStore(o) {
+    var d = { v: 1, notes: {}, backup: 0, pa: false };
+    if (!o || typeof o !== "object") return d;
+    d.backup = num(o.backup); d.pa = o.pa === true;
+    var ns = o.notes && typeof o.notes === "object" ? o.notes : {};
+    Object.keys(ns).forEach(function (id) { var c = cleanNote(id, ns[id]); if (c) d.notes[id] = c; });
+    return d;
+  }
+  var storeOk = true;
+  function read() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { storeOk = false; return cleanStore(null); }
+    if (!raw) return cleanStore(null);
+    try { return cleanStore(JSON.parse(raw)); }
+    catch (e) {                                      /* keep what could not be read before anything is written over it */
+      try { if (!localStorage.getItem(KEY + "-broken")) localStorage.setItem(KEY + "-broken", raw); } catch (e2) {}
+      return cleanStore(null);
     }
-    let gateEl = null;
-    // the 👍/👎 goes to the lecturer's feedback report as a count (no text, no question) when the page has a Worker
-    function sendVote(v) {
-      if (!cfg.endpoint || !/\/v1\/chat(\?|$)/.test(cfg.endpoint)) return;
-      try {
-        fetch(cfg.endpoint.replace(/\/v1\/chat(\?.*)?$/, "/v1/feedback") + "?app=" + encodeURIComponent(cfg.app), {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, keepalive: true,   // a simple request: no preflight
-          body: JSON.stringify({ kind: "tutor_vote", part: cfg.part, session: st.session, value: v }),
-        }).catch(() => { /* a lost vote is not worth an error */ });
-      } catch (e) { /* ignore */ }
-    }
-    function gate() {
-      if (st.agreed || !cfg.endpoint) return;   // without an endpoint nothing leaves the browser, so there is nothing to agree to
-      const g = el("div", "rzt-gate", "<p>" + esc(t("notice")) + "</p>");
-      const b = el("button", "rzt-tb rzt-primary", esc(t("agree"))); b.type = "button";
-      b.addEventListener("click", () => { st.agreed = true; save(); g.remove(); form.hidden = false; tools.hidden = false; input.focus(); });
-      g.append(b); root.insertBefore(g, log); form.hidden = true; tools.hidden = true; gateEl = g;
-    }
-    function askCode() {
-      const g = el("div", "rzt-gate", "<p>" + esc(t("codeAsk")) + "</p>");
-      const i = el("input", "rzt-in"); i.type = "text"; i.maxLength = 64; i.placeholder = t("code"); i.autocomplete = "off";
-      const b = el("button", "rzt-tb rzt-primary", esc(t("codeSave"))); b.type = "button";
-      b.addEventListener("click", () => { st.code = i.value.trim(); save(); g.remove(); const q = pending; pending = ""; if (st.code && q) ask(q); else input.focus(); });
-      i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); b.click(); } });
-      g.append(i, b); root.insertBefore(g, form); i.focus();
-    }
-    function bubble(role, text, out) {
-      out = out || {}; const targets = out.targets, mode = out.mode;
-      const b = el("div", "rzt-msg rzt-" + role);
-      b.append(el("b", null, esc(role === "user" ? t("you") : (cfg.name || "Tutor"))));
-      b.append(el("p", null, esc(text)));
-      if (targets && targets.length) {
-        const row = el("div", "rzt-targets");
-        targets.forEach((tg) => {
-          const gb = el("button", "rzt-goto", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>' + esc(t("goto", { label: tg.label })) + "</span>");
-          gb.type = "button"; gb.addEventListener("click", () => { pose("present"); if (cfg.goto) cfg.goto(tg); });
-          row.append(gb);
-        });
-        b.append(row);
-      }
-      if (role === "tutor" && mode) {
-        const m = el("div", "rzt-meta");
-        if (SOURCED[out.grounding]) m.append(el("span", "rzt-src", esc(t("fromNotes"))));
-        else if (out.grounding === "not-covered") m.append(el("span", "rzt-src rzt-nc", esc(t("notInNotes"))));
-        const up = el("button", "rzt-vote", "👍"); up.type = "button"; up.setAttribute("aria-label", "helpful");
-        const dn = el("button", "rzt-vote", "👎"); dn.type = "button"; dn.setAttribute("aria-label", "not helpful");
-        const vote = (v) => { st.votes[v] = (st.votes[v] || 0) + 1; save(); up.disabled = dn.disabled = true; sendVote(v); };
-        up.addEventListener("click", () => vote("up")); dn.addEventListener("click", () => vote("down"));
-        if (!out.grounding || out.grounding === "fallback") m.append(el("span", "rzt-mode", esc(t("mode") + ": " + mode)));   // why the answer is short
-        m.append(up, dn);
-        b.append(m);
-      }
-      log.append(b); log.scrollTop = log.scrollHeight;
-      if (role === "tutor" && cfg.onAnswer) { try { cfg.onAnswer(b); } catch (e) { /* ignore */ } }   // e.g. MathJax typesetting of \(…\) in the answer
-    }
-    function offline(question) {
-      const near = nearest(question, cfg.manifest, cfg.lang ? cfg.lang() : "en");
-      const off = !cfg.endpoint;   // the AI is switched off on purpose, not unreachable
-      return { answer: near.length ? t(off ? "off" : "offline") : t(off ? "offNone" : "offlineNone"), targets: near, mode: "offline", pose: "arms-crossed" };
-    }
-    async function ask(question) {
-      if (busy || !question) return;
-      busy = true; send.disabled = true; input.value = "";
-      bubble("user", question);
-      st.turns.push({ role: "user", content: question }); save();
-      status.textContent = t("thinking"); pose("think");
-      let out;
-      try {
-        if (!cfg.endpoint) throw new Error("no endpoint");   // offline mode by design: no request is made
-        const r = await fetch(cfg.endpoint + (cfg.endpoint.includes("?") ? "&" : "?") + "app=" + encodeURIComponent(cfg.app), {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ app: cfg.app, part: cfg.part, lang: cfg.lang ? cfg.lang() : "en", session: st.session, code: st.code,
-            where: cfg.where ? cfg.where() : {}, messages: st.turns.slice(-12) }),
-        });
-        if (r.status === 401) { busy = false; send.disabled = false; status.textContent = ""; st.turns.pop(); save(); log.lastChild.remove(); pending = question; askCode(); return; }
-        if (!r.ok) throw new Error("http " + r.status);
-        out = await r.json();
-      } catch (e) {
-        out = offline(question);
-      }
-      st.turns.push({ role: "assistant", content: out.answer }); save();
-      bubble("tutor", out.answer, out);
-      pose(out.pose || "explain");
-      status.textContent = out.mode === "capped" ? t("limit") : "";
-      busy = false; send.disabled = false; input.focus();
-    }
-    form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value.trim()); });
-    copyB.addEventListener("click", () => {
-      const text = st.turns.map((m) => (m.role === "user" ? t("you") : (cfg.name || "Tutor")) + ": " + m.content).join("\n\n");
-      const done = () => { status.textContent = t("copied"); setTimeout(() => { status.textContent = ""; }, 1500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {}); else done();
+  }
+  function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); storeOk = true; return true; } catch (e) { storeOk = false; return false; } }
+  /* read afresh, change one note, write back: another tab's notes are never overwritten */
+  function put(id, note) {
+    var d = read();
+    if (note) d.notes[id] = note; else delete d.notes[id];
+    if (!write(d)) return null;
+    if (note && !d.pa) askPersist(d);
+    return d;
+  }
+  function askPersist(d) {
+    d.pa = true; write(d);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+  }
+  function list(d) {
+    return Object.keys(d.notes).map(function (id) { var n = d.notes[id]; n.id = id; return n; }).sort(function (a, b) {
+      return a.part - b.part || VORDER[a.view] - VORDER[b.view] || a.ord - b.ord || (a.anchor < b.anchor ? -1 : a.anchor > b.anchor ? 1 : 0);
     });
-    resetB.addEventListener("click", () => { st.turns = []; st.session = sessionId(); save(); log.innerHTML = ""; status.textContent = ""; pose("welcome"); });
-
-    paintChrome(); gate();
-    st.turns.forEach((m) => bubble(m.role === "user" ? "user" : "tutor", m.content));
-    return { ask, refresh: paintChrome, reset: () => resetB.click(), state: st };
   }
-
-  const STOP = new Set("the a an of in on at to for and or is are be what how why which do does with from by this that it its apa yang di ke dari dan atau ialah adalah untuk pada dengan bagaimana macam mana kenapa mengapa saya awak ini itu ni tu boleh tak nak ada bila".split(" "));
-  function nearest(question, manifest, lang) {
-    if (!manifest || !manifest.sections) return [];
-    const words = new Set(String(question).toLowerCase().replace(/[^a-z0-9À-ɏ\s-]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
-    const scored = [];
-    manifest.sections.forEach((s) => {
-      if (s.view === "slides") return;
-      const title = (s.title_en + " " + (s.title_ms || "")).toLowerCase();
-      let score = 0; words.forEach((w) => { if (title.includes(w)) score += w.length > 5 ? 2 : 1; });
-      if (score) scored.push([score, s]);
+  /* merge notes from a file or another store: per note, the newer edit wins */
+  function merge(src) {
+    var inc = cleanStore(src), d = read(), r = { added: 0, updated: 0, same: 0, ok: true };
+    Object.keys(inc.notes).forEach(function (id) {
+      var a = inc.notes[id], b = d.notes[id];
+      if (!b) { d.notes[id] = a; r.added++; } else if (a.u > b.u) { d.notes[id] = a; r.updated++; } else r.same++;
     });
-    scored.sort((a, b) => b[0] - a[0]);
-    return scored.slice(0, 2).map(([, s]) => ({ id: s.id, view: s.view, anchor: s.anchor || null, selector: s.selector || null, label: (lang === "ms" ? s.title_ms : s.title_en) || s.title_en }));
+    if (r.added || r.updated) r.ok = write(d);
+    if (r.ok) syncAll();
+    return r;
+  }
+  /* the notes inside any of the three file shapes this module accepts */
+  function notesOfFile(j) {
+    if (!j || typeof j !== "object") return null;
+    var c = j.course != null ? String(j.course).toLowerCase() : null;
+    if (c && c !== PFX.toLowerCase()) return null;
+    if (j.format === "rz-mynotes" && j.data && typeof j.data === "object") return j.data;
+    if (j.data && typeof j.data === "object" && j.data[KEY]) return j.data[KEY];    /* the course home's progress export */
+    if (j.notes && typeof j.notes === "object") return j;                           /* the store itself */
+    return null;
   }
 
-  window.RzTutor = { mount, nearest };
-})();
-</script>
-<script>
-/* SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-   Page-side glue between the guide panel and the tutor widget. The page exposes two hooks:
-     window.RZ     = { show(view), goTo(view, anchor), goSlide(i), current(), lang() }   (its engine)
-     window.RZ_AVS = { pose: dataURL | path }                                            (its avatar map)
-   tools/add_panel.py fills seaa4243 and p1; a page (or the demo) may instead set window.RZ_TUTOR =
-   { app, part, manifest } before this script. The endpoint comes from <meta name="rz-tutor" content="…">
-   or ?endpoint=http://127.0.0.1:…/v1/chat for local tests (loopback addresses only); without one the widget
-   answers in offline mode, makes no request and shows no AI notice. */
-(function () {
-  "use strict";
-  var C = window.RZ_TUTOR || {};
-  var APP = C.app || "seaa4243", PART = C.part || "p1", MANIFEST = C.manifest || "tutor/manifest.json";
-  var meta = document.querySelector('meta[name="rz-tutor"]');
-  // ?endpoint= is for local tests only: a link that points the page at someone else's server must not carry students' questions there.
-  var asked = new URLSearchParams(location.search).get("endpoint") || "";
-  var local = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(asked);
-  var endpoint = (local ? asked : "") || (meta && meta.getAttribute("content")) || "";
-  /* corner stage: poses that face the chat once mirrored; the two-armed "explain" is too wide for the corner.
-     Each semantic pose lists the page's own file names in order of preference (S2 names first, SEAA 4243 second). */
-  var CORNER = { welcome: ["offer", "welcome"], think: ["think"], explain: ["present"], present: ["ok"], ok: ["ok"],
-    "arms-crossed": ["crossed", "arms-crossed"], wave: ["wave"], cheer: ["cheer"], "thumbs-up": ["thumbs", "thumbs-up"], tablet: ["tablet"] };
-  function pose(p) {
-    var img = document.getElementById("rjav"), m = window.RZ_AVS || {}, list = CORNER[p] || [p], k = null;
-    for (var i = 0; i < list.length; i++) if (m[list[i]]) { k = list[i]; break; }
-    if (!img || !k || img.getAttribute("data-pose") === k) return;
-    img.setAttribute("data-pose", k); img.classList.add("swap");
-    setTimeout(function () { img.src = m[k]; img.classList.remove("swap"); }, 110);
+  /* ---------- styles (the page's colour tokens when they exist) ---------- */
+  var css = el("style");
+  css.textContent =
+    ":root{--mn-bg:#fff8d6;--mn-line:#ead27a;--mn-edge:#d4a400;--mn-q:#1463d6;--mn-qbg:#e3eeff}" +
+    "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}}" +
+    ":root[data-theme=dark]{--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}" +
+    ".mn-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 10px}" +
+    ".mn-btn{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px;border:1px dashed var(--line,#ccc);border-radius:999px;background:transparent;color:var(--muted,#666);font:500 calc(13px*var(--ts,1)) var(--font-ui,system-ui,sans-serif);cursor:pointer}" +
+    ".mn-btn:hover{border-color:var(--mn-edge);color:var(--fg,#222)}" +
+    ".mn-btn svg,.mn-hbtn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
+    ".mn-btn[data-has='1']{border-style:solid;border-color:var(--mn-edge);background:var(--mn-bg);color:var(--fg,#222)}" +
+    ".mn-btn .mn-mk{font-weight:700}.mn-btn .mn-mk.s{color:var(--mn-edge)}.mn-btn .mn-mk.q{color:var(--mn-q)}" +
+    ".mn-card{margin:0 0 16px;padding:10px 12px 8px;border:1px solid var(--mn-line);border-left:4px solid var(--mn-edge);border-radius:10px;background:var(--mn-bg);color:var(--fg,#222);font-family:var(--font-ui,system-ui,sans-serif)}" +
+    ".mn-card[hidden]{display:none}" +
+    ".mn-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}" +
+    ".mn-head b{font-size:calc(13px*var(--ts,1));letter-spacing:.02em}" +
+    ".mn-tags{display:inline-flex;flex-wrap:wrap;gap:6px}" +
+    ".mn-tag{min-height:28px;padding:2px 10px;border:1px solid var(--line,#ccc);border-radius:999px;background:var(--panel,#fff);color:var(--fg,#222);font:500 calc(12.5px*var(--ts,1)) var(--font-ui,system-ui,sans-serif);cursor:pointer}" +
+    ".mn-tag[data-tag=star][aria-pressed=true]{background:var(--mn-edge);border-color:var(--mn-edge);color:#1d1406}" +
+    ".mn-tag[data-tag=q][aria-pressed=true]{background:var(--mn-qbg);border-color:var(--mn-q);color:var(--mn-q)}" +
+    ".mn-text{display:block;width:100%;min-height:4.8em;max-height:60vh;resize:vertical;padding:8px 10px;border:1px solid var(--mn-line);border-radius:8px;background:var(--panel,#fff);color:var(--fg,#222);font:calc(15px*var(--ts,1))/1.5 var(--font-ui,system-ui,sans-serif)}" +
+    ".mn-text:focus{outline:2px solid var(--mn-edge);outline-offset:1px}" +
+    ".mn-print{display:none;white-space:pre-wrap;font:calc(14px*var(--ts,1))/1.5 var(--font-ui,system-ui,sans-serif)}" +
+    ".mn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0;font-size:calc(12.5px*var(--ts,1));color:var(--muted,#666)}" +
+    ".mn-st{flex:1 1 auto;min-width:12em}.mn-st[data-bad]{color:var(--bad,#b42318);font-weight:600}" +
+    ".mn-link{border:0;background:none;padding:4px 0;color:var(--accent,#830f3e);font:inherit;text-decoration:underline;cursor:pointer}" +
+    ".mn-link.mn-armed{color:var(--bad,#b42318);font-weight:600}" +
+    ".mn-hbtn{display:inline-flex;align-items:center;gap:6px}" +
+    ".mn-hbtn .mn-n{min-width:1.6em;padding:0 5px;border-radius:999px;background:var(--mn-edge);color:#1d1406;font-size:11.5px;line-height:1.55;text-align:center}" +
+    ".mn-hbtn .mn-n:empty{display:none}" +
+    "@media (max-width:600px){.mn-hbtn .mn-l{display:none}.mn-hbtn{padding:0 8px}}" +
+    ".mn-flash{outline:3px solid var(--mn-edge);outline-offset:3px}" +
+    /* the notebook */
+    ".mn-book{font-family:var(--font-ui,system-ui,sans-serif);color:var(--fg,#222)}" +
+    ".mn-sum{margin:0 0 4px;font-size:calc(15px*var(--ts,1))}.mn-sum b{font-size:calc(17px*var(--ts,1))}" +
+    ".mn-bk{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:var(--panel2,#f6f6f6);border:1px solid var(--line,#ddd);font-size:calc(13.5px*var(--ts,1));color:var(--muted,#555)}" +
+    ".mn-bk.warn{background:var(--mn-bg);border-color:var(--mn-edge);color:var(--fg,#222)}" +
+    ".mn-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}" +
+    ".mn-q{flex:1 1 220px;min-width:0;height:34px;padding:0 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--panel,#fff);color:var(--fg,#222);font:inherit}" +
+    ".mn-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}" +
+    ".mn-ph{margin:18px 0 8px;padding:0 0 4px;border-bottom:2px solid var(--line,#ddd);font-size:calc(16px*var(--ts,1))}" +
+    ".mn-item{margin:0 0 10px;padding:10px 12px;border:1px solid var(--mn-line);border-left:4px solid var(--mn-edge);border-radius:10px;background:var(--mn-bg);break-inside:avoid}" +
+    ".mn-ih{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:0 0 4px}" +
+    ".mn-kind{font-size:calc(11.5px*var(--ts,1));font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#666)}" +
+    ".mn-ih a{font-weight:600;color:var(--fg,#222)}.mn-ih .mn-mk{font-weight:700}.mn-ih .mn-mk.s{color:var(--mn-edge)}.mn-ih .mn-mk.q{color:var(--mn-q)}" +
+    ".mn-it{white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px*var(--ts,1));line-height:1.5}" +
+    ".mn-it:empty{display:none}" +
+    ".mn-im{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:calc(12.5px*var(--ts,1));color:var(--muted,#666)}" +
+    ".mn-empty{padding:14px;border:1px dashed var(--line,#ccc);border-radius:10px;color:var(--muted,#555)}" +
+    ".mn-priv{margin:16px 0 0;font-size:calc(13px*var(--ts,1));color:var(--muted,#555)}" +
+    ".mn-dlg{width:min(880px,calc(100vw - 16px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line,#ccc);border-radius:14px;background:var(--panel,#fff);color:var(--fg,#222)}" +
+    ".mn-dlg::backdrop{background:rgba(0,0,0,.5)}" +
+    ".mn-dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line,#ddd);background:var(--panel,#fff)}" +
+    ".mn-dh h2{flex:1;margin:0;font-size:calc(18px*var(--ts,1))}" +
+    ".mn-db{padding:14px 16px 18px}" +
+    "@media print{" +
+    ".mn-bar,.mn-foot,.mn-text,.mn-hbtn,.mn-dlg,.mn-tools,.mn-acts,.mn-im .mn-act,.mn-bk{display:none!important}" +
+    ".mn-print{display:block!important}.mn-card:not([data-has='1']){display:none!important}" +
+    ".mn-card,.mn-item{background:#fff!important;border-color:#999!important;color:#000!important}" +
+    ".mn-ih a{color:#000!important;text-decoration:none}}";
+  D.head.appendChild(css);
+
+  var ICON_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12h7M8.5 15.5h5"/></svg>';
+  var ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5.5"/></svg>';
+  var KIND = { notes: ["Notes", "Nota"], examples: ["Example", "Contoh"], slides: ["Slide", "Slide"] };
+  var WHAT = { notes: ["this section", "seksyen ini"], examples: ["this example", "contoh ini"], slides: ["this slide", "slide ini"] };
+  function marks(n) { return (n.star ? '<span class="mn-mk s" aria-hidden="true">★</span>' : "") + (n.q ? '<span class="mn-mk q" aria-hidden="true">?</span>' : ""); }
+
+  /* ---------- places on a part page, and their cards ---------- */
+  var places = [], byId = {};
+  function titleOf(h) {
+    var a = h.cloneNode(true), b = h.cloneNode(true);
+    $$(".ms", a).forEach(function (x) { x.remove(); }); $$(".en", b).forEach(function (x) { x.remove(); });
+    return [norm(a.textContent), norm(b.textContent)];
   }
-  function spotlight(el) { el.classList.remove("coach"); void el.offsetWidth; el.classList.add("coach"); setTimeout(function () { el.classList.remove("coach"); }, 4600); }
-  function goto(t) {
-    if (t.url) { window.open(t.url, "_blank", "noopener"); return; }      // supplementary material by the same lecturer (e.g. an rz-tools page)
-    var RZ = window.RZ; if (!RZ) return;
-    if (t.view === "slides" && t.anchor) { RZ.show("slides"); if (RZ.goSlide) RZ.goSlide(parseInt(t.anchor, 10) - 1); return; }
-    var el = (t.anchor && document.getElementById(t.anchor)) || (t.selector && document.querySelector(t.selector));
-    if (t.anchor && RZ.goTo) RZ.goTo(t.view, t.anchor); else RZ.show(t.view);
-    if (el) setTimeout(function () { if (!t.anchor) el.scrollIntoView({ block: "center", behavior: "smooth" }); spotlight(el); }, 140);
+  function addPlace(id, view, anchor, ord, title, after, what) {
+    var p = { id: "p" + PART + "/" + view + "/" + anchor, view: view, anchor: anchor, ord: ord, title: title, what: what };
+    p.bar = el("div", "mn-bar"); p.btn = btn("mn-btn"); p.bar.appendChild(p.btn);
+    p.card = makeCard(p); p.card.hidden = true;
+    after.parentNode.insertBefore(p.bar, after.nextSibling); p.bar.parentNode.insertBefore(p.card, p.bar.nextSibling);
+    p.btn.setAttribute("aria-controls", p.card.id = "mn-" + p.id.replace(/\//g, "-"));
+    p.btn.addEventListener("click", function () { toggle(p); });
+    places.push(p); byId[p.id] = p; return p;
   }
-  function mount(manifest) {
-    if (!window.RzTutor || !document.getElementById("tutor")) return;
-    window.__rzt = RzTutor.mount({
-      root: "#tutor", endpoint: endpoint, app: APP, part: PART, manifest: manifest, name: "Dr RJ", storageKey: APP + "-" + PART + "-tutor",
-      lang: function () { return (window.RZ && RZ.lang && RZ.lang()) || (document.documentElement.lang === "ms" ? "ms" : "en"); },
-      where: function () { return { view: (window.RZ && RZ.current && RZ.current()) || "", anchor: "" }; },
-      goto: goto, pose: pose,
-      onAnswer: function (el) { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(function () {}); },
-    });
-    pose("welcome");
+  function makeCard(p) {
+    var c = el("div", "mn-card"); c.setAttribute("role", "group");
+    var head = el("div", "mn-head", "<b>" + bi("My note", "Nota saya") + "</b>"), tags = el("span", "mn-tags");
+    p.tStar = btn("mn-tag", bi("★ Important", "★ Penting")); p.tStar.setAttribute("data-tag", "star");
+    p.tQ = btn("mn-tag", bi("? Not clear yet", "? Belum faham")); p.tQ.setAttribute("data-tag", "q");
+    tags.appendChild(p.tStar); tags.appendChild(p.tQ); head.appendChild(tags); c.appendChild(head);
+    p.ta = el("textarea", "mn-text"); p.ta.rows = 3; p.ta.setAttribute("spellcheck", "true");
+    c.appendChild(p.ta); p.pr = el("div", "mn-print"); c.appendChild(p.pr);
+    var foot = el("div", "mn-foot"); p.st = el("span", "mn-st"); p.st.setAttribute("aria-live", "polite");
+    p.del = btn("mn-link", bi("Delete note", "Padam nota")); p.bk = btn("mn-link", bi("My notebook", "Buku Nota Saya"));
+    p.cls = btn("mn-link", bi("Close", "Tutup"));
+    foot.appendChild(p.st); foot.appendChild(p.cls); foot.appendChild(p.del); foot.appendChild(p.bk); c.appendChild(foot);
+    p.tStar.addEventListener("click", function () { mark(p, "star"); });
+    p.tQ.addEventListener("click", function () { mark(p, "q"); });
+    p.ta.addEventListener("input", function () { grow(p.ta); p.dirty = true; say(p, "saving"); clearTimeout(p.timer); p.timer = setTimeout(function () { commit(p); }, 500); });
+    p.ta.addEventListener("blur", function () { if (p.dirty) commit(p); });
+    p.cls.addEventListener("click", function () { if (p.dirty) commit(p); p.card.hidden = true; syncBtn(p); p.btn.focus(); });
+    p.del.addEventListener("click", function () { delNote(p); });
+    p.bk.addEventListener("click", function () { if (p.dirty) commit(p); openBook(p.btn); });
+    return c;
   }
-  // Is the AI switched on for this app? Off (the owner's switch in the Worker, or no key) means offline mode by
-  // design: no notice, no request. Unknown (Worker down, an older Worker) means try; the widget then says the
-  // server is not reachable if it is down.
-  function aiStatus() {
-    if (!endpoint) return Promise.resolve(false);
-    var url = endpoint.replace(/\/v1\/chat(\?.*)?$/, "/v1/health") + "?app=" + encodeURIComponent(APP);
-    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
-    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { clearTimeout(timer); return !(j && j.ai === false); })
-      .catch(function () { clearTimeout(timer); return true; });
+  function grow(ta) { if (!ta.offsetParent) return; ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, Math.max(120, innerHeight * 0.6)) + "px"; }
+  function noteOf(p) { return read().notes[p.id] || null; }
+  function build(p, base) {          /* the note as it now stands on the card, ready to store (or null: nothing left) */
+    var t = p.ta.value.slice(0, MAXLEN), star = p.tStar.getAttribute("aria-pressed") === "true", q = p.tQ.getAttribute("aria-pressed") === "true";
+    if (!t.trim() && !star && !q) return null;
+    var tm = now();
+    return { page: PAGE, ord: p.ord, t: p.title.slice(), pt: (M.title || ["", ""]).slice(), text: t, star: star, q: q, c: base && base.c || tm, u: tm };
   }
-  Promise.all([
-    fetch(MANIFEST).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    aiStatus(),
-  ]).then(function (v) { if (!v[1]) endpoint = ""; mount(v[0]); });
-  var fab = document.getElementById("rjfab"), guide = document.getElementById("rzguide");
-  if (fab) fab.addEventListener("click", function () { if (guide) guide.scrollIntoView({ behavior: "smooth", block: "start" }); var i = document.querySelector("#tutor .rzt-in"); if (i) setTimeout(function () { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, 600); });
-  if (fab && guide && "IntersectionObserver" in window) new IntersectionObserver(function (es) { fab.classList.toggle("rj-near", es[0].isIntersecting); }, { threshold: 0.15 }).observe(guide);
-  new MutationObserver(function () { if (window.__rzt) window.__rzt.refresh(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-})();
-</script>
-<script>
-/* SPDX-License-Identifier: MIT
-   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
-
-   rz feedback — the Feedback tab of a T&L app: rate the part (1–5, with "what helped" and "what would
-   help" chips and an optional comment), the muddiest point, report a mistake, like the page, and the
-   "What's new" list. No dependencies; every label is a pair of <span class="en"> / <span class="ms">, so
-   the page's own language switch shows the right one (placeholders and section names follow the
-   page's data-lang or lang attribute).
-
-   window.RzFeedback.mount({
-     root: '#rzfeedback', app: 'seaa3012', part: 's2',
-     endpoint: 'https://rz-tutor.<account>.workers.dev/v1/feedback',   // optional: else from <meta name="rz-tutor">
-     manifest: 'tutor/manifest.json',                                    // section list for "where?"; optional
-     whatsNew: [{ date: '2026-11-11', en: 'Feedback tab added', ms: 'Tab Maklum Balas ditambah' }],
-   });
-
-   Why it is like this: feedback is anonymous and goes only to the lecturer's report (the rz-tutor Worker
-   scrubs e-mail, phone, IC and matric-like numbers, and keeps browser sessions as salted hashes); the
-   page says so above the forms and asks for no names. Without a Worker address, or when the Worker has
-   feedback off, the forms stay disabled and nothing leaves the browser. Requests are sent as
-   text/plain so that the browser makes no CORS preflight.
-*/
-(function () {
-  "use strict";
-  const CHIPS = {
-    helped: [["notes", "Notes", "Nota"], ["slides", "Slides", "Slides"], ["explorer", "Explorer", "Explorer"], ["examples", "Worked examples", "Contoh"],
-      ["exercises", "Exercises", "Latihan"], ["glossary", "Glossary", "Glosari"], ["tutor", "Dr RJ", "Dr RJ"]],
-    wish: [["more_examples", "More examples", "Lebih banyak contoh"], ["worked_steps", "Step-by-step solutions", "Penyelesaian langkah demi langkah"],
-      ["clearer_notes", "Clearer notes", "Nota yang lebih jelas"], ["more_exercises", "More exercises", "Lebih banyak latihan"],
-      ["video", "A short video", "Video ringkas"], ["slower_pace", "A slower pace", "Rentak yang lebih perlahan"]],
-  };
-  const STARS = [["Very poor", "Sangat lemah"], ["Poor", "Lemah"], ["OK", "Sederhana"], ["Good", "Baik"], ["Very good", "Sangat baik"]];
-  const VIEW = { start: ["Start", "Mula"], notes: ["Notes", "Nota"], slides: ["Slides", "Slides"], explorer: ["Explorer", "Explorer"],
-    examples: ["Examples", "Contoh"], exercises: ["Exercises", "Latihan"], lab: ["Lab", "Makmal"], glossary: ["Glossary", "Glosari"] };
-  const MAX = 500;
-
-  const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: the tab still works */ } };
-  const sessionId = () => "s_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
-  const lang = () => { const r = document.documentElement; return (r.getAttribute("data-lang") || r.lang || "en").slice(0, 2) === "ms" ? "ms" : "en"; };
-
-  function el(tag, cls, attrs) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
-    return e;
+  function commit(p) {
+    clearTimeout(p.timer); p.dirty = false;
+    var base = noteOf(p), n = cleanNote(p.id, build(p, base));
+    if (!n && !base) { say(p, "empty"); syncBtn(p); return; }
+    var d = put(p.id, n);
+    if (!d) { p.dirty = true; say(p, "fail"); return; }
+    p.u = n ? n.u : 0; say(p, n ? "saved" : "removed"); syncBtn(p); countBadge(d);
   }
-  /** A bilingual label: <span class="en">…</span><span class="ms">…</span>, or a single span when both are the same. */
-  function bi(en, ms, tag) {
-    const w = el(tag || "span");
-    if (en === ms) { w.textContent = en; return w; }
-    const a = el("span", "en"); a.textContent = en; const b = el("span", "ms"); b.textContent = ms;
-    w.append(a, b); return w;
+  function mark(p, k) {
+    var b = k === "star" ? p.tStar : p.tQ; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); commit(p);
   }
-  function loopback(u) { try { const h = new URL(u).hostname; return h === "localhost" || h === "127.0.0.1" || h === "[::1]"; } catch (e) { return false; } }
-  /** The feedback address: the config, else ?endpoint= (loopback only, for local tests), else the page's <meta name="rz-tutor"> chat address. */
-  function resolveEndpoint(cfg) {
-    const q = new URLSearchParams(location.search).get("endpoint");
-    let u = (q && loopback(q)) ? q : (cfg.endpoint || ((document.querySelector('meta[name="rz-tutor"]') || {}).content || ""));
-    u = String(u || "").trim();
-    if (!u) return "";
-    return u.replace(/\/v1\/(chat|feedback)(\?.*)?$/, "") + "/v1/feedback";
-  }
-
-  function mount(cfg) {
-    const root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
-    if (!root || root.dataset.rzfMounted) return null;
-    root.dataset.rzfMounted = "1";
-    const endpoint = resolveEndpoint(cfg);
-    const key = "rzfb:" + cfg.app;
-    const st = Object.assign({ session: sessionId(), parts: {} }, ld(key, {}));
-    const mine = st.parts[cfg.part] = Object.assign({ score: 0, chips: [], liked: false }, st.parts[cfg.part] || {});
-    const save = () => sv(key, st);
-    const repaint = [];                       // things that are not spans (placeholders, <option> text) and follow the language
-    let sections = [];
-    let live = false;
-
-    root.classList.add("rzf");
-    root.textContent = "";
-
-    // privacy notice
-    const note = el("div", "rzf-note", { role: "note" });
-    note.append(bi("Your feedback is anonymous and goes only to the lecturer, to improve this page from time to time. Please do not type your name, matric number or contact details. It is not used for marks or for research.",
-      "Maklum balas anda tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini dari semasa ke semasa. Jangan taip nama, nombor matrik atau butiran hubungan. Ia tidak digunakan untuk markah atau penyelidikan.", "p"));
-    const offline = bi("Feedback opens once this page is connected to the course server. Nothing is sent from here until then.",
-      "Maklum balas akan dibuka sebaik sahaja halaman ini disambungkan ke pelayan kursus. Sehingga itu, tiada apa yang dihantar dari sini.", "p");
-    offline.className = "rzf-offline"; offline.hidden = true;
-    note.append(offline);
-    root.append(note);
-
-    const grid = el("div", "rzf-grid");
-    root.append(grid);
-
-    function card(en, ms, cls) {
-      const c = el("section", "rzf-card" + (cls ? " " + cls : ""));
-      const h = bi(en, ms, "h3"); h.className = "rzf-h";
-      c.append(h); grid.append(c); return c;
+  var delArm = null;
+  function delNote(p) {
+    if (delArm !== p) {
+      if (delArm) disarm(delArm);
+      delArm = p; p.del.classList.add("mn-armed"); p.del.innerHTML = bi("Tap again to delete", "Tekan sekali lagi untuk memadam");
+      p.delT = setTimeout(function () { disarm(p); }, 4000); return;
     }
-    function status(box) { const s = el("p", "rzf-status", { role: "status", "aria-live": "polite" }); box.append(s); return s; }
-    function say(s, en, ms, kind) { s.textContent = ""; s.className = "rzf-status" + (kind ? " rzf-" + kind : ""); if (en) s.append(bi(en, ms)); }
-    function textarea(phEn, phMs) {
-      const wrap = el("div", "rzf-ta");
-      const ta = el("textarea", "rzf-text", { rows: "3", maxlength: String(MAX) });
-      const count = el("span", "rzf-count", { "aria-hidden": "true" });
-      const upd = () => { count.textContent = ta.value.length + " / " + MAX; };
-      ta.addEventListener("input", upd); upd();
-      repaint.push(() => { const p = lang() === "ms" ? phMs : phEn; ta.placeholder = p; ta.setAttribute("aria-label", p); });
-      wrap.append(ta, count); return { wrap, ta, reset() { ta.value = ""; upd(); } };
-    }
-    function sectionSelect(required) {
-      const s = el("select", "rzf-sel");
-      repaint.push(() => fillSections(s, required));
-      return s;
-    }
-    function fillSections(s, required) {
-      const keep = s.value, L = lang();
-      s.textContent = "";
-      const first = el("option", null, { value: required ? "" : "general" });
-      first.textContent = required ? (L === "ms" ? "Pilih bahagian…" : "Choose a section…") : (L === "ms" ? "Umum / tidak pasti" : "General / not sure");
-      s.append(first);
-      if (required) { const g = el("option", null, { value: "general" }); g.textContent = L === "ms" ? "Umum / tidak pasti" : "General / not sure"; s.append(g); }
-      const groups = {};
-      for (const sec of sections) {
-        const v = sec.view || "other";
-        if (!groups[v]) { groups[v] = el("optgroup"); groups[v].label = VIEW[v] ? VIEW[v][L === "ms" ? 1 : 0] : v; s.append(groups[v]); }
-        const o = el("option", null, { value: sec.id });
-        o.textContent = (L === "ms" ? sec.title_ms : sec.title_en) || sec.title_en || sec.id;
-        groups[v].append(o);
+    disarm(p); clearTimeout(p.timer); p.dirty = false;
+    var d = put(p.id, null); if (!d) { say(p, "fail"); return; }
+    fill(p, null); say(p, "removed"); countBadge(d); p.card.hidden = true; syncBtn(p); p.btn.focus();
+  }
+  function disarm(p) { clearTimeout(p.delT); if (delArm === p) delArm = null; p.del.classList.remove("mn-armed"); p.del.innerHTML = bi("Delete note", "Padam nota"); }
+  function say(p, s) {
+    p.st.removeAttribute("data-bad");
+    if (s === "saving") p.st.innerHTML = bi("Saving…", "Menyimpan…");
+    else if (s === "saved") p.st.innerHTML = bi("Saved in this browser · " + hhmm(now()), "Disimpan dalam pelayar ini · " + hhmm(now()));
+    else if (s === "removed") p.st.innerHTML = bi("Note deleted.", "Nota dipadam.");
+    else if (s === "empty") p.st.innerHTML = bi("Kept in this browser only.", "Disimpan dalam pelayar ini sahaja.");
+    else if (s === "fail") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Not saved: this browser's storage is full or blocked. Copy your text somewhere safe.", "Tidak disimpan: storan pelayar ini penuh atau disekat. Salin teks anda ke tempat yang selamat."); }
+  }
+  function fill(p, n) {                 /* the card shows the stored note (or a blank one) */
+    p.ta.value = n ? n.text : ""; p.pr.textContent = n ? n.text : "";
+    p.tStar.setAttribute("aria-pressed", String(!!(n && n.star))); p.tQ.setAttribute("aria-pressed", String(!!(n && n.q)));
+    p.u = n ? n.u : 0; p.card.setAttribute("data-has", n ? "1" : "0");
+  }
+  function syncBtn(p) {
+    var n = noteOf(p); p.card.setAttribute("data-has", n ? "1" : "0"); p.pr.textContent = n ? n.text : "";
+    p.btn.setAttribute("data-has", n ? "1" : "0"); p.btn.setAttribute("aria-expanded", String(!p.card.hidden));
+    p.btn.innerHTML = ICON_NOTE + (n ? bi("My note", "Nota saya") + marks(n) : bi("+ My note", "+ Nota saya"));
+    tip(p.btn, n ? "Show or hide my note for " + p.what[0] : "Write my own note for " + p.what[0], n ? "Papar atau sembunyi nota saya untuk " + p.what[1] : "Tulis nota saya sendiri untuk " + p.what[1]);
+  }
+  function toggle(p) {
+    if (p.card.hidden) {
+      if (!p.dirty) fill(p, noteOf(p));
+      p.card.hidden = false; grow(p.ta); syncBtn(p);
+      if (!p.st.innerHTML) say(p, "empty");
+      p.ta.focus();
+    } else { if (p.dirty) commit(p); p.card.hidden = true; syncBtn(p); }
+  }
+  /* another tab changed the store: refresh every card that is not being typed in */
+  function syncAll() {
+    var d = read();
+    places.forEach(function (p) {
+      var n = d.notes[p.id] || null;
+      if (!p.dirty && D.activeElement !== p.ta) {
+        if ((n ? n.u : 0) !== p.u) fill(p, n);
+        if (n && p.card.hidden && !p.closedByUser) p.card.hidden = false;
       }
-      s.value = keep && [...s.options].some((o) => o.value === keep) ? keep : s.options[0].value;
-    }
-    function button(en, ms, cls) { const b = el("button", "rzf-btn" + (cls ? " " + cls : ""), { type: "button" }); b.append(bi(en, ms)); return b; }
+      syncBtn(p);
+    });
+    countBadge(d); if (bookRoot) renderBook();
+    if (homeEl) paintHome();
+  }
 
-    async function post(body) {
-      if (!live) throw Object.assign(new Error("offline"), { code: "offline" });
-      const r = await fetch(endpoint + "?app=" + encodeURIComponent(cfg.app), {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify(Object.assign({ part: cfg.part, session: st.session, lang: lang() }, body)),
+  /* the slide in view: one place whose anchor follows the slide */
+  var slideP = null;
+  function slideNo() { var api = window.COURSE_API, s = api && api.state ? +api.state.slide : NaN; if (!isFinite(s)) { var m = /^(\d+)/.exec(($("#svcount") || {}).textContent || ""); s = m ? +m[1] - 1 : 0; } return Math.max(0, s); }
+  function slideTitle(i) { var t = (C.slideTitles || [])[i] || ""; return ["Slide " + (i + 1) + (t ? " · " + t : ""), "Slide " + (i + 1) + (t ? " · " + t : "")]; }
+  function followSlide() {
+    if (!slideP) return; var i = slideNo(), id = "p" + PART + "/slides/" + (i + 1);
+    if (id === slideP.id) return;
+    if (slideP.dirty) commit(slideP);
+    delete byId[slideP.id]; slideP.id = id; slideP.anchor = String(i + 1); slideP.ord = i; slideP.title = slideTitle(i); byId[id] = slideP;
+    var n = noteOf(slideP); fill(slideP, n); slideP.st.innerHTML = ""; slideP.closedByUser = false;
+    slideP.card.hidden = !n; syncBtn(slideP); grow(slideP.ta);
+  }
+
+  function initPart() {
+    $$("#v-notes section.nsec").forEach(function (s, i) {
+      var h = $("h2", s); if (!h || !s.id) return;
+      var after = h.nextElementSibling && h.nextElementSibling.classList.contains("readtime") ? h.nextElementSibling : h;
+      addPlace(s.id, "notes", s.id, i, titleOf(h), after, WHAT.notes);
+    });
+    $$("#v-examples section.xsec").forEach(function (s, i) {
+      var hd = $(".xhead", s), h = $("h2", s); if (!h || !s.id) return;
+      addPlace(s.id, "examples", s.id, i, titleOf(h), hd || h, WHAT.examples);
+    });
+    var sb = $("#v-slides .slidebar"), scrub = $("#v-slides .sscrub") || $("#svstage");
+    if (sb && scrub) {
+      var i = slideNo();
+      slideP = addPlace("", "slides", String(i + 1), i, slideTitle(i), scrub, WHAT.slides);
+      sb.appendChild(slideP.btn); slideP.bar.remove();
+      var cnt = $("#svcount"); if (cnt && window.MutationObserver) new MutationObserver(followSlide).observe(cnt, { childList: true, characterData: true, subtree: true });
+    }
+    var d = read();
+    places.forEach(function (p) { var n = d.notes[p.id] || null; fill(p, n); p.card.hidden = !n; syncBtn(p); });
+    /* a card the student closes stays closed until the page is opened again */
+    places.forEach(function (p) { p.cls.addEventListener("click", function () { p.closedByUser = true; }); p.btn.addEventListener("click", function () { p.closedByUser = p.card.hidden; }); });
+    /* the tall cards of sections in a hidden view are sized when the view opens */
+    D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".tab, [data-goto]")) setTimeout(function () { places.forEach(function (p) { if (!p.card.hidden) grow(p.ta); }); }, 60); });
+    window.addEventListener("pagehide", function () { places.forEach(function (p) { if (p.dirty) commit(p); }); });
+    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") places.forEach(function (p) { if (p.dirty) commit(p); }); });
+    headerButton(d);
+  }
+
+  /* ---------- the header button and the notebook in a dialog (part pages) ---------- */
+  var hbtn = null, dlg = null, bookRoot = null, bookOpts = null;
+  function headerButton(d) {
+    var tools = $("header.top .tools"); if (!tools) return;
+    hbtn = btn("toolbtn mn-hbtn", ICON_BOOK + '<span class="mn-l">' + bi("My notebook", "Buku Nota Saya") + '</span><span class="mn-n"></span>');
+    hbtn.id = "mnbookbtn"; tip(hbtn, "My notebook: all my notes for this course", "Buku Nota Saya: semua nota saya untuk kursus ini");
+    hbtn.setAttribute("aria-haspopup", "dialog");
+    var pr = $(".prefs", tools); tools.insertBefore(hbtn, pr || null);
+    hbtn.addEventListener("click", function () { openBook(hbtn); });
+    countBadge(d);
+  }
+  function countBadge(d) { if (!hbtn) return; var k = Object.keys((d || read()).notes).length; $(".mn-n", hbtn).textContent = k ? String(k) : ""; }
+  function openBook(from) {
+    if (typeof HTMLDialogElement !== "function") { if (M.book) location.href = M.book; return; }
+    if (!dlg) {
+      dlg = el("dialog", "mn-dlg"); dlg.setAttribute("aria-labelledby", "mn-dt");
+      var hd = el("div", "mn-dh", '<h2 id="mn-dt">' + bi("My notebook", "Buku Nota Saya") + "</h2>"), x = btn("iconbtn", "✕"); tip(x, "Close", "Tutup");
+      hd.appendChild(x); dlg.appendChild(hd); var body = el("div", "mn-db"); dlg.appendChild(body); D.body.appendChild(dlg);
+      x.addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", function () { bookRoot = null; if (dlg._from && dlg._from.focus) dlg._from.focus(); });
+      dlg._body = body;
+    }
+    dlg._from = from || hbtn; bookRoot = dlg._body; bookOpts = { dialog: true };
+    renderBook(); relabel(dlg); dlg.showModal();
+    var q = $(".mn-q", dlg); if (q && !matchMedia("(pointer:coarse)").matches) q.focus();
+  }
+
+  /* ---------- the notebook: one renderer for the dialog and the notebook page ---------- */
+  var filter = "all", query = "";
+  function renderBook() {
+    if (!bookRoot) return;
+    var d = read(), all = list(d), nS = 0, nQ = 0;
+    all.forEach(function (n) { if (n.star) nS++; if (n.q) nQ++; });
+    var keepQ = $(".mn-q", bookRoot), hadFocus = keepQ && D.activeElement === keepQ, caret = hadFocus ? keepQ.selectionStart : 0;
+    var qq = query.toLowerCase();
+    var shown = all.filter(function (n) {
+      if (filter === "star" && !n.star) return false; if (filter === "q" && !n.q) return false;
+      if (!qq) return true;
+      return (n.text + " " + n.t.join(" ") + " " + n.pt.join(" ")).toLowerCase().indexOf(qq) >= 0;
+    });
+    var h = "";
+    h += '<p class="mn-sum"><b>' + all.length + "</b> " + bi(all.length === 1 ? "note" : "notes", "nota") +
+      " · ★ " + bi(nS + " important", nS + " penting") + " · ? " + bi(nQ + " not clear yet", nQ + " belum faham") + "</p>";
+    var stale = all.length && (!d.backup || now() - d.backup > STALE);
+    h += '<p class="mn-bk' + (stale ? " warn" : "") + '">' + (d.backup
+      ? bi("Last backup file: " + day(d.backup, "en") + ".", "Fail backup terakhir: " + day(d.backup, "ms") + ".")
+      : bi("No backup file yet.", "Belum ada fail backup.")) + " " +
+      bi("Your notes are kept in this browser only. Save a backup file now and then (keep it in Google Drive or OneDrive, or e-mail it to yourself), and import it on another device or after the browser has been cleared.",
+        "Nota anda disimpan dalam pelayar ini sahaja. Simpan fail backup sekali-sekala (letak di Google Drive atau OneDrive, atau e-mel kepada diri sendiri), dan import fail itu pada peranti lain atau selepas pelayar dikosongkan.") + "</p>";
+    h += '<div class="mn-tools"><input class="mn-q" type="search" autocomplete="off" data-mn-ph-en="Search my notes" data-mn-ph-ms="Cari dalam nota saya">' +
+      '<div class="seg mn-filter" role="group">' +
+      '<button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">' + bi("All", "Semua") + "</button>" +
+      '<button type="button" data-f="star" aria-pressed="' + (filter === "star") + '">' + bi("★ Important", "★ Penting") + "</button>" +
+      '<button type="button" data-f="q" aria-pressed="' + (filter === "q") + '">' + bi("? Not clear yet", "? Belum faham") + "</button></div></div>";
+    h += '<div class="mn-acts"><button type="button" class="btn ghost mn-exp"><span class="dl" aria-hidden="true">⤓</span> ' + bi("Save a backup file", "Simpan fail backup") + "</button>" +
+      '<label class="btn ghost mn-implab">' + bi("Import a backup file…", "Import fail backup…") + '<input type="file" class="mn-imp" accept="application/json,.json" hidden></label>' +
+      (bookOpts.dialog ? (M.book ? '<a class="btn ghost" href="' + esc(M.book) + '">' + bi("Open as a page (print, PDF)", "Buka sebagai halaman (cetak, PDF)") + "</a>" : "")
+        : '<button type="button" class="btn ghost mn-print-btn">' + bi("Print or save as PDF", "Cetak atau simpan sebagai PDF") + "</button>") +
+      '<span class="savemsg mn-msg" aria-live="polite"></span></div>';
+    if (!all.length) h += '<p class="mn-empty">' + bi("No notes yet. Open a part of the course and press “+ My note” beside a notes section, a worked example or the slide in view. Everything you write appears here, in course order.",
+      "Belum ada nota. Buka satu bahagian kursus dan tekan “+ Nota saya” di tepi seksyen nota, contoh atau slide yang sedang dipaparkan. Semua yang anda tulis akan muncul di sini, mengikut susunan kursus.") + "</p>";
+    else if (!shown.length) h += '<p class="mn-empty">' + bi("No note matches.", "Tiada nota yang sepadan.") + "</p>";
+    var lastPart = null;
+    shown.forEach(function (n) {
+      if (n.part !== lastPart) { lastPart = n.part; h += '<h3 class="mn-ph">' + (n.pt[0] ? bi(esc(n.pt[0]), esc(n.pt[1] || n.pt[0])) : bi("Part " + n.part, "Bahagian " + n.part)) + "</h3>"; }
+      var tt = n.t[0] ? bi(esc(n.t[0]), esc(n.t[1] || n.t[0])) : esc(n.anchor);
+      h += '<article class="mn-item" data-id="' + esc(n.id) + '"><div class="mn-ih"><span class="mn-kind">' + bi(KIND[n.view][0], KIND[n.view][1]) + "</span>" +
+        '<a href="' + esc(href(n)) + '" data-mn-go="' + esc(n.id) + '">' + tt + "</a>" + marks(n) +
+        (n.star ? '<span class="vh">' + bi("Important", "Penting") + "</span>" : "") + (n.q ? '<span class="vh">' + bi("Not clear yet", "Belum faham") + "</span>" : "") + "</div>" +
+        '<div class="mn-it">' + esc(n.text) + "</div>" +
+        '<div class="mn-im"><span>' + bi("Updated ", "Dikemas kini ") + biDay(n.u) + "</span>" +
+        '<a class="mn-act" href="' + esc(href(n)) + '" data-mn-go="' + esc(n.id) + '">' + bi("Open there →", "Buka di sana →") + "</a>" +
+        '<button type="button" class="mn-link mn-act mn-bdel">' + bi("Delete", "Padam") + "</button></div></article>";
+    });
+    h += '<p class="mn-priv">' + bi("Only you see these notes: they are stored in this browser and are never sent anywhere. They are not marked and not seen by the lecturer. On an iPhone or iPad, add the course page to the Home Screen, or Safari may clear the notes after some weeks without a visit.",
+      "Hanya anda yang melihat nota ini: ia disimpan dalam pelayar ini dan tidak dihantar ke mana-mana. Ia tidak dinilai dan tidak dilihat oleh pensyarah. Pada iPhone atau iPad, tambah halaman kursus ke Home Screen, jika tidak Safari mungkin memadam nota selepas beberapa minggu tanpa lawatan.") + "</p>";
+    bookRoot.innerHTML = '<div class="mn-book">' + h + "</div>";
+    relabel(bookRoot);
+    var q = $(".mn-q", bookRoot); q.value = query;
+    if (hadFocus) { q.focus(); try { q.setSelectionRange(caret, caret); } catch (e) {} }
+    q.addEventListener("input", function () { query = q.value; renderBook(); });
+    $$(".mn-filter button", bookRoot).forEach(function (b) { b.addEventListener("click", function () { filter = b.getAttribute("data-f"); renderBook(); var nb = $('.mn-filter button[data-f="' + filter + '"]', bookRoot); if (nb) nb.focus(); }); });
+    $(".mn-exp", bookRoot).addEventListener("click", function () { exportFile(this, $(".mn-msg", bookRoot)); });
+    $(".mn-imp", bookRoot).addEventListener("change", function () { importFile(this, $(".mn-msg", bookRoot)); });
+    var pb = $(".mn-print-btn", bookRoot); if (pb) pb.addEventListener("click", function () { window.print(); });
+    $$("[data-mn-go]", bookRoot).forEach(function (a) { a.addEventListener("click", function (e) { goNote(e, a.getAttribute("data-mn-go")); }); });
+    $$(".mn-bdel", bookRoot).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.closest(".mn-item").getAttribute("data-id");
+        if (!b.classList.contains("mn-armed")) { b.classList.add("mn-armed"); b.innerHTML = bi("Tap again to delete", "Tekan sekali lagi untuk memadam"); setTimeout(function () { if (b.isConnected) { b.classList.remove("mn-armed"); b.innerHTML = bi("Delete", "Padam"); } }, 4000); return; }
+        if (put(id, null)) syncAll(); else { var m = $(".mn-msg", bookRoot); if (m) m.innerHTML = bi("Could not delete: the browser's storage is blocked.", "Tidak dapat dipadam: storan pelayar disekat."); }
       });
-      if (r.status === 429) throw Object.assign(new Error("capped"), { code: "capped" });
-      if (!r.ok) throw Object.assign(new Error("failed"), { code: "failed" });
-      return r.json();
-    }
-    function fail(s, e) {
-      if (e && e.code === "capped") say(s, "Thank you, that is plenty for now. Please try again later.", "Terima kasih, itu sudah memadai buat masa ini. Sila cuba lagi kemudian.", "warn");
-      else if (e && e.code === "offline") say(s, "Not connected to the course server.", "Tidak disambungkan ke pelayan kursus.", "warn");
-      else say(s, "It could not be sent. Please try again.", "Tidak dapat dihantar. Sila cuba lagi.", "warn");
-    }
-    const controls = [];                      // disabled while offline
-
-    // 1. rate this part
-    const rate = card("Rate this part", "Nilai bahagian ini", "rzf-rate");
-    const stars = el("div", "rzf-stars", { role: "radiogroup" });
-    repaint.push(() => stars.setAttribute("aria-label", lang() === "ms" ? "Nilai 1 hingga 5" : "Rating 1 to 5"));
-    let score = mine.score || 0;
-    const starBtns = STARS.map((lab, i) => {
-      const b = el("button", "rzf-star", { type: "button", role: "radio", "aria-checked": "false", "data-score": String(i + 1) });
-      b.textContent = "★";
-      repaint.push(() => { const t = (i + 1) + " – " + lab[lang() === "ms" ? 1 : 0]; b.title = t; b.setAttribute("aria-label", t); });
-      b.addEventListener("click", () => { score = i + 1; paintStars(); });
-      controls.push(b); stars.append(b); return b;
     });
-    const starLab = el("span", "rzf-starlab");
-    function paintStars() {
-      starBtns.forEach((b, i) => { b.classList.toggle("on", i < score); b.setAttribute("aria-checked", String(i + 1 === score)); b.tabIndex = (score ? i + 1 === score : i === 0) ? 0 : -1; });
-      starLab.textContent = ""; if (score) starLab.append(bi(STARS[score - 1][0], STARS[score - 1][1]));
-    }
-    stars.addEventListener("keydown", (e) => {
-      const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
-      if (!d) return; e.preventDefault(); score = Math.min(5, Math.max(1, (score || 0) + d)); paintStars(); starBtns[score - 1].focus();
-    });
-    const starRow = el("div", "rzf-row"); starRow.append(stars, starLab); rate.append(starRow);
-    const picked = new Set(mine.chips || []);
-    function chipRow(en, ms, list, prefix) {
-      const lab = bi(en, ms, "p"); lab.className = "rzf-lab"; rate.append(lab);
-      const row = el("div", "rzf-chips");
-      for (const [id, cen, cms] of list) {
-        const v = prefix + id, b = el("button", "rzf-chip", { type: "button", "aria-pressed": String(picked.has(v)) });
-        b.append(bi(cen, cms));
-        b.addEventListener("click", () => { picked.has(v) ? picked.delete(v) : picked.add(v); b.setAttribute("aria-pressed", String(picked.has(v))); });
-        controls.push(b); row.append(b);
-      }
-      rate.append(row);
-    }
-    chipRow("What helped you most?", "Apa yang paling membantu anda?", CHIPS.helped, "h:");
-    chipRow("What would help more?", "Apa yang akan lebih membantu?", CHIPS.wish, "w:");
-    const comment = textarea("Anything else? (optional)", "Ada apa-apa lagi? (pilihan)");
-    rate.append(comment.wrap); controls.push(comment.ta);
-    const rateBtn = button("Send rating", "Hantar penilaian", "rzf-primary"); controls.push(rateBtn);
-    const rateS = status(rate);
-    const rateRow = el("div", "rzf-row"); rateRow.append(rateBtn); rate.insertBefore(rateRow, rateS);
-    rateBtn.addEventListener("click", async () => {
-      if (!score) { say(rateS, "Choose 1 to 5 stars first.", "Pilih 1 hingga 5 bintang dahulu.", "warn"); return; }
-      rateBtn.disabled = true;
-      try {
-        await post({ kind: "rate", score, chips: [...picked], text: comment.ta.value });
-        mine.score = score; mine.chips = [...picked]; save(); comment.reset();
-        say(rateS, "Thank you! Your rating is saved; you can change it at any time.", "Terima kasih! Penilaian anda disimpan; anda boleh mengubahnya bila-bila masa.", "ok");
-        loadSummary();
-      } catch (e) { fail(rateS, e); }
-      rateBtn.disabled = !live;
-    });
-    if (mine.score) say(rateS, "You rated this part before. Send again to change it.", "Anda pernah menilai bahagian ini. Hantar semula untuk mengubahnya.");
-
-    // 2. muddiest point
-    const mud = card("Muddiest point", "Perkara paling mengelirukan", "rzf-muddy");
-    const mudLab = bi("What is still unclear after studying this part?", "Apa yang masih kurang jelas selepas mempelajari bahagian ini?", "p"); mudLab.className = "rzf-lab"; mud.append(mudLab);
-    const mudSel = sectionSelect(false); controls.push(mudSel);
-    repaint.push(() => mudSel.setAttribute("aria-label", lang() === "ms" ? "Bahagian (pilihan)" : "Section (optional)"));
-    const mudT = textarea("e.g. why the influence line for moment is a triangle", "cth. kenapa influence line untuk moment berbentuk segi tiga");
-    controls.push(mudT.ta);
-    const mudBtn = button("Send", "Hantar", "rzf-primary"); controls.push(mudBtn);
-    mud.append(mudSel, mudT.wrap); const mudRow = el("div", "rzf-row"); mudRow.append(mudBtn); mud.append(mudRow);
-    const mudS = status(mud);
-    mudBtn.addEventListener("click", async () => {
-      if (mudT.ta.value.trim().length < 3) { say(mudS, "Write a few words first.", "Tulis beberapa perkataan dahulu.", "warn"); return; }
-      mudBtn.disabled = true;
-      try {
-        await post({ kind: "muddy", text: mudT.ta.value, section: mudSel.value === "general" ? "" : mudSel.value });
-        mudT.reset();
-        say(mudS, "Thank you. The lecturer reads these to decide what to explain better.", "Terima kasih. Pensyarah membaca semua ini untuk menentukan apa yang perlu diterangkan dengan lebih baik.", "ok");
-      } catch (e) { fail(mudS, e); }
-      mudBtn.disabled = !live;
-    });
-
-    // 3. report a mistake
-    const mis = card("Report a mistake", "Lapor kesilapan", "rzf-mistake");
-    const misLab = bi("Found a typo, a wrong sign or a broken button? Say where.", "Jumpa salah taip, tanda yang salah atau butang yang rosak? Nyatakan di mana.", "p"); misLab.className = "rzf-lab"; mis.append(misLab);
-    const misSel = sectionSelect(true); controls.push(misSel);
-    repaint.push(() => misSel.setAttribute("aria-label", lang() === "ms" ? "Bahagian" : "Section"));
-    const misT = textarea("What is wrong, and what should it be?", "Apa yang salah, dan sepatutnya bagaimana?");
-    controls.push(misT.ta);
-    const misBtn = button("Report", "Lapor", "rzf-primary"); controls.push(misBtn);
-    mis.append(misSel, misT.wrap); const misRow = el("div", "rzf-row"); misRow.append(misBtn); mis.append(misRow);
-    const misS = status(mis);
-    misBtn.addEventListener("click", async () => {
-      if (!misSel.value) { say(misS, "Choose the section first.", "Pilih bahagian dahulu.", "warn"); return; }
-      if (misT.ta.value.trim().length < 3) { say(misS, "Describe the mistake first.", "Terangkan kesilapan itu dahulu.", "warn"); return; }
-      misBtn.disabled = true;
-      try {
-        await post({ kind: "mistake", text: misT.ta.value, section: misSel.value });
-        misT.reset();
-        say(misS, "Thank you for spotting it. It will be checked and fixed.", "Terima kasih kerana perasan. Ia akan disemak dan dibetulkan.", "ok");
-      } catch (e) { fail(misS, e); }
-      misBtn.disabled = !live;
-    });
-
-    // 4. like, with the public counts (the Worker withholds them below its minimum)
-    const like = card("Like this page", "Suka halaman ini", "rzf-like");
-    const likeBtn = el("button", "rzf-likebtn", { type: "button", "aria-pressed": String(!!mine.liked) });
-    likeBtn.append(el("span", "rzf-heart", { "aria-hidden": "true" }), bi("I find this page useful", "Halaman ini berguna untuk saya"));
-    likeBtn.firstChild.textContent = "👍";
-    controls.push(likeBtn);
-    const counts = el("p", "rzf-counts");
-    const likeS = status(like);
-    like.insertBefore(likeBtn, likeS); like.insertBefore(counts, likeS);
-    likeBtn.addEventListener("click", async () => {
-      const want = !mine.liked;
-      likeBtn.disabled = true;
-      try { await post({ kind: "like", value: want }); mine.liked = want; save(); likeBtn.setAttribute("aria-pressed", String(want)); say(likeS, ""); loadSummary(); }
-      catch (e) { fail(likeS, e); }
-      likeBtn.disabled = !live;
-    });
-    async function loadSummary() {
-      if (!live) return;
-      try {
-        const r = await fetch(endpoint + "/summary?app=" + encodeURIComponent(cfg.app) + "&part=" + encodeURIComponent(cfg.part));
-        if (!r.ok) return;
-        const s = await r.json();
-        counts.textContent = "";
-        if (s.likes != null) counts.append(bi(s.likes + " students find this page useful.", s.likes + " pelajar mendapati halaman ini berguna.", "span"));
-        if (s.rating) { if (s.likes != null) counts.append(document.createTextNode(" ")); counts.append(bi("Mean rating " + s.rating.mean + " / 5 from " + s.rating.n + " ratings.", "Purata penilaian " + s.rating.mean + " / 5 daripada " + s.rating.n + " penilaian.", "span")); }
-      } catch (e) { /* counts are optional */ }
-    }
-
-    grid.insertBefore(like, mud);             // right after the rating, so the short card sits under it
-
-    // 5. what's new: the lecturer's changes, newest first
-    const news = (cfg.whatsNew || []).filter((x) => x && x.date && (x.en || x.ms)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
-    if (news.length) {
-      const wn = card("What's new", "Apa yang baharu", "rzf-news");
-      const ul = el("ul", "rzf-newslist");
-      for (const x of news) {
-        const li = el("li"); const d = el("time", "rzf-date", { datetime: x.date }); d.textContent = x.date;
-        li.append(d, bi(x.en || x.ms, x.ms || x.en)); ul.append(li);
-      }
-      wn.append(ul);
-      const thanks = bi("Many of these came from your feedback. Thank you.", "Kebanyakannya datang daripada maklum balas anda. Terima kasih.", "p"); thanks.className = "rzf-lab"; wn.append(thanks);
-    }
-
-    // language: re-paint what cannot be a pair of spans
-    const paint = () => repaint.forEach((f) => { try { f(); } catch (e) { /* ignore */ } });
-    paint(); paintStars();
-    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang", "lang"] });
-
-    function setLive(on) {
-      live = on;
-      offline.hidden = on;
-      root.classList.toggle("rzf-off", !on);
-      controls.forEach((c) => { c.disabled = !on; });
-    }
-    setLive(false);
-
-    // sections for "where?": the app's own tutor manifest, when it is there
-    if (cfg.manifest !== false) {
-      const src = cfg.manifest && typeof cfg.manifest === "object" ? Promise.resolve(cfg.manifest)
-        : fetch(cfg.manifest || "tutor/manifest.json").then((r) => (r.ok ? r.json() : { sections: [] }));
-      src.then((m) => { sections = (m.sections || []).filter((s) => s && s.id); paint(); }).catch(() => { /* the "General" choice still works */ });
-    }
-    // is feedback on for this app? (the Worker answers /v1/health?app= with feedback: true|false). Asked only
-    // when the tab is first shown, so that reading the other tabs costs the Worker nothing
-    function connect() {
-      fetch(endpoint.replace(/\/v1\/feedback$/, "/v1/health") + "?app=" + encodeURIComponent(cfg.app))
-        .then((r) => (r.ok ? r.json() : {})).then((h) => { if (h && h.feedback) { setLive(true); loadSummary(); } })
-        .catch(() => { /* stays offline */ });
-    }
-    if (endpoint) {
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); connect(); } });
-        io.observe(root);
-      } else connect();
-    }
-    return { root, endpoint, live: () => live };
+  }
+  /* a note on this page: close the dialog and go there (the Dr RJ hook); elsewhere the link opens that page */
+  function goNote(e, id) {
+    var m = IDRE.exec(id); if (!m || MODE !== "part" || +m[1] !== PART || !window.RZ || !window.RZ.goTo) return;
+    e.preventDefault(); if (dlg && dlg.open) dlg.close();
+    window.RZ.goTo(m[2], m[3]);
+    setTimeout(function () {
+      var p = m[2] === "slides" ? slideP : byId[id]; if (!p) return;
+      if (m[2] === "slides") followSlide();
+      p.closedByUser = false; if (p.card.hidden) { fill(p, noteOf(p)); p.card.hidden = false; syncBtn(p); }
+      grow(p.ta); if (m[2] === "slides") p.card.scrollIntoView({ block: "nearest" });
+      p.card.classList.add("mn-flash"); setTimeout(function () { p.card.classList.remove("mn-flash"); }, 1600);
+    }, m[2] === "slides" ? 120 : 600);
+  }
+  function exportFile(b, msg) {
+    var d = read(), out = { format: "rz-mynotes", v: 1, course: PFX, exported: new Date().toISOString(), data: { v: 1, notes: d.notes } };
+    var blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }), name = PFX + "-my-notes-" + new Date().toISOString().slice(0, 10) + ".json";
+    /* the backup date is set only when the file was saved or its download started (COURSE_API.saveFile's own words) */
+    var done = function (said) { var d2 = read(); d2.backup = now(); write(d2); renderBook(); var m = $(".mn-msg", bookRoot); if (m) m.innerHTML = said || bi("Download started: " + name + ".", "Muat turun bermula: " + name + "."); };
+    var api = window.COURSE_API;
+    if (api && api.saveFile) {
+      var r = api.saveFile(blob, name, msg, b);
+      if (r && r.then) r.then(function () { var en = $(".en", msg); if (en && /^(Saved|Download started)/.test(en.textContent)) done(msg.innerHTML); }, function () {});
+    } else { var u = URL.createObjectURL(blob), a = el("a"); a.href = u; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); done(); }
+  }
+  function importFile(inp, msg) {
+    var f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+    if (f.size > MAXFILE) { msg.innerHTML = bi("This file is too large to be a notes backup.", "Fail ini terlalu besar untuk menjadi fail backup nota."); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var j = null; try { j = JSON.parse(r.result); } catch (e) {}
+      var src = notesOfFile(j);
+      if (!src) { msg.innerHTML = bi("This is not a notes backup of this course.", "Ini bukan fail backup nota bagi kursus ini."); return; }
+      var res = merge(src);
+      if (!res.ok) { msg.innerHTML = bi("Not imported: this browser's storage is full or blocked.", "Tidak diimport: storan pelayar ini penuh atau disekat."); return; }
+      var m = $(".mn-msg", bookRoot) || msg;
+      m.innerHTML = bi("Imported: " + res.added + " new, " + res.updated + " updated, " + res.same + " already up to date.", "Diimport: " + res.added + " baharu, " + res.updated + " dikemas kini, " + res.same + " sudah terkini.");
+    };
+    r.onerror = function () { msg.innerHTML = bi("The file could not be read.", "Fail tidak dapat dibaca."); };
+    r.readAsText(f);
   }
 
-  window.RzFeedback = { mount, resolveEndpoint };
+  /* ---------- the course home: a line under the notebook link ---------- */
+  var homeEl = null;
+  function paintHome() {
+    if (!homeEl) return; var all = list(read()), s = 0, q = 0; all.forEach(function (n) { if (n.star) s++; if (n.q) q++; });
+    homeEl.innerHTML = all.length ? bi("You have " + all.length + (all.length === 1 ? " note" : " notes") + " (★ " + s + ", ? " + q + ").", "Anda ada " + all.length + " nota (★ " + s + ", ? " + q + ").")
+      : bi("No notes yet.", "Belum ada nota.");
+  }
+
+  /* ---------- go ---------- */
+  window.RZNotes = { key: KEY, merge: merge, list: function () { return list(read()); }, version: "0.1" };
+  if (MODE === "page") { bookRoot = $("#mnbook"); bookOpts = { dialog: false }; renderBook(); }
+  else if (MODE === "home") { homeEl = $("#mnhome"); paintHome(); }
+  else initPart();
+  window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) syncAll(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) syncAll(); });
+  if (window.MutationObserver) new MutationObserver(function () { relabel(D); if (bookRoot) renderBook(); }).observe(H, { attributes: true, attributeFilter: ["data-lang"] });
 })();
 </script>
-<script>window.RzFeedback.mount({"root": "#rzfeedback", "app": "seaa4243", "part": "p1", "manifest": "tutor/manifest.json", "whatsNew": [{"date": "2026-11-24", "en": "New header: search, short notes, language, theme, text size (AA) and a screen guide (ⓘ) with a tour", "ms": "Header baharu: carian, nota ringkas, bahasa, tema, saiz teks (AA) dan panduan skrin (ⓘ) dengan tour"}, {"date": "2026-11-24", "en": "New Feedback tab: rate a part, tell the lecturer what is still unclear, report a mistake", "ms": "Tab Maklum balas baharu: beri penilaian bahagian, beritahu pensyarah perkara yang masih kabur, laporkan kesilapan"}, {"date": "2026-11-23", "en": "Dr RJ, the lecturer's guide, joins the pages and points to the matching sections", "ms": "Dr RJ, panduan pensyarah, kini ada di halaman ini dan menunjukkan bahagian yang berkaitan"}, {"date": "2026-11-04", "en": "Slides: first and last buttons, a page slider, mouse-wheel and swipe paging, Download PDF", "ms": "Slides: butang pertama dan terakhir, slider halaman, tukar halaman dengan roda tetikus dan leret, Muat turun PDF"}]});</script>
 </body>
 </html>

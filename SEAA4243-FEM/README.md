@@ -28,7 +28,8 @@ Bahasa Melayu; technical terms stay in English.
 
 ```
 SEAA4243-FEM/
-├── index.html                course home: parts, Explorers, Python code, progress export
+├── index.html                course home: parts, Explorers, Python code, My notebook, progress export
+├── notebook.html             My notebook (Buku Nota Saya, prototype): the student's own notes in course order
 ├── 01-heat-transfer-1/       one folder per part
 │   ├── index.html            the part page (engine and styles inlined)
 │   ├── slides/deck.html      slide sections, loaded by the Slides tab
@@ -39,7 +40,7 @@ SEAA4243-FEM/
 ├── tutor/                    course.json and extra/ for Dr RJ (each part folder has its own tutor/)
 ├── tools/                    add_tutor.py and the pinned rz-tutor panel and feedback code
 ├── src/                      the sources the pages are built from (see src/README.md)
-└── shared/                   course.css and course.js, the engine the pages inline; annotate.js, the annotation toolbar; avatar/; tutor_endpoint.txt; whats_new.txt
+└── shared/                   course.css and course.js, the engine the pages inline; annotate.js, the annotation toolbar; mynotes.js, the students' own notes (prototype); avatar/; tutor_endpoint.txt; whats_new.txt
 ```
 
 Progress, language, theme and text size are kept in the student's own browser
@@ -53,6 +54,16 @@ slide on screen, the arrow keys and Page Up/Down (a clicker) still turn the slid
 writing. What is written stays only while the page is open and
 is never stored or sent; the browser remembers only the pen and where the toolbar was put (`rz-annotate`).
 The code is one file, `shared/annotate.js`: the source of record for the lecturer's other courses, which carry a copy.
+
+**My notes (prototype, Heat Transfer Parts 1–2, 30 Nov 2026).** Beside every notes section, every worked example
+and the slide in view there is a “+ My note” button: the student writes a note in their own words and may mark it
+★ Important or ? Not clear yet. The note is tied to the place (its id), not to the screen, so it stays with its
+section whatever the screen, language or text size, and it is printed with the notes. “My notebook” (header button,
+and `notebook.html` from the course home) gathers every note of the course in course order, with search, the two
+filters, “Open there”, print or PDF, and a backup file to save and import. The notes stay in the student's browser
+(`seaa4243-mynotes-v1` in localStorage) and are never sent; the course home's progress export carries them, its
+import merges them, and “Erase all progress” keeps them. The code is one file, `shared/mynotes.js`, inlined only on
+the pages whose course config has a `mynotes` entry (`MYNOTES_PARTS` in `src/tools/sitelib.py`).
 
 ## Dr RJ, the guide panel
 

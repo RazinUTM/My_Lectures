@@ -219,6 +219,20 @@ COURSE_PARTS = [
     (5, "05-plane-stress-3", "Plane Stress", "Part 3 of 3 · Project", ("Stress recovery, principal stresses, convergence and singularities, the 8-node element, reporting; project briefing.", "Stress recovery, principal stress, convergence dan singularity, 8-node element, pelaporan; taklimat projek."), True),
     (6, "06-ansys-demo", "ANSYS", "Demo", ("Hand calculation versus software: the plate and the cantilever rebuilt in Workbench, reaction checks, wrong models.", "Pengiraan tangan berbanding perisian: plat dan cantilever dibina semula dalam Workbench, semakan reaction, model yang salah."),True),
 ]
+# My notes (shared/mynotes.js), a prototype at the lecturer's request (30 Nov 2026): the parts whose pages carry the
+# "+ My note" buttons. The notebook page and the course home list the notes of every part.
+MYNOTES_PARTS = {1, 2}
+MYNOTES_REGION = ["#mnbookbtn", "My notebook", "Buku Nota Saya",
+                  "Your own notes for the whole course, in course order: search, filter by ★ Important or ? Not clear yet, open a note where it was written, and save or import a backup file. Write a note with “+ My note” beside a notes section, a worked example or the slide in view.",
+                  "Nota anda sendiri untuk seluruh kursus, mengikut susunan kursus: cari, tapis mengikut ★ Penting atau ? Belum faham, buka nota di tempat ia ditulis, dan simpan atau import fail backup. Tulis nota dengan “+ Nota saya” di tepi seksyen nota, contoh atau slide yang sedang dipaparkan."]
+
+
+def mynotes_title(p):
+    """The part's name in both languages, as the notebook lists it: '2D Heat Transfer · Part 1'."""
+    n = p[3].split(" of ")[0].split(" ·")[0]
+    return [f"{p[2]} · {n}", f"{p[2]} · {n.replace('Part', 'Bahagian')}"]
+
+
 # (id, name, home blurb pair, where it is used pair, code pack id)
 EXPLORERS = [
     ("shape", "Shape Function Explorer", ("N<sub>1</sub>…N<sub>8</sub> as colour maps; drag a point and read the weights.", "N<sub>1</sub>…N<sub>8</sub> sebagai peta warna; seret satu titik dan baca nilai N<sub>i</sub>."), ("Heat Transfer · Part 1", "Heat Transfer · Part 1"), "shape"),
@@ -351,6 +365,8 @@ def slides_block(deck_dir, blob_map, img_out, img_rel="slides/img"):
 def page(cfg, body, head_extra="", script_extra=""):
     css = (SHARED / "course.css").read_text(); js = (SHARED / "course.js").read_text()
     annot = (SHARED / "annotate.js").read_text()        # the annotation toolbar: its own script, after the engine
+    # My notes (prototype): only on the pages whose course config carries "mynotes", as its own script after annotate.js
+    mynotes = (f'<script>\n{(SHARED / "mynotes.js").read_text()}</script>\n' if cfg["course"].get("mynotes") else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -376,6 +392,6 @@ def page(cfg, body, head_extra="", script_extra=""):
 {script_extra}
 <script>
 {annot}</script>
-</body>
+{mynotes}</body>
 </html>
 """

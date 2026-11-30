@@ -190,9 +190,9 @@ D.content("para", "Block 4 · when the guess is too simple", "Parabolic load, qu
                     D.p("Tip: −10.0% (collocation), −6.7% (WRM). Support force: 12.50 against 13.33 kN, which the weighted residual has exactly.", 26)), gap=24, align="start"),
           notes="Example 3 on the page works this in full.")
 qr_lab(D, "qr", 10, "Bar Explorer: when the guess cannot hold the answer",
-       ["Parabolic load, degree 2: compare collocation and the weighted residual. Which has the exact support force?",
-        "Same case on the weighted residual: plot R(x). Where is it zero? What about its area?",
-        "Sine load, collocation: raise the degree until the tip error is below 0.1%."],
+       ["Tab 1: parabolic load, degree 2: compare collocation and the weighted residual. Which has the exact support force?",
+        "Tab 1: same case on the weighted residual: plot R(x). Where is it zero? What about its area?",
+        "Tab 1: sine load, collocation: raise the degree until the tip error is below 0.1%."],
        [LABS["bar"]], "Pairs, one phone. The Explorer records the tasks on your Explorer tab too.",
        notes="Walk around. Expected: WRM 13.33 kN exact; R zero at L/√3; degree 6 for the sine load.")
 D.activity("act4", 4, 6, "individual · one weighted residual", "Set up and solve one weighted residual",

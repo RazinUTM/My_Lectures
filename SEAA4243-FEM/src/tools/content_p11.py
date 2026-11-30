@@ -408,13 +408,13 @@ CALC = [
 ]
 
 LAB_TASKS = [
-    ("we11", ("Press Worked Example 1.1 (collocation, quartic guess). Read a<sub>1</sub> … a<sub>5</sub> and the tip displacement.", "Tekan Worked Example 1.1 (collocation, guess kuartik). Baca a<sub>1</sub> … a<sub>5</sub> dan tip displacement."),
+    ("we11", ("Tab 1: Press Worked Example 1.1 (collocation, quartic guess). Read a<sub>1</sub> … a<sub>5</sub> and the tip displacement.", "Tab 1: Tekan Worked Example 1.1 (collocation, guess kuartik). Baca a<sub>1</sub> … a<sub>5</sub> dan tip displacement."),
              ("detected with collocation, degree 4 and the text’s numbers", "dikesan dengan collocation, darjah 4 dan nombor teks")),
-    ("para", ("Parabolic load, quadratic guess: compare collocation with the weighted residual. Which gives the exact force at the support?", "Parabolic load, guess kuadratik: bandingkan collocation dengan weighted residual. Yang mana memberi force tepat pada support?"),
+    ("para", ("Tab 1: Parabolic load, quadratic guess: compare collocation with the weighted residual. Which gives the exact force at the support?", "Tab 1: Parabolic load, guess kuadratik: bandingkan collocation dengan weighted residual. Yang mana memberi force tepat pada support?"),
              ("detected when both methods have been shown for that case", "dikesan apabila kedua-dua kaedah telah ditunjukkan untuk kes itu")),
-    ("resid", ("Same case, weighted residual: plot R(x). Where is it zero, and what about its area?", "Kes yang sama, weighted residual: plot R(x). Di mana ia sifar, dan bagaimana dengan luasnya?"),
+    ("resid", ("Tab 1: Same case, weighted residual: plot R(x). Where is it zero, and what about its area?", "Tab 1: Kes yang sama, weighted residual: plot R(x). Di mana ia sifar, dan bagaimana dengan luasnya?"),
               ("detected when R(x) is shown for that case", "dikesan apabila R(x) ditunjukkan untuk kes itu")),
-    ("sine", ("Sine load, collocation: raise the degree until the tip error is below 0.1%. Which degree?", "Sine load, collocation: naikkan darjah sehingga ralat hujung di bawah 0.1%. Darjah berapa?"),
+    ("sine", ("Tab 1: Sine load, collocation: raise the degree until the tip error is below 0.1%. Which degree?", "Tab 1: Sine load, collocation: naikkan darjah sehingga ralat hujung di bawah 0.1%. Darjah berapa?"),
              ("detected when the tip error falls below 0.1%", "dikesan apabila ralat hujung jatuh di bawah 0.1%")),
 ]
 

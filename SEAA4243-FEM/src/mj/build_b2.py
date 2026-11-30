@@ -165,10 +165,10 @@ D.content("we-q", "Block 6 · two quadratic elements", "Exact everywhere: the ex
                 D.card(D.h3("Quadratic elements") + D.p("Strain varies linearly: exact here, and far more accurate per dof when the load varies.", 28), extra="flex:1"), align="stretch"),
           notes="Run the Python file to show the five nodal values.")
 qr_lab(D, "qr", 10, "Bar Explorer: what the elements get right",
-       ["Press Worked Example 2.1. Read U<sub>2</sub>, U<sub>3</sub> and B<sub>1</sub>.",
-        "Sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes.",
-        "Plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force."],
-       [LABS["bar"]], "Pairs, one phone.", notes="Expected: nodal values exact; eight elements for 1%.")
+       ["Tab 2: press Worked Example 2.1. Read U<sub>2</sub>, U<sub>3</sub> and B<sub>1</sub>.",
+        "Tab 2: sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes.",
+        "Tab 2: plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force."],
+       [LABS["bar"]], "Pairs, one phone.", notes="Expected: nodal values exact; six elements for 1% (−0.9%). Tabs 3 and 4 (convergence, assembly step by step) are for home.")
 D.content("conv", "Block 6 · refining the mesh", "EA du/dx converges; the end force from {b} is exact on every mesh",
           two_col(figbox(D.fig("fig_conv", width=760)),
                   D.card(D.h3("Practice for reports") + D.ul(["Put a node at every change of section and every point load.", "Report reactions and member-end forces from the element equations.", "For stresses inside an element, refine the mesh until the value stops changing."], 28, gap=10)), lw=800),
@@ -181,7 +181,7 @@ D.activity("exit", 5, 6, "individual · exit ticket", "A stepped bar",
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Euler–Bernoulli beam element",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["u = N<sub>i</sub>u<sub>i</sub>; N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub>, ΣN<sub>i</sub> = 1.", "Galerkin + integration by parts: k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>; b<sub>i</sub> are the end forces.",
                                                               "[k] = (EA/L)[1 −1; −1 1]; uniform q: qL/2 per node.", "Assemble, strike the support, solve; reaction from the struck row; {b} = [k]{u} − {q}."], 28, gap=10)),
-                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 5–8.", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
+                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 5–10.", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)), lw=940),
           notes="The beam adds a rotation dof at each node; everything else follows today’s pipeline.")
 

@@ -203,7 +203,7 @@ def notes(A):
         + SB(P("n known dofs condense an N × N system to (N − n) × (N − n). For the cantilever bar, U<sub>1</sub> = 0, so nothing moves to the right and row and column 1 simply go. After the solution, the struck row gives the reaction:",
                "n dof yang diketahui memadatkan sistem N × N kepada (N − n) × (N − n). Bagi cantilever bar, U<sub>1</sub> = 0, jadi tiada apa berpindah ke kanan dan baris serta lajur 1 hanya dibuang. Selepas penyelesaian, baris yang dibuang memberi reaction:"))
         + A.eq("g_react")
-        + TRY("we21")
+        + TRY("we21 assem")
         + KP([("Assembly: K<sub>IJ</sub> += k<sub>ij</sub>, R<sub>I</sub> += r<sub>i</sub>, with I, J the global numbers of local i, j.", "Assembly: K<sub>IJ</sub> += k<sub>ij</sub>, R<sub>I</sub> += r<sub>i</sub>, dengan I, J nombor global bagi i, j tempatan."),
               ("A known U: move its column × value to the right, strike its row and column.", "U yang diketahui: pindahkan lajurnya × nilai ke kanan, buang baris dan lajurnya."),
               ("The struck row, evaluated after the solution, gives the reaction.", "Baris yang dibuang, dinilai selepas penyelesaian, memberi reaction.")])
@@ -237,7 +237,7 @@ def notes(A):
         + A.fig("fig_conv", "Force at the support against the number of linear elements, sine load.", "Force di support berbanding bilangan linear element, sine load.", 440)
         + SB(P("Assignment 1 is a hand calculation of this kind. The text’s MATLAB code (§2.10) and this course’s <code>fe_bar.py</code> (Explorer tab) do the same steps; use them to check every matrix and number of your own solution.",
                "Assignment 1 ialah pengiraan tangan jenis ini. Kod MATLAB dalam teks (§2.10) dan <code>fe_bar.py</code> kursus ini (tab Explorer) melakukan langkah yang sama; gunakannya untuk menyemak setiap matrix dan nombor penyelesaian anda sendiri."))
-        + TRY("nodal quad2 refine")
+        + TRY("nodal quad2 refine conv")
         + KP([("Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN.", "Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN."),
               ("Linear elements: nodal u exact, EA du/dx exact only at element midpoints, {b} exact.", "Linear element: u nodal tepat, EA du/dx tepat hanya pada titik tengah element, {b} tepat."),
               ("Quadratic elements: exact everywhere for a uniform load.", "Quadratic element: tepat di mana-mana bagi load seragam.")])
@@ -374,14 +374,18 @@ CALC = [
 ]
 
 LAB_TASKS = [
-    ("we21", ("Press Worked Example 2.1 (two linear elements). Read U<sub>2</sub>, U<sub>3</sub> and the reaction.", "Tekan Worked Example 2.1 (dua linear element). Baca U<sub>2</sub>, U<sub>3</sub> dan reaction."),
+    ("we21", ("Tab 2: Press Worked Example 2.1 (two linear elements). Read U<sub>2</sub>, U<sub>3</sub> and the reaction.", "Tab 2: Tekan Worked Example 2.1 (dua linear element). Baca U<sub>2</sub>, U<sub>3</sub> dan reaction."),
              ("detected with two linear elements and the text’s numbers", "dikesan dengan dua linear element dan nombor teks")),
-    ("nodal", ("Linear elements, sine or parabolic load: compare the nodal displacements with the exact ones, then look between the nodes.", "Linear element, sine atau parabolic load: bandingkan nodal displacement dengan yang tepat, kemudian lihat di antara node."),
+    ("nodal", ("Tab 2: Linear elements, sine or parabolic load: compare the nodal displacements with the exact ones, then look between the nodes.", "Tab 2: Linear element, sine atau parabolic load: bandingkan nodal displacement dengan yang tepat, kemudian lihat di antara node."),
               ("detected when u(x) is shown for that case", "dikesan apabila u(x) ditunjukkan untuk kes itu")),
-    ("quad2", ("Two quadratic elements, uniform load: look at u and at F.", "Dua quadratic element, load seragam: lihat u dan F."),
+    ("quad2", ("Tab 2: Two quadratic elements, uniform load: look at u and at F.", "Tab 2: Dua quadratic element, load seragam: lihat u dan F."),
               ("detected with two quadratic elements and the uniform load", "dikesan dengan dua quadratic element dan load seragam")),
-    ("refine", ("Linear elements, sine load, plot F(x): refine until the force in element 1 is within 1% of the exact support force.", "Linear element, sine load, plot F(x): perhalusi sehingga force dalam element 1 dalam lingkungan 1% daripada force support yang tepat."),
-               ("detected with eight or more elements", "dikesan dengan lapan element atau lebih")),
+    ("refine", ("Tab 2: Linear elements, sine load, plot F(x): refine until the force in element 1 is within 1% of the exact support force.", "Tab 2: Linear element, sine load, plot F(x): perhalusi sehingga force dalam element 1 berada dalam lingkungan 1% daripada force support yang tepat."),
+               ("detected when EA du/dx in element 1 is within 1% of the exact support force", "dikesan apabila EA du/dx dalam element 1 berada dalam lingkungan 1% daripada force support yang tepat")),
+    ("conv", ("Tab 3: Choose a load other than uniform, with linear and quadratic elements both shown. Which errors are exact on every mesh, and which slope does each of the others show?", "Tab 3: Pilih load selain seragam, dengan linear element dan quadratic element kedua-duanya dipaparkan. Ralat yang mana tepat pada setiap mesh, dan apakah slope bagi setiap ralat yang lain?"),
+             ("detected when Tab 3 shows a non-uniform load with both element types", "dikesan apabila Tab 3 memaparkan load yang tidak seragam dengan kedua-dua jenis element")),
+    ("assem", ("Tab 4: Three linear elements: press Next until the solve step. Which cells does element 2 touch, what is K<sub>22</sub>, and what does the struck row give?", "Tab 4: Tiga linear element: tekan Next sehingga langkah solve. Sel yang mana disentuh oleh element 2, berapakah K<sub>22</sub>, dan apakah yang diberi oleh baris yang dibuang?"),
+              ("detected when the solve step is reached with Next", "dikesan apabila langkah solve dicapai dengan Next")),
 ]
 
 GLOSSARY = [

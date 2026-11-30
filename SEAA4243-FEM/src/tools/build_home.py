@@ -13,7 +13,7 @@ HOME_REGIONS = [
     ["#homehead", "Continue", "Sambung", "Your overall progress, and a button to the part you used last.", "Kemajuan keseluruhan anda, dan butang ke bahagian yang terakhir anda gunakan."],
     ["#parts", "Parts", "Bahagian", "One card per part, grouped by topic, with its progress. Parts not yet released are marked coming.", "Satu kad bagi setiap bahagian, dikumpulkan mengikut topik, dengan kemajuannya. Bahagian yang belum dikeluarkan ditanda akan datang."],
     ["#explorers", "Explorers and Python code", "Explorer dan kod Python", "The interactive labs used in class, each with the Python code that solves the same problems.", "Makmal interaktif yang digunakan dalam kelas, setiap satu dengan kod Python yang menyelesaikan masalah yang sama."],
-    ["#mynotes", "My notebook", "Buku Nota Saya", "Your own notes for the whole course, gathered in course order, with their backup file.", "Nota anda sendiri untuk seluruh kursus, dikumpulkan mengikut susunan kursus, dengan fail backup-nya."],
+    ["#myink", "My notebook", "Buku Nota Saya", "The slides you wrote on with “✎ My ink”, part by part; each link opens the first of them.", "Slide yang anda conteng dengan “✎ Conteng saya”, mengikut bahagian; setiap pautan membuka slide pertama daripadanya."],
     ["#progress", "Your progress", "Kemajuan anda", "Export your progress to a file, import it on another device, or erase it.", "Export kemajuan anda ke fail, import pada peranti lain, atau padamkannya."],
     ["footer.foot", "Credits and licence", "Kredit dan lesen", "Who made the pages and what you may reuse.", "Siapa yang menghasilkan halaman ini dan apa yang boleh digunakan semula."],
 ]
@@ -67,16 +67,16 @@ body = f'''
   <p class="lead" style="margin:0 0 10px">{B("Each Explorer runs in the browser, on a phone too. The Python code solves the same problems in the same notation: use it to check hand calculations, and for assignments and projects.", "Setiap Explorer berjalan dalam pelayar, termasuk telefon. Kod Python menyelesaikan masalah yang sama dengan notasi yang sama: guna untuk menyemak pengiraan tangan, dan untuk assignment serta projek.")}</p>
   <div class="parts">{labs}</div>
   <div class="recbar" style="margin-top:12px">{zip_btn("all", "code/", "All Python code in one zip (" + kb(allp["bytes"]) + ")", "Semua kod Python dalam satu zip (" + kb(allp["bytes"]) + ")", "btn ghost")}<span class="savemsg" aria-live="polite"></span></div></div>
-  <div id="mynotes"><div class="topic">{B("My notebook", "Buku Nota Saya")}</div>
+  <div id="myink"><div class="topic">{B("My notebook", "Buku Nota Saya")}</div>
   <div class="card">
-    <p class="lead">{B("The notes you write beside the sections, examples and slides (Heat Transfer, Parts 1–2, for now) are gathered in one notebook, in course order, ready for revision and for printing. They are kept in this browser only: save a backup file from the notebook now and then.", "Nota yang anda tulis di tepi seksyen, contoh dan slide (Heat Transfer, Bahagian 1–2, buat masa ini) dikumpulkan dalam satu buku nota, mengikut susunan kursus, sedia untuk ulang kaji dan untuk dicetak. Nota disimpan dalam pelayar ini sahaja: simpan fail backup dari buku nota sekali-sekala.")}</p>
-    <div class="recbar"><a class="btn" href="notebook.html">{B("Open My notebook", "Buka Buku Nota Saya")} →</a><span class="savemsg" id="mnhome"></span></div>
+    <p class="lead">{B("On the Slides tab of Heat Transfer Parts 1–2 (for now), “✎ My ink” lets you write on the slides as you used to on the PDF; the ink is kept, slide by slide, in this browser. “My notebook” under the slide shows the slides you wrote on, ready to print or save as a PDF for revision.", "Pada tab Slides bagi Heat Transfer Bahagian 1–2 (buat masa ini), “✎ Conteng saya” membolehkan anda menconteng atas slide seperti atas PDF dahulu; conteng itu disimpan, slide demi slide, dalam pelayar ini. “Buku Nota Saya” di bawah slide memaparkan slide yang anda conteng, sedia untuk dicetak atau disimpan sebagai PDF untuk ulang kaji.")}</p>
+    <p class="lead" style="margin:6px 0 0" id="ikhome"></p>
   </div></div>
   <div id="progress"><div class="topic">{B("Your progress", "Kemajuan anda")}</div>
   <div class="card">
     <p class="lead">{B("Progress is kept in this browser only. Export it to a file to move it to another device or to keep a copy; import that file on the other device. It is your own record, not a gradebook.", "Kemajuan disimpan dalam pelayar ini sahaja. Export ke fail untuk memindahkannya ke peranti lain atau menyimpan salinan; import fail itu pada peranti lain. Ia rekod anda sendiri, bukan buku gred.")}</p>
     <div class="recbar"><button class="btn ghost" id="expbtn" type="button"><span class="dl" aria-hidden="true">⤓</span> {B("Export progress (JSON)", "Export kemajuan (JSON)")}</button><button class="btn ghost" id="impbtn" type="button">{B("Import progress…", "Import kemajuan…")}</button><input id="impfile" type="file" accept="application/json,.json" hidden><span class="savemsg" id="impmsg" aria-live="polite"></span></div>
-    <p class="lead" style="margin:10px 0 0"><button class="linkbtn" id="resetall" type="button">{B("Erase all progress", "Padam semua kemajuan")}</button> {B("(your notes in My notebook are kept)", "(nota anda dalam Buku Nota Saya dikekalkan)")}</p>
+    <p class="lead" style="margin:10px 0 0"><button class="linkbtn" id="resetall" type="button">{B("Erase all progress", "Padam semua kemajuan")}</button> {B("(your ink on the slides is kept)", "(conteng anda atas slide dikekalkan)")}</p>
   </div></div>
   <div class="topic">{B("Text and sources", "Teks dan sumber")}</div>
   <div class="card"><p class="lead" style="margin:0">{B("Text: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020. Third-party images are credited where they appear (MIT, BSD, LGPL and CC BY licences). Python code: MIT licence.", "Teks: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020. Imej pihak ketiga dikreditkan di tempat ia muncul (lesen MIT, BSD, LGPL dan CC BY). Kod Python: lesen MIT.")}</p></div>
@@ -104,21 +104,21 @@ script = r'''
   $("#expbtn").addEventListener("click",function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0){try{o[k]=JSON.parse(localStorage.getItem(k));}catch(e){}}}}catch(e){}
     var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),course:"SEAA4243",data:o},null,1)],{type:"application/json"});
     var sp=API.saveFile(blob,"seaa4243-progress-"+new Date().toISOString().slice(0,10)+".json",$("#impmsg"),this);
-    /* the file carries the notes too: once it is saved, My notebook counts it as a backup */
-    if(o["seaa4243-mynotes-v1"]&&window.RZNotes&&sp&&sp.then)sp.then(function(){var en=document.querySelector("#impmsg .en");if(en&&/^(Saved|Download started)/.test(en.textContent))RZNotes.markBackup();},function(){});});
+    /* the file carries the slide ink too: once it is saved, My notebook counts it as a backup */
+    if(o["seaa4243-slideink-v1"]&&window.RZInk&&sp&&sp.then)sp.then(function(){var en=document.querySelector("#impmsg .en");if(en&&/^(Saved|Download started)/.test(en.textContent))RZInk.markBackup();},function(){});});
   $("#impbtn").addEventListener("click",function(){$("#impfile").click();});
   $("#impfile").addEventListener("change",function(){var f=this.files[0];this.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);
-    /* a My notebook backup file: its notes are merged, as the notebook's own import does */
-    if(j&&window.RZNotes&&(j.format==="rz-mynotes"||(j.notes&&typeof j.notes==="object"))){var nd=RZNotes.notesOfFile(j);if(!nd)throw 0;var m=RZNotes.merge(nd);
-      $("#impmsg").innerHTML=m.ok?bi("Notes imported: "+m.added+" new, "+m.updated+" updated, "+m.same+" already up to date.","Nota diimport: "+m.added+" baharu, "+m.updated+" dikemas kini, "+m.same+" sudah terkini."):bi("Not imported: this browser's storage is full or blocked.","Tidak diimport: storan pelayar ini penuh atau disekat.");return;}
-    var d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-mynotes-v1"&&window.RZNotes){if(RZNotes.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});
+    /* an ink backup file from My notebook: merged slide by slide, as the notebook's own import does */
+    if(j&&window.RZInk&&(j.format==="rz-slideink"||(j.s&&typeof j.s==="object"))){var nd=RZInk.dataOfFile(j);if(!nd)throw 0;var m=RZInk.merge(nd);
+      $("#impmsg").innerHTML=m.ok?bi("Slide ink imported: "+m.added+" new, "+m.updated+" updated, "+m.same+" already up to date.","Conteng slide diimport: "+m.added+" baharu, "+m.updated+" dikemas kini, "+m.same+" sudah terkini."):bi("Not imported: this browser's storage is full or blocked.","Tidak diimport: storan pelayar ini penuh atau disekat.");return;}
+    var d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-slideink-v1"&&window.RZInk){if(RZInk.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});
     $("#impmsg").innerHTML=n?bi("Imported: "+n+" records.","Diimport: "+n+" rekod."):bi("Nothing to import from this file.","Tiada apa-apa untuk diimport daripada fail ini.");paint();}catch(e){$("#impmsg").innerHTML=bi("Not a valid progress file.","Bukan fail kemajuan yang sah.");}};r.readAsText(f);});
   var armed=false,rb=$("#resetall"),RB=rb.innerHTML;rb.addEventListener("click",function(){if(!armed){armed=true;rb.innerHTML=bi("Tap again to erase all progress","Tekan sekali lagi untuk memadam semua kemajuan");setTimeout(function(){armed=false;rb.innerHTML=RB;},4000);return;}
-    var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0&&k!=="seaa4243-prefs"&&k.indexOf("seaa4243-mynotes-")!==0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}armed=false;rb.innerHTML=RB;paint();});
+    var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0&&k!=="seaa4243-prefs"&&k.indexOf("seaa4243-slideink-")!==0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}armed=false;rb.innerHTML=RB;paint();});
 })();
 </script>'''
 cfg = {"title": "SEAA 4243 Finite Element Method", "description": "Course home: heat transfer and plane stress by finite elements, with notes, slides, exercises, Explorers and Python code.",
        "course": {"part": 0, "prefix": "seaa4243", "key": "seaa4243-home-v1", "prefs": "seaa4243-prefs", "lang": "en", "avatarBase": "shared/avatar/", "regions": HOME_REGIONS,
-                  "mynotes": {"root": "", "mode": "home", "book": "notebook.html"}}}
+                  "slideink": {"mode": "home", "parts": slideink_parts()}}}
 (SITE / "index.html").write_text(page(cfg, body, script_extra=script))
 print("home written")

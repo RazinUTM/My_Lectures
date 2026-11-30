@@ -5,9 +5,9 @@ generated: edit the sources here and rebuild; a hand edit to a built page is los
 
 ```
 src/
-├── build.sh        rebuild the site: Explorers → code packs → part pages → course home → notebook → Dr RJ (tools/add_tutor.py)
+├── build.sh        rebuild the site: Explorers → code packs → part pages → course home → Dr RJ (tools/add_tutor.py)
 ├── tools/          site builder: sitelib.py (shared pieces), build_part.py, content_pN.py (one per part),
-│                   build_home.py, build_notebook.py (My notebook), build_code.py (code/ packs and manifest), sync_labs.py, pyrun.py (Run in browser),
+│                   build_home.py, build_code.py (code/ packs and manifest), sync_labs.py, pyrun.py (Run in browser),
 │                   make_pdf.py (slide PDFs), functest*.py (Playwright checks)
 ├── mj/             decks and their material: decklib.py, build_wN.py (one per claude.ai deck), eqs_*.py + eqs_*/
 │                   (equations, MathJax SVG), figs_*.py + figs_*/ (figures), web_img/ (images with credits),
@@ -25,8 +25,8 @@ Order of work after a content change:
    `functest_slides.py`, `functest_py.py` (needs a local Pyodide 0.29.5 in `$PYODIDE_DIR`), and
    `functest_try.py` (every “Try it yourself” button of the six parts, at 1400 px and 400 px), and
    `functest_annotate.py` (the annotation toolbar with a mouse, with touch and a pen, and on a phone;
-   `--site <course folder> <page>` runs it on a page of another course), and `functest_mynotes.py` (My notes and My notebook: writing, marks,
-   slides, the dialog, the notebook page, backup and import, two tabs, blocked storage, the course home, a phone).
+   `--site <course folder> <page>` runs it on a page of another course), and `functest_slideink.py` (My slide ink and My notebook: writing, per
+   slide, eraser, undo, full screen, printing, backup and import, two tabs, blocked storage, the course home, a phone).
 
 “Try it yourself” boxes: in `tools/content_pN.py`, `TRY("id id")` just before a section's `KP([...])` lists
 the Explorer tasks (`LAB_TASKS` ids) that the section prepares. The box is empty in the page;

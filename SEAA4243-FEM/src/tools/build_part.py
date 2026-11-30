@@ -36,10 +36,9 @@ cfg = {"title": f"SEAA 4243 · {PART['title']}", "description": PART["sub"][0],
                   "lab": {"id": LAB["id"], "milestones": [{"id": t[0]} for t in mod.LAB_TASKS]}, "cando": len(mod.CANDO), "targetMin": PART["target_min"],
                   "prefix": "seaa4243", "lang": "en", "avatarBase": "../shared/avatar/", "regions": REGIONS,
                   "slideTitles": [html.unescape(t) for t in re.findall(r'<div class="sl" data-title="([^"]*)"', slides_html)]}}
-if PART["n"] in MYNOTES_PARTS:      # My notes (prototype): the "+ My note" buttons and the notebook dialog
-    me = next(p for p in COURSE_PARTS if p[0] == PART["n"])
-    cfg["course"]["mynotes"] = {"root": "../", "page": PART["slug"], "title": mynotes_title(me), "book": "../notebook.html"}
-    cfg["course"]["regions"] = REGIONS[:6] + [MYNOTES_REGION] + REGIONS[6:]
+if PART["n"] in SLIDEINK_PARTS:     # My slide ink (prototype): write on the slides, the ink kept; My notebook of those slides
+    cfg["course"]["slideink"] = {"mode": "part", "parts": slideink_parts()}
+    cfg["course"]["regions"] = REGIONS[:-2] + [SLIDEINK_REGION] + REGIONS[-2:]
 
 # siblings in the same topic, and the previous / next built part
 built = [p for p in COURSE_PARTS if p[5]]

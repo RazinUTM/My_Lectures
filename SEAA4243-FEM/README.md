@@ -29,7 +29,6 @@ Bahasa Melayu; technical terms stay in English.
 ```
 SEAA4243-FEM/
 ├── index.html                course home: parts, Explorers, Python code, My notebook, progress export
-├── notebook.html             My notebook (Buku Nota Saya, prototype): the student's own notes in course order
 ├── 01-heat-transfer-1/       one folder per part
 │   ├── index.html            the part page (engine and styles inlined)
 │   ├── slides/deck.html      slide sections, loaded by the Slides tab
@@ -40,7 +39,7 @@ SEAA4243-FEM/
 ├── tutor/                    course.json and extra/ for Dr RJ (each part folder has its own tutor/)
 ├── tools/                    add_tutor.py and the pinned rz-tutor panel and feedback code
 ├── src/                      the sources the pages are built from (see src/README.md)
-└── shared/                   course.css and course.js, the engine the pages inline; annotate.js, the annotation toolbar; mynotes.js, the students' own notes (prototype); avatar/; tutor_endpoint.txt; whats_new.txt
+└── shared/                   course.css and course.js, the engine the pages inline; annotate.js, the annotation toolbar; slideink.js, the students' own ink on the slides (prototype); avatar/; tutor_endpoint.txt; whats_new.txt
 ```
 
 Progress, language, theme and text size are kept in the student's own browser
@@ -64,15 +63,17 @@ with QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodifie
 A printed QR poster for the classroom, `qr/qr-poster.pdf` (A4: the course home, then one code per page and per Explorer), is made by
 `SEAA4243-FEM/src/tools/make_qr_posters.cjs`; run it again when a page is added or renamed.
 
-**My notes (prototype, Heat Transfer Parts 1–2, 30 Nov 2026).** Beside every notes section, every worked example
-and the slide in view there is a “+ My note” button: the student writes a note in their own words and may mark it
-★ Important or ? Not clear yet. The note is tied to the place (its id), not to the screen, so it stays with its
-section whatever the screen, language or text size, and it is printed with the notes. “My notebook” (header button,
-and `notebook.html` from the course home) gathers every note of the course in course order, with search, the two
-filters, “Open there”, print or PDF, and a backup file to save and import. The notes stay in the student's browser
-(`seaa4243-mynotes-v1` in localStorage) and are never sent; the course home's progress export carries them, its
-import merges them, and “Erase all progress” keeps them. The code is one file, `shared/mynotes.js`, inlined only on
-the pages whose course config has a `mynotes` entry (`MYNOTES_PARTS` in `src/tools/sitelib.py`).
+**My slide ink (prototype, Heat Transfer Parts 1–2, 30 Nov 2026).** On the Slides tab, under the slide bar, “✎ My
+ink” lets the student write on the slide with a pen, a finger or the mouse (four pens and a white one for dark slides,
+a highlighter, an eraser that removes whole lines, undo, clear the slide), as the students used to do on the PDF of
+the slides. The ink is kept for each slide, in slide units (1920 × 1080), so it lies on the same words on every
+screen; while writing, a click or a swipe on the slide does not turn it, and the arrow keys still do. “My notebook”
+lists the slides of the part that carry ink, goes to any of them, prints them (or all the slides, with the ink) one
+per landscape page, ready to save as a PDF, and saves or imports a backup file. The ink stays in the student's
+browser (`seaa4243-slideink-v1` in localStorage) and is never sent; the course home shows a line per part, its
+progress export carries the ink, its import merges it, and “Erase all progress” keeps it. The code is one file,
+`shared/slideink.js`, inlined only on the pages whose course config has a `slideink` entry (`SLIDEINK_PARTS` in
+`src/tools/sitelib.py`). It replaced the typed “My notes” tried the same day.
 
 ## Dr RJ, the guide panel
 

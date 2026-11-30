@@ -23,7 +23,8 @@ Design Rules and Formulae) are cited, not reproduced, and are not covered by thi
 
 ## Code
 
-The JavaScript in the pages and in `labs/`, `shared/course.js` and the build scripts (`*.py`, `*.js`,
+The JavaScript in the pages and in `labs/` (except `labs/vendor/`, which holds three.js, copyright three.js authors,
+under its own MIT licence), `shared/course.js` and the build scripts (`*.py`, `*.js`,
 `build.sh`) are licensed under the MIT licence. The guide panel and tutor widget in
 `01-staircases-1/web/rz-tutor/` are a copy of rz-tutor-worker under its own MIT licence (same owners).
 Components by others are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).

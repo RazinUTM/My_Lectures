@@ -74,6 +74,14 @@ async function labAlone(browser){
   ok(Dt.b[0] === 6 && Dt.b[1] === 1 && Dt.b[3] === 44, '6H16 in 400 × 400: the mid-face bars are 156 mm from the corner bars, so one tie (Unit 8 notes): ' + JSON.stringify(Dt.b));
   ok(Dt.c[0] === 8 && Dt.c[1] === 0 && Dt.c[2] === 104, '8H20 in 300 × 300: the mid-face bars are 104 mm away, no tie (Unit 8 notes): ' + JSON.stringify(Dt.c));
   ok(Dt.e === 8, 'H32 bars take H8 links (φ/4 = 8): ' + Dt.e);
+  const LL = await page.evaluate(() => { const out = []; for (let top = 1000; top <= 6000; top += 25) for (const [s, s6, zone] of [[400, 225, 1000], [250, 150, 300], [300, 175, 400]]){
+      const lev = linkLevels(top, s, s6, zone), g = lev.slice(1).map((y, i) => y - lev[i]);
+      if (lev.length && (g.some(x => x <= 0) || lev[0] !== 50 || Math.abs(lev[lev.length - 1] - (top - 50)) > 1e-9 || g.some(x => x > s + 1e-6) || lev.some((y, i) => (y < zone - 1e-6 || y > top - zone + 1e-6) && g[Math.min(i, g.length - 1)] > s6 + 1e-6 && (i === 0 || g[i - 1] > s6 + 1e-6)))) out.push([top, s, s6, zone, lev.length]); }
+    const k = linkLevels(2100, 400, 225, 1000); return {bad: out.slice(0, 5), n: out.length, k: [k.length, Math.max(...k.slice(1).map((y, i) => y - k[i]))]}; });
+  ok(LL.n === 0, 'links rise in order, 50 mm from each floor, never wider than s: ' + JSON.stringify(LL.bad));
+  ok(LL.k[0] === 10 && LL.k[1] <= 225 + 1e-6, 'clear height 2100 with a 1000 mm zone: close spacing all the way, 10 links: ' + JSON.stringify(LL.k));
+  const W6 = await page.evaluate(() => { const d = detail3(Object.assign({}, M3DET, CASES.we71.v, {b: 150, h: 150, phi: 32, nb: 5, nh: 5})), e = detail3(Object.assign({}, M3DET, CASES.we71.v)); return {fits: d.fits, ratio: d.ratio, ok: e.fits && e.ratio <= 0.04}; });
+  ok(!W6.fits && W6.ratio > 0.04 && W6.ok, 'overfull cage flagged (gap and As,max), WE 7.1 cage not: ' + JSON.stringify(W6));
   const N8 = await page.evaluate(() => { const d = detail3(Object.assign({}, M3DET, CASES.we71.v, {b: 300, h: 300, phi: 32})); return `H${d.lk}-${d.s}, H${d.lk}-${d.s6}`; });
   ok(N8 === 'H8-300, H8-175', '300 × 300 with H32: H8-300 and, for 0.6 × 300, H8-175 (Unit 8 notes): ' + N8);
   ok(JSON.stringify(Dt.g) === '[8,8,400,225,500]', 'circular 500 with 8H25: H8-400, H8-225 within 500 mm: ' + JSON.stringify(Dt.g));
@@ -113,7 +121,7 @@ async function labAlone(browser){
   L = await lab(); ok(L.some(t => /^b = 250/.test(t)) && L.some(t => /^h = 300/.test(t)) && L.some(t => /cnom = 30/.test(t)) && L.includes('4H20') && L.some(t => /^H6-250H6-150 near the floors/.test(t)), 'section: b, h, cover, bars and links: ' + L.join(' | '));
   await page.click('#m3Shape button[data-v="circ"]'); await settle(page); L = await lab(); ok(L.includes('6H20') && L.some(t => /^h = 300 ⌀/.test(t)) && !L.some(t => /^b = /.test(t)), 'circular section: ' + L.join(' | '));
   ok(await page.evaluate(() => document.getElementById('m3b').hidden && !document.getElementById('m3nc').hidden), 'circular: width hidden, number of bars shown');
-  await page.click('#m3Shape button[data-v="rect"]'); await page.click('#m3View button[data-v="3d"]');
+  await page.click('#m3Shape button[data-v="rect"]'); await page.click('#m3View button[data-v="3d"]'); await settle(page);
 
   group('turning, zooming, keys');
   const st = () => page.evaluate(() => v3.state()); let a = await st();
@@ -125,7 +133,22 @@ async function labAlone(browser){
   await page.keyboard.down('Control'); await page.mouse.wheel(0, 300); await page.keyboard.up('Control'); d = await st(); ok(d.span > c.span, 'Ctrl + wheel zooms');
   await page.click('#m3View button[data-v="elev"]'); await settle(page); await page.click('#m3View button[data-v="3d"]'); await page.click('#m3In'); await settle(page);
   const z3 = await st(); ok(Math.abs(z3.th - 34 * Math.PI / 180) < 1e-6 && Math.abs(z3.ph - 66 * Math.PI / 180) < 1e-6, 'a zoom pressed while the view turns still lands on the 3D view: ' + z3.th.toFixed(3) + ', ' + z3.ph.toFixed(3));
+  await page.click('#m3View button[data-v="elev"]'); await page.waitForTimeout(100); await page.click('#m3Axis button[data-v="y"]'); await settle(page);
+  const ay = await st(); ok(Math.abs(ay.th + Math.PI / 2) < 1e-6 && Math.abs(ay.ph - Math.PI / 2) < 1e-6, 'an axis change while the view turns still ends square on: ' + ay.th.toFixed(3) + ', ' + ay.ph.toFixed(3));
+  await page.click('#m3Axis button[data-v="z"]'); await settle(page);
+  await page.click('#m3View button[data-v="sect"]'); await settle(page); const sp0 = (await st()).span; await page.click('#m3View button[data-v="3d"]'); await page.waitForTimeout(80);
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 30, cy, { steps: 3 }); await page.mouse.up(); await settle(page);
+  const dr = await st(); ok(dr.span > 3 * sp0, 'a drag during a view change keeps the scale of the new view: ' + Math.round(sp0) + ' → ' + Math.round(dr.span));
+  await page.click('#m3Fit'); await settle(page);
   await page.locator('#stage3').focus(); await page.keyboard.press('ArrowLeft'); let e = await st(); ok(e.th !== d.th, 'arrow keys turn the model');
+
+  group('labels inside the picture');
+  const inside = () => page.evaluate(() => { const r = document.getElementById('stage3').getBoundingClientRect(); return [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1; }).map(e => e.textContent); });
+  for (const L0 of ['m3zL1', 'm3zL2', 'm3yL1', 'm3yL2']) await page.evaluate(id => { const n = document.getElementById(id); n.value = 0; n.dispatchEvent(new Event('input', {bubbles: true})); }, L0);
+  await page.click('#m3View button[data-v="plan"]'); await settle(page); let out = await inside(); ok(out.length === 0, 'plan with no beams: every label inside: ' + out.join(' | '));
+  await page.selectOption('#m3Case', 'we71');
+  for (const v of ['3d', 'elev', 'plan', 'sect']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page); out = await inside(); ok(out.length === 0, v + ': every label inside: ' + out.join(' | ')); }
+  await page.click('#m3View button[data-v="3d"]'); await settle(page);
 
   group('take the column of tab 1');
   await page.click('#tab-length'); await page.fill('#lH', '4200'); await page.click('#tab-3d'); await page.click('#m3From1'); await settle(page);
@@ -164,6 +187,13 @@ async function looks(browser){
     ok(lang === 'ms' ? o.tab === 'Model 3D' && o.plan === 'Pelan' && o.shape === 'Bentuk buckled' && /Pada paksi z/.test(o.kv) : o.tab === '3D model' && o.plan === 'Plan' && o.shape === 'Buckled shape' && /About z/.test(o.kv), id + ': language of the tab: ' + [o.tab, o.plan, o.shape].join(', '));
     await page.click('#m3Lay button[data-v="shape"]'); await page.click('#m3Lay button[data-v="bars"]'); await settle(page);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/tab7-${id}.png`, fullPage: vp.width < 500 });
+    for (const v of ['plan', 'sect', 'elev']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page);
+      const out = await page.evaluate(() => { const r = document.getElementById('stage3').getBoundingClientRect(); return [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1; }).map(e => e.textContent); });
+      ok(out.length === 0, `${id} ${v}: every label inside the picture: ` + out.join(' | '));
+      if (v === 'sect'){ const ov = await page.evaluate(() => { const L = [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).map(e => [e.textContent, e.getBoundingClientRect()]), o = [];
+        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){ const a = L[i][1], b = L[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(L[i][0] + ' / ' + L[j][0]); } return o; });
+        ok(ov.length === 0, `${id} section: no two labels overlap: ` + ov.join(' | ')); } }
+    await page.click('#m3View button[data-v="3d"]'); await settle(page);
     if (vp.width < 500){   // two fingers: pinch
       const st = () => page.evaluate(() => v3.state().span), a = await st(), bx = await page.locator('#stage3').boundingBox(), cdp = await ctx.newCDPSession(page), X = bx.x + bx.width / 2, Y = bx.y + bx.height / 2;
       const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: i })) });
@@ -173,6 +203,21 @@ async function looks(browser){
       ok(await page.evaluate(() => v3.state().th) !== t0, id + ': one finger turns the model'); }
     ok(errs.length === 0, id + ': console free of errors: ' + errs.join(' ; '));
     await ctx.close(); }
+}
+
+async function tablet(browser){
+  group('tablet: full screen at 820 px, sticky picture with large text');
+  let { ctx, page, errs } = await open(browser, { vp: { width: 820, height: 1180 }, touch: true });
+  await page.goto(LAB + '#3d'); await ready(page); await page.click('#m3Full'); await settle(page);
+  const T = await page.evaluate(() => { const s = document.getElementById('stage3').getBoundingClientRect(), c = document.getElementById('c3').getBoundingClientRect(); return {sw: s.width, cw: c.width, sh: s.height}; });
+  ok(T.sw > 450 && T.sw > T.cw + 100, 'full screen at 820 px: the picture takes the wide column, the inputs the narrow one: ' + JSON.stringify(T));
+  await ctx.close();
+  ({ ctx, page, errs } = await open(browser, { vp: { width: 1024, height: 768 }, prefs: { font: 1.3 } }));
+  await page.goto(LAB + '#3d'); await ready(page); await page.mouse.wheel(0, 900); await settle(page);
+  const K = await page.evaluate(() => { const b = document.querySelector('#m3View button').getBoundingClientRect(), t = document.querySelector('.topbar').getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return {btop: b.top, tbot: t.bottom, hit: !!(hit && hit.closest('#m3View'))}; });
+  ok(K.btop >= K.tbot - 1 && K.hit, 'text at 130%, 1024 px: the view buttons stay below the top bar and can be pressed: ' + JSON.stringify(K));
+  ok(errs.length === 0, 'tablet: console free of errors: ' + errs.join(' ; '));
+  await ctx.close();
 }
 
 async function inUnitPage(browser){
@@ -218,7 +263,7 @@ async function inUnitPage(browser){
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  try { await labAlone(browser); await looks(browser); await inUnitPage(browser); }
+  try { await labAlone(browser); await looks(browser); await tablet(browser); await inUnitPage(browser); }
   catch (e) { fails++; console.log('   FAIL the test stopped: ' + (e && e.stack || e)); }
   await browser.close();
   console.log(`${total} checks, ${fails} failure${fails === 1 ? '' : 's'}`);

@@ -21,7 +21,7 @@
    Axes: the column stands along three.js Y. The section axis y of the notes runs along X (h is measured
    along it) and the section axis z along Z (b is measured along it). Bending about z bends the column in
    the X–Y plane, where the beams "about z" lie. */
-import * as THREE from './vendor/three-0.185.0/three.module.min.js';
+import * as THREE from './vendor/three-0.185.1/three.module.min.js';
 
 const DEG = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
 const PRESET = {'3d': {th: 34 * DEG, ph: 66 * DEG}, elev: {th: 0, ph: 90 * DEG}, plan: {th: 0, ph: 0.0006}, sect: {th: 0, ph: 0.0006}};
@@ -130,7 +130,8 @@ export function createViewer(stage, opts = {}){
     const levels = m.base === 'same' ? [H, 0] : [H];
     for (const A of ['z', 'y']){
       const B = A === 'z' ? m.bz : m.by, d = A === 'z' ? g.dz : g.dy; if (!d) continue;
-      const c = g.half[A], lo = B.L2 > 0 ? -(c + stubOf(B.L2)) : -c, hi = B.L1 > 0 ? c + stubOf(B.L1) : c, mm = A === m.axis ? mat.conc : mat.other;
+      const c = g.half[A], e = g.circ ? Math.sqrt(Math.max(0, c * c - B.w * B.w / 4)) : c;     // a round column: stop at the chord where the beam's faces meet it
+      const lo = B.L2 > 0 ? -(c + stubOf(B.L2)) : -e, hi = B.L1 > 0 ? c + stubOf(B.L1) : e, mm = A === m.axis ? mat.conc : mat.other;
       for (const top of levels){ if (A === 'z') addBox(solid, lo, hi, top - d, top, -B.w / 2, B.w / 2, mm); else addBox(solid, -B.w / 2, B.w / 2, top - d, top, lo, hi, mm); }
     }
     if (m.base !== 'same') addBox(solid, -g.Lf / 2, g.Lf / 2, -g.tf, 0, -g.Bf / 2, g.Bf / 2, mat.foot);
@@ -206,12 +207,12 @@ export function createViewer(stage, opts = {}){
         [[1, B.L1], [-1, B.L2]].forEach(([s, L], i) => { if (d && L > 0) lab(at(A, s * (c + stubOf(L) * 0.55), H - d), T.beam[A][i], 'bm p2', 0, 15, s); });      // under the beam, reading outwards
       }
       if (m.lay.bars && m.det.lev.length){
-        const D = m.det, r = -sd * c, r2 = -sd * (c + 210), top = D.top;
+        const D = m.det, r = -sd * c, r2 = -sd * (c + 210), top = D.top, ys = m.lay.shape ? 0.32 * top : top / 2;   // clear of the l0 label
         if (2 * D.zone < top){
           dim(at(A, r, 0), at(A, r, D.zone), at(A, r2, 0), at(A, r2, D.zone), T.s6, 'mute');
           dim(at(A, r, top - D.zone), at(A, r, top), at(A, r2, top - D.zone), at(A, r2, top), T.s6, 'mute');
-          lab(at(A, r2, top / 2), T.s, 'dl mute');
-        } else lab(at(A, r2, top / 2), T.s6, 'dl mute');
+          lab(at(A, r2, ys), T.s, 'dl mute');
+        } else lab(at(A, r2, ys), T.s6, 'dl mute');
       }
       if (m.lay.shape){
         if (ax.ok && !ax.mech){
@@ -226,7 +227,7 @@ export function createViewer(stage, opts = {}){
         } else lab(at(A, 0, (ax.l || H) / 2), ax.mech ? T.mech : T.err, 'dl un');
       }
     }
-    const top = view === 'sect' ? m.cut : g.yTop, off = view === 'sect' ? 0.3 * Math.max(b, h) + 30 : 330, arm = view === 'sect' ? 0.16 * Math.max(b, h) + 20 : 170;
+    const top = view === 'sect' ? m.cut : g.yTop, off = view === 'sect' ? 0.3 * Math.max(b, h) + 30 : 330, arm = view === 'sect' ? 0.1 * Math.max(b, h) + 15 : 170;   /* in the section the axes stay short of the dimension lines */
     if (!in3 && m.lay.dims){
       dim(V(-h / 2, top, b / 2), V(h / 2, top, b / 2), V(-h / 2, top, b / 2 + off), V(h / 2, top, b / 2 + off), T.h, '');
       if (!g.circ) dim(V(-h / 2, top, -b / 2), V(-h / 2, top, b / 2), V(-h / 2 - off, top, -b / 2), V(-h / 2 - off, top, b / 2), T.b, '');
@@ -284,11 +285,32 @@ export function createViewer(stage, opts = {}){
         for (const p of ms.ext) bx.expandByPoint(e.clone().multiplyScalar(-sd * amp * p[1]).setY(p[0])); } }
     return bx;
   }
-  function fitNow(){
+  function fitGeo(){
     if (!M) return; const bx = target(), a = axes(), ctr = bx.getCenter(V(0, 0, 0)); let eu = 0, er = 0;
     for (let i = 0; i < 8; i++){ const p = V(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z).sub(ctr); eu = Math.max(eu, Math.abs(p.dot(a.up))); er = Math.max(er, Math.abs(p.dot(a.right))); }
     const padX = Math.min(64, W * 0.13), padY = Math.min(46, Hpx * 0.1);
     return {t: ctr, span: Math.max(2 * eu * Hpx / (Hpx - 2 * padY), 2 * er * Hpx / (W - 2 * padX), 400)};
+  }
+  /* The labels are text of a fixed size in pixels, so a fit of the geometry alone can leave them outside the stage
+     (a narrow phone, a plan with no beams). The view is widened and moved until every label shown is inside. */
+  function fitNow(){
+    const f = fitGeo(); if (!f) return f;
+    const keep = {span: C.span, t: C.t.clone()}, m = 8, bx = target();
+    for (let it = 0; it < 6; it++){
+      C.span = f.span; C.t.copy(f.t); setCam();
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, over = false;
+      const add = (l, r, t, b) => { x0 = Math.min(x0, l); x1 = Math.max(x1, r); y0 = Math.min(y0, t); y1 = Math.max(y1, b); };
+      for (let i = 0; i < 8; i++){ const s = px(V(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z)); add(s[0], s[0], s[1], s[1]); }
+      for (const i of items){ if (i.k !== 'lab') continue; const w = i.el.offsetWidth, h = i.el.offsetHeight; if (!w) continue;
+        const s = px(i.p), cx = s[0] + i.dx, cy = s[1] + i.dy, l = cx - w * (i.al === '0' ? 0 : i.al === '-100%' ? 1 : 0.5);
+        if (l < m || l + w > W - m || cy - h / 2 < m || cy + h / 2 > Hpx - m) over = true; add(l, l + w, cy - h / 2, cy + h / 2); }
+      if (!over || !(x1 > x0)) break;
+      const a = axes(), k = C.span / Hpx;            // move the centre to the middle of everything, then widen just enough
+      f.t = f.t.clone().addScaledVector(a.right, ((x0 + x1) / 2 - W / 2) * k).addScaledVector(a.up, -((y0 + y1) / 2 - Hpx / 2) * k);
+      f.span *= Math.max(1.02, Math.min(3, Math.max((x1 - x0) / (W - 2 * m), (y1 - y0) / (Hpx - 2 * m))));
+    }
+    C.span = keep.span; C.t.copy(keep.t); setCam();
+    return f;
   }
   function refit(){
     if (tween){      // the model changed while the view was turning: aim the turn at the new fit
@@ -336,7 +358,7 @@ export function createViewer(stage, opts = {}){
     if (cx != null){ const a = axes(), k = C.span / Hpx, ox = (cx - W / 2) * k, oy = -(cy - Hpx / 2) * k; C.t.addScaledVector(a.right, ox * (1 - r)).addScaledVector(a.up, oy * (1 - r)); }
     C.span = s; C.auto = false; invalidate();
   }
-  function turn(dth, dph){ C.th += dth; C.ph = clamp(C.ph + dph, 0.0006, Math.PI - 0.0006); tween = null; invalidate(); if (opts.onTurn) opts.onTurn(); }
+  function turn(dth, dph){ land(); C.th += dth; C.ph = clamp(C.ph + dph, 0.0006, Math.PI - 0.0006); tween = null; invalidate(); if (opts.onTurn) opts.onTurn(); }
   function down(e){ if (e.target.closest && e.target.closest('button,a,input')) return; stage.setPointerCapture && stage.setPointerCapture(e.pointerId); ptr.set(e.pointerId, {x: e.clientX, y: e.clientY, pan: e.button === 1 || e.button === 2 || e.shiftKey}); pinch = null; }
   function move(e){
     const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -366,7 +388,7 @@ export function createViewer(stage, opts = {}){
 
   theme(); resize();
   return {
-    update(model){ const first = !M, ax = M && M.axis; M = model; build(); if (first) setView(view, true); else if (ax !== model.axis && view !== 'plan' && view !== 'sect') go(C.th + TURN[model.axis] - TURN[ax], C.ph); else if (C.auto) refit(); else invalidate(); },
+    update(model){ const first = !M, ax = M && M.axis; M = model; build(); if (first) setView(view, true); else if (ax !== model.axis && view !== 'plan' && view !== 'sect') go((tween ? tween.a.th + tween.d.th : C.th) + TURN[model.axis] - TURN[ax], tween ? tween.a.ph + tween.d.ph : C.ph); /* from where a running turn was heading */ else if (C.auto) refit(); else invalidate(); },
     setView, theme, resize,
     zoom(f){ zoom(f); }, fit(){ C.auto = true; refit(); },
     get view(){ return view; },

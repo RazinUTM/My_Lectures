@@ -65,7 +65,7 @@ SEAA4333-RCD2/
 ├── labs/wind.html            the Wind Lab (Explorer of Units 5 and 6, six tabs: which face, pressures level by level, what matters most, spot the error with Wind S5 and Frame S6, portal or cantilever storey by storey, wind plus gravity at one level)
 ├── labs/column.html          the Column Lab (Explorer of Units 7 to 9, seven tabs; QR codes on the first slides); tab 7 is the 3D model of a column in its storey
 ├── labs/column3d.js          the viewer of that 3D model (loaded when tab 7 is first opened)
-├── labs/vendor/              three.js 0.185.0 (MIT), self-hosted for the 3D model, with its licence
+├── labs/vendor/              three.js 0.185.1 (MIT), self-hosted for the 3D model, with its licence
 ├── labs/foundation.html      the Foundation Lab (Explorer of Units 10 to 12: bearing pressure, critical sections, spot the error, strap footing, pile group, pile cap)
 ├── labs/retaining-wall.html  the Retaining Wall Lab (Explorer of Units 13 and 14: earth pressure, stability with a design challenge, spot the error, members, key and water)
 ├── shared/                   course.css, course.js, annotate.js (the annotation toolbar), the avatar poses, the course home source
@@ -92,7 +92,8 @@ switch off nothing typed leaves the browser. The model is Claude Haiku 5.5 (Anth
 0.4.1 (app `seaa4333`, registered 23 Nov 2026); Dr RJ answers only from the Unit's own text and can be wrong. Graded work stays in UTM eLearning.
 
 The 3D model in tab 7 of the Column Lab is drawn with three.js, kept in this repository (`labs/vendor/`) so that it loads without any
-other site; it stores nothing and sends nothing.
+other site. Like the other tabs, it keeps only the ticks of its two Explorer tasks in the student's own browser
+(`seaa4333-lab-column`); nothing leaves the device.
 
 Every page has a pencil button at the bottom right: the annotation toolbar (`shared/annotate.js`, a copy of the
 SEAA 4243 file), for writing on the screen while teaching. What is written stays only while the page is open and is

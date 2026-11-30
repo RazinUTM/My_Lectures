@@ -7,13 +7,17 @@
    button opens the Explorer and its back bar returns; the slides load and page; the Explorer records a milestone;
    progress survives a reload. With --shots <dir> it also saves screenshots at 1440 px and 390 px.
 
-   NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_1d.cjs 1d-01-bar-1 [--shots <dir>] */
+   NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_1d.cjs 1d-01-bar-1 [--shots <dir>] [--ms '#b-we11=we11'] */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
 const SITE = path.resolve(__dirname, '..', '..');
 let args = process.argv.slice(2); const slug = args[0] || '1d-01-bar-1';
 const shots = args.indexOf('--shots') >= 0 ? path.resolve(args[args.indexOf('--shots') + 1]) : null;
+// --ms '<button selector in the Explorer>=<milestone id>': press the button, expect the task card to tick (repeatable)
+const MS = []; args.forEach((a, i) => { if (a === '--ms') { const v = args[i + 1], k = v.lastIndexOf('='); MS.push([v.slice(0, k), v.slice(k + 1)]); } });
+if (!MS.length && slug === '1d-01-bar-1') MS.push(['#b-we11', 'we11']);
+if (!MS.length && slug === '1d-02-bar-2') MS.push(['#b-we21', 'we21']);
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.txt': 'text/plain', '.py': 'text/plain'};
 const srv = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0].split('#')[0]); if (p.endsWith('/')) p += 'index.html';
@@ -30,7 +34,7 @@ function check(cond, msg){ if (cond) { npass++; console.log('PASS ' + msg); } el
   await pg.route(/^https:\/\/(fonts\.googleapis|fonts\.gstatic|rz-tutor)/, r => r.fulfill({status: 200, contentType: 'text/css', body: ''}));
   await pg.goto(url); await pg.waitForTimeout(700);
   const C = await pg.evaluate(() => window.COURSE);
-  check(!!C && C.lab.id === 'bar', 'COURSE manifest present, lab = bar');
+  check(!!C && !!C.lab && !!C.lab.id, 'COURSE manifest present, lab = ' + (C && C.lab && C.lab.id));
   // every equation and figure is an inline svg with size
   const bad = await pg.evaluate(() => Array.from(document.querySelectorAll('.eqwrap svg, figure .paper svg')).filter(s => !(s.getAttribute('width') > 0)).length);
   check(bad === 0, 'every equation and figure svg has a size');
@@ -102,13 +106,15 @@ function check(cond, msg){ if (cond) { npass++; console.log('PASS ' + msg); } el
   check((await pg.innerText('#svcount')).startsWith('2 /'), 'slide viewer pages forward');
   // explorer milestone through the iframe
   await pg.goto(url + '#lab'); await pg.waitForTimeout(1200);
-  const fr = pg.frame({url: /labs\/bar\.html/});
-  check(!!fr, 'Explorer iframe loaded');
+  const fr = pg.frames().find(f => f.url().includes(`labs/${C.lab.id}.html`));
+  check(!!fr, `Explorer iframe loaded (labs/${C.lab.id}.html)`);
   if (fr) {
-    const btn = slug === '1d-01-bar-1' ? '#b-we11' : '#b-we21';
-    await fr.click(btn); await pg.waitForTimeout(500);
-    const ms = slug === '1d-01-bar-1' ? 'we11' : 'we21';
-    check(await pg.evaluate(ms => !!document.querySelector(`.tk[data-ms="${ms}"]`) && document.querySelector(`.tk[data-ms="${ms}"]`).classList.contains('done'), ms), `Explorer milestone ${ms} ticks its task card`);
+    const ferrs = await fr.evaluate(() => (window.__errs || []).length).catch(() => 0);
+    for (const [btn, ms] of MS) {
+      await fr.click(btn); await pg.waitForTimeout(600);
+      check(await pg.evaluate(ms => !!document.querySelector(`.tk[data-ms="${ms}"]`) && document.querySelector(`.tk[data-ms="${ms}"]`).classList.contains('done'), ms), `Explorer milestone ${ms} (${btn}) ticks its task card`);
+    }
+    if (!MS.length) console.log('NOTE no --ms given: the Explorer milestone was not exercised');
   }
   if (shots) await pg.screenshot({path: path.join(shots, `${slug}-lab.png`)});
   // reload keeps progress

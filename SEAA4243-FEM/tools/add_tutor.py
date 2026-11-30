@@ -39,7 +39,8 @@ course = Path(__file__).resolve().parent.parent  # SEAA4243-FEM/
 tools = course / "tools" / "rz-tutor" / "tools"
 
 APP = "seaa4243"
-PARTS = {"1d-01-bar-1": "p11", "1d-02-bar-2": "p12",
+PARTS = {"1d-01-bar-1": "p11", "1d-02-bar-2": "p12", "1d-03-beam": "p13", "1d-04-truss": "p14", "1d-05-frame": "p15",
+         "1d-06-buckling": "p16", "1d-07-vibration": "p17",
          "01-heat-transfer-1": "p1", "02-heat-transfer-2": "p2", "03-plane-stress-1": "p3",
          "04-plane-stress-2": "p4", "05-plane-stress-3": "p5", "06-ansys-demo": "p6"}
 CSS = ":root{--rz-top:86px}"                      # height of the sticky tab bar and progress line (.navwrap), as on SEAA 4333

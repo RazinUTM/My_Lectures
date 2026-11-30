@@ -250,7 +250,7 @@ lab_v = f'''
     <div class="card"><h2>{B("Tasks", "Tugasan")} · {LAB["name"]}</h2><p class="lead">{B("Each task ticks itself when the Explorer sees it done. Tick by hand only if it does not.", "Setiap tugasan ditanda sendiri apabila Explorer melihatnya selesai. Tanda sendiri hanya jika ia tidak ditanda.")}</p>{tasks}</div>
   </div>
   {code_card(PART["code"])}
-  {run_card(PART["n"], PART["slug"], PART["code"])}
+  {run_card(PART["n"], PART["slug"], PART["code"], scripts=getattr(mod, "PYRUN", None))}
 </section>'''
 
 # ---- glossary ----------------------------------------------------------------

@@ -123,6 +123,8 @@ async function labAlone(browser){
   await page.click('#m3In'); let c = await st(); ok(c.span < b.span, 'the + button zooms in'); await page.click('#m3Fit'); await settle(page); c = await st(); ok(c.span > 1000, 'fit');
   await page.mouse.move(cx, cy); await page.mouse.wheel(0, 300); let d = await st(); ok(d.span === c.span, 'a plain wheel leaves the model alone (the page scrolls)');
   await page.keyboard.down('Control'); await page.mouse.wheel(0, 300); await page.keyboard.up('Control'); d = await st(); ok(d.span > c.span, 'Ctrl + wheel zooms');
+  await page.click('#m3View button[data-v="elev"]'); await settle(page); await page.click('#m3View button[data-v="3d"]'); await page.click('#m3In'); await settle(page);
+  const z3 = await st(); ok(Math.abs(z3.th - 34 * Math.PI / 180) < 1e-6 && Math.abs(z3.ph - 66 * Math.PI / 180) < 1e-6, 'a zoom pressed while the view turns still lands on the 3D view: ' + z3.th.toFixed(3) + ', ' + z3.ph.toFixed(3));
   await page.locator('#stage3').focus(); await page.keyboard.press('ArrowLeft'); let e = await st(); ok(e.th !== d.th, 'arrow keys turn the model');
 
   group('take the column of tab 1');

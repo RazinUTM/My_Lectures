@@ -329,11 +329,12 @@ export function createViewer(stage, opts = {}){
 
   /* ---------- pointer, wheel and keys ---------- */
   const ptr = new Map(); let pinch = null;
-  function pan(dx, dy){ const a = axes(), k = C.span / Hpx; C.t.addScaledVector(a.right, -dx * k).addScaledVector(a.up, dy * k); C.auto = false; invalidate(); }
+  function land(){ if (!tween) return; C.th = tween.a.th + tween.d.th; C.ph = tween.a.ph + tween.d.ph; C.span = tween.b.span; C.t.copy(tween.b.t); tween = null; }   // finish a turn at once
+  function pan(dx, dy){ land(); const a = axes(), k = C.span / Hpx; C.t.addScaledVector(a.right, -dx * k).addScaledVector(a.up, dy * k); C.auto = false; invalidate(); }
   function zoom(f, cx, cy){
-    const s = clamp(C.span * f, 150, 120000), r = s / C.span;
+    land(); const s = clamp(C.span * f, 150, 120000), r = s / C.span;
     if (cx != null){ const a = axes(), k = C.span / Hpx, ox = (cx - W / 2) * k, oy = -(cy - Hpx / 2) * k; C.t.addScaledVector(a.right, ox * (1 - r)).addScaledVector(a.up, oy * (1 - r)); }
-    C.span = s; C.auto = false; tween = null; invalidate();
+    C.span = s; C.auto = false; invalidate();
   }
   function turn(dth, dph){ C.th += dth; C.ph = clamp(C.ph + dph, 0.0006, Math.PI - 0.0006); tween = null; invalidate(); if (opts.onTurn) opts.onTurn(); }
   function down(e){ if (e.target.closest && e.target.closest('button,a,input')) return; stage.setPointerCapture && stage.setPointerCapture(e.pointerId); ptr.set(e.pointerId, {x: e.clientX, y: e.clientY, pan: e.button === 1 || e.button === 2 || e.shiftKey}); pinch = null; }

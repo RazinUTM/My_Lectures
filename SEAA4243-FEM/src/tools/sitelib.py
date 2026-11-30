@@ -26,10 +26,10 @@ def P(en, ms, cls=None):
     return f'<p{c}>{B(en, ms)}</p>'
 
 LICENCE_URL = "https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md"
-COPY_EN = ("© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia (Faculty of Civil Engineering). "
+COPY_EN = ("© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). "
            "Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. "
            "The lecturer's avatar and some other items are excepted: see the ")
-COPY_MS = ("© 2026 Ahmad Razin Zainal Abidin dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). "
+COPY_MS = ("© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). "
            "Bebas dikongsi dan diubah suai untuk pengajaran dan pembelajaran bukan komersial, dengan kredit (CC BY-NC-SA 4.0); kod di bawah lesen MIT. "
            "Avatar pensyarah dan beberapa item lain dikecualikan: lihat ")
 
@@ -351,6 +351,7 @@ def slides_block(deck_dir, blob_map, img_out, img_rel="slides/img"):
 def page(cfg, body, head_extra="", script_extra=""):
     css = (SHARED / "course.css").read_text(); js = (SHARED / "course.js").read_text()
     annot = (SHARED / "annotate.js").read_text()        # the annotation toolbar: its own script, after the engine
+    share = (SHARED / "rz-share.js").read_text()        # the QR button (open this page on a phone): its own script
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -376,6 +377,8 @@ def page(cfg, body, head_extra="", script_extra=""):
 {script_extra}
 <script>
 {annot}</script>
+<script>
+{share}</script>
 </body>
 </html>
 """

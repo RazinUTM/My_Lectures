@@ -35,6 +35,13 @@ Research-NURBS-Meshfree/
 └── web/                      sources and build: content_p1.py, build.py, render_eq.cjs, rz-tutor/ (pinned)
 ```
 
+## QR button
+
+Every page has a QR button among the settings buttons (before ⓘ): it shows a large QR code of the page, at its
+public address, for students to scan from the projector; when the part page shows its Explorer, the code opens the
+Explorer itself. The code is made in the browser (`shared/rz-share.js`, a copy of the SEAA 4243 file, with QR Code
+Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
+
 ## Build
 
 Requires Python 3.9+ and Node 18+ (MathJax runs at build time only).

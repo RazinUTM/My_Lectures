@@ -49,3 +49,9 @@ Decided by: Claude, from the crack list (for the author to confirm).
 3. A link from people.utm.my/arazin "For My Students" (razin-site `pages/for-my-students.html`).
 4. AI tutor go-live (apps.json entry, class code, golden set), if wanted.
 5. The author's review of the content and of the BM (glossary-aligned pass done; full audit with `terjemah-bm-dbp` not yet).
+
+## 2026-11-30 QR button and the footer line
+Decision: `shared/rz-share.js` (a copy of SEAA 4243's file) in the part page, the primer home (both inlined by `web/build.py`) and the Explorer (loaded by `src`): a QR button among the settings buttons shows a large QR code of the page, or of the Explorer on its open tab, at its public address. The footer's copyright line names the co-authors (“Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia”; in Malay “…, pengarang bersama dan …”); `LICENSE.md` is unchanged.
+Alternatives: printed QR posters; a shortened link (third party, tracking, link rot).
+Rationale: students reach the screen the lecturer is on without typing an address; the same file in every course.
+Decided by: the author (option A of four offered; the footer line at his request).

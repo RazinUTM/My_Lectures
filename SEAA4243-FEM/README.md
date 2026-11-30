@@ -52,12 +52,13 @@ touch or pen). While it is on, the page cannot be clicked or scrolled; Esc or th
 slide on screen, the arrow keys and Page Up/Down (a clicker) still turn the slide, and each slide keeps its own
 writing. What is written stays only while the page is open and
 is never stored or sent; the browser remembers only the pen and where the toolbar was put (`rz-annotate`).
-
-Every page also has a QR button among the settings buttons (before ⓘ): it shows a large QR code of the page on
-the screen, at its public address, for students to scan from the projector; when a page shows its Explorer, the code
-opens the Explorer itself on the tab that is open. The code is made in the browser (`shared/rz-share.js`, the source of record for the other courses, with
-QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
 The code is one file, `shared/annotate.js`: the source of record for the lecturer's other courses, which carry a copy.
+
+Every page also has a QR button among the settings buttons (before ⓘ), or as a round button at the bottom left on
+an Explorer opened on its own: it shows a large QR code of the page on the screen, at its public address, for
+students to scan from the projector; when a page shows its Explorer, the code opens the Explorer itself on the tab
+that is open. The code is made in the browser (`shared/rz-share.js`, the source of record for the other courses,
+with QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
 
 ## Dr RJ, the guide panel
 

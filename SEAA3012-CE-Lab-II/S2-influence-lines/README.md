@@ -45,8 +45,9 @@ under `seaa3012-prefs`, one key for every SEAA 3012 page. What is written with t
 stored; only its pen and its place are remembered (`rz-annotate`).
 
 Every page also has a QR button among the settings buttons (before ⓘ): it shows a large QR code of the page on
-the screen, at its public address, for students to scan from the projector; The code is made in the browser (`web/src/rz-share.js`, a copy of the SEAA 4243 file, with
+the screen, at its public address, for students to scan from the projector. The code is made in the browser (`web/src/rz-share.js`, a copy of the SEAA 4243 file, with
 QR Code Generator for JavaScript by Kazuhiko Arase, MIT, embedded unmodified); nothing is stored or sent.
+
 Two things leave the browser. A question typed to Dr RJ once his AI is switched on goes through the course's
 rz-tutor Worker to the Claude API (Anthropic) to be answered; the Worker keeps counts (questions, the sections
 he points to), never the text, and the panel asks students not to type names, matric numbers or other personal

@@ -22,7 +22,7 @@ course = shared.parent
 REGIONS = [
     [".crumbs", "Where you are", "Di mana anda berada", "The way back to For My Students and My Lectures.", "Jalan kembali ke For My Students dan My Lectures."],
     ["#hcontact", "Your lecturer", "Pensyarah anda", "Questions about the course go to this email.", "Soalan tentang kursus dihantar ke e-mel ini."],
-    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), and this guide. The choice is kept for every page of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), dan panduan ini. Pilihan disimpan untuk setiap halaman kursus."],
+    [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), a QR code that opens this page on a phone, and this guide. The choice is kept for every page of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), kod QR untuk membuka halaman ini di telefon, dan panduan ini. Pilihan disimpan untuk setiap halaman kursus."],
     ["#homehead", "Continue", "Sambung", "Your overall progress, and a button to the Unit you used last.", "Kemajuan keseluruhan anda, dan butang ke Unit yang terakhir anda gunakan."],
     ["#units", "Units", "Unit", "One card per Unit, with its progress. Units not yet released are marked coming.", "Satu kad bagi setiap Unit, dengan kemajuannya. Unit yang belum dikeluarkan ditanda akan datang."],
     ["#explorers", "Explorers", "Explorer", "The interactive labs used in class; each opens on its own too.", "Makmal interaktif yang digunakan dalam kelas; setiap satu boleh dibuka sendiri juga."],

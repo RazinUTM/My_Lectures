@@ -22,7 +22,9 @@
    engine (like annotate.js), or loaded by a hand-written page through a script element with src. Keep closing script, head and body
    tags out of its strings (the tutor injector finds its places by them).
 
-   1.0: the button, the large code, the Lab on its open tab, the public address, Copy link.
+   1.0: the button, the large code, the Lab on its open tab, the public address, Copy link. After review: the course folder
+        found inside the copy, never a parent folder; a Lab still loading gives its own address; keys stay with the open
+        card; the annotation toolbar is put away when it opens; the code shrinks on a phone held sideways.
 
    SPDX-License-Identifier: MIT
    Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
@@ -2341,7 +2343,7 @@ var qrcode = function() {
   function canon(href) {
     var u; try { u = new URL(href, location.href); } catch (e) { return String(href); }
     var hash = u.hash && u.hash !== '#' ? u.hash : '', p = u.pathname;
-    var m = /\/((?:SEAA\d{4}|Research)[^\/]*\/.*)$/.exec(p);
+    var m = /^.*\/((?:SEAA\d{4}|Research)-[^\/]*\/.*)$/.exec(p.replace(/^.*\/My_Lectures\//, '/'));   /* the course folder inside the copy, never a parent of it */
     var path = m ? m[1] : p.replace(/^.*?\/My_Lectures\//, '').replace(/^\/+/, '');
     if (!m && u.hostname !== 'razinutm.github.io' && !/\/My_Lectures\//.test(p)) path = path.replace(/^.*\//, '');   /* a page at the site root */
     path = path.replace(/(^|\/)index\.html$/, '$1');
@@ -2352,7 +2354,9 @@ var qrcode = function() {
     var f = D.getElementById('labframe');
     if (f && f.getClientRects().length) {
       try {
-        var w = f.contentWindow, d = w.document, t = d.querySelector('[role="tab"][aria-selected="true"], .tab[aria-selected="true"]'), name = '';
+        var w = f.contentWindow;
+        if (/^about:/.test(w.location.href)) { var src = f.getAttribute('src'); if (src) return {url: canon(src), what: f.title || ''}; throw 0; }   /* not loaded yet */
+        var d = w.document, t = d.querySelector('[role="tab"][aria-selected="true"], .tab[aria-selected="true"]'), name = '';
         if (t) { var n = t.querySelector('.n'), all = t.textContent.replace(/\s+/g, ' ').trim(), num = n ? n.textContent.trim() : '';
           name = ' · ' + (num ? L('Tab ', 'Tab ') + num + ' · ' + all.replace(num, '').trim() : all); }
         return {url: canon(w.location.href), what: (d.title || '').split('·')[0].trim() + name};
@@ -2373,10 +2377,10 @@ var qrcode = function() {
   css.textContent =
     '.rzsh-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.62)}' +
     '.rzsh-ov[hidden]{display:none}' +
-    '.rzsh-card{background:#fff;color:#111;border-radius:16px;padding:16px 18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);box-shadow:0 10px 40px rgba(0,0,0,.45);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+    '.rzsh-card{background:#fff;color:#111;border-radius:16px;padding:16px 18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
     '.rzsh-k{margin:0;font:700 .8rem/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#555}' +
     '.rzsh-t{margin:0;font:700 clamp(1rem,2.4vw,1.5rem)/1.25 system-ui,sans-serif;text-align:center;max-width:min(70vh,86vw)}' +
-    '.rzsh-qr{width:min(64vh,84vw);height:min(64vh,84vw);min-width:180px;min-height:180px}' +
+    '.rzsh-qr{width:min(64vh,84vw,calc(100vh - 190px));height:min(64vh,84vw,calc(100vh - 190px));min-width:140px;min-height:140px;flex:none}' +
     '.rzsh-qr svg{display:block;width:100%;height:100%}' +
     '.rzsh-u{margin:0;font:500 clamp(.72rem,1.6vw,.95rem)/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#222;text-align:center;overflow-wrap:anywhere;max-width:min(70vh,86vw)}' +
     '.rzsh-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}' +
@@ -2416,7 +2420,7 @@ var qrcode = function() {
     ov.setAttribute('data-url', t.url);
     var host = fsEl(); host = host && !/^(IFRAME|VIDEO|IMG|CANVAS)$/.test(host.tagName) ? host : D.body;
     if (ov.parentNode !== host) host.appendChild(ov);
-    if (ov.hidden) last = D.activeElement;   /* not when the card is redrawn for a change of language */
+    if (ov.hidden){ last = D.activeElement; try { if (window.RZAnnotate && RZAnnotate.off) RZAnnotate.off(); } catch (e) {} }   /* not when the card is redrawn for a change of language */
     ov.hidden = false;
     var c = ov.querySelector('[data-a="close"]'); if (c) c.focus();
   }
@@ -2434,6 +2438,7 @@ var qrcode = function() {
   });
   D.addEventListener('keydown', function (e) {
     if (ov.hidden) return;
+    e.stopPropagation();   /* the page behind (slides, search, tour) gets no keys while the card is open */
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'Tab') { var b = ov.querySelectorAll('button'); if (!b.length) return; var f = b[0], l = b[b.length - 1];   /* keep focus inside the card */
       if (e.shiftKey && D.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && D.activeElement === l) { e.preventDefault(); f.focus(); } }

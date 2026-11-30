@@ -113,6 +113,52 @@ async function open(b, vp, prefs){
       ok(await decode(page) === SITE + 'SEAA4333-RCD2/07-columns-1/#start', 'a ?query is dropped');
       ok(errs.length === 0, 'console free of errors: ' + errs.join(' ; '));
       await ctx.close(); }
+
+    group('after review: addresses of local copies, a Lab still loading, keys, a phone held sideways, the hub, the screen guide');
+    { const { ctx, page, errs } = await open(b, { width: 1280, height: 860 });
+      await page.goto(`${BASE}/SEAA4333-RCD2/07-columns-1/index.html#start`); await page.waitForTimeout(500);
+      const C = await page.evaluate(() => [
+        'file:///C:/Users/razin/Research/My_Lectures/index.html', 'file:///C:/Users/razin/Research/My_Lectures/SEAA4333-RCD2/07-columns-1/index.html#t2',
+        'file:///home/razin/SEAA4333%20notes/My_Lectures/SEAA4243-FEM/labs/heat.html', 'http://localhost:8000/SEAA3012-CE-Lab-II/',
+        'https://razinutm.github.io/My_Lectures/SEAA4333-RCD2/index.html', 'https://razinutm.github.io/My_Lectures/', 'http://127.0.0.1:5500/index.html',
+        'file:///d/Research/My_Lectures-main/Research-NURBS-Meshfree/01-foundations/index.html#notes'].map(u => RZShare.canon(u)));
+      const W = ['', 'SEAA4333-RCD2/07-columns-1/#t2', 'SEAA4243-FEM/labs/heat.html', 'SEAA3012-CE-Lab-II/', 'SEAA4333-RCD2/', '', '', 'Research-NURBS-Meshfree/01-foundations/#notes'].map(x => SITE + x);
+      C.forEach((c, i) => ok(c === W[i], 'public address of a local copy: ' + c + ' (want ' + W[i] + ')'));
+      await page.evaluate(() => RZ.show('slides')); await page.waitForTimeout(500);
+      const sl0 = await page.evaluate(() => (document.getElementById('svscrub') || {}).value);
+      await page.click('#btn-qr'); for (const k of ['ArrowRight', 'PageDown', ' ', '/']) await page.keyboard.press(k);
+      const K = await page.evaluate(() => ({sl: (document.getElementById('svscrub') || {}).value, open: !document.querySelector('.rzsh-ov').hidden, inCard: !!document.activeElement.closest('.rzsh-ov') || document.activeElement.id === 'btn-qr'}));
+      ok(K.sl === sl0, 'keys pressed with the card open do not turn the slide behind it: ' + sl0 + ' → ' + K.sl);
+      ok(!K.open || K.inCard, 'the focus does not leave the card for the page (/ is the search key)');
+      if (K.open) await page.keyboard.press('Escape');
+      await page.evaluate(() => window.RZAnnotate && RZAnnotate.on()); await page.waitForTimeout(200);
+      const anOn = await page.evaluate(() => { const c = document.querySelector('.rzan-cv'); return !!c && !c.hidden; });
+      await page.evaluate(() => RZShare.open()); await page.waitForTimeout(200);
+      const anOff = await page.evaluate(() => { const c = document.querySelector('.rzan-cv'); return !document.querySelector('.rzsh-ov').hidden && (!c || c.hidden); });
+      ok(anOn && anOff, 'opening the card puts the annotation toolbar away (on before: ' + anOn + ', away after: ' + anOff + ')');
+      await page.keyboard.press('Escape'); ok(await page.evaluate(() => document.querySelector('.rzsh-ov').hidden), 'one Esc closes the card');
+      ok(errs.length === 0, 'console free of errors: ' + errs.join(' ; ')); await ctx.close(); }
+    for (const path of ['SEAA4333-RCD2/07-columns-1/index.html', 'SEAA4243-FEM/02-heat-transfer-2/index.html', 'Research-NURBS-Meshfree/01-foundations/index.html']){
+      const { ctx, page, errs } = await open(b, { width: 1280, height: 860 });
+      await page.route('**/labs/*.html', async r => { await new Promise(res => setTimeout(res, 6000)); try { await r.continue(); } catch (e) {} });
+      await page.goto(`${BASE}/${path}#lab`); await page.waitForTimeout(700);
+      await page.evaluate(() => { const f = document.getElementById('labframe'); if (f) f.scrollIntoView(); }); await page.waitForTimeout(300);
+      const still = await page.evaluate(() => { try { return document.getElementById('labframe').contentWindow.location.href; } catch (e) { return 'x'; } });
+      await page.click('#btn-qr'); await page.waitForTimeout(150); const got = await decode(page), cap = await page.evaluate(() => document.getElementById('rzsh-t').textContent);
+      ok(/about:/.test(still) ? (/\/labs\/[a-z-]+\.html/.test(got || '') && cap.length > 0) : true, path + ': a Lab still loading gives its own address and name: ' + got + ' | ' + cap + ' (frame ' + still + ')');
+      await page.unroute('**/labs/*.html'); await ctx.close(); }
+    for (const vp of [{ width: 740, height: 360 }, { width: 800, height: 360 }, { width: 640, height: 360 }]){
+      const { ctx, page } = await open(b, vp); await page.goto(`${BASE}/SEAA4333-RCD2/index.html`); await page.waitForTimeout(500); await page.click('#btn-qr'); await page.waitForTimeout(150);
+      const R = await page.evaluate(() => [...document.querySelectorAll('.rzsh-b button, .rzsh-qr')].map(e => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= -1; }));
+      ok(R.every(Boolean), `${vp.width}×${vp.height}: the code and the buttons stay on screen`); ok(!!(await decode(page)), `${vp.width}×${vp.height}: the smaller code still reads`); await ctx.close(); }
+    for (const [hub, vp] of [['index.html', { width: 360, height: 640 }], ['index.html', { width: 390, height: 844 }], ['SEAA3012-CE-Lab-II/index.html', { width: 360, height: 640 }]]){
+      const { ctx, page } = await open(b, vp); await page.goto(`${BASE}/${hub}`); await page.waitForTimeout(400); await page.evaluate(() => window.scrollTo(0, 1e6)); await page.waitForTimeout(200);
+      const cov = await page.evaluate(() => { const r = document.getElementById('btn-qr').getBoundingClientRect(); return [...document.querySelectorAll('main p, main li, main a, main h1')].filter(e => { const q = e.getBoundingClientRect(); return q.width && q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }).map(e => e.textContent.slice(0, 40)); });
+      ok(cov.length === 0, `${hub} ${vp.width}×${vp.height}: the round button covers no text: ` + cov.join(' | ')); await ctx.close(); }
+    for (const path of ['SEAA4333-RCD2/07-columns-1/index.html', 'SEAA4333-RCD2/index.html', 'SEAA4243-FEM/01-heat-transfer-1/index.html', 'SEAA4243-FEM/index.html', 'SEAA3012-CE-Lab-II/S2-influence-lines/index.html']){
+      const { ctx, page } = await open(b, { width: 1280, height: 860 }); await page.goto(`${BASE}/${path}`); await page.waitForTimeout(500);
+      const g = await page.evaluate(() => { const t = document.documentElement.innerHTML; return /a QR code that opens this page on a phone/.test(t) && /kod QR untuk membuka halaman ini di telefon/.test(t); });
+      ok(g, path + ': the screen guide names the QR button, in English and Malay'); await ctx.close(); }
   } catch (e) { fails++; console.log('   FAIL the test stopped: ' + (e && e.stack || e)); }
   await b.close();
   console.log(`${total} checks, ${fails} failure${fails === 1 ? '' : 's'}`);

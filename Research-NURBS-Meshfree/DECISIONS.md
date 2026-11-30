@@ -55,3 +55,9 @@ Decision: `shared/rz-share.js` (a copy of SEAA 4243's file) in the part page, th
 Alternatives: printed QR posters; a shortened link (third party, tracking, link rot).
 Rationale: students reach the screen the lecturer is on without typing an address; the same file in every course.
 Decided by: the author (option A of four offered; the footer line at his request).
+
+## 2026-11-30 QR button after review
+Decision: the fixes of the independent review of 30 Nov (the public address of a local copy, a Lab still loading, keys while the card is open, a phone held sideways), the same file as the other courses.
+Alternatives: none.
+Rationale: see SEAA4243-FEM/DECISIONS.md, 30 Nov 2026.
+Decided by: Claude, after the author's choice of the design.

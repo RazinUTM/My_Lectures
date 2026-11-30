@@ -2149,7 +2149,7 @@ footer.foot p.copy{margin-top:10px}
   function tip(x, en, ms) { x.setAttribute("data-mn-tt-en", en); x.setAttribute("data-mn-tt-ms", ms); var t = L(en, ms); x.title = t; x.setAttribute("aria-label", t); }
   function ph(x, en, ms) { x.setAttribute("data-mn-ph-en", en); x.setAttribute("data-mn-ph-ms", ms); x.placeholder = L(en, ms); }
   function relabel(root) {
-    $$("[data-mn-tt-en]", root).forEach(function (x) { var t = L(x.getAttribute("data-mn-tt-en"), x.getAttribute("data-mn-tt-ms")); x.title = t; x.setAttribute("aria-label", t); });
+    $$("[data-mn-tt-en]", root).forEach(function (x) { var t = L(x.getAttribute("data-mn-tt-en"), x.getAttribute("data-mn-tt-ms")); if (!x.hasAttribute("data-mn-notitle")) x.title = t; x.setAttribute("aria-label", t); });
     $$("[data-mn-ph-en]", root).forEach(function (x) { x.placeholder = L(x.getAttribute("data-mn-ph-en"), x.getAttribute("data-mn-ph-ms")); });
   }
   function norm(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
@@ -2163,7 +2163,7 @@ footer.foot p.copy{margin-top:10px}
   function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
   function pair(v) { return Array.isArray(v) ? [norm(str(v[0], 300)), norm(str(v[1], 300))] : ["", ""]; }
   function num(v) { return typeof v === "number" && isFinite(v) && v >= 0 ? v : 0; }
-  function stamp(v) { return Math.min(num(v), now() + 864e5); }   /* a clock or a file from the future cannot block later edits */
+  function stamp(v) { return Math.min(num(v), now()); }   /* a clock or a file from the future cannot block later edits */
   /* every note that enters the store, from this page, from storage or from a file, passes here */
   function cleanNote(id, n) {
     var m = IDRE.exec(String(id));
@@ -2228,7 +2228,7 @@ footer.foot p.copy{margin-top:10px}
   /* the notes inside any of the three file shapes this module accepts */
   function notesOfFile(j) {
     if (!j || typeof j !== "object") return null;
-    if (j.course != null && typeof j.course !== "string") return null;
+    if (j.course != null && (typeof j.course !== "string" || !j.course)) return null;
     if (j.course && j.course.toLowerCase() !== PFX.toLowerCase()) return null;
     if (j.format === "rz-mynotes" && j.data && typeof j.data === "object") return j.data;
     if (j.data && typeof j.data === "object" && j.data[KEY]) return j.data[KEY];    /* the course home's progress export */
@@ -2295,7 +2295,7 @@ footer.foot p.copy{margin-top:10px}
     ".mn-bar,.mn-foot,.mn-text,.mn-hbtn,.mn-dlg,.mn-tools,.mn-acts,.mn-im .mn-act,.mn-bk{display:none!important}" +
     ".mn-print{display:block!important}.mn-card:not([data-has='1']){display:none!important}.mn-card[data-has='1'][hidden]{display:block!important}" +
     ".mn-card,.mn-item{background:#fff!important;border-color:#999!important;color:#000!important}" +
-    ".mn-ih a{color:#000!important;text-decoration:none}}";
+    ".mn-ih a{color:#000!important;text-decoration:none}.mn-tag[aria-pressed=false]{display:none!important}}";
   D.head.appendChild(css);
 
   var ICON_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12h7M8.5 15.5h5"/></svg>';
@@ -2345,8 +2345,9 @@ footer.foot p.copy{margin-top:10px}
     p.bk.addEventListener("click", function () { if (p.dirty) commit(p); openBook(p.bk); });
     return c;
   }
-  function own(x) { x.addEventListener("keydown", function (e) { if (e.key !== "Escape") e.stopPropagation(); }); }
-  function nameTa(p) { tip(p.ta, "My note for " + (p.title[0] || p.what[0]), "Nota saya untuk " + (p.title[1] || p.title[0] || p.what[1])); p.ta.removeAttribute("title"); }
+  var PAGEKEYS = /^(Arrow(Left|Right|Up|Down)|Page(Up|Down)|Home|End| |Spacebar)$/;
+  function own(x) { x.addEventListener("keydown", function (e) { if (PAGEKEYS.test(e.key)) e.stopPropagation(); }); }   /* the slide viewer's keys only: "/", Escape and the rest still reach the page */
+  function nameTa(p) { tip(p.ta, "My note for " + (p.title[0] || p.what[0]), "Nota saya untuk " + (p.title[1] || p.title[0] || p.what[1])); p.ta.removeAttribute("title"); p.ta.setAttribute("data-mn-notitle", ""); }
   function grow(ta) { if (!ta.offsetParent) return; ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, Math.max(120, innerHeight * 0.6)) + "px"; }
   function noteOf(p) { return read().notes[p.id] || null; }
   function build(p, base) {          /* the note as it now stands on the card, ready to store (or null: nothing left) */
@@ -2360,8 +2361,9 @@ footer.foot p.copy{margin-top:10px}
     var base = noteOf(p), n = cleanNote(p.id, build(p, base));
     if (!n && !base) { say(p, "empty"); syncBtn(p); return; }
     var d = put(p.id, n);
-    if (!d) { p.dirty = true; say(p, "fail"); return; }
+    if (!d) { p.dirty = true; say(p, read().broken ? "broken" : "fail"); return; }
     p.u = n ? n.u : 0; say(p, n ? (p.ta.value.length >= MAXLEN ? "full" : "saved") : "removed"); syncBtn(p); countBadge(d);
+    if (p === slideP && !following) followSlide();       /* a slide note that could not be saved held the card back: catch up now */
   }
   function mark(p, k) {
     if (!p.dirty) { var n = noteOf(p); if ((n ? n.u : 0) !== p.u) fill(p, n); }   /* never write a stale card over a newer note */
@@ -2386,10 +2388,11 @@ footer.foot p.copy{margin-top:10px}
     else if (s === "removed") p.st.innerHTML = bi("Note deleted.", "Nota dipadam.");
     else if (s === "full") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Saved, and full: a note keeps at most 20,000 characters.", "Disimpan, dan penuh: satu nota menyimpan paling banyak 20,000 aksara."); }
     else if (s === "empty") p.st.innerHTML = bi("Kept in this browser only.", "Disimpan dalam pelayar ini sahaja.");
+    else if (s === "broken") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Not saved: the notes already stored in this browser could not be read. Open My notebook to keep a copy of them and start again.", "Tidak disimpan: nota yang sudah disimpan dalam pelayar ini tidak dapat dibaca. Buka Buku Nota Saya untuk menyimpan salinannya dan mula semula."); }
     else if (s === "fail") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Not saved: this browser's storage is full or blocked. Copy your text somewhere safe.", "Tidak disimpan: storan pelayar ini penuh atau disekat. Salin teks anda ke tempat yang selamat."); }
   }
   function fill(p, n) {                 /* the card shows the stored note (or a blank one) */
-    p.ta.value = n ? n.text : ""; p.pr.textContent = n ? n.text : "";
+    p.prevText = p.ta.value; p.ta.value = n ? n.text : ""; p.pr.textContent = n ? n.text : "";
     p.tStar.setAttribute("aria-pressed", String(!!(n && n.star))); p.tQ.setAttribute("aria-pressed", String(!!(n && n.q)));
     p.u = n ? n.u : 0; p.card.setAttribute("data-has", n ? "1" : "0");
   }
@@ -2416,24 +2419,24 @@ footer.foot p.copy{margin-top:10px}
         if ((n ? n.u : 0) !== p.u) {
           var f = D.activeElement === p.ta, a = p.ta.selectionStart, b = p.ta.selectionEnd;
           fill(p, n); grow(p.ta);
-          if (f) { try { p.ta.setSelectionRange(Math.min(a, p.ta.value.length), Math.min(b, p.ta.value.length)); } catch (x) {} }
+          if (f) { try { var e = p.ta.value.length; if (p.prevText !== p.ta.value) p.ta.setSelectionRange(e, e); else p.ta.setSelectionRange(Math.min(a, e), Math.min(b, e)); } catch (x) {} }   /* new text under the caret: the caret goes to its end */
         }
         if (n && p.card.hidden && !p.closedByUser) p.card.hidden = false;
       }
       syncBtn(p);
     });
-    countBadge(d); if (bookRoot) renderBook();
+    countBadge(d); if (bookRoot && snap() !== bookSnap) renderBook();
     if (homeEl) paintHome();
   }
 
   /* the slide in view: one place whose anchor follows the slide */
-  var slideP = null;
+  var slideP = null, following = false;
   function slideNo() { var api = window.COURSE_API, s = api && api.state ? +api.state.slide : NaN; if (!isFinite(s)) { var m = /^(\d+)/.exec(($("#svcount") || {}).textContent || ""); s = m ? +m[1] - 1 : 0; } return Math.max(0, s); }
   function slideTitle(i) { var t = (C.slideTitles || [])[i] || ""; return ["Slide " + (i + 1) + (t ? " · " + t : ""), "Slide " + (i + 1) + (t ? " · " + t : "")]; }
   function followSlide() {
     if (!slideP) return; var i = slideNo(), id = "p" + PART + "/slides/" + (i + 1);
     if (id === slideP.id) return;
-    if (slideP.dirty) { commit(slideP); if (slideP.dirty) return; }   /* not saved (storage full): keep the text and its warning on screen */
+    if (slideP.dirty) { following = true; commit(slideP); following = false; if (slideP.dirty) return; }   /* not saved (storage full): keep the text and its warning on screen */
     if (delArm === slideP) disarm(slideP);                             /* an armed Delete belongs to the slide it was armed on */
     delete byId[slideP.id]; slideP.id = id; slideP.anchor = String(i + 1); slideP.ord = i; slideP.title = slideTitle(i); byId[id] = slideP;
     nameTa(slideP); var n = noteOf(slideP); fill(slideP, n); slideP.st.innerHTML = ""; slideP.closedByUser = false;
@@ -2497,10 +2500,18 @@ footer.foot p.copy{margin-top:10px}
   }
 
   /* ---------- the notebook: one renderer for the dialog and the notebook page ---------- */
-  var filter = "all", query = "";
+  var filter = "all", query = "", bookSnap = null;
+  function snap() { var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {} return String(raw) + "|" + rescues().length; }
+  /* what this browser holds under the rescue keys */
+  function rescues() {
+    var out = [];
+    try { [KEY + "-broken", KEY + "-broken-2", KEY + "-broken-3"].forEach(function (k) { var v = localStorage.getItem(k); if (v) out.push([k, v]); }); } catch (e) {}
+    return out;
+  }
   function renderBook() {
     if (!bookRoot) return;
-    var d = read(), all = list(d), nS = 0, nQ = 0;
+    bookSnap = snap();
+    var d = read(), all = list(d), nS = 0, nQ = 0, rs = rescues();
     all.forEach(function (n) { if (n.star) nS++; if (n.q) nQ++; });
     var keepQ = $(".mn-q", bookRoot), hadFocus = keepQ && D.activeElement === keepQ, caret = hadFocus ? keepQ.selectionStart : 0;
     var qq = query.toLowerCase();
@@ -2518,6 +2529,11 @@ footer.foot p.copy{margin-top:10px}
       : bi("No backup file yet.", "Belum ada fail backup.")) + " " +
       bi("Your notes are kept in this browser only. Save a backup file now and then (keep it in Google Drive or OneDrive, or e-mail it to yourself), and import it on another device or after the browser has been cleared.",
         "Nota anda disimpan dalam pelayar ini sahaja. Simpan fail backup sekali-sekala (letak di Google Drive atau OneDrive, atau e-mel kepada diri sendiri), dan import fail itu pada peranti lain atau selepas pelayar dikosongkan.") + "</p>";
+    if (rs.length || d.broken) h += '<div class="mn-bk warn mn-rescue"><p style="margin:0 0 8px">' + (d.broken
+        ? bi("The notes stored in this browser could not be read, so nothing can be saved until you start again. Download a copy first: it holds the unreadable notes as text, and your lecturer can help you recover them.", "Nota yang disimpan dalam pelayar ini tidak dapat dibaca, jadi tiada apa yang boleh disimpan sehingga anda mula semula. Muat turun salinan dahulu: ia mengandungi nota yang tidak dapat dibaca itu sebagai teks, dan pensyarah anda boleh membantu memulihkannya.")
+        : bi("Some notes stored earlier in this browser could not be read. A copy was kept: download it if you want them back.", "Sebahagian nota yang disimpan lebih awal dalam pelayar ini tidak dapat dibaca. Satu salinan disimpan: muat turun salinan itu jika anda mahu nota tersebut kembali.")) + "</p>" +
+      '<button type="button" class="btn ghost mn-rdl">' + bi("Download the copy (.txt)", "Muat turun salinan (.txt)") + "</button>" +
+      (d.broken ? ' <button type="button" class="btn ghost mn-rnew" disabled>' + bi("Start again with an empty notebook", "Mula semula dengan buku nota kosong") + "</button>" : "") + "</div>";
     h += '<div class="mn-tools"><input class="mn-q" type="search" autocomplete="off" data-mn-ph-en="Search my notes" data-mn-ph-ms="Cari dalam nota saya">' +
       '<div class="seg mn-filter" role="group">' +
       '<button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">' + bi("All", "Semua") + "</button>" +
@@ -2555,6 +2571,20 @@ footer.foot p.copy{margin-top:10px}
     $(".mn-imp", bookRoot).addEventListener("change", function () { importFile(this, $(".mn-msg", bookRoot)); });
     $(".mn-implab", bookRoot).addEventListener("click", function () { $(".mn-imp", bookRoot).click(); });
     var pb = $(".mn-print-btn", bookRoot); if (pb) pb.addEventListener("click", function () { window.print(); });
+    var rdl = $(".mn-rdl", bookRoot), rnew = $(".mn-rnew", bookRoot);
+    if (rdl) rdl.addEventListener("click", function () {
+      var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+      var parts = rescues().concat(d.broken && raw ? [[KEY, raw]] : []).map(function (x) { return "===== " + x[0] + " =====\n" + x[1] + "\n"; });
+      var blob = new Blob([parts.join("\n")], { type: "text/plain" }), name = PFX + "-my-notes-unreadable-" + new Date().toISOString().slice(0, 10) + ".txt";
+      var u = URL.createObjectURL(blob), a = el("a"); a.href = u; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      var m = $(".mn-msg", bookRoot); if (m) m.innerHTML = bi("Download started: " + name + ".", "Muat turun bermula: " + name + ".");
+      if (rnew) rnew.disabled = false;                 /* starting again is offered only once the copy has been taken */
+    });
+    if (rnew) rnew.addEventListener("click", function () {
+      if (!rnew.classList.contains("mn-armed")) { rnew.classList.add("mn-armed"); rnew.innerHTML = bi("Tap again to start again", "Tekan sekali lagi untuk mula semula"); return; }
+      try { localStorage.setItem(KEY, JSON.stringify({ v: 1, notes: {}, backup: 0, pa: false })); } catch (e) {}   /* the unreadable store is replaced only now, after the download */
+      syncAll(); renderBook();
+    });
     $$("[data-mn-go]", bookRoot).forEach(function (a) { a.addEventListener("click", function (e) { goNote(e, a.getAttribute("data-mn-go")); }); });
     $$(".mn-bdel", bookRoot).forEach(function (b) {
       b.addEventListener("click", function () {

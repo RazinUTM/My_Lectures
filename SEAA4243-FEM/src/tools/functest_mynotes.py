@@ -13,6 +13,20 @@ download, from the page and from the dialog) imported into a fresh browser, the 
 course home's progress file restoring the notes; malformed and foreign files refused with nothing changed; two
 tabs that save different notes; Malay; storage that throws on every write, and storage refused outright; the course
 home (count line, progress import merges the notes, "Erase all progress" keeps them); a 390 px phone.
+Section 10 holds one regression check (or more) for each defect the review of the prototype confirmed and fixed: a
+focused card in a background tab follows another tab's edit and a delete in notebook.html, and a mark on a stale card
+never writes old text back; an armed Delete is dropped when the slide changes; an unsaved slide note keeps its text
+and warning after Next; maxLength 20 000 on the box; up to three '-broken' copies of an unreadable store, then no
+write at all; future timestamps clamped on import; a non-string "course" refused without a page error; the course
+home imports a notebook backup and its progress export counts as a backup; Import is a real button reached by Tab;
+Space, arrows, End on note controls never page the slides (Escape still closes the dialog); print shows a closed card
+that has a note; the header search ignores the note controls' words; the marks take no border from course.css .q;
+accessible names, label in name, focus return, ★ contrast; the Dr RJ panel on Parts 1-2; two header rows at 390 px.
+Section 11 covers the second review round (defects the first fixes could have brought): "/" from a note control still
+reaches the header search; no title on the note box after a language switch; print shows only the marks that are set;
+a resync with no change keeps the focus in the open notebook; an unreadable store has its own message, a copy to
+download and a fresh start offered only after it; a slide note held back by full storage goes to its own slide once
+saved, and the card then follows the slide in view; an empty "course" refused; a future date kept no later than now.
 Nothing leaves the machine: the font sheet is served empty, every other outside request is refused.
 """
 import http.server, json, pathlib, socketserver, sys, threading
@@ -476,5 +490,298 @@ with sync_playwright() as p:
         check(not errs, f"{tag}: no page errors {errs[:2]}")
         pg.close()
     ctx.close()
+
+    # ================= 10. regressions from the review: each check fails if a fixed defect comes back =================
+    R = "review"
+    FOCUSED = "s => document.activeElement === document.querySelector(s)"
+    def nfile(notes, **top):
+        return [{"name": "f.json", "mimeType": "application/json", "buffer": json.dumps(dict({"format": "rz-mynotes", "v": 1, "course": "seaa4243", "data": {"v": 1, "notes": notes}}, **top)).encode()}]
+    def opens_chooser(pg, key="Enter"):
+        try:
+            with pg.expect_file_chooser(timeout=5000):
+                pg.keyboard.press(key)
+            return True
+        except Exception: return False
+    def note(page, ord_, text, **k): return dict({"page": page, "ord": ord_, "t": ["T", "T"], "pt": ["Part", "Bahagian"], "text": text, "star": False, "q": False, "c": 1_700_000_000_000, "u": 1_700_000_000_000}, **k)
+    # --- a card that keeps the focus in a background tab follows another tab's edit and a delete made in notebook.html
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    ta, ea = new_page(ctx, P1 + "#notes"); A = pid(1, "notes", N1[0]); ATA = card_sel(A) + " textarea"
+    write(ta, A, "AAA from tab A", wait=900)
+    check(ta.evaluate(FOCUSED, ATA), f"{R}: tab A's card keeps the focus after its save")
+    tb, eb = new_page(ctx, P1 + "#notes")
+    tb.locator(ATA).fill("BBB rewritten in tab B"); tb.wait_for_timeout(900); ta.wait_for_timeout(300)
+    check(ta.locator(ATA).input_value() == "BBB rewritten in tab B" and ta.evaluate(FOCUSED, ATA), f"{R}: the focused card in tab A shows tab B's edit ({ta.locator(ATA).input_value()!r})")
+    ta.bring_to_front(); ta.keyboard.press("End"); ta.keyboard.type(" +1"); ta.wait_for_timeout(900)
+    check(ta.evaluate(NOTES).get(A, {}).get("text") == "BBB rewritten in tab B +1", f"{R}: typing on in tab A keeps tab B's edit ({ta.evaluate(NOTES).get(A, {}).get('text')!r})")
+    nbk, enb = new_page(ctx, "notebook.html"); DBN = f'#mnbook .mn-item[data-id="{A}"] .mn-bdel'
+    nbk.click(DBN); nbk.wait_for_timeout(100); nbk.click(DBN); nbk.wait_for_timeout(300)
+    check(A not in nbk.evaluate(NOTES), f"{R}: the note deleted in notebook.html")
+    ta.wait_for_timeout(300); c = ta.evaluate(CARD, A)
+    check(c["text"] == "" and c["has"] == "0" and c["btn"] == "+ My note", f"{R}: tab A's focused card is emptied by the delete ({c})")
+    ta.bring_to_front(); ta.click(card_sel(A) + " [data-tag=star]"); ta.wait_for_timeout(300); n = ta.evaluate(NOTES).get(A)
+    check(n is not None and n["text"] == "" and n["star"], f"{R}: a ★ set in tab A after the delete does not bring the deleted text back ({n})")
+    ta.click(card_sel(A) + " [data-tag=star]"); ta.wait_for_timeout(300)
+    check(A not in ta.evaluate(NOTES), f"{R}: and clearing it leaves no note")
+    # a mark on a card that missed the storage event (written in this very tab, behind its back) refreshes the card first
+    ta.locator(ATA).fill("tab A again"); ta.wait_for_timeout(900)
+    ta.evaluate("""([k, a]) => { const s = JSON.parse(localStorage.getItem(k)); s.notes[a].text = 'newer, unseen by this card'; s.notes[a].u = Date.now() + 5; localStorage.setItem(k, JSON.stringify(s)); }""", [KEY, A])
+    ta.click(card_sel(A) + " [data-tag=q]"); ta.wait_for_timeout(300); n = ta.evaluate(NOTES).get(A, {})
+    check(n.get("text") == "newer, unseen by this card" and n.get("q") and ta.locator(ATA).input_value() == "newer, unseen by this card", f"{R}: a mark on a stale card never writes the older text over a newer note ({n.get('text')!r})")
+    check(not ea and not eb and not enb, f"{R} two tabs: no page errors {(ea + eb + enb)[:2]}")
+    tb.close(); nbk.close()
+    # --- the card's own "My notebook" link: Escape gives the focus back to that link
+    BK = card_sel(A) + " .mn-foot .mn-link:nth-of-type(3)"
+    ta.focus(BK); ta.keyboard.press("Enter"); ta.wait_for_timeout(250)
+    check(ta.evaluate("document.querySelector('dialog.mn-dlg').open"), f"{R}: the card's My notebook link opens the dialog")
+    ta.keyboard.press("Escape"); ta.wait_for_timeout(150)
+    check(ta.evaluate(FOCUSED, BK), f"{R}: Escape puts the focus back on the card's link ({ta.evaluate('document.activeElement.className')!r})")
+    # --- names: the text box and the card are named; each note button's name holds its visible words (label in name)
+    a11y = ta.evaluate("""s => { const c = document.querySelector(s), t = c.querySelector('textarea'), h = document.getElementById(c.getAttribute('aria-labelledby') || '-');
+      const bt = [...document.querySelectorAll('.mn-btn')].map(b => { const k = b.cloneNode(true); k.querySelectorAll('.ms, svg, .mn-mk').forEach(z => z.remove());
+        return [k.textContent.replace(/[+]/g, ' ').replace(/\\s+/g, ' ').trim().toLowerCase(), (b.getAttribute('aria-label') || '').toLowerCase()]; });
+      return { ta: t.getAttribute('aria-label'), head: h ? h.innerText.trim() : null, bad: bt.filter(x => !x[1].includes(x[0])) }; }""", card_sel(A))
+    check((a11y["ta"] or "").startswith("My note for ") and a11y["head"] == "My note" and not a11y["bad"], f"{R}: text box and card named, every note button's name holds its visible text ({a11y['ta']!r}, {a11y['head']!r}, {a11y['bad'][:2]})")
+    # --- ★ contrast on the note button (light theme)
+    def lum(rgb):
+        v = [int(x) / 255 for x in rgb.replace("rgba(", "").replace("rgb(", "").replace(")", "").split(",")[:3]]
+        v = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    ta.click(card_sel(A) + " [data-tag=star]"); ta.wait_for_timeout(200)
+    cols = ta.evaluate("""a => { const b = document.querySelector('[aria-controls="' + a + '"]'), m = [...b.querySelectorAll('.mn-mk')].find(x => x.textContent === '★');
+      return m ? [getComputedStyle(m).color, getComputedStyle(b).backgroundColor] : ['rgb(255, 255, 255)', 'rgb(255, 255, 255)']; }""", card_sel(A)[1:])
+    l1, l2 = lum(cols[0]), lum(cols[1]); cr = (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    check(cr >= 4.5, f"{R}: the ★ mark has contrast {cr:.2f}:1 on the note background ({cols})")
+    ta.close(); ctx.close()
+
+    # --- slides: an armed Delete belongs to its slide; keys on note controls never page the slides
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    SC, SB = "#v-slides .mn-card", "#v-slides .slidebar .mn-btn"; SDEL = SC + " .mn-foot .mn-link:nth-of-type(2)"
+    SSTATE = """() => { const c = document.querySelector('#v-slides .mn-card'), st = c.querySelector('.mn-st');
+      return { n: document.getElementById('svcount').textContent, shown: !c.hidden, text: c.querySelector('textarea').value, del: c.querySelector('.mn-foot .mn-link:nth-of-type(2)').innerText.trim(),
+        st: st.innerText.replace(/\\s+/g, ' ').trim(), bad: st.hasAttribute('data-bad'), star: c.querySelector('[data-tag=star]').getAttribute('aria-pressed'), act: document.activeElement.className }; }"""
+    def slides(pg):
+        pg.wait_for_function("document.querySelectorAll('#svcv .sl').length > 5", timeout=8000); pg.wait_for_timeout(300)
+        pg.evaluate("window.RZ.goTo('slides', '1')"); pg.wait_for_timeout(250)
+    pg, errs = new_page(ctx, P1 + "#slides"); slides(pg)
+    for k in (1, 2):
+        if k == 2: pg.click("#svnext"); pg.wait_for_timeout(250)
+        if pg.evaluate("s => document.querySelector(s).hidden", SC): pg.click(SB); pg.wait_for_timeout(120)
+        pg.locator(SC + " textarea").fill(f"note on slide {k}"); pg.wait_for_timeout(800)
+    pg.click("#svprev"); pg.wait_for_timeout(250); pg.click(SDEL); pg.wait_for_timeout(120); s = pg.evaluate(SSTATE)
+    check(s["n"].startswith("1 /") and s["del"].startswith("Tap again"), f"{R}: Delete armed on slide 1 ({s['n']}, {s['del']!r})")
+    pg.click("#svnext"); pg.wait_for_timeout(250); s = pg.evaluate(SSTATE)
+    check(s["n"].startswith("2 /") and s["text"] == "note on slide 2" and s["del"] == "Delete note", f"{R}: on slide 2 the Delete is no longer armed ({s['n']}, {s['del']!r})")
+    pg.click(SDEL); pg.wait_for_timeout(150); ns = pg.evaluate(NOTES)
+    check(pid(1, "slides", 1) in ns and pid(1, "slides", 2) in ns, f"{R}: one tap on slide 2 deletes no note ({sorted(ns)})")
+    # Space and arrows on the slide bar's "+ My note", on a mark and in the dialog act on the control, not on the deck
+    pg.evaluate("window.RZ.goTo('slides', '5')"); pg.wait_for_timeout(300)
+    pg.focus(SB); pg.keyboard.press("Space"); pg.wait_for_timeout(200); s = pg.evaluate(SSTATE)
+    check(s["n"].startswith("5 /") and s["shown"], f"{R}: Space on the slide bar's '+ My note' opens the card and stays on slide 5 ({s['n']}, shown {s['shown']})")
+    pg.focus(SC + " [data-tag=star]"); pg.keyboard.press("Space"); pg.wait_for_timeout(250); s = pg.evaluate(SSTATE)
+    check(s["n"].startswith("5 /") and s["star"] == "true" and "mn-tag" in s["act"], f"{R}: Space on ★ sets it and stays on slide 5, focus kept ({s['n']}, {s['star']}, {s['act']!r})")
+    for key in ("ArrowRight", "End", "PageDown"):
+        pg.keyboard.press(key); pg.wait_for_timeout(120)
+    check(pg.evaluate(SSTATE)["n"].startswith("5 /"), f"{R}: arrows, End and PageDown on a mark do not page the slides ({pg.evaluate(SSTATE)['n']})")
+    pg.click("#mnbookbtn"); pg.wait_for_timeout(250); pg.focus("dialog.mn-dlg .mn-filter button[data-f=q]"); pg.keyboard.press("Space"); pg.wait_for_timeout(250)
+    q_on = pg.evaluate("document.querySelector('dialog.mn-dlg .mn-filter button[data-f=q]').getAttribute('aria-pressed')")
+    pg.keyboard.press("End"); pg.wait_for_timeout(150); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150)
+    check(pg.evaluate(SSTATE)["n"].startswith("5 /") and q_on == "true" and pg.evaluate("document.querySelector('dialog.mn-dlg').open"), f"{R}: Space, End and arrows in the dialog act there, slide 5 kept ({pg.evaluate(SSTATE)['n']}, {q_on})")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    check(not pg.evaluate("document.querySelector('dialog.mn-dlg').open"), f"{R}: Escape still closes the dialog")
+    check(not errs, f"{R} slides: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+    # a slide note that cannot be saved keeps its text and its warning when the slide changes
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    pg, errs = new_page(ctx, P1 + "#slides", init=BLOCK); slides(pg)
+    pg.click(SB); pg.wait_for_timeout(120); pg.locator(SC + " textarea").fill("unsaved slide text"); pg.wait_for_timeout(800); s = pg.evaluate(SSTATE)
+    check(s["bad"] and s["st"].startswith("Not saved"), f"{R}: blocked storage, slide note says 'Not saved' ({s['st']!r})")
+    pg.click("#svnext"); pg.wait_for_timeout(300); s = pg.evaluate(SSTATE)
+    check(s["shown"] and s["text"] == "unsaved slide text" and s["bad"] and s["st"].startswith("Not saved"), f"{R}: after Next the unsaved text and its warning stay ({s})")
+    check(not errs, f"{R} slides, blocked storage: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+
+    # --- the 20 000-character limit is set on every note box; a full note says so
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    pg, errs = new_page(ctx, P1 + "#notes"); x = pid(1, "notes", N1[0]); XTA = card_sel(x) + " textarea"
+    lims = pg.evaluate("[...new Set([...document.querySelectorAll('textarea.mn-text')].map(t => t.maxLength))]")
+    check(lims == [20000], f"{R}: every note box has maxLength 20000 ({lims})")
+    open_card(pg, x); pg.locator(XTA).fill("y" * 25000); pg.wait_for_timeout(800); c = pg.evaluate(CARD, x)
+    check(len(c["text"]) == 20000 and len(pg.evaluate(NOTES).get(x, {}).get("text", "")) == 20000 and c["bad"] and c["st"].startswith("Saved, and full"), f"{R}: a pasted 25 000 characters stop at 20 000, shown as stored, 'full' said ({len(c['text'])}, {c['st']!r})")
+    pg.locator(XTA).fill(""); pg.wait_for_timeout(800)
+    # --- an unreadable store: a '-broken' copy before any write; three different copies kept already -> nothing written
+    def raw(k): return pg.evaluate("k => localStorage.getItem(k)", k)
+    pg.evaluate("k => localStorage.setItem(k, '{corrupt one')", KEY); pg.reload(); pg.wait_for_timeout(700)
+    write(pg, x, "after the first corruption")
+    check(raw(KEY + "-broken") == "{corrupt one" and pg.evaluate(NOTES).get(x, {}).get("text") == "after the first corruption", f"{R}: corrupt store copied to '-broken', then the note saved ({raw(KEY + '-broken')!r})")
+    pg.evaluate("k => localStorage.setItem(k, '{corrupt two')", KEY); pg.locator(XTA).fill("after the second corruption"); pg.wait_for_timeout(800)
+    check(raw(KEY + "-broken") == "{corrupt one" and raw(KEY + "-broken-2") == "{corrupt two" and pg.evaluate(NOTES).get(x, {}).get("text") == "after the second corruption",
+          f"{R}: a second, different corruption gets its own copy, the first copy kept ({raw(KEY + '-broken-2')!r})")
+    pg.evaluate("k => { localStorage.setItem(k + '-broken-3', '{corrupt three'); localStorage.setItem(k, '{corrupt four'); }", KEY)
+    pg.locator(XTA).fill("this must not overwrite the store"); pg.wait_for_timeout(800); c = pg.evaluate(CARD, x)
+    check(c["bad"] and c["st"].startswith("Not saved") and c["text"] == "this must not overwrite the store", f"{R}: with three copies kept the card says 'Not saved' and keeps the text ({c['st']!r})")
+    check(raw(KEY) == "{corrupt four" and [raw(KEY + s) for s in ("-broken", "-broken-2", "-broken-3", "-broken-4")] == ["{corrupt one", "{corrupt two", "{corrupt three", None],
+          f"{R}: the unreadable store and the three copies are left as they were ({raw(KEY)!r})")
+    check(not errs, f"{R} limit and corrupt store: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+
+    # --- imports: future dates clamped, an object 'course' refused; the course home takes a notebook backup
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    nb, nerrs = new_page(ctx, "notebook.html"); fa, fb = pid(1, "notes", N1[0]), pid(1, "notes", N1[1])
+    nb.on("filechooser", lambda f: None)          # file-chooser interception set up well before a key opens one (expect_file_chooser alone can race)
+    nb.set_input_files("#mnbook .mn-imp", files=nfile({fa: note("01-heat-transfer-1", 0, "from the future", star=True, c=8.64e15, u=8.64e15),
+                                                      fb: note("01-heat-transfer-1", 1, "from far beyond", q=True, c=1e300, u=1e300)}))
+    nb.wait_for_timeout(400); st = nb.evaluate("k => [JSON.parse(localStorage.getItem(k)), Date.now()]", KEY); ns, tnow = st[0]["notes"], st[1]
+    check(nb.evaluate(BOOK, "#mnbook")["msg"].startswith("Imported: 2 new") and all(ns[i]["u"] <= tnow + 864e5 and ns[i]["c"] <= tnow + 864e5 for i in (fa, fb)),
+          f"{R}: timestamps from the future are clamped on import ({[(ns[i]['c'], ns[i]['u']) for i in ns]}, now {tnow})")
+    txt = nb.inner_text("#mnbook")
+    check("275760" not in txt and "Invalid Date" not in txt, f"{R}: the notebook shows no impossible date")
+    before = nb.evaluate(f"localStorage.getItem('{KEY}')")
+    for crs in ({"toString": 1}, [], 42):
+        nb.evaluate("document.querySelector('#mnbook .mn-msg').textContent = 'old message'")
+        nb.set_input_files("#mnbook .mn-imp", files=nfile({fa: note("01-heat-transfer-1", 0, "intruder", u=9e12)}, course=crs)); nb.wait_for_timeout(350)
+        msg = nb.evaluate(BOOK, "#mnbook")["msg"]
+        check(msg == "This is not a notes backup of this course." and nb.evaluate(f"localStorage.getItem('{KEY}')") == before, f"{R}: a file whose 'course' is {json.dumps(crs)} is refused with a message ({msg!r})")
+    check(not nerrs, f"{R} imports: no page errors {nerrs[:2]}")
+    # the course home's Import takes a My notebook backup file and says how many notes it merged
+    hp, herrs = new_page(ctx, "index.html"); hb = pid(2, "notes", N2[0]); hp.on("filechooser", lambda f: None)
+    check(hp.evaluate("(document.getElementById('impbtn') || {}).tagName") == "BUTTON", f"{R}: home: Import progress is a real button")
+    hp.focus("#expbtn"); hp.keyboard.press("Tab")
+    check(hp.evaluate("document.activeElement.id") == "impbtn", f"{R}: home: Tab from Export reaches Import ({hp.evaluate('document.activeElement.id')!r})")
+    check(opens_chooser(hp), f"{R}: home: Enter on Import opens the file chooser")
+    hp.set_input_files("#impfile", files=nfile({hb: note("02-heat-transfer-2", 0, "from a notebook backup", u=1_700_000_100_000)})); hp.wait_for_timeout(500)
+    msg = hp.evaluate("document.getElementById('impmsg').innerText.trim()")
+    check(msg == "Notes imported: 1 new, 0 updated, 0 already up to date." and hp.evaluate(NOTES).get(hb, {}).get("text") == "from a notebook backup", f"{R}: home Import merges a notebook backup and says so ({msg!r})")
+    check(hp.evaluate("document.getElementById('mnhome').innerText.trim()") == "You have 3 notes (★ 1, ? 1).", f"{R}: home count line follows ({hp.evaluate('document.getElementById(\"mnhome\").innerText')!r})")
+    # the course home's progress export holds the notes, so My notebook counts it as a backup
+    check(hp.evaluate(STORE).get("backup", 0) == 0, f"{R}: no backup recorded yet")
+    with hp.expect_download() as dl:
+        hp.click("#expbtn")
+    hp.wait_for_timeout(500); dl.value.path()
+    check(hp.evaluate(STORE).get("backup", 0) > 0, f"{R}: the home progress export records a backup ({hp.evaluate('document.getElementById(\"impmsg\").innerText')!r})")
+    nb.bring_to_front(); nb.reload(); nb.wait_for_timeout(500); bk = nb.evaluate(BOOK, "#mnbook")
+    check("No backup file yet" not in bk["bk"] and bk["bk"].startswith("Last backup file:"), f"{R}: notebook.html no longer says 'No backup file yet' ({bk['bk'][:40]!r})")
+    check(not herrs, f"{R} home: no page errors {herrs[:2]}")
+    hp.close()
+    # the notebook's Import is a real button, reached by Tab, opened by Enter (notebook.html and the dialog)
+    imp = nb.evaluate("() => { const b = document.querySelector('#mnbook .mn-implab'); return b ? [b.tagName, b.tabIndex] : null; }")
+    nb.focus("#mnbook .mn-exp"); nb.keyboard.press("Tab")
+    check(imp == ["BUTTON", 0] and nb.evaluate("document.activeElement.classList.contains('mn-implab')"), f"{R}: notebook.html: Import is a button reached by Tab from Save ({imp})")
+    check(opens_chooser(nb), f"{R}: notebook.html: Enter on Import opens the file chooser")
+    # .mn-mk takes no border or padding from course.css (.q)
+    mk = nb.evaluate("[...document.querySelectorAll('#mnbook .mn-mk')].map(m => [m.className, getComputedStyle(m).borderTopWidth, getComputedStyle(m).paddingTop])")
+    check(len(mk) >= 2 and all(m[1] == "0px" and m[2] == "0px" for m in mk), f"{R}: notebook marks have border-top-width 0 and no padding ({mk})")
+    nb.close()
+    # on a part page: the marks on the buttons, the dialog's Import, print, the header search
+    pg, errs = new_page(ctx, P1 + "#notes"); pg.on("filechooser", lambda f: None)
+    mk = pg.evaluate("[...document.querySelectorAll('.mn-btn .mn-mk')].map(m => [m.className, getComputedStyle(m).borderTopWidth, getComputedStyle(m).paddingTop])")
+    check(len(mk) >= 2 and all(m[1] == "0px" and m[2] == "0px" for m in mk), f"{R}: button marks have border-top-width 0 and no padding ({mk})")
+    pg.click("#mnbookbtn"); pg.wait_for_timeout(250); pg.focus("dialog.mn-dlg .mn-exp"); pg.keyboard.press("Tab")
+    check(pg.evaluate("document.activeElement.tagName === 'BUTTON' && document.activeElement.classList.contains('mn-implab')"), f"{R}: dialog: Tab from Save reaches Import ({pg.evaluate('document.activeElement.className')!r})")
+    check(opens_chooser(pg), f"{R}: dialog: Enter on Import opens the file chooser")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    if not pg.url.split("#")[0].endswith(P1): pg.goto(BASE + P1 + "#notes"); pg.wait_for_timeout(700)    # Enter landed on a link: back to the part
+    # print: a card closed by the student still prints its note; a place with no note prints nothing
+    pg.click(card_sel(fb) + " .mn-foot .mn-link:nth-of-type(1)"); pg.wait_for_timeout(150)
+    pg.emulate_media(media="print")
+    pr = pg.evaluate("""([a, e]) => { const c = document.getElementById(a), z = document.getElementById(e), p = c.querySelector('.mn-print');
+      return { hidden: c.hidden, disp: getComputedStyle(c).display, pdisp: getComputedStyle(p).display, ptext: p.textContent, ta: getComputedStyle(c.querySelector('textarea')).display, empty: getComputedStyle(z).display }; }""",
+      [card_sel(fb)[1:], card_sel(pid(1, "notes", N1[2]))[1:]])
+    pg.emulate_media(media="screen")
+    check(pr["hidden"] and pr["disp"] != "none" and pr["pdisp"] == "block" and pr["ptext"] == "from far beyond" and pr["ta"] == "none" and pr["empty"] == "none", f"{R}: print shows a closed card that has a note ({pr})")
+    # the header search finds no section through the note controls' words
+    def hits(q):
+        pg.fill("#hq", ""); pg.fill("#hq", q); pg.wait_for_timeout(300); return pg.locator("#hres [role=option]").count()
+    hs = {q: hits(q) for q in ("Fourier", "important", "notebook", "not clear yet", "delete note")}
+    check(hs["Fourier"] > 0 and all(v == 0 for k, v in hs.items() if k != "Fourier"), f"{R}: header search: the course text is found, the note controls' words are not ({hs})")
+    pg.fill("#hq", ""); pg.keyboard.press("Escape"); pg.click("#btn-lang"); pg.wait_for_timeout(200)
+    hs = {q: hits(q) for q in ("belum faham", "buku nota")}
+    check(all(v == 0 for v in hs.values()), f"{R}: header search in Malay ignores the note controls too ({hs})")
+    pg.fill("#hq", ""); pg.click("#btn-lang"); pg.wait_for_timeout(200)
+    check(not errs, f"{R} part page: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+
+    # --- built pages: the Dr RJ panel is on Parts 1-2; at 390 px the header keeps two rows
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    for path in (P1, P2):
+        pg, errs = new_page(ctx, path)
+        r = pg.evaluate("() => ({ rj: !!document.getElementById('rzguide') && !!document.querySelector('meta[name=rz-tutor]'), h: document.querySelector('header.top .tools').getBoundingClientRect().height })")
+        check(r["rj"], f"{R} {path}: the Dr RJ panel is on the page")
+        check(r["h"] < 80, f"{R} {path} at 390 px: the header tools keep to two rows (height {r['h']})")
+        check(not errs, f"{R} {path} 390 px: no page errors {errs[:2]}")
+        pg.close()
+    ctx.close()
+
+    # ================= 11. second review round: defects the first fixes could have brought =================
+    R2 = "review 2"
+    # storage that can be blocked and unblocked while the page runs (only the notes keys)
+    TOGGLE = """(() => { window.__mnBlock = false; const o = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (window.__mnBlock && String(k).indexOf('mynotes') >= 0) throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; })();"""
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    pg, errs = new_page(ctx, P1 + "#notes", init=TOGGLE); x = pid(1, "notes", N1[0])
+    # "/" from a note control still reaches the header search
+    open_card(pg, x); pg.focus(card_sel(x) + " [data-tag=star]"); pg.keyboard.press("/"); pg.wait_for_timeout(150)
+    check(pg.evaluate("document.activeElement.id") == "hq", f"{R2}: '/' on a note control moves to the header search ({pg.evaluate('document.activeElement.id')!r})")
+    pg.keyboard.press("Escape")
+    # the language switch leaves the note box without a title (its name is the aria-label only)
+    pg.click("#btn-lang"); pg.wait_for_timeout(200)
+    t = pg.evaluate("s => { const a = document.querySelector(s); return [a.getAttribute('title'), a.getAttribute('aria-label')]; }", card_sel(x) + " textarea")
+    check(t[0] is None and (t[1] or "").startswith("Nota saya untuk"), f"{R2}: after BM the note box has no title and a Malay name ({t})")
+    pg.click("#btn-lang"); pg.wait_for_timeout(200)
+    # print: only the marks that are set are printed
+    write(pg, x, "printed with its mark"); pg.click(card_sel(x) + " [data-tag=q]"); pg.wait_for_timeout(200)
+    pg.emulate_media(media="print")
+    tg = pg.evaluate("s => [...document.querySelectorAll(s + ' .mn-tag')].map(t => [t.getAttribute('data-tag'), getComputedStyle(t).display])", card_sel(x))
+    pg.emulate_media(media="screen")
+    check(dict(tg) == {"star": "none", "q": dict(tg)["q"]} and dict(tg)["q"] != "none", f"{R2}: print shows the ? mark that is set and hides the ★ that is not ({tg})")
+    # the open notebook is not rebuilt when nothing changed: focus and an armed Delete survive a resync
+    pg.click("#mnbookbtn"); pg.wait_for_timeout(250); pg.focus("dialog.mn-dlg .mn-exp")
+    pg.evaluate("k => window.dispatchEvent(new StorageEvent('storage', { key: k }))", KEY); pg.wait_for_timeout(150)
+    check(pg.evaluate("document.activeElement.classList.contains('mn-exp')"), f"{R2}: a resync with no change keeps the focus in the notebook ({pg.evaluate('document.activeElement.className')!r})")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    # an unreadable store with its three copies kept: a clear message, then a copy to download and a fresh start
+    pg.locator(card_sel(x) + " textarea").fill(""); pg.click(card_sel(x) + " [data-tag=q]"); pg.wait_for_timeout(300)
+    pg.evaluate("k => { localStorage.setItem(k + '-broken', '{one'); localStorage.setItem(k + '-broken-2', '{two'); localStorage.setItem(k + '-broken-3', '{three'); localStorage.setItem(k, '{four'); }", KEY)
+    write(pg, x, "kept on screen"); c = pg.evaluate(CARD, x)
+    check(c["bad"] and c["st"].startswith("Not saved: the notes already stored in this browser could not be read"), f"{R2}: a broken store has its own message ({c['st'][:70]!r})")
+    pg.click("#mnbookbtn"); pg.wait_for_timeout(250)
+    rs = pg.evaluate("() => { const r = document.querySelector('dialog.mn-dlg .mn-rescue'); return r ? [!!r.querySelector('.mn-rdl'), r.querySelector('.mn-rnew') ? r.querySelector('.mn-rnew').disabled : null] : null; }")
+    check(rs == [True, True], f"{R2}: the notebook offers the copy, and 'Start again' only after it ({rs})")
+    with pg.expect_download() as dl:
+        pg.click("dialog.mn-dlg .mn-rdl")
+    body = pathlib.Path(dl.value.path()).read_text()
+    check(all(s in body for s in ("{one", "{two", "{three", "{four")), f"{R2}: the downloaded copy holds the three copies and the unreadable store ({len(body)} characters)")
+    check(not pg.evaluate("document.querySelector('dialog.mn-dlg .mn-rnew').disabled"), f"{R2}: after the download 'Start again' is enabled")
+    pg.click("dialog.mn-dlg .mn-rnew"); pg.wait_for_timeout(100)
+    check(pg.evaluate("k => localStorage.getItem(k)", KEY) == "{four", f"{R2}: the first tap on 'Start again' only arms it")
+    pg.click("dialog.mn-dlg .mn-rnew"); pg.wait_for_timeout(200)
+    check(pg.evaluate(STORE) not in (None, "ERR") and pg.evaluate("document.querySelector('dialog.mn-dlg .mn-rescue .mn-rnew')") is None, f"{R2}: the second tap starts an empty, readable notebook")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    write(pg, x, "saved after starting again")
+    check(pg.evaluate(NOTES).get(x, {}).get("text") == "saved after starting again", f"{R2}: notes save again after the fresh start")
+    check(not errs, f"{R2} part page: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+    # a slide note held back by full storage catches up with the slide in view once it is saved
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    pg, errs = new_page(ctx, P1 + "#slides", init=TOGGLE); slides(pg)
+    pg.evaluate("window.__mnBlock = true"); pg.click(SB); pg.wait_for_timeout(120)
+    pg.locator(SC + " textarea").fill("slide one, written while full"); pg.wait_for_timeout(800)
+    pg.click("#svnext"); pg.wait_for_timeout(300); s = pg.evaluate(SSTATE)
+    check(s["n"].startswith("2 /") and s["text"] == "slide one, written while full", f"{R2}: while storage is full the card keeps slide 1's text on slide 2 ({s['n']})")
+    pg.evaluate("window.__mnBlock = false"); pg.locator(SC + " textarea").press("End"); pg.keyboard.type("."); pg.wait_for_timeout(900)
+    s = pg.evaluate(SSTATE); ns = pg.evaluate(NOTES)
+    lab = pg.evaluate("document.querySelector('#v-slides .mn-card textarea').getAttribute('aria-label')")
+    check(ns.get(pid(1, "slides", 1), {}).get("text") == "slide one, written while full." and pid(1, "slides", 2) not in ns, f"{R2}: once saved, the text went to slide 1 and nothing to slide 2 ({sorted(ns)})")
+    check(s["text"] == "" and lab.startswith("My note for Slide 2"), f"{R2}: the card then follows slide 2 ({s['text']!r}, {lab!r})")
+    check(not errs, f"{R2} slides: no page errors {errs[:2]}")
+    pg.close(); ctx.close()
+    # an empty 'course' in a file is refused; a date from the future is kept no later than now
+    ctx = b.new_context(viewport={"width": 1400, "height": 900})
+    nb, nerrs = new_page(ctx, "notebook.html"); fa = pid(1, "notes", N1[0])
+    nb.set_input_files("#mnbook .mn-imp", files=nfile({fa: note("01-heat-transfer-1", 0, "no course")}, course="")); nb.wait_for_timeout(350)
+    check(nb.evaluate(BOOK, "#mnbook")["msg"] == "This is not a notes backup of this course." and not nb.evaluate(NOTES), f"{R2}: a file with an empty 'course' is refused")
+    nb.set_input_files("#mnbook .mn-imp", files=nfile({fa: note("01-heat-transfer-1", 0, "future", u=8.64e15, c=8.64e15)})); nb.wait_for_timeout(350)
+    st = nb.evaluate("k => [JSON.parse(localStorage.getItem(k)).notes, Date.now()]", KEY)
+    check(st[0][fa]["u"] <= st[1], f"{R2}: a future date is kept no later than now ({st[0][fa]['u']} <= {st[1]})")
+    check(not nerrs, f"{R2} notebook: no page errors {nerrs[:2]}")
+    nb.close(); ctx.close()
     b.close()
 print(f"\n{npass} checks passed, {len(fails)} failed"); sys.exit(1 if fails else 0)

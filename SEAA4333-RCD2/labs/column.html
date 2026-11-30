@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Column Lab · SEAA 4333</title>
-<meta name="description" content="SEAA 4333 Units 7 to 9, Columns I to III: effective length and slenderness by the course method (EC2 5.8.3), the N–M interaction diagram by strain compatibility, the design of a short column with a design chart and a direct check, links, the second-order moment of a slender column by nominal curvature (EC2 5.8.8), biaxial bending (EC2 5.8.9), and three spot-the-error sheets.">
+<meta name="description" content="SEAA 4333 Units 7 to 9, Columns I to III: effective length and slenderness by the course method (EC2 5.8.3), the N–M interaction diagram by strain compatibility, the design of a short column with a design chart and a direct check, links, the second-order moment of a slender column by nominal curvature (EC2 5.8.8), biaxial bending (EC2 5.8.9), three spot-the-error sheets, and a 3D model of a column in its storey.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem("seaa4333-prefs")||"null")||{};if(p.lang==="ms"){r.lang="ms";r.setAttribute("data-lang","ms")}if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);if(+p.font)r.style.fontSize=(+p.font*100)+"%"}catch(e){}})();</script>
 <!-- Column Lab (SEAA 4333 Units 7–9). SPDX-License-Identifier: MIT (code). Text and figures: CC BY-NC-SA 4.0.
@@ -145,10 +145,10 @@ details.tview .tbl{min-width:420px}
 .tbl td.out{font-family:var(--f-mono);font-weight:600;white-space:nowrap;text-align:right}
 .tbl td.ref{font-size:.8rem;color:var(--ink-3);width:7.5rem}
 .tbl tr.em td{background:var(--surface-2)}
-#lTable{min-width:520px;table-layout:fixed}
-#lTable col.cref{width:6.8rem}
-#lTable td.ax .c{font:.82rem/1.45 var(--f-mono);color:var(--ink-2);overflow-wrap:anywhere}
-#lTable td.ax .o{font:600 .92rem/1.4 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px}
+#lTable,#m3Table{min-width:520px;table-layout:fixed}
+#lTable col.cref,#m3Table col.cref{width:6.8rem}
+#lTable td.ax .c,#m3Table td.ax .c{font:.82rem/1.45 var(--f-mono);color:var(--ink-2);overflow-wrap:anywhere}
+#lTable td.ax .o,#m3Table td.ax .o{font:600 .92rem/1.4 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px}
 #lTable td.ax span.o{margin-left:6px}
 #lTable tr.em td{vertical-align:middle}
 
@@ -262,6 +262,73 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
 #sbTable td.ref,#bxTable td.ref{width:6rem}
 @media (min-width:641px) and (max-width:1100px){.tab{padding:10px 10px 11px;font-size:.9rem;gap:6px}}
 @media (max-width:640px){#sbTable thead,#bxTable thead{display:none}#sbTable tr,#bxTable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-bottom:1px solid var(--rule);padding:6px 0}#sbTable td,#bxTable td{border:0;padding:2px 4px}#sbTable td.ref,#bxTable td.ref{grid-column:1;grid-row:1;width:auto}#sbTable td.out,#bxTable td.out{grid-column:2;grid-row:1;white-space:normal}#sbTable td:nth-child(2),#bxTable td:nth-child(2){grid-column:1/-1;grid-row:2}}
+/* Tab 7: the 3D model. The picture is drawn by column3d.js (three.js for the solids, an SVG and HTML layer for the
+   dimension lines, labels and buckled shape); braced blue and unbraced rust are the colours of tab 1. */
+.ws3{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+.c3{display:flex;flex-direction:column;gap:14px;min-width:0}
+.s3{display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (max-width:920px){.ws3{grid-template-columns:minmax(0,1fr)}.ws3 .s3{order:-1}}
+@media (min-width:921px){.ws3:not(.focus) .s3{position:sticky;top:76px}.ws3:not(.focus) .stage3{height:clamp(340px,calc(100vh - 270px),680px)}}
+.bar3{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.bar3 .sp{flex:1 1 0}
+.ibs{display:inline-flex;gap:6px;flex-wrap:nowrap}
+.bar3 .hint3{font-size:.8rem;color:var(--ink-3);flex:1 1 16rem}
+.seg.sm3 button{padding:6px 10px;min-height:34px;font-size:.82rem}
+.ib3{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;font:700 1.05rem/1 var(--f-mono)}
+.ib3:hover{background:var(--surface-2)}
+.ib3 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib3[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.stage3{position:relative;height:clamp(380px,68vh,660px);border:1px solid var(--rule);border-radius:var(--r);background:var(--bg);overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.stage3:active{cursor:grabbing}
+.stage3 .gl3,.stage3 .ov3,.stage3 .lb3{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage3 .ov3,.stage3 .lb3{pointer-events:none;overflow:hidden}
+.ov3 path{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.ov3 path.dm.mute{stroke:var(--ink-3);stroke-width:1.1}
+.ov3 path.br{stroke:var(--braced)}
+.ov3 path.un{stroke:var(--unbraced)}
+.ov3 path.bk{stroke-width:3.4}
+.ov3 path.bk.ext{stroke-width:2.2;stroke-dasharray:8 7}
+.ov3 path.cl{stroke:var(--ink-3);stroke-width:1.1;stroke-dasharray:12 4 2 4}
+.ov3 path.ld{stroke:var(--ink-2);stroke-width:1.1}
+.ov3 path.axn{stroke:var(--ink-2);stroke-width:1.2}
+.ov3 circle{fill:var(--surface);stroke:var(--ink);stroke-width:2.4}
+.ov3 circle.br{stroke:var(--braced)}
+.ov3 circle.un{stroke:var(--unbraced)}
+.l3{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font:600 .78rem/1.25 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);border-radius:5px;padding:1px 5px}
+.l3 sub{font-size:.72em}
+.l3 i{font-style:normal;font-weight:500;color:var(--ink-3);font-size:.92em}
+.l3.mute{color:var(--ink-2);font-weight:500}
+.l3.br{color:var(--braced)}
+.l3.un{color:var(--unbraced)}
+.l3.kk{border:1px solid var(--rule)}
+.l3.bm{font-weight:500;color:var(--ink-2)}
+.l3.axl{background:none;font:italic 700 .9rem/1 var(--f-body);color:var(--ink-2)}
+.l3.zl{font-size:.72rem;font-weight:500;color:var(--ink-2)}
+.stage3.nar .l3{font-size:.7rem;padding:0 3px}
+.stage3.nar .l3.p2{display:none}
+.msg3{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink-2);max-width:46ch;margin:auto}
+.c3 details{border-top:1px solid var(--rule);padding-top:10px}
+.c3 details summary{cursor:pointer;font:700 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-bottom:8px}
+.c3 .fields input[type=range]{padding:0;border:0;background:none;accent-color:var(--flight);min-width:70px}
+.c3 .fields output{font:600 .86rem var(--f-mono);font-variant-numeric:tabular-nums;min-width:5.6ch;text-align:right;white-space:nowrap}
+.c3 .fields label{font-size:.88rem}
+#m3KV div.on{outline:2px solid var(--ink);outline-offset:-2px}
+#m3KV i{font:500 .8rem/1.35 var(--f-mono);font-style:normal;color:var(--ink-2)}
+#m3KV b{font-size:1.02rem}
+/* full screen: the workspace (inputs and picture) fills the window, the frame or the screen */
+.ws3.focus{position:fixed;inset:0;z-index:60;margin:0;padding:10px max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px));background:var(--surface);grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
+.ws3.focus .c3{overflow:auto;padding-right:4px}
+.ws3.focus .s3{min-height:0}
+.ws3.focus .stage3{flex:1 1 0;height:auto;min-height:0}
+.ws3.focus.noin{grid-template-columns:minmax(0,1fr)}
+.ws3.focus.noin .c3{display:none}
+.ws3:not(.focus) #m3Ins{display:none}
+@media (max-width:760px){
+  .ws3.focus{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,58%) minmax(0,1fr)}
+  .ws3.focus.noin{grid-template-rows:minmax(0,1fr)}
+  .ws3.focus .hint3{display:none}
+}
+:root.fs3{overflow:hidden}
 </style>
 </head>
 <body>
@@ -298,6 +365,7 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
     <button class="tab" role="tab" id="tab-nm" aria-controls="panel-nm" data-tab="nm"><span class="n">4</span><span data-ms="N–M interaction">N–M interaction</span></button>
     <button class="tab" role="tab" id="tab-design" aria-controls="panel-design" data-tab="design"><span class="n">5</span><span data-ms="Design dan detail">Design and detail</span></button>
     <button class="tab" role="tab" id="tab-sb" aria-controls="panel-sb" data-tab="sb"><span class="n">6</span><span data-ms="Slender dan biaxial">Slender and biaxial</span></button>
+    <button class="tab" role="tab" id="tab-3d" aria-controls="panel-3d" data-tab="3d"><span class="n">7</span><span data-ms="Model 3D">3D model</span></button>
   </nav>
 
   <main class="sheet">
@@ -683,9 +751,122 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
         </div>
       </div>
     </section>
+
+    <!-- ===================== 7 THE 3D MODEL ===================== -->
+    <section id="panel-3d" role="tabpanel" aria-labelledby="tab-3d" hidden>
+      <div class="head">
+        <h2 data-ms="Column dalam tingkatnya: model 3D">A column in its storey: the 3D model</h2>
+        <p class="lede" data-ms="Pusing column dan beam-nya untuk melihat apa yang diukur oleh setiap simbol Unit 7: ketinggian tingkat H, clear height l dalam setiap satah bending, beam yang menentukan k<sub>1</sub> dan k<sub>2</sub>, dan l<sub>0</sub> pada bentuk buckled. Bar dan link mengikut peraturan Unit 8.">Turn the column and its beams to see what each symbol of Unit 7 measures: the storey height H, the clear height l in each plane of bending, the beams that set k<sub>1</sub> and k<sub>2</sub>, and l<sub>0</sub> on the buckled shape. The bars and links follow the rules of Unit 8.</p>
+      </div>
+      <div class="ws3" id="ws3">
+        <div class="c3" id="c3">
+          <div class="group">
+            <label class="label" for="m3Case" data-ms="Kes">Case</label>
+            <select id="m3Case" class="full"></select>
+            <div class="steps"><button class="btn sm" id="m3From1" type="button" data-ms="Ambil column daripada tab 1">Take the column of tab 1</button></div>
+          </div>
+          <div class="group">
+            <span class="label">Section</span>
+            <div class="seg" role="group" aria-label="Section" id="m3Shape">
+              <button type="button" data-v="rect" aria-pressed="true" data-ms="Segi empat tepat">Rectangular</button>
+              <button type="button" data-v="circ" data-ms="Bulat">Circular</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="label">Bracing</span>
+            <div class="seg" role="group" aria-label="Bracing" id="m3Brace">
+              <button type="button" data-v="braced" aria-pressed="true">Braced</button>
+              <button type="button" data-v="unbraced">Unbraced</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="label" data-ms="Hujung bawah">Bottom end</span>
+            <div class="seg vert" role="group" aria-label="Bottom end" data-ms-aria="Hujung bawah" id="m3Base">
+              <button type="button" data-v="same" aria-pressed="true" data-ms="Beam sama seperti di atas">Same beams as the top</button>
+              <button type="button" data-v="fixed" data-ms="Fixed base, k<sub>1</sub> = 0.1">Fixed base, k<sub>1</sub> = 0.1</button>
+              <button type="button" data-v="pinned" data-ms="Pinned base, k<sub>1</sub> = ∞">Pinned base, k<sub>1</sub> = ∞</button>
+            </div>
+          </div>
+          <details open>
+            <summary data-ms="Column">Column</summary>
+            <div class="fields">
+              <label for="m3b" id="m3bL" data-ms="Lebar b">Width b</label><input id="m3b" type="range" min="150" max="1000" step="25"><output id="m3bO" for="m3b"></output>
+              <label for="m3h" id="m3hL">Depth h</label><input id="m3h" type="range" min="150" max="1200" step="25"><output id="m3hO" for="m3h"></output>
+              <label for="m3H" data-ms="Ketinggian tingkat H">Storey height H</label><input id="m3H" type="range" min="2000" max="9000" step="50"><output id="m3HO" for="m3H"></output>
+            </div>
+          </details>
+          <details open>
+            <summary data-ms="Beam dalam satah bending pada paksi z">Beams in the plane of bending about z</summary>
+            <div class="fields">
+              <label for="m3zb" data-ms="Lebar">Width</label><input id="m3zb" type="range" min="100" max="1000" step="25"><output id="m3zbO" for="m3zb"></output>
+              <label for="m3zh" data-ms="Kedalaman">Depth</label><input id="m3zh" type="range" min="150" max="1500" step="25"><output id="m3zhO" for="m3zh"></output>
+              <label for="m3zL1" data-ms="Span, sisi 1">Span, side 1</label><input id="m3zL1" type="range" min="0" max="20" step="0.5"><output id="m3zL1O" for="m3zL1"></output>
+              <label for="m3zL2" data-ms="Span, sisi 2">Span, side 2</label><input id="m3zL2" type="range" min="0" max="20" step="0.5"><output id="m3zL2O" for="m3zL2"></output>
+            </div>
+          </details>
+          <details open>
+            <summary data-ms="Beam dalam satah bending pada paksi y">Beams in the plane of bending about y</summary>
+            <div class="fields">
+              <label for="m3yb" data-ms="Lebar">Width</label><input id="m3yb" type="range" min="100" max="1000" step="25"><output id="m3ybO" for="m3yb"></output>
+              <label for="m3yh" data-ms="Kedalaman">Depth</label><input id="m3yh" type="range" min="150" max="1500" step="25"><output id="m3yhO" for="m3yh"></output>
+              <label for="m3yL1" data-ms="Span, sisi 1">Span, side 1</label><input id="m3yL1" type="range" min="0" max="20" step="0.5"><output id="m3yL1O" for="m3yL1"></output>
+              <label for="m3yL2" data-ms="Span, sisi 2">Span, side 2</label><input id="m3yL2" type="range" min="0" max="20" step="0.5"><output id="m3yL2O" for="m3yL2"></output>
+            </div>
+            <p class="note" style="border:0;padding:0;margin-top:8px" data-ms="Span 0 bermaksud tiada beam pada sisi itu.">A span of 0 means no beam on that side.</p>
+          </details>
+          <details open>
+            <summary data-ms="Bar dan link (peraturan Unit 8)">Bars and links (rules of Unit 8)</summary>
+            <div class="fields">
+              <label for="m3cn">Cover c<sub>nom</sub></label><input id="m3cn" type="range" min="20" max="60" step="5"><output id="m3cnO" for="m3cn"></output>
+              <label for="m3phi" data-ms="Saiz bar">Bar size</label><select id="m3phi"><option value="12">H12</option><option value="16">H16</option><option value="20">H20</option><option value="25">H25</option><option value="32">H32</option></select><span class="u">mm</span>
+              <label for="m3nb" class="r3" data-ms="Bar pada setiap muka b">Bars on each b face</label><input id="m3nb" class="r3" type="range" min="2" max="5" step="1"><output id="m3nbO" class="r3" for="m3nb"></output>
+              <label for="m3nh" class="r3" data-ms="Bar pada setiap muka h">Bars on each h face</label><input id="m3nh" class="r3" type="range" min="2" max="5" step="1"><output id="m3nhO" class="r3" for="m3nh"></output>
+              <label for="m3nc" class="c3c" data-ms="Bilangan bar">Number of bars</label><input id="m3nc" class="c3c" type="range" min="4" max="12" step="1"><output id="m3ncO" class="c3c" for="m3nc"></output>
+            </div>
+          </details>
+        </div>
+        <div class="s3">
+          <div class="bar3">
+            <div class="seg sm3" role="group" aria-label="View" data-ms-aria="Pandangan" id="m3View">
+              <button type="button" data-v="3d" aria-pressed="true">3D</button>
+              <button type="button" data-v="elev">Elevation</button>
+              <button type="button" data-v="plan" data-ms="Pelan">Plan</button>
+              <button type="button" data-v="sect">Section</button>
+            </div>
+            <div class="seg sm3" role="group" aria-label="Axis of bending" data-ms-aria="Paksi bending" id="m3Axis">
+              <button type="button" data-v="z" aria-pressed="true" data-ms="Pada paksi z">About z</button>
+              <button type="button" data-v="y" data-ms="Pada paksi y">About y</button>
+            </div>
+            <span class="sp"></span>
+            <span class="ibs"><button class="ib3" id="m3Out" type="button" aria-label="Zoom out" title="Zoom out" data-ms-aria="Zum keluar" data-ms-title="Zum keluar">−</button>
+            <button class="ib3" id="m3In" type="button" aria-label="Zoom in" title="Zoom in" data-ms-aria="Zum masuk" data-ms-title="Zum masuk">+</button>
+            <button class="ib3" id="m3Fit" type="button" aria-label="Fit the model in the view" title="Fit the model in the view" data-ms-aria="Muatkan model dalam paparan" data-ms-title="Muatkan model dalam paparan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
+            <button class="ib3" id="m3Ins" type="button" aria-pressed="true" aria-label="Show or hide the inputs" title="Show or hide the inputs" data-ms-aria="Tunjuk atau sembunyi input" data-ms-title="Tunjuk atau sembunyi input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+            <button class="ib3" id="m3Full" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen" data-ms-aria="Skrin penuh" data-ms-title="Skrin penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span>
+          </div>
+          <div class="stage3" id="stage3" tabindex="0" role="img" aria-label="3D model of the column"><div class="msg3" id="m3Msg" role="status"></div></div>
+          <div class="bar3">
+            <div class="seg sm3" role="group" aria-label="Show" data-ms-aria="Tunjuk" id="m3Lay">
+              <button type="button" data-v="dims" aria-pressed="true" data-ms="Dimensi">Dimensions</button>
+              <button type="button" data-v="shape" aria-pressed="false" data-ms="Bentuk buckled">Buckled shape</button>
+              <button type="button" data-v="bars" aria-pressed="false" data-ms="Bar dan link">Bars and links</button>
+            </div>
+            <span class="hint3" data-ms="Seret untuk memusing · dua jari, atau Shift + seret, untuk menggerakkan · cubit, atau Ctrl + roda tetikus, untuk zum">Drag to turn · two fingers, or Shift + drag, to move · pinch, or Ctrl + wheel, to zoom</span>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="margin-top:18px">
+        <div class="kv" id="m3KV" aria-live="polite"></div>
+        <div class="plotcard">
+          <div class="plothead"><h3 data-ms="Model dalam nombor">The model in numbers</h3><span class="legend" id="m3Method"></span></div>
+          <div class="scroll"><table class="tbl" id="m3Table"></table></div>
+        </div>
+        <p class="note" data-ms="Apa yang dipermudah oleh model ini: beam dilukis untuk suku span-nya, pejal dalam satah paksi yang dipilih dan lebih cerah dalam satah yang satu lagi, dan slab lantai tidak dilukis; H diukur dari lantai ke lantai, iaitu dari bahagian atas beam ke bahagian atas beam; bentuk buckled ialah bentuk unggul dan deflection-nya dibesarkan; link dilukis pada clear height sahaja, dan jarak yang lebih rapat pada lap bagi bar melebihi 14 mm tidak dilukis. λ<sub>lim</sub> dan keputusan bagi column ini ada dalam tab 1.">What the model simplifies: the beams are drawn for a quarter of their span, solid in the plane of the axis chosen and lighter in the other, and the floor slab is left out; H is measured from floor to floor, that is, from the top of the beams to the top of the beams; the buckled shape is idealised and its deflection is exaggerated; the links are drawn over the clear height only, and the closer spacing at laps of bars over 14 mm is not drawn. λ<sub>lim</sub> and the verdict for this column are in tab 1.</p>
+      </div>
+    </section>
   </main>
   <footer><span data-ms="Kaedah kursus SEAA 4333 (nota kursus, RDF §14, Mosley, Bungey &amp;amp; Hulse §9.2): clear height = ketinggian tingkat tolak kedalaman beam dalam satah itu; k = (I/l)&lt;sub&gt;col&lt;/sub&gt;/Σ2(I/l)&lt;sub&gt;beam&lt;/sub&gt; ≥ 0.1; l&lt;sub&gt;0&lt;/sub&gt; dengan EC2 Eq. 5.15 (braced) atau 5.16 (unbraced); λ&lt;sub&gt;lim&lt;/sub&gt; = 20ABC/√n dengan A = 0.7, B = 1.1 (MS EN 1992-1-1, 5.8.3). Unit 8: strain compatibility dengan blok 0.567f&lt;sub&gt;ck&lt;/sub&gt; sedalam 0.8x, 0.0035 pada muka atau 0.002 di 3h/7 apabila x &amp;gt; h, E&lt;sub&gt;s&lt;/sub&gt; = 200 kN/mm², f&lt;sub&gt;yd&lt;/sub&gt; = 0.87f&lt;sub&gt;yk&lt;/sub&gt; (EC2 6.1); design chart dilukis dengan kaedah yang sama; A&lt;sub&gt;s,min&lt;/sub&gt;, A&lt;sub&gt;s,max&lt;/sub&gt; dan link mengikut EC2 9.5. Unit 9: nominal curvature (EC2 5.8.8) dengan creep daripada EC2 Annex B (RH 80 %, t&lt;sub&gt;0&lt;/sub&gt; = 30 hari, cement class R) dan M&lt;sub&gt;0Eqp&lt;/sub&gt;/M&lt;sub&gt;0Ed&lt;/sub&gt; = 0.67; e&lt;sub&gt;i&lt;/sub&gt; = l&lt;sub&gt;0&lt;/sub&gt;/400 ditambah kepada kedua-dua end moment; bagi kedua-dua paksi, saringan EC2 5.8.9(3), luas daripada enhanced moment RDF §14 dan semakan dengan Eq. 5.39, dengan imperfection pada satu paksi pada satu masa (EC2 5.8.9(2)). Unit: mm, kN, m. Design penuh setiap column, langkah demi langkah, ada dalam app &lt;a href=&quot;https://claude.ai/artifact/M5DFYjHubZFnbHVk8JDsAS&quot; style=&quot;color:inherit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;RC Design Worked Solutions&lt;/a&gt; (WE 7.1 ialah kes C1, WE 8.1 kes C4, WE 9.1 kes C8), yang boleh dibuka setelah pensyarah anda berkongsi pautannya.">Course method of SEAA 4333 (course notes, RDF §14, Mosley, Bungey &amp; Hulse §9.2): clear height = storey height minus the beam depth in that plane; k = (I/l)<sub>col</sub>/Σ2(I/l)<sub>beam</sub> ≥ 0.1; l<sub>0</sub> by EC2 Eq. 5.15 (braced) or 5.16 (unbraced); λ<sub>lim</sub> = 20ABC/√n with A = 0.7, B = 1.1 (MS EN 1992-1-1, 5.8.3). Unit 8: strain compatibility with the 0.567f<sub>ck</sub> block over 0.8x, 0.0035 at the face or 0.002 at 3h/7 when x &gt; h, E<sub>s</sub> = 200 kN/mm², f<sub>yd</sub> = 0.87f<sub>yk</sub> (EC2 6.1); the design charts are drawn by the same method; A<sub>s,min</sub>, A<sub>s,max</sub> and links by EC2 9.5. Unit 9: nominal curvature (EC2 5.8.8) with creep from EC2 Annex B (RH 80 %, t<sub>0</sub> = 30 days, cement class R) and M<sub>0Eqp</sub>/M<sub>0Ed</sub> = 0.67; e<sub>i</sub> = l<sub>0</sub>/400 added to both end moments; for both axes, the screening of EC2 5.8.9(3), the area from the enhanced moment of RDF §14 and the check by Eq. 5.39, with the imperfection about one axis at a time (EC2 5.8.9(2)). Units: mm, kN, m. The full design of each column, step by step, is in the <a href="https://claude.ai/artifact/M5DFYjHubZFnbHVk8JDsAS" style="color:inherit" target="_blank" rel="noopener">RC Design Worked Solutions</a> app (WE 7.1 is case C1, WE 8.1 case C4, WE 9.1 case C8), which opens once your lecturer has shared it.</span>
-  <span class="lic" data-ms="© 2026 Ahmad Razin Zainal Abidin dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Teks dan rajah: CC BY-NC-SA 4.0; kod: MIT. Lihat &lt;a href=&quot;https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md&quot; style=&quot;color:inherit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;lesen&lt;/a&gt;. Kemajuan disimpan dalam pelayar ini sahaja.">© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Text and figures: CC BY-NC-SA 4.0; code: MIT. See the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md" style="color:inherit" target="_blank" rel="noopener">licence</a>. Progress is stored in this browser only.</span></footer>
+  <span class="lic" data-ms="© 2026 Ahmad Razin Zainal Abidin dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Teks dan rajah: CC BY-NC-SA 4.0; kod: MIT. Lihat &lt;a href=&quot;https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md&quot; style=&quot;color:inherit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;lesen&lt;/a&gt;. Kemajuan disimpan dalam pelayar ini sahaja. Model 3D dalam tab 7 dilukis dengan three.js 0.185.0 (lesen MIT), yang disimpan dalam laman ini.">© 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Text and figures: CC BY-NC-SA 4.0; code: MIT. See the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md" style="color:inherit" target="_blank" rel="noopener">licence</a>. Progress is stored in this browser only. The 3D model of tab 7 is drawn with three.js 0.185.0 (MIT licence), kept on this site.</span></footer>
 </div>
 
 <div class="bigtimer" id="bigTimer" hidden>
@@ -710,9 +891,9 @@ function unbTerms(k1, k2){
   return {a: Math.sqrt(1 + 10 * k1 * k2 / (k1 + k2)), b: (1 + k1 / (1 + k1)) * (1 + k2 / (1 + k2))};
 }
 function l0Unbraced(l, k1, k2){ const t = unbTerms(k1, k2); return l * Math.max(t.a, t.b); }
-function axisCalc(inp, ax){
+function axisCalc(inp, ax, sec){   // sec = {I, A} replaces the rectangle's I and A (tab 7: a circular section)
   const b = +inp.b, h = +inp.h, d = ax === 'z' ? h : b, w = ax === 'z' ? b : h;
-  const I = w * Math.pow(d, 3) / 12, A = b * h;
+  const I = sec ? sec.I : w * Math.pow(d, 3) / 12, A = sec ? sec.A : b * h;
   const bw = Math.max(0, +inp[ax + 'b']), hb = Math.max(0, +inp[ax + 'h']), L1 = +inp[ax + 'L1'], L2 = +inp[ax + 'L2'];
   const spans = [L1, L2].filter(x => x > 0);
   const hbe = spans.length ? hb : 0;
@@ -1843,8 +2024,182 @@ function drawS9Fig(){
   TS(svg, mx + 20, top - 18, [['N'], ['Ed', 1], [' = 1200 kN · l'], ['0', 1], [' = 4.5 m']], {'text-anchor': 'middle', class: 'small'});
 }
 
+/* ===================== 7 THE 3D MODEL ===================== */
+// ==MATH3-BEGIN==
+/* Tab 7 takes its numbers from the course method above (axisCalc) and adds what the picture needs:
+   a circular section (I = πh⁴/64 and A = πh²/4 in Eq. 7.5, so i = h/4), where the buckled shape has zero
+   moment, and the bars and links by the rules of Unit 8 (EC2 9.5.2 and 9.5.3). */
+function sec3(v){ return v.shape === 'circ' ? {I: Math.PI * Math.pow(v.h, 4) / 64, A: Math.PI * v.h * v.h / 4} : null; }
+function ax3(v, ax){ return v.shape === 'circ' ? axisCalc(Object.assign({}, v, {b: v.h}), ax, sec3(v)) : axisCalc(v, ax); }
+/* The height a, above the bottom of the clear height, of the (lower) point of zero moment on the idealised
+   buckled shape. Braced: the two points are l0 apart, and the length l − l0 outside them is shared between
+   the ends by their restraint, w = 2 − (1 + k/(0.45 + k)): 1 for a rigid end, 0 for a pinned one.
+   Unbraced: one point lies in the column. A column that sways without shear, held at each end by a spring
+   of stiffness EI/(lk), has its point of zero moment at d from that end with tan(πd/l0) = l0/(πlk);
+   d1 and d2 are scaled to add up to l (they do so exactly when l0 is the exact buckling length). */
+function zero3(r){
+  if (r.err || !isFinite(r.l0)) return null;
+  if (r.braced){ const w1 = 2 - fB(r.k1), w2 = 2 - fB(r.k2); return w1 + w2 > 1e-9 ? Math.max(0, r.l - r.l0) * w1 / (w1 + w2) : 0; }
+  const d = k => k === INF ? 0 : r.l0 / Math.PI * Math.atan(r.l0 / (Math.PI * r.l * k)), d1 = d(r.k1), d2 = d(r.k2);
+  return d1 + d2 > 1e-9 ? r.l * d1 / (d1 + d2) : r.l / 2;
+}
+/* Bars: nb on each face of width b and nh on each face of length h, the corner bars counted in both
+   (a circular section: nc bars on a circle). Links (Unit 8, EC2 9.5.3): φ ≥ max(6, φ/4), the smallest of
+   6, 8, 10, 12; s = min(20φ, the smaller side, 400) and 0.6 of it near the floors, both rounded down to
+   25 mm; the closer spacing over the larger side above and below each floor. A bar more than 150 mm,
+   centre to centre, from a restrained bar is given a tie (EC2 9.5.3(6)). Positions are [y, z] from the centroid. */
+function detail3(v){
+  const circ = v.shape === 'circ', b = circ ? v.h : v.b, h = v.h, phi = v.phi, cn = v.cn;
+  const need = Math.max(6, phi / 4), lk = [6, 8, 10, 12].find(d => d >= need) || 12;
+  const smax = Math.min(20 * phi, Math.min(b, h), 400), s = Math.floor(smax / 25 + 1e-9) * 25, s6 = Math.floor(0.6 * smax / 25 + 1e-9) * 25;
+  const e = cn + lk + phi / 2, pos = [], ties = [];
+  if (circ){ const R = h / 2 - e; if (R > 0) for (let i = 0; i < v.nc; i++){ const t = 2 * Math.PI * (i + 0.5) / v.nc; pos.push([R * Math.cos(t), R * Math.sin(t)]); } }
+  else { const ay = h / 2 - e, az = b / 2 - e;
+    if (ay > 0 && az > 0){
+      const zs = Array.from({length: v.nb}, (_, i) => -az + 2 * az * i / (v.nb - 1)), ys = Array.from({length: v.nh}, (_, i) => -ay + 2 * ay * i / (v.nh - 1));
+      zs.forEach(z => pos.push([-ay, z], [ay, z])); ys.slice(1, -1).forEach(y => pos.push([y, -az], [y, az]));
+      const far = xs => { const out = []; let last = xs[0]; for (let i = 1; i < xs.length - 1; i++) if (Math.min(xs[i] - last, xs[xs.length - 1] - xs[i]) > 150 + 1e-9){ out.push(xs[i]); last = xs[i]; } return out; };
+      far(zs).forEach(z => ties.push([[-ay, z], [ay, z]])); far(ys).forEach(y => ties.push([[y, -az], [y, az]])); } }
+  return {cn, phi, lk, need, smax, s, s6, zone: Math.max(b, h), e, pos, ties, n: pos.length, As: pos.length * Math.PI * phi * phi / 4};
+}
+/* The heights of the links over the clear height (0 to top): the first 50 mm from each floor, the closer
+   spacing s6 until the zone is covered, the rest shared out at no more than s. */
+function linkLevels(top, s, s6, zone){
+  const lo = 50, hi = top - 50, lev = []; if (!(hi > lo) || !(s6 > 0) || !(s > 0)) return lev;
+  if (2 * zone >= top){ const n = Math.max(1, Math.ceil((hi - lo) / s6 - 1e-9)); for (let i = 0; i <= n; i++) lev.push(lo + (hi - lo) * i / n); return lev; }
+  const a = [], b = []; for (let y = lo; ; y += s6){ a.push(y); if (y >= zone - 1e-6) break; } for (let y = hi; ; y -= s6){ b.push(y); if (y <= top - zone + 1e-6) break; } b.reverse();
+  const y0 = a[a.length - 1], y1 = b[0], n = Math.max(1, Math.ceil((y1 - y0) / s - 1e-9));
+  lev.push(...a); for (let i = 1; i < n; i++) lev.push(y0 + (y1 - y0) * i / n); lev.push(...b); return lev;
+}
+// ==MATH3-END==
+
+const M3F = {b: 'mm', h: 'mm', H: 'mm', zb: 'mm', zh: 'mm', zL1: 'm', zL2: 'm', yb: 'mm', yh: 'mm', yL1: 'm', yL2: 'm', cn: 'mm', nb: '', nh: '', nc: ''};
+const M3DET = {shape: 'rect', cn: 30, phi: 20, nb: 2, nh: 2, nc: 6};
+const m3 = Object.assign({}, M3DET, CASES.we71.v);
+let m3CaseK = 'we71', m3Axis = 'z', m3ViewK = '3d', v3 = null, v3State = 'idle', fs3 = false;
+const m3Lay = {dims: true, shape: false, bars: false}, m3Seen = {};
+function fillM3Cases(){ const s = el('m3Case'); s.innerHTML = ''; Object.keys(CASES).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = Lg(CASES[k].label[0], CASES[k].label[1]); s.appendChild(o); }); s.value = m3CaseK; }
+function syncM3(){
+  Object.keys(M3F).forEach(k => { const n = el('m3' + k); n.value = m3[k]; m3[k] = +n.value; });      // a value outside a slider's range is brought into it
+  el('m3phi').value = String(m3.phi); setSeg(el('m3Shape'), m3.shape); setSeg(el('m3Brace'), m3.brace); setSeg(el('m3Base'), m3.base);
+  setSeg(el('m3View'), m3ViewK); setSeg(el('m3Axis'), m3Axis);
+  el('m3Lay').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!m3Lay[b.dataset.v])));
+}
+function model3(){
+  const R = {z: ax3(m3, 'z'), y: ax3(m3, 'y')}, circ = m3.shape === 'circ', top = m3.H - Math.max(R.z.hb || 0, R.y.hb || 0);
+  const D = detail3(m3); D.top = top; D.lev = linkLevels(top, D.s, D.s6, D.zone);
+  const ax = {}, T = {l: {}, beam: {}, about: {z: Lg('bending about z', 'bending pada paksi z'), y: Lg('bending about y', 'bending pada paksi y')}};
+  ['z', 'y'].forEach(A => { const r = R[A]; ax[A] = {ok: !r.err, l: r.l, l0: r.l0, a: zero3(r), braced: r.braced, mech: !r.err && !isFinite(r.l0)};
+    T.l[A] = `l = ${f(r.l, 0)} <i>(${A})</i>`;
+    T.beam[A] = [1, 2].map(i => `${m3[A + 'b']} × ${m3[A + 'h']} · ${f(m3[A + 'L' + i], 1)} m`); });
+  const r = R[m3Axis];
+  Object.assign(T, {H: `H = ${m3.H}`, h: circ ? `h = ${m3.h} ⌀` : `h = ${m3.h}`, b: `b = ${m3.b}`,
+    k2: r.err ? '' : `k<sub>2</sub> = ${f(r.k2, 3)}`,
+    k1: r.err ? '' : `k<sub>1</sub> = ${f(r.k1, 3)}` + (m3.base === 'fixed' ? ' · fixed base' : m3.base === 'pinned' ? ' · pinned base' : ''),
+    l0: r.err || !isFinite(r.l0) ? '' : `l<sub>0</sub> = ${f(r.l0, 0)} = ${f(r.l0 / r.l, 2)}l`,
+    zero: 'M = 0', mech: Lg('no restraint: a mechanism', 'tiada restraint: mekanisma'), err: Lg('check the inputs', 'semak input'),
+    s: `H${D.lk}-${D.s}`, s6: `H${D.lk}-${D.s6}`, cn: `c<sub>nom</sub> = ${m3.cn}`, bars: `${D.n}H${m3.phi}`,
+    links: `H${D.lk}-${D.s}<br><i>H${D.lk}-${D.s6} ${Lg('near the floors', 'berhampiran lantai')}</i>`});
+  return {R, D, model: {shape: m3.shape, b: m3.b, h: m3.h, H: m3.H, base: m3.base, axis: m3Axis,
+    bz: {w: m3.zb, d: m3.zh, L1: m3.zL1, L2: m3.zL2}, by: {w: m3.yb, d: m3.yh, L1: m3.yL1, L2: m3.yL2},
+    ax, lay: Object.assign({}, m3Lay), det: D, cut: top / 2, txt: T}};
+}
+function draw3(){
+  const circ = m3.shape === 'circ', {R, D, model} = model3();
+  Object.keys(M3F).forEach(k => { el('m3' + k + 'O').textContent = (M3F[k] === 'm' ? f(m3[k], 1) : String(m3[k])) + (M3F[k] ? ' ' + M3F[k] : ''); });
+  document.querySelectorAll('#c3 .r3').forEach(n => { n.hidden = circ; }); document.querySelectorAll('#c3 .c3c').forEach(n => { n.hidden = !circ; });
+  ['m3b', 'm3bL', 'm3bO'].forEach(id => { el(id).hidden = circ; });
+  el('m3hL').textContent = circ ? 'Diameter h' : Lg('Depth h', 'Kedalaman h');
+  // key values
+  const kv = el('m3KV'); kv.innerHTML = '';
+  ['z', 'y'].forEach(A => { const r = R[A], d = document.createElement('div'); if (A === m3Axis) d.className = 'on';
+    d.innerHTML = `<span>${Lg('About ', 'Pada paksi ')}${A} · ${r.braced ? 'braced' : 'unbraced'}</span><b>l<sub>0</sub> = ${r.err ? '–' : isFinite(r.l0) ? f(r.l0, 0) + ' mm' : '∞'}</b>` +
+      (r.err ? '' : `<i>l = ${f(r.l, 0)} mm · k<sub>1</sub> ${f(r.k1, 3)} · k<sub>2</sub> ${f(r.k2, 3)} · λ ${f(r.lam, 1)}</i>`); kv.appendChild(d); });
+  const dl = document.createElement('div');
+  dl.innerHTML = `<span>${Lg('Bars and links', 'Bar dan link')}</span><b>${D.n ? D.n + 'H' + m3.phi : '–'} · H${D.lk}-${D.s}</b><i>H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('of each floor', 'dari setiap lantai')}</i>`; kv.appendChild(dl);
+  // the numbers, axis by axis
+  const rows = A => { const r = R[A]; if (r.err) return [[Lg('Input', 'Input'), Lg('check the inputs: the beams are as deep as the storey', 'semak input: beam sedalam tingkat'), '–']];
+    const z = zero3(r), L = [];
+    L.push([Lg('Clear height', 'Clear height'), `l = ${m3.H} − ${r.hb}`, `${f(r.l, 0)} mm`]);
+    L.push(['(7.5), (7.6)', circ ? `I = π × ${m3.h}⁴/64; i = ${m3.h}/4` : `I = ${A === 'z' ? m3.b : m3.h} × ${r.d}³/12; i = ${r.d}/√12`, `i = ${f(r.i, 1)} mm`]);
+    L.push(['k, Eq. (7.4)', r.kraw === INF ? Lg('no beams: k₂ = ∞', 'tiada beam: k₂ = ∞') : `${sg(r.Kc / 1e5, 4)}/(2 × ${sg(r.SKb / 1e5, 4)}) = ${f(r.kraw, 3)}` + (r.kraw < 0.1 ? Lg(' → 0.1 (floor)', ' → 0.1 (minimum)') : ''), `k₁ = ${f(r.k1, 3)}, k₂ = ${f(r.k2, 3)}`]);
+    L.push([r.braced ? '(7.2), EC2 5.15' : '(7.3), EC2 5.16', r.braced ? `0.5 × ${f(r.l, 0)} × √(${f(fB(r.k1), 4)} × ${f(fB(r.k2), 4)})` : `max(${f(r.ta, 4)}; ${f(r.tb, 4)}) × ${f(r.l, 0)}`, isFinite(r.l0) ? `l₀ = ${f(r.l0, 0)} mm (${f(r.l0 / r.l, 3)}l)` : 'l₀ = ∞']);
+    L.push(['λ = l₀/i', isFinite(r.l0) ? `${f(r.l0, 0)}/${f(r.i, 1)}` : '–', `λ = ${f(r.lam, 1)}`]);
+    L.push(['M = 0', z === null ? Lg('no restraint: a mechanism', 'tiada restraint: mekanisma') : r.braced ? Lg('above the floor, l₀ apart', 'di atas lantai, sejarak l₀') : Lg('above the floor; the next one is l₀ away, outside the column', 'di atas lantai; yang berikutnya sejauh l₀, di luar column'), z === null ? '–' : r.braced ? `${f(z, 0)}, ${f(z + r.l0, 0)} mm` : `${f(z, 0)} mm`]);
+    return L; };
+  const rz = rows('z'), ry = rows('y'), cell = c => c ? `<td class="ax"><div class="c">${c[1]}</div><div class="o">${c[2]}</div></td>` : '<td class="ax"></td>';
+  let html = `<colgroup><col class="cref"><col><col></colgroup><thead><tr><th>Ref</th><th>${Lg('About z', 'Pada paksi z')}</th><th>${Lg('About y', 'Pada paksi y')}</th></tr></thead><tbody>`;
+  for (let i = 0; i < Math.max(rz.length, ry.length); i++) html += `<tr><td class="ref">${(rz[i] || ry[i])[0]}</td>${cell(rz[i])}${cell(ry[i])}</tr>`;
+  html += `<tr class="em"><td class="ref">Links<br>EC2 9.5.3</td><td class="ax" colspan="2"><div class="c">φ ≥ max(6; ${m3.phi}/4) = ${f(D.need, 2)} mm → H${D.lk}; s<sub>cl,max</sub> = min(20 × ${m3.phi}; ${Math.min(circ ? m3.h : m3.b, m3.h)}; 400) = ${f(D.smax, 0)} mm; 0.6 × ${f(D.smax, 0)} = ${f(0.6 * D.smax, 0)} mm</div><div class="o">H${D.lk}-${D.s}; H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('above and below each floor', 'di atas dan di bawah setiap lantai')}; ${D.lev.length} links${D.ties.length ? Lg(', each with ', ', setiap satu dengan ') + D.ties.length + (D.ties.length > 1 ? ' ties' : ' tie') : ''}</div></td></tr></tbody>`;
+  el('m3Table').innerHTML = html;
+  el('m3Method').textContent = m3.brace === 'unbraced' ? 'unbraced: EC2 Eq. 5.16' : 'braced: EC2 Eq. 5.15';
+  const say = A => { const r = R[A]; return r.err ? '–' : `l ${f(r.l, 0)} mm, l₀ ${isFinite(r.l0) ? f(r.l0, 0) + ' mm' : '∞'}`; };
+  el('stage3').setAttribute('aria-label', Lg(`3D model: a ${circ ? 'circular column of diameter ' + m3.h : m3.b + ' × ' + m3.h + ' column'} mm in a storey of ${m3.H} mm, ${m3.brace}, with beams at its ends. About z: ${say('z')}. About y: ${say('y')}. The table below gives the numbers.`,
+    `Model 3D: column ${circ ? 'bulat berdiameter ' + m3.h : m3.b + ' × ' + m3.h} mm dalam tingkat setinggi ${m3.H} mm, ${m3.brace}, dengan beam di hujungnya. Pada paksi z: ${say('z')}. Pada paksi y: ${say('y')}. Jadual di bawah memberi nombornya.`));
+  if (v3State === 'idle' || v3State === 'loading') el('m3Msg').textContent = Lg('Loading the 3D model…', 'Memuatkan model 3D…');
+  if (v3State === 'failed') el('m3Msg').textContent = Lg('The 3D picture could not be drawn here: the browser has no WebGL, or the file did not arrive. The numbers below are still right.', 'Gambar 3D tidak dapat dilukis di sini: pelayar tiada WebGL, atau fail tidak sampai. Nombor di bawah tetap betul.');
+  if (v3) v3.update(model);
+}
+/* Tasks: the elevation seen about both axes; the buckled shape seen braced and unbraced. Only what the student does counts. */
+function seen3(){
+  if (m3ViewK === 'elev') m3Seen['e' + m3Axis] = 1;
+  if (m3Lay.shape) m3Seen[m3.brace === 'unbraced' ? 'su' : 'sb'] = 1;
+  if (m3Seen.ez && m3Seen.ey) milestone('clear3d');
+  if (m3Seen.sb && m3Seen.su) milestone('buckle3d');
+}
+function m3ToOwn(){ if (m3CaseK !== 'own'){ m3CaseK = 'own'; fillM3Cases(); } }
+function load3(){
+  if (v3State !== 'idle') return; v3State = 'loading';
+  import('./column3d.js').then(mod => { v3 = mod.createViewer(el('stage3'), {wheelZoom: () => fs3}); v3State = 'ready'; el('m3Msg').hidden = true; v3.setView(m3ViewK, true); draw3(); })
+    .catch(() => { v3State = 'failed'; draw3(); });
+}
+Object.keys(M3F).forEach(k => el('m3' + k).addEventListener('input', () => { m3[k] = +el('m3' + k).value; m3ToOwn(); draw3(); }));
+el('m3phi').addEventListener('change', () => { m3.phi = +el('m3phi').value; draw3(); });
+el('m3Case').addEventListener('change', () => { m3CaseK = el('m3Case').value; if (CASES[m3CaseK].v) Object.assign(m3, CASES[m3CaseK].v); syncM3(); draw3(); seen3(); });
+el('m3From1').addEventListener('click', () => { Object.assign(m3, inp); m3CaseK = curCase; fillM3Cases(); syncM3(); if (FIELDS.some(k => m3[k] !== inp[k])) m3ToOwn(); draw3(); seen3(); });
+segGroup(el('m3Shape'), v => { m3.shape = v; draw3(); });
+segGroup(el('m3Brace'), v => { m3.brace = v; m3ToOwn(); draw3(); seen3(); });
+segGroup(el('m3Base'), v => { m3.base = v; m3ToOwn(); draw3(); });
+segGroup(el('m3View'), v => { m3ViewK = v; if (v3) v3.setView(v); seen3(); });
+segGroup(el('m3Axis'), v => { m3Axis = v; draw3(); seen3(); });
+el('m3Lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m3Lay[b.dataset.v] = !m3Lay[b.dataset.v]; b.setAttribute('aria-pressed', String(m3Lay[b.dataset.v])); draw3(); seen3(); });
+el('m3In').addEventListener('click', () => v3 && v3.zoom(1 / 1.25));
+el('m3Out').addEventListener('click', () => v3 && v3.zoom(1.25));
+el('m3Fit').addEventListener('click', () => v3 && v3.fit());
+/* Full screen. The workspace always grows to fill the Lab's own window. Inside a Unit page (same origin) the box
+   that holds the Lab's frame is then sent to full screen, so that the page's annotation toolbar comes along;
+   on its own the workspace itself goes full screen. Where the browser refuses (an iPhone), the workspace still fills the frame or the window. */
+let host3 = null;
+function fsDoc(){ return host3 ? host3.fe.ownerDocument : document; }
+function fsOn(){ const d = fsDoc(); return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+function setFocus3(on){
+  fs3 = on; el('ws3').classList.toggle('focus', on); root.classList.toggle('fs3', on); el('m3Full').setAttribute('aria-pressed', String(on));
+  if (host3){ const {fe, box} = host3; if (on){ host3.keep = [fe.getAttribute('style'), box.getAttribute('style')]; }
+    else if (host3.keep){ [fe, box].forEach((n, i) => { if (host3.keep[i] === null) n.removeAttribute('style'); else n.setAttribute('style', host3.keep[i]); }); host3.keep = null; } }
+  if (v3) v3.resize();
+}
+function enter3(){
+  try { const fe = FRAMED && window.frameElement; host3 = fe && fe.parentElement ? {fe, box: fe.parentElement, keep: null} : null; } catch (e) { host3 = null; }
+  setFocus3(true);
+  const t = host3 ? host3.box : el('ws3'), req = t.requestFullscreen || t.webkitRequestFullscreen; if (!req) return;
+  try { const p = req.call(t); if (p && p.catch) p.catch(() => {}); } catch (e) { return; }
+}
+function exit3(){ const d = fsDoc(); if (fsOn()){ try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (e) {} } setFocus3(false); }
+function fsChange(){
+  const now = fsOn();
+  if (fs3 && now && !fsWas && host3){ host3.fe.style.cssText += ';height:100%;min-height:0;max-height:none;border:0;border-radius:0'; host3.box.style.cssText += ';overflow:hidden;background:#000'; }
+  if (fs3 && !now && fsWas) setFocus3(false);
+  fsWas = now; if (v3) v3.resize();
+}
+let fsWas = false;
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => { document.addEventListener(ev, fsChange); try { if (FRAMED && window.parent.document) window.parent.document.addEventListener(ev, fsChange); } catch (e) {} });
+el('m3Full').addEventListener('click', () => { if (fs3) exit3(); else enter3(); });
+el('m3Ins').addEventListener('click', () => { const off = el('ws3').classList.toggle('noin'); el('m3Ins').setAttribute('aria-pressed', String(!off)); if (v3) v3.resize(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && fs3) exit3(); });
+drawers['3d'] = () => { load3(); if (v3) v3.resize(); };
+
 /* ---------- start ---------- */
-function redrawAll(){ redrawLength(); paintReveal(); drawRace(); drawSheet(); fillNCases(); redrawNM(); drawJig(); paintB(); fillDCases(); redrawDesign(); fillSCases(); redrawSix(); drawScr(); fillBxCases(); redrawBx(); }
+function redrawAll(){ redrawLength(); paintReveal(); drawRace(); drawSheet(); fillNCases(); redrawNM(); drawJig(); paintB(); fillDCases(); redrawDesign(); fillSCases(); redrawSix(); drawScr(); fillBxCases(); redrawBx(); fillM3Cases(); if (v3) v3.theme(); draw3(); }
 drawers.length = () => drawChart(lastR || {z: axisCalc(inp, 'z'), y: axisCalc(inp, 'y')});
 drawers.nm = () => { drawNM8(); if (bState && bState !== 'ask') drawB(); };
 drawers.design = () => drawDesignChart(dLast || designCalc());
@@ -1853,7 +2208,7 @@ if ('ResizeObserver' in window){ let cw = 0; new ResizeObserver(en => { const nw
 else window.addEventListener('resize', () => drawChart(lastR || {z: axisCalc(inp, 'z'), y: axisCalc(inp, 'y')}));
 if ('ResizeObserver' in window){ [['nChart', () => drawNM8()], ['dChart', () => dLast && drawDesignChart(dLast)], ['bChart', () => bState && bState !== 'ask' && drawB()], ['sbChart', () => sLast && drawSix(sLast)], ['bxChart', () => bxLast && drawBx(bxLast)]].forEach(([id, fn]) => { let w0 = 0; new ResizeObserver(en => { const nw = Math.round(en[0].contentRect.width); if (nw && nw !== w0){ w0 = nw; fn(); } }).observe(el(id).parentNode); }); }
 applyPrefs(false);
-fillCases(); syncInputs(); syncN(); el('nx').value = sFromX(nX); syncD(); syncS(); syncBx(); tPaint(); redrawAll();
+fillCases(); syncInputs(); syncN(); el('nx').value = sFromX(nX); syncD(); syncS(); syncBx(); syncM3(); tPaint(); redrawAll();
 showTab((location.hash || '').slice(1) || 'length');
 window.addEventListener('hashchange', () => showTab((location.hash || '').slice(1)));
 </script>

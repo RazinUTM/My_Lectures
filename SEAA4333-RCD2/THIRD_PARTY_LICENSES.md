@@ -1,7 +1,7 @@
 # Third-party components
 
-What the SEAA 4333 pages use that was written by others, how, and under which licence. Nothing in this
-list is copied into the repository except the equation glyphs noted under MathJax.
+What the SEAA 4333 pages use that was written by others, how, and under which licence. Two things in this
+list are copied into the repository: the equation glyphs noted under MathJax, and three.js.
 
 | Component | Used for | How it reaches the page | Licence |
 |---|---|---|---|
@@ -10,6 +10,7 @@ list is copied into the repository except the equation glyphs noted under MathJa
 | Pillow | WebP figures (`web/make_figs.py`), image sizes in the build | build time only | MIT-CMU (HPND) |
 | Beautiful Soup 4, lxml | page assembly and the tutor manifest | build time only | MIT; BSD-3-Clause |
 | Playwright with Chromium | the slide PDF (`web/make_slides_pdf.py`) and the page checks | build time only | Apache License 2.0; Chromium BSD-3-Clause |
+| three.js 0.185.0 (`three`, npm; released 25 June 2026) | the solids of the 3D model in tab 7 of the Column Lab (`labs/column3d.js`): WebGL drawing of the column, beams, footing, bars and links | two build files copied unmodified from the npm package `three-0.185.0.tgz` into `labs/vendor/three-0.185.0/` (`three.module.min.js`, SHA-256 `86bcee248b64f44bcfc23c331ae74619061957d59cab040171dcb6fb5900beb6`; `three.core.min.js`, SHA-256 `0e9dd2793e01d0d9eb4f2ab00b4ffcdd4488275ebebee5c31fa8d347bc29f0bf`), with the package's `LICENSE` beside them; each file keeps its copyright and SPDX header. Loaded by the browser from this site, only when tab 7 is first opened. Only the library's core is used: none of its examples or add-ons (the camera control is the Lab's own) | MIT |
 | segno | the QR code on the first slide of each Unit deck (`img/qr_explorer.webp`) | generated once; the image is the output, not the library | BSD-3-Clause |
 
 Own components under the owners' MIT licence, listed for completeness: the course engine (`shared/course.js`,

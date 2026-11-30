@@ -268,7 +268,7 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
 .c3{display:flex;flex-direction:column;gap:14px;min-width:0}
 .s3{display:flex;flex-direction:column;gap:8px;min-width:0}
 @media (max-width:920px){.ws3{grid-template-columns:minmax(0,1fr)}.ws3 .s3{order:-1}}
-@media (min-width:921px){.ws3:not(.focus) .s3{position:sticky;top:calc(var(--tb-h,61px) + 15px)}.ws3:not(.focus) .stage3{height:clamp(340px,calc(100vh - var(--tb-h,61px) - 209px),680px)}}
+@media (min-width:921px){.ws3:not(.focus) .s3{position:sticky;top:calc(var(--tb-h,61px) + 15px)}.ws3:not(.focus) .stage3{height:max(240px,min(680px,calc(100vh - var(--tb-h,61px) - 13rem)))}}
 .bar3{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .bar3 .sp{flex:1 1 0}
 .ibs{display:inline-flex;gap:6px;flex-wrap:nowrap}
@@ -2097,6 +2097,7 @@ function syncM3(){
 function model3(){
   const R = {z: ax3(m3, 'z'), y: ax3(m3, 'y')}, circ = m3.shape === 'circ', top = m3.H - Math.max(R.z.hb || 0, R.y.hb || 0);
   const D = detail3(m3); D.top = top; D.lev = linkLevels(top, D.s, D.s6, D.zone);
+  D.uni = D.lev.slice(1).every((y, i) => y - D.lev[i] <= D.s6 + 1e-6);      // close spacing all the way: the two zones meet
   const ax = {}, T = {l: {}, beam: {}, about: {z: Lg('bending about z', 'bending pada paksi z'), y: Lg('bending about y', 'bending pada paksi y')}};
   ['z', 'y'].forEach(A => { const r = R[A]; ax[A] = {ok: !r.err, l: r.l, l0: r.l0, a: zero3(r), braced: r.braced, mech: !r.err && !isFinite(r.l0)};
     T.l[A] = `l = ${f(r.l, 0)} <i>(${A})</i>`;
@@ -2108,7 +2109,7 @@ function model3(){
     l0: r.err || !isFinite(r.l0) ? '' : `l<sub>0</sub> = ${f(r.l0, 0)} = ${f(r.l0 / r.l, 2)}l`,
     zero: 'M = 0', mech: Lg('no restraint: a mechanism', 'tiada restraint: mekanisme'), err: Lg('check the inputs', 'semak input'),
     s: `H${D.lk}-${D.s}`, s6: `H${D.lk}-${D.s6}`, cn: `c<sub>nom</sub> = ${m3.cn}`, bars: `${D.n}H${m3.phi}`,
-    links: `H${D.lk}-${D.s}<br><i>H${D.lk}-${D.s6} ${Lg('near the floors', 'berhampiran lantai')}</i>`});
+    links: D.uni ? `H${D.lk}-${D.s6}<br><i>${Lg('all the way', 'sepanjang tinggi')}</i>` : `H${D.lk}-${D.s}<br><i>H${D.lk}-${D.s6} ${Lg('near the floors', 'berhampiran lantai')}</i>`});
   return {R, D, model: {shape: m3.shape, b: m3.b, h: m3.h, H: m3.H, base: m3.base, axis: m3Axis,
     bz: {w: m3.zb, d: m3.zh, L1: m3.zL1, L2: m3.zL2}, by: {w: m3.yb, d: m3.yh, L1: m3.yL1, L2: m3.yL2},
     ax, lay: Object.assign({}, m3Lay), det: D, cut: top / 2, txt: T}};
@@ -2130,7 +2131,9 @@ function draw3(){
   else { if (!D.fits) warn.push(Lg(`the bars do not fit: clear gap ${f(Math.max(0, D.gap), 0)} mm &lt; max(φ, 20) = ${D.gapMin} mm`, `bar tidak muat: jarak bersih ${f(Math.max(0, D.gap), 0)} mm &lt; max(φ, 20) = ${D.gapMin} mm`));
     if (D.ratio > 0.04 + 1e-12) warn.push(Lg(`A<sub>s</sub> = ${f(100 * D.ratio, 1)}% of A<sub>c</sub> &gt; A<sub>s,max</sub> = 4%`, `A<sub>s</sub> = ${f(100 * D.ratio, 1)}% daripada A<sub>c</sub> &gt; A<sub>s,max</sub> = 4%`)); }
   const wtxt = warn.length ? `<i class="w3">⚠ ${warn.join('; ')}</i>` : '';
-  dl.innerHTML = `<span>${Lg('Bars and links', 'Bar dan link')}</span><b>${D.n ? D.n + 'H' + m3.phi : '–'} · H${D.lk}-${D.s}</b><i>H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('of each floor', 'dari setiap lantai')}</i>${wtxt}`;
+  const allc = Lg('over the whole clear height: the two zones meet', 'sepanjang clear height: kedua-dua zone bertemu');
+  dl.innerHTML = D.uni ? `<span>${Lg('Bars and links', 'Bar dan link')}</span><b>${D.n ? D.n + 'H' + m3.phi : '–'} · H${D.lk}-${D.s6}</b><i>${allc}</i>${wtxt}`
+    : `<span>${Lg('Bars and links', 'Bar dan link')}</span><b>${D.n ? D.n + 'H' + m3.phi : '–'} · H${D.lk}-${D.s}</b><i>H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('of each floor', 'dari setiap lantai')}</i>${wtxt}`;
   if (warn.length) dl.className = 'warn'; kv.appendChild(dl);
   // the numbers, axis by axis
   const rows = A => { const r = R[A]; if (r.err) return [[Lg('Input', 'Input'), Lg('check the inputs: the beams are as deep as the storey', 'semak input: beam sedalam tingkat'), '–']];
@@ -2145,7 +2148,7 @@ function draw3(){
   const rz = rows('z'), ry = rows('y'), cell = c => c ? `<td class="ax"><div class="c">${c[1]}</div><div class="o">${c[2]}</div></td>` : '<td class="ax"></td>';
   let html = `<colgroup><col class="cref"><col><col></colgroup><thead><tr><th>Ref</th><th>${Lg('About z', 'Pada paksi z')}</th><th>${Lg('About y', 'Pada paksi y')}</th></tr></thead><tbody>`;
   for (let i = 0; i < Math.max(rz.length, ry.length); i++) html += `<tr><td class="ref">${(rz[i] || ry[i])[0]}</td>${cell(rz[i])}${cell(ry[i])}</tr>`;
-  html += `<tr class="em"><td class="ref">Links<br>EC2 9.5.3</td><td class="ax" colspan="2"><div class="c">φ ≥ max(6; ${m3.phi}/4) = ${f(D.need, 2)} mm → H${D.lk}; s<sub>cl,max</sub> = min(20 × ${m3.phi}; ${Math.min(circ ? m3.h : m3.b, m3.h)}; 400) = ${f(D.smax, 0)} mm; 0.6 × ${f(D.smax, 0)} = ${f(0.6 * D.smax, 0)} mm</div><div class="o">H${D.lk}-${D.s}; H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('above and below each floor', 'di atas dan di bawah setiap lantai')}; ${D.lev.length} links${D.ties.length ? Lg(', each with ', ', setiap satu dengan ') + D.ties.length + (D.ties.length > 1 ? ' ties' : ' tie') : ''}</div>${wtxt.replace('class="w3"', 'class="w3" style="display:block;margin-top:4px"')}</td></tr></tbody>`;
+  html += `<tr class="em"><td class="ref">Links<br>EC2 9.5.3</td><td class="ax" colspan="2"><div class="c">φ ≥ max(6; ${m3.phi}/4) = ${f(D.need, 2)} mm → H${D.lk}; s<sub>cl,max</sub> = min(20 × ${m3.phi}; ${Math.min(circ ? m3.h : m3.b, m3.h)}; 400) = ${f(D.smax, 0)} mm; 0.6 × ${f(D.smax, 0)} = ${f(0.6 * D.smax, 0)} mm</div><div class="o">${D.uni ? `H${D.lk}-${D.s6} ${allc}` : `H${D.lk}-${D.s}; H${D.lk}-${D.s6} ${Lg('within', 'dalam')} ${D.zone} mm ${Lg('above and below each floor', 'di atas dan di bawah setiap lantai')}`}; ${D.lev.length} links${D.ties.length ? Lg(', each with ', ', setiap satu dengan ') + D.ties.length + (D.ties.length > 1 ? ' ties' : ' tie') : ''}</div>${wtxt.replace('class="w3"', 'class="w3" style="display:block;margin-top:4px"')}</td></tr></tbody>`;
   el('m3Table').innerHTML = html;
   el('m3Method').textContent = m3.brace === 'unbraced' ? 'unbraced: EC2 Eq. 5.16' : 'braced: EC2 Eq. 5.15';
   const say = A => { const r = R[A]; return r.err ? '–' : `l ${f(r.l, 0)} mm, l₀ ${isFinite(r.l0) ? f(r.l0, 0) + ' mm' : '∞'}`; };

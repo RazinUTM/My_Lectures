@@ -92,8 +92,8 @@ switch off nothing typed leaves the browser. The model is Claude Haiku 5.5 (Anth
 0.4.1 (app `seaa4333`, registered 23 Nov 2026); Dr RJ answers only from the Unit's own text and can be wrong. Graded work stays in UTM eLearning.
 
 The 3D model in tab 7 of the Column Lab is drawn with three.js, kept in this repository (`labs/vendor/`) so that it loads without any
-other site. Like the other tabs, it keeps only the ticks of its two Explorer tasks in the student's own browser
-(`seaa4333-lab-column`); nothing leaves the device.
+other site. Like the rest of the Lab, it keeps its data only in the student's own browser: here, the ticks of its two
+Explorer tasks (`seaa4333-lab-column`). Nothing leaves the device.
 
 Every page has a pencil button at the bottom right: the annotation toolbar (`shared/annotate.js`, a copy of the
 SEAA 4243 file), for writing on the screen while teaching. What is written stays only while the page is open and is

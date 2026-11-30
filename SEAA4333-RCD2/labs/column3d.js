@@ -65,7 +65,7 @@ export function createViewer(stage, opts = {}){
   scene.add(hemi, cam, solid, cage, cutG);
   const clip = new THREE.Plane(V(0, -1, 0), 0);
 
-  let M = null, view = '3d', W = 1, Hpx = 1, raf = 0, tween = null, items = [], bbox = new THREE.Box3(), dead = false;
+  let M = null, view = '3d', W = 1, Hpx = 1, raf = 0, tween = null, items = [], bbox = new THREE.Box3(), boxes = [], dead = false;
   const C = {th: PRESET['3d'].th, ph: PRESET['3d'].ph, span: 8000, t: V(0, 3000, 0), auto: true};
   const mat = {};
 
@@ -99,7 +99,7 @@ export function createViewer(stage, opts = {}){
     const geo = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), me = new THREE.Mesh(geo, m);
     me.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(me);
     const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo), mat.edge); ed.position.copy(me.position); g.add(ed);
-    bbox.expandByPoint(V(x0, y0, z0)).expandByPoint(V(x1, y1, z1));
+    bbox.expandByPoint(V(x0, y0, z0)).expandByPoint(V(x1, y1, z1)); boxes.push([x0, x1, y0, y1, z0, z1]);
   }
   const stubOf = L => clamp(250 * L, 1200, 2000);       // a beam is drawn for a quarter of its span, 1.2 to 2.0 m
   /* The model: {shape 'rect'|'circ', b, h (the diameter when circular), H, base 'same'|'fixed'|'pinned', axis 'z'|'y',
@@ -117,7 +117,7 @@ export function createViewer(stage, opts = {}){
   }
   function build(){
     const m = M, g = geo(), {circ, b, h, H} = g;
-    wipe(solid); wipe(cage); wipe(cutG); bbox.makeEmpty();
+    wipe(solid); wipe(cage); wipe(cutG); bbox.makeEmpty(); boxes = [];
     const see = m.lay.bars || m.lay.shape;
     // column
     if (circ){
@@ -194,7 +194,7 @@ export function createViewer(stage, opts = {}){
     /* a label at a 3D point, moved by dx, dy pixels; al = 1 starts the text at the point, −1 ends it there, otherwise it is centred */
     const lab = (p, html, cls, dx, dy, al) => { if (!html) return; const e = document.createElement('div'); e.className = 'l3 ' + (cls || ''); e.innerHTML = html; lb.appendChild(e); items.push({k: 'lab', p, el: e, dx: dx || 0, dy: dy || 0, al: al > 0 ? '0' : al < 0 ? '-100%' : '-50%'}); };
     /* a dimension: extension lines p→a and q→b, the dimension line a→b with a tick at each end, the text at its middle */
-    const dim = (p, q, a, bb, html, cls, o) => { items.push({k: 'dim', p, q, a, b: bb, open: o && o.open, el: S('path', {class: 'dm ' + (cls || '')}, ov)}); lab(a.clone().lerp(bb, o && o.t != null ? o.t : 0.5), html, 'dl ' + (cls || ''), o && o.dx, o && o.dy); };
+    const dim = (p, q, a, bb, html, cls, o) => { items.push({k: 'dim', p, q, a, b: bb, open: o && o.open, el: S('path', {class: 'dm ' + (cls || '')}, ov)}); lab(a.clone().lerp(bb, o && o.t != null ? o.t : 0.5), html, 'dl ' + (cls || '') + (in3 ? ' mv' : ''), o && o.dx, o && o.dy); };   /* vertical in 3D and elevation: the text may slide along its line */
 
     if (in3){
       const A = sel, c = g.half[A], sd = g.side[A], ax = m.ax[A], B = A === 'z' ? m.bz : m.by, d = A === 'z' ? g.dz : g.dy;
@@ -206,13 +206,19 @@ export function createViewer(stage, opts = {}){
         lab(m.base === 'same' ? at(A, sd * (c + 420), -(d + 190)) : at(A, sd * (c + 420), -(g.tf + 170)), T.k1, 'kk');
         [[1, B.L1], [-1, B.L2]].forEach(([s, L], i) => { if (d && L > 0) lab(at(A, s * (c + stubOf(L) * 0.55), H - d), T.beam[A][i], 'bm p2', 0, 15, s); });      // under the beam, reading outwards
       }
+      /* heights the general link-spacing label keeps away from: the l label, the l0 label and the points of zero moment */
+      const avoid = [], ms0 = m.lay.shape && ax.ok && !ax.mech ? modeShape(ax, 8) : null;
+      const l0t = !ms0 ? 0.5 : ax.braced ? 0.5 : clamp((0.3 * ax.l - ms0.zero[0][0]) / ((ms0.zero[1][0] - ms0.zero[0][0]) || 1), 0.08, 0.92);
+      if (ms0){ const z0 = ms0.zero[0][0], z1 = ms0.zero[1][0]; avoid.push(z0 + l0t * (z1 - z0), z0); if (!ms0.cut && z1 <= ax.l + 1e-6) avoid.push(z1); if (m.lay.dims) avoid.push(0.42 * ax.l); }
       if (m.lay.bars && m.det.lev.length){
-        const D = m.det, r = -sd * c, r2 = -sd * (c + 210), top = D.top, ys = m.lay.shape ? 0.32 * top : top / 2;   // clear of the l0 label
-        if (2 * D.zone < top){
+        const D = m.det, r = -sd * c, r2 = -sd * (c + 210), top = D.top, lo = D.uni ? 0.12 * top : D.zone + 0.06 * top, hi = D.uni ? 0.88 * top : top - D.zone - 0.06 * top;
+        let ys = clamp(top / 2, lo, hi), best = -1;
+        if (avoid.length) for (const q of [0.5, 0.36, 0.64, 0.25, 0.75]){ const y = clamp(q * top, lo, hi), dmin = Math.min(...avoid.map(a => Math.abs(a - y))); if (dmin > best + 1e-6){ best = dmin; ys = y; } }
+        if (!D.uni){
           dim(at(A, r, 0), at(A, r, D.zone), at(A, r2, 0), at(A, r2, D.zone), T.s6, 'mute');
           dim(at(A, r, top - D.zone), at(A, r, top), at(A, r2, top - D.zone), at(A, r2, top), T.s6, 'mute');
-          lab(at(A, r2, ys), T.s, 'dl mute');
-        } else lab(at(A, r2, ys), T.s6, 'dl mute');
+          lab(at(A, r2, ys), T.s, 'dl mute mv');
+        } else lab(at(A, r2, ys), T.s6, 'dl mute mv');
       }
       if (m.lay.shape){
         if (ax.ok && !ax.mech){
@@ -221,13 +227,13 @@ export function createViewer(stage, opts = {}){
           if (ms.ext.length) poly(ms.ext.map(P), 'bk ext ' + cls);
           poly(ms.pts.map(P), 'bk ' + cls);
           const z0 = ms.zero[0], z1 = ms.zero[1], rr = -sd * (Math.max(c, amp * Math.max(Math.abs(z0[1]), Math.abs(z1[1]))) + amp + 300);
-          dim(P(z0), P(z1), at(A, rr, z0[0]), at(A, rr, z1[0]), T.l0, cls, {open: ms.cut, t: ax.braced ? 0.5 : clamp((0.3 * ax.l - z0[0]) / ((z1[0] - z0[0]) || 1), 0.08, 0.92)});   // the text stays beside the column
+          dim(P(z0), P(z1), at(A, rr, z0[0]), at(A, rr, z1[0]), T.l0, cls, {open: ms.cut, t: l0t});   // the text stays beside the column
           dot(P(z0), 'zm ' + cls); if (!ms.cut) dot(P(z1), 'zm ' + cls);
-          lab(P(z0), T.zero, 'zl p2', -sd * 30, -14);
+          lab(P(z0), T.zero, 'zl p2 mv', -sd * 30, -14);
         } else lab(at(A, 0, (ax.l || H) / 2), ax.mech ? T.mech : T.err, 'dl un');
       }
     }
-    const top = view === 'sect' ? m.cut : g.yTop, off = view === 'sect' ? 0.3 * Math.max(b, h) + 30 : 330, arm = view === 'sect' ? 0.1 * Math.max(b, h) + 15 : 170;   /* in the section the axes stay short of the dimension lines */
+    const top = view === 'sect' ? m.cut : g.yTop, off = view === 'sect' ? 0.3 * Math.max(b, h) + 30 : 330, arm = view === 'sect' ? 15 : 170;   /* in the section the axes stop just past the edge, short of the dimension lines */
     if (!in3 && m.lay.dims){
       dim(V(-h / 2, top, b / 2), V(h / 2, top, b / 2), V(-h / 2, top, b / 2 + off), V(h / 2, top, b / 2 + off), T.h, '');
       if (!g.circ) dim(V(-h / 2, top, -b / 2), V(-h / 2, top, b / 2), V(-h / 2 - off, top, -b / 2), V(-h / 2 - off, top, b / 2), T.b, '');
@@ -238,25 +244,37 @@ export function createViewer(stage, opts = {}){
       const D = m.det, hx = h / 2 - D.cn - D.lk / 2;
       if (m.lay.dims && hx > 0){
         dim(V(h / 2 - D.cn, top, -b / 4), V(h / 2, top, -b / 4), V(h / 2 - D.cn, top, -b / 2 - off * 0.55), V(h / 2, top, -b / 2 - off * 0.55), T.cn, '', {dx: 44, dy: -15});
-        if (D.pos.length){ const p = D.pos.reduce((a, c) => (c[0] + c[1] < a[0] + a[1] ? c : a)), e = V(-h / 2 - off * 0.75, top, -b / 2 - off * 0.7); line(V(p[0], top, p[1]), e, 'ld'); lab(e, T.bars, 'dl', -20, -8); }
-        const e2 = V(h / 2 + off * 0.8, top, b / 2 + off * 0.2); line(V(hx, top, b / 8), e2, 'ld'); lab(e2, T.links, 'dl', 34, 12);
+        if (D.pos.length){ const p = D.pos.reduce((a, c) => (c[0] + c[1] < a[0] + a[1] ? c : a)), e = V(-h / 2 - off * 0.75, top, -b / 2 - off * 0.7); line(V(p[0], top, p[1]), e, 'ld'); lab(e, T.bars, 'dl mv', -20, -8); }
+        const e2 = V(h / 2 + off * 0.8, top, b / 2 + off * 0.2); line(V(hx, top, b / 8), e2, 'ld'); lab(e2, T.links, 'dl mv', 34, 12);
       }
     }
     // the section axes y and z, through the centroid
-    line(V(0, top, 0), V(g.half.z + arm, top, 0), 'axn'); lab(V(g.half.z + arm, top, 0), 'y', 'axl', 9, 0);
-    line(V(0, top, 0), V(0, top, g.half.y + arm), 'axn'); lab(V(0, top, g.half.y + arm), 'z', 'axl', 0, 9);
+    line(V(0, top, 0), V(g.half.z + arm, top, 0), 'axn'); lab(V(g.half.z + arm, top, 0), 'y', 'axl mv', 9, 0);
+    line(V(0, top, 0), V(0, top, g.half.y + arm), 'axn'); lab(V(0, top, g.half.y + arm), 'z', 'axl mv', 0, 9);
     if (m.base === 'pinned' && in3) dot(V(0, 0, 0), 'pin');
-    invalidate();
+    measure(); invalidate();
   }
   const pv = new THREE.Vector3();
   function px(p){ pv.copy(p).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * Hpx]; }
   const f1 = n => n.toFixed(1);
+  function measure(){ for (const it of items) if (it.k === 'lab'){ it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; it.mv = it.el.classList.contains('mv'); } }
+  /* A label marked mv (the link spacing, M = 0, the axes, the section's bars and links) moves up or down, in steps of its own height,
+     until it covers no other label; the dimension texts stay where their lines are. */
+  function settleLabels(){
+    const L = items.filter(it => it.k === 'lab' && it.w), r = it => { const s = px(it.p), x = s[0] + it.dx - it.w * (it.al === '0' ? 0 : it.al === '-100%' ? 1 : 0.5), y = s[1] + it.dy - it.h / 2; return [x, y, x + it.w, y + it.h]; };
+    const hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1, placed = [];
+    for (const it of L){ it.ny = 0; if (!it.mv) placed.push(r(it)); }
+    for (const it of L){ if (!it.mv) continue; const q = r(it);
+      for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4]){ const d = k * (it.h + 3), t = [q[0], q[1] + d, q[2], q[3] + d]; if (!placed.some(p => hit(p, t))){ it.ny = d; break; } }
+      placed.push([q[0], q[1] + it.ny, q[2], q[3] + it.ny]); }
+  }
   function place(){
+    settleLabels();
     for (const it of items){
       if (it.k === 'line'){ const a = px(it.a), b = px(it.b); it.el.setAttribute('d', `M${f1(a[0])},${f1(a[1])}L${f1(b[0])},${f1(b[1])}`); }
       else if (it.k === 'poly'){ let d = ''; it.pts.forEach((p, i) => { const s = px(p); d += (i ? 'L' : 'M') + f1(s[0]) + ',' + f1(s[1]); }); it.el.setAttribute('d', d); }
       else if (it.k === 'dot'){ const s = px(it.p); it.el.setAttribute('cx', f1(s[0])); it.el.setAttribute('cy', f1(s[1])); }
-      else if (it.k === 'lab'){ const s = px(it.p); it.el.style.transform = `translate(${f1(s[0] + it.dx)}px,${f1(s[1] + it.dy)}px) translate(${it.al},-50%)`; }
+      else if (it.k === 'lab'){ const s = px(it.p); it.el.style.transform = `translate(${f1(s[0] + it.dx)}px,${f1(s[1] + it.dy + (it.ny || 0))}px) translate(${it.al},-50%)`; }
       else if (it.k === 'dim'){
         const p = px(it.p), q = px(it.q), a = px(it.a), b = px(it.b), seg = (u, v, t0, t1) => `M${f1(u[0] + (v[0] - u[0]) * t0)},${f1(u[1] + (v[1] - u[1]) * t0)}L${f1(u[0] + (v[0] - u[0]) * t1)},${f1(u[1] + (v[1] - u[1]) * t1)}`;
         let dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
@@ -345,7 +363,7 @@ export function createViewer(stage, opts = {}){
   function resize(){
     const w = Math.max(1, Math.round(stage.clientWidth)), h = Math.max(1, Math.round(stage.clientHeight)); if (w === W && h === Hpx && renderer.domElement.width) return;
     W = w; Hpx = h; renderer.setSize(W, Hpx, false); ov.setAttribute('viewBox', `0 0 ${W} ${Hpx}`); ov.setAttribute('width', W); ov.setAttribute('height', Hpx);
-    stage.classList.toggle('nar', W < 460);
+    stage.classList.toggle('nar', W < 460); measure();
     if (C.auto) refit(); else invalidate();
   }
 
@@ -392,7 +410,7 @@ export function createViewer(stage, opts = {}){
     setView, theme, resize,
     zoom(f){ zoom(f); }, fit(){ C.auto = true; refit(); },
     get view(){ return view; },
-    state(){ return {view, th: C.th, ph: C.ph, span: C.span, items: items.length, W, H: Hpx}; },
+    state(){ return {view, th: C.th, ph: C.ph, span: C.span, items: items.length, W, H: Hpx, boxes: boxes.map(b => b.slice())}; },
     dispose(){ dead = true; if (ro) ro.disconnect(); cancelAnimationFrame(raf); wipe(solid); wipe(cage); wipe(cutG); for (const k in mat) mat[k].dispose(); renderer.dispose(); canvas.remove(); ov.remove(); lb.remove(); }
   };
 }

@@ -35,6 +35,9 @@ async function open(browser, opt = {}){
   page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)\.com|workers\.dev/.test(r.url())) errs.push('request failed: ' + r.url()); });
   return { ctx, page, errs };
 }
+const overlaps = page => page.evaluate(() => { const L = [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).map(e => [e.textContent, e.getBoundingClientRect()]), o = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){ const a = L[i][1], b = L[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(L[i][0] + ' / ' + L[j][0]); } return o; });
+async function setv(page, o){ await page.evaluate(o => { for (const [k, v] of Object.entries(o)){ const n = document.getElementById(k); n.value = v; n.dispatchEvent(new Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); } }, o); }
 const ready = page => page.waitForFunction(() => typeof v3State !== 'undefined' && v3State === 'ready', null, { timeout: 20000 });
 const settle = page => page.waitForTimeout(700);
 /* the share of the stage's pixels that differ from its background: 0 means nothing was drawn */
@@ -136,9 +139,10 @@ async function labAlone(browser){
   await page.click('#m3View button[data-v="elev"]'); await page.waitForTimeout(100); await page.click('#m3Axis button[data-v="y"]'); await settle(page);
   const ay = await st(); ok(Math.abs(ay.th + Math.PI / 2) < 1e-6 && Math.abs(ay.ph - Math.PI / 2) < 1e-6, 'an axis change while the view turns still ends square on: ' + ay.th.toFixed(3) + ', ' + ay.ph.toFixed(3));
   await page.click('#m3Axis button[data-v="z"]'); await settle(page);
+  await page.click('#m3Fit'); await settle(page); const sp3 = (await st()).span;
   await page.click('#m3View button[data-v="sect"]'); await settle(page); const sp0 = (await st()).span; await page.click('#m3View button[data-v="3d"]'); await page.waitForTimeout(80);
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 30, cy, { steps: 3 }); await page.mouse.up(); await settle(page);
-  const dr = await st(); ok(dr.span > 3 * sp0, 'a drag during a view change keeps the scale of the new view: ' + Math.round(sp0) + ' → ' + Math.round(dr.span));
+  const dr = await st(); ok(dr.span > 0.9 * sp3, 'a drag during a view change keeps the scale of the new view: section ' + Math.round(sp0) + ', 3D ' + Math.round(sp3) + ', after the drag ' + Math.round(dr.span));
   await page.click('#m3Fit'); await settle(page);
   await page.locator('#stage3').focus(); await page.keyboard.press('ArrowLeft'); let e = await st(); ok(e.th !== d.th, 'arrow keys turn the model');
 
@@ -149,6 +153,23 @@ async function labAlone(browser){
   await page.selectOption('#m3Case', 'we71');
   for (const v of ['3d', 'elev', 'plan', 'sect']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page); out = await inside(); ok(out.length === 0, v + ': every label inside: ' + out.join(' | ')); }
   await page.click('#m3View button[data-v="3d"]'); await settle(page);
+  group('no two labels overlap');
+  for (const lay of [['dims'], ['dims', 'shape', 'bars']]){
+    await page.evaluate(on => { document.querySelectorAll('#m3Lay button').forEach(b => { if (on.includes(b.dataset.v) !== (b.getAttribute('aria-pressed') === 'true')) b.click(); }); }, lay);
+    for (const [c, br] of [['we71', 'braced'], ['fe72', 'unbraced'], ['nx1', 'braced'], ['nx1', 'unbraced']]){ await page.selectOption('#m3Case', c); await page.click(`#m3Brace button[data-v="${br}"]`);
+      for (const A of ['z', 'y']){ await page.click(`#m3Axis button[data-v="${A}"]`);
+        for (const v of ['3d', 'elev', 'sect']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page); const ov = await overlaps(page); ok(ov.length === 0, `${lay.join('+')} ${c} ${br} about ${A}, ${v}: ` + ov.join(' | ')); } } } }
+  await page.selectOption('#m3Case', 'fe72'); await setv(page, {m3b: 1000, m3h: 1200, m3H: 3000});
+  for (const v of ['3d', 'elev']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page); const ov = await overlaps(page); ok(ov.length === 0, `deep section with the zones apart, ${v}: ` + ov.join(' | ')); }
+  group('round column, and links close-spaced all the way');
+  await page.selectOption('#m3Case', 'we71'); await page.click('#m3Shape button[data-v="circ"]'); await setv(page, {m3h: 400}); await settle(page);
+  const bx = await page.evaluate(() => v3.state().boxes.filter(b => b[3] - b[2] === 600 && b[5] - b[4] === 250 && Math.abs(b[3] - 6000) < 1e-6));
+  ok(bx.length === 1 && Math.abs(bx[0][0] + Math.sqrt(200 * 200 - 125 * 125)) < 1e-6, 'a beam with no span on side 2 stops at the round face (x = −156.1): ' + JSON.stringify(bx.map(b => b[0].toFixed(1))));
+  await page.click('#m3Shape button[data-v="rect"]'); await setv(page, {m3b: 1000, m3h: 1000, m3H: 3000, m3zh: 900, m3yh: 900}); await page.click('#m3View button[data-v="elev"]'); await settle(page);
+  const U = await page.evaluate(() => ({labs: [...document.querySelectorAll('#stage3 .l3')].map(e => e.textContent).filter(t => /^H\d+-\d+/.test(t)), tbl: document.getElementById('m3Table').textContent, kv: document.getElementById('m3KV').textContent}));
+  ok(!U.labs.some(t => /-400/.test(t)) && /whole clear height/.test(U.tbl) && /whole clear height/.test(U.kv), 'zones meet: no wide spacing is labelled, and the card and table say close spacing all the way: ' + U.labs.join(' | '));
+  await page.selectOption('#m3Case', 'we71'); await page.evaluate(() => document.querySelectorAll('#m3Lay button').forEach(b => { if ((b.dataset.v === 'dims') !== (b.getAttribute('aria-pressed') === 'true')) b.click(); }));
+  await page.click('#m3Axis button[data-v="z"]'); await page.click('#m3Brace button[data-v="braced"]'); await page.click('#m3View button[data-v="3d"]'); await settle(page);
 
   group('take the column of tab 1');
   await page.click('#tab-length'); await page.fill('#lH', '4200'); await page.click('#tab-3d'); await page.click('#m3From1'); await settle(page);
@@ -177,7 +198,8 @@ async function labAlone(browser){
 
 async function looks(browser){
   group('1440 and 390 px, light and dark, EN and BM');
-  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'ms']){
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }]) for (const theme of ['light', 'dark']) for (const lang of ['en', 'ms']){
+    if (vp.width === 360 && theme === 'dark') continue;
     const id = `${vp.width}-${theme}-${lang}`, { ctx, page, errs } = await open(browser, { vp, prefs: { theme, lang }, touch: vp.width < 500 });
     await page.goto(LAB + '#3d'); await ready(page); await settle(page);
     ok(await inked(page) > 0.01, id + ': drawn');
@@ -190,11 +212,12 @@ async function looks(browser){
     for (const v of ['plan', 'sect', 'elev']){ await page.click(`#m3View button[data-v="${v}"]`); await settle(page);
       const out = await page.evaluate(() => { const r = document.getElementById('stage3').getBoundingClientRect(); return [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1; }).map(e => e.textContent); });
       ok(out.length === 0, `${id} ${v}: every label inside the picture: ` + out.join(' | '));
-      if (v === 'sect'){ const ov = await page.evaluate(() => { const L = [...document.querySelectorAll('#stage3 .l3')].filter(e => e.offsetWidth).map(e => [e.textContent, e.getBoundingClientRect()]), o = [];
-        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){ const a = L[i][1], b = L[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(L[i][0] + ' / ' + L[j][0]); } return o; });
-        ok(ov.length === 0, `${id} section: no two labels overlap: ` + ov.join(' | ')); } }
+      const ov = await overlaps(page); ok(ov.length === 0, `${id} ${v}: no two labels overlap: ` + ov.join(' | ')); }
+    for (const c of ['nx1', 'fe72']){ await page.selectOption('#m3Case', c); await page.click('#m3Shape button[data-v="circ"]'); await page.click('#m3View button[data-v="sect"]'); await settle(page);
+      const ov = await overlaps(page); ok(ov.length === 0, `${id} ${c} circular section: no two labels overlap: ` + ov.join(' | ')); await page.click('#m3Shape button[data-v="rect"]'); }
+    await page.selectOption('#m3Case', 'we71');
     await page.click('#m3View button[data-v="3d"]'); await settle(page);
-    if (vp.width < 500){   // two fingers: pinch
+    if (vp.width < 500 && vp.width > 380){   // two fingers: pinch
       const st = () => page.evaluate(() => v3.state().span), a = await st(), bx = await page.locator('#stage3').boundingBox(), cdp = await ctx.newCDPSession(page), X = bx.x + bx.width / 2, Y = bx.y + bx.height / 2;
       const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: i })) });
       await tp('touchStart', [[X - 30, Y], [X + 30, Y]]); await tp('touchMove', [[X - 60, Y], [X + 60, Y]]); await tp('touchMove', [[X - 90, Y], [X + 90, Y]]); await tp('touchEnd', []);
@@ -216,6 +239,10 @@ async function tablet(browser){
   await page.goto(LAB + '#3d'); await ready(page); await page.mouse.wheel(0, 900); await settle(page);
   const K = await page.evaluate(() => { const b = document.querySelector('#m3View button').getBoundingClientRect(), t = document.querySelector('.topbar').getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return {btop: b.top, tbot: t.bottom, hit: !!(hit && hit.closest('#m3View'))}; });
   ok(K.btop >= K.tbot - 1 && K.hit, 'text at 130%, 1024 px: the view buttons stay below the top bar and can be pressed: ' + JSON.stringify(K));
+  for (const [w, h, fs] of [[1024, 600, 1.3], [960, 600, 1.15], [1024, 640, 1.3], [1280, 720, 1]]){
+    const o = await open(browser, { vp: { width: w, height: h }, prefs: { font: fs } }); await o.page.goto(LAB + '#3d'); await ready(o.page); await o.page.evaluate(() => { const w = document.getElementById('ws3'); window.scrollTo(0, w.getBoundingClientRect().top + scrollY + 250); }); await settle(o.page);   /* inside the stretch where the picture is stuck */
+    const Hn = await o.page.evaluate(() => { const r = document.querySelector('.s3 .hint3').getBoundingClientRect(), s = document.getElementById('stage3').getBoundingClientRect(), b = document.querySelector('#m3View button').getBoundingClientRect(), t = document.querySelector('.topbar').getBoundingClientRect(); return {hb: r.bottom, ih: innerHeight, sh: s.height, ok: b.top >= t.bottom - 1}; });
+    ok(Hn.hb <= Hn.ih + 1 && Hn.ok && Hn.sh >= 240, `${w}×${h} at ${fs * 100}%: the stuck picture, its toolbars and hint fit the window: ` + JSON.stringify(Hn)); await o.ctx.close(); }
   ok(errs.length === 0, 'tablet: console free of errors: ' + errs.join(' ; '));
   await ctx.close();
 }

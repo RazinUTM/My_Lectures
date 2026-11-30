@@ -181,7 +181,7 @@ D.activity("exit", 5, 6, "individual · exit ticket", "A stepped bar",
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Euler–Bernoulli beam element",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["u = N<sub>i</sub>u<sub>i</sub>; N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub>, ΣN<sub>i</sub> = 1.", "Galerkin + integration by parts: k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>; b<sub>i</sub> are the end forces.",
                                                               "[k] = (EA/L)[1 −1; −1 1]; uniform q: qL/2 per node.", "Assemble, strike the support, solve; reaction from the struck row; {b} = [k]{u} − {q}."], 28, gap=10)),
-                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 5–10.", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
+                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 1–6 of Part 2 (Tabs 2–4).", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)), lw=940),
           notes="The beam adds a rotation dof at each node; everything else follows today’s pipeline.")
 

@@ -409,7 +409,7 @@ CALC = [
 
 LAB_TASKS = [
     ("we11", ("Tab 1: Press Worked Example 1.1 (collocation, quartic guess). Read a<sub>1</sub> … a<sub>5</sub> and the tip displacement.", "Tab 1: Tekan Worked Example 1.1 (collocation, guess kuartik). Baca a<sub>1</sub> … a<sub>5</sub> dan tip displacement."),
-             ("detected with collocation, degree 4 and the text’s numbers", "dikesan dengan collocation, darjah 4 dan nombor teks")),
+             ("detected when the Worked Example 1.1 button is pressed", "dikesan apabila butang Worked Example 1.1 ditekan")),
     ("para", ("Tab 1: Parabolic load, quadratic guess: compare collocation with the weighted residual. Which gives the exact force at the support?", "Tab 1: Parabolic load, guess kuadratik: bandingkan collocation dengan weighted residual. Yang mana memberi force tepat pada support?"),
              ("detected when both methods have been shown for that case", "dikesan apabila kedua-dua kaedah telah ditunjukkan untuk kes itu")),
     ("resid", ("Tab 1: Same case, weighted residual: plot R(x). Where is it zero, and what about its area?", "Tab 1: Kes yang sama, weighted residual: plot R(x). Di mana ia sifar, dan bagaimana dengan luasnya?"),

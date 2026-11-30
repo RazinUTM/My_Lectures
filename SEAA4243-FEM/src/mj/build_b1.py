@@ -221,7 +221,7 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Three questions before yo
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Galerkin bar element",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["ΣF<sub>x</sub> = 0 on a slice + Hooke → EA u″ = −q, (2.8).", "Natural (force) and essential (displacement) conditions; at least one essential.",
                                                               "Collocation: guess, satisfy the conditions, force R = 0 at points → [k]{u} = {r}.", "Weighted residual: ∫w R dx = 0; the weight 1 keeps the bar in equilibrium."], 28, gap=10)),
-                  col(D.card(D.h3("Before Bar Part 2") + D.ul(["Read text §2.3–§2.6.", "Exercises on this part’s page (new numbers each attempt).", "Bar Explorer tasks 1–4.", "Assignment 1 is released next week."], 28, gap=10)),
+                  col(D.card(D.h3("Before Bar Part 2") + D.ul(["Read text §2.3–§2.6.", "Exercises on this part’s page (new numbers each attempt).", "Bar Explorer tasks 1–4 of Part 1 (Tab 1).", "Assignment 1 is released next week."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),
                   lw=940),
           notes="Close on time.")

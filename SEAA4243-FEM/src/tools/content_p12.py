@@ -375,17 +375,17 @@ CALC = [
 
 LAB_TASKS = [
     ("we21", ("Tab 2: Press Worked Example 2.1 (two linear elements). Read U<sub>2</sub>, U<sub>3</sub> and the reaction.", "Tab 2: Tekan Worked Example 2.1 (dua linear element). Baca U<sub>2</sub>, U<sub>3</sub> dan reaction."),
-             ("detected with two linear elements and the text’s numbers", "dikesan dengan dua linear element dan nombor teks")),
+             ("detected when the Worked Example 2.1 button is pressed", "dikesan apabila butang Worked Example 2.1 ditekan")),
     ("nodal", ("Tab 2: Linear elements, sine or parabolic load: compare the nodal displacements with the exact ones, then look between the nodes.", "Tab 2: Linear element, sine atau parabolic load: bandingkan nodal displacement dengan yang tepat, kemudian lihat di antara node."),
               ("detected when u(x) is shown for that case", "dikesan apabila u(x) ditunjukkan untuk kes itu")),
     ("quad2", ("Tab 2: Two quadratic elements, uniform load: look at u and at F.", "Tab 2: Dua quadratic element, load seragam: lihat u dan F."),
               ("detected with two quadratic elements and the uniform load", "dikesan dengan dua quadratic element dan load seragam")),
     ("refine", ("Tab 2: Linear elements, sine load, plot F(x): refine until the force in element 1 is within 1% of the exact support force.", "Tab 2: Linear element, sine load, plot F(x): perhalusi sehingga force dalam element 1 berada dalam lingkungan 1% daripada force support yang tepat."),
                ("detected when EA du/dx in element 1 is within 1% of the exact support force", "dikesan apabila EA du/dx dalam element 1 berada dalam lingkungan 1% daripada force support yang tepat")),
-    ("conv", ("Tab 3: Choose a load other than uniform, with linear and quadratic elements both shown. Which errors are exact on every mesh, and which slope does each of the others show?", "Tab 3: Pilih load selain seragam, dengan linear element dan quadratic element kedua-duanya dipaparkan. Ralat yang mana tepat pada setiap mesh, dan apakah slope bagi setiap ralat yang lain?"),
-             ("detected when Tab 3 shows a non-uniform load with both element types", "dikesan apabila Tab 3 memaparkan load yang tidak seragam dengan kedua-dua jenis element")),
-    ("assem", ("Tab 4: Three linear elements: press Next until the solve step. Which cells does element 2 touch, what is K<sub>22</sub>, and what does the struck row give?", "Tab 4: Tiga linear element: tekan Next sehingga langkah solve. Sel yang mana disentuh oleh element 2, berapakah K<sub>22</sub>, dan apakah yang diberi oleh baris yang dibuang?"),
-              ("detected when the solve step is reached with Next", "dikesan apabila langkah solve dicapai dengan Next")),
+    ("conv", ("Tab 3: Choose the sine load, with linear and quadratic elements both shown. Which errors are exact on every mesh, and which slope does each of the others show?", "Tab 3: Pilih sine load, dengan linear element dan quadratic element kedua-duanya dipaparkan. Ralat yang mana tepat pada setiap mesh, dan apakah slope bagi setiap ralat yang lain?"),
+             ("detected when Tab 3 shows the sine load with both element types", "dikesan apabila Tab 3 memaparkan sine load dengan kedua-dua jenis element")),
+    ("assem", ("Tab 4: Three linear elements, the text’s bar and uniform load: press Next until the solve step. Which cells does element 2 touch, what is K<sub>22</sub>, and what does the struck row give?", "Tab 4: Tiga linear element, bar teks dan load seragam: tekan Next sehingga langkah solve. Sel yang mana disentuh oleh element 2, berapakah K<sub>22</sub>, dan apakah yang diberi oleh baris yang dibuang?"),
+              ("detected when the solve step is reached with Next for three elements, the uniform load and the text’s numbers", "dikesan apabila langkah solve dicapai dengan Next bagi tiga element, load seragam dan nombor teks")),
 ]
 
 GLOSSARY = [

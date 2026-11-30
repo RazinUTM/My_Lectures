@@ -517,7 +517,9 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     if (cs !== "fixed") { var xt = pos[pos.length - 1]; arrowH(ctx, xt + 6, yc, Math.min(W - 4, xt + 40), acc, 2.4); }
     /* the scale bar, bottom left: the undeformed length 0 → L */
     var yS = H - 7; ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), yS - 4); ctx.lineTo(X(0), yS + 4); ctx.moveTo(X(0), yS); ctx.lineTo(X(L), yS); ctx.moveTo(X(L), yS - 4); ctx.lineTo(X(L), yS + 4); ctx.stroke();
-    LB.put("undeformed length L = " + UI.fmtSig(L, 3) + " m (dashed outline)", (X(0) + X(L)) / 2, yS - 13, muted, "center", 12, true);
+    var cap = "undeformed (dashed): L = " + UI.fmtSig(L, 3) + " m"; ctx.font = "600 12px IBM Plex Sans, system-ui, sans-serif";
+    var cw = ctx.measureText(cap).width, cx = Math.max(4 + cw / 2, Math.min(W - 4 - cw / 2, (X(0) + X(L)) / 2));
+    LB.put(cap, cx, yS - 13, muted, "center", 12, true);
     var maxS = 0; sl.forEach(function (c) { maxS = Math.max(maxS, Math.abs(c.sg)); });
     UI.legend(UI.$("#stripleg"), ramp, lo, hi, "Axial stress σ = F/A (kN/m²) from EA du/dx · displacements drawn × " + (s ? UI.group(s >= 1 ? Math.round(s) : s) : "0") + " · largest |u| = " + sci(um, 3) + " m");
     return maxS;
@@ -572,8 +574,8 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     R2.B.forEach(function (Bv, k) { roBox(ro, names[k], UI.fmtSig(clean(Bv, Math.abs(ex.B[k]) + 1e-300), 4) + " <small>kN</small>", "struck row K" + (k ? sub(R2.U.length) : "₁") + "ⱼUⱼ − R · exact " + UI.fmtSig(ex.B[k], 4), Math.abs(pctErr(Bv, ex.B[k])) < 0.05 ? "good" : ""); });
     var F0 = R2.FinE(0, 0), Fe0 = ex.F(0);
     roBox(ro, "EA du/dx at x = 0", UI.fmtSig(F0, 4) + " <small>kN</small>", "exact F(0) = " + UI.fmtSig(Fe0, 4) + " · " + errTxt(F0, Fe0), Math.abs(pctErr(F0, Fe0)) < 0.05 ? "good" : "");
-    var rows = [];
-    R2.xn.forEach(function (x, i) { var e = ex.u(x); rows.push([String(i + 1), UI.fmtSig(x, 4), sci(clean(R2.U[i], 1e-30)), sci(clean(e, 1e-30)), Math.abs(e) < 1e-300 ? (Math.abs(R2.U[i]) < 1e-300 ? "exact (support)" : "—") : errTxt(R2.U[i], e)]); });
+    var rows = [], fX = colFmt(R2.xn);
+    R2.xn.forEach(function (x, i) { var e = ex.u(x); rows.push([String(i + 1), fX(x), sci(clean(R2.U[i], 1e-30)), sci(clean(e, 1e-30)), Math.abs(e) < 1e-300 ? (Math.abs(R2.U[i]) < 1e-300 ? "exact (support)" : "—") : errTxt(R2.U[i], e)]); });
     htmlTable(UI.$("#nodetab"), ["Node", "x (m)", "U (m)", "exact u", "error"], rows);
     var erows = [], EL = R2.b.map(function (be, e) {
       var xa = e * R2.Le, xb = (e + 1) * R2.Le, Fa = clean(R2.FinE(e, 0), FS()), Fb = clean(R2.FinE(e, R2.Le), FS());
@@ -794,6 +796,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     var h = UI.el("tr"); h.appendChild(UI.el("th"));
     for (var J = 0; J < nn; J++) h.appendChild(UI.el("th", { class: supStep && J === 0 ? "struck" : "" }, "U" + sub(J + 1)));
     h.appendChild(UI.el("th")); h.appendChild(UI.el("th", null, "R")); if (solved) { h.appendChild(UI.el("th")); h.appendChild(UI.el("th", null, "U")); } T.appendChild(h);
+    var fR = colFmt(r.R), fU = colFmt(r.U.map(function (v) { return v / AS.uf; }));   /* one number of decimals per column */
     for (var I = 0; I < nn; I++) {
       var row = UI.el("tr"); row.appendChild(UI.el("th", { class: supStep && I === 0 ? "struck" : "", scope: "row" }, String(I + 1)));
       for (J = 0; J < nn; J++) {
@@ -804,12 +807,12 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
       }
       row.appendChild(UI.el("td", { class: "gap" }));
       var rs = [], rv = 0; for (ee = 0; ee < added; ee++) { var l = I - ee; if (l >= 0 && l <= 1) { rs.push(qSym(ee + 1, l + 1)); rv += r.qs[ee][l]; } }
-      var vtxt = rs.length ? f4(rv) : "0";
-      if (loadStep && I === nn - 1) { rs.push("P"); vtxt = f4(rv + S.P); }
+      var vtxt = rs.length ? fR(rv) : "0";
+      if (loadStep && I === nn - 1) { rs.push("P"); vtxt = fR(rv + S.P); }
       if (loadStep && I === 0) { rs.push("B₁"); vtxt = [vtxt, "+ B₁"]; }
       var rhit = (cur && (I === cur - 1 || I === cur)) || (st === ne + 1 && (I === 0 || I === nn - 1));
       row.appendChild(cell(rs.length ? rs : " ", vtxt, (rs.length ? "" : "zero") + (rhit ? " hit" : "") + (supStep && I === 0 ? " struck" : "")));
-      if (solved) { row.appendChild(UI.el("td", { class: "gap" })); row.appendChild(cell("U" + sub(I + 1), I === 0 ? "0" : kv(r.U[I], AS.uf), I === 0 ? "struck" : "solved")); }
+      if (solved) { row.appendChild(UI.el("td", { class: "gap" })); row.appendChild(cell("U" + sub(I + 1), I === 0 ? "0" : fU(r.U[I] / AS.uf), I === 0 ? "struck" : "solved")); }
       T.appendChild(row);
     }
     UI.$("#as-hint").textContent = "Each cell shows which element terms it holds (kᵉᵢⱼ: element e, local row i, local column j) and their sum. " + (solved ? "U₁ = 0 is the support; the green U are the solution of the reduced system." : supStep ? "Struck: row and column 1 (U₁ = 0)." : "Highlighted: the cells this step touches.");

@@ -777,7 +777,7 @@ footer.foot p.copy{margin-top:10px}
   <div id="progress"><div class="topic"><span class="en">Your progress</span><span class="ms">Kemajuan anda</span></div>
   <div class="card">
     <p class="lead"><span class="en">Progress is kept in this browser only. Export it to a file to move it to another device or to keep a copy; import that file on the other device. It is your own record, not a gradebook.</span><span class="ms">Kemajuan disimpan dalam pelayar ini sahaja. Export ke fail untuk memindahkannya ke peranti lain atau menyimpan salinan; import fail itu pada peranti lain. Ia rekod anda sendiri, bukan buku gred.</span></p>
-    <div class="recbar"><button class="btn ghost" id="expbtn" type="button"><span class="dl" aria-hidden="true">⤓</span> <span class="en">Export progress (JSON)</span><span class="ms">Export kemajuan (JSON)</span></button><label class="btn ghost" for="impfile"><span class="en">Import progress…</span><span class="ms">Import kemajuan…</span></label><input id="impfile" type="file" accept="application/json,.json" hidden><span class="savemsg" id="impmsg" aria-live="polite"></span></div>
+    <div class="recbar"><button class="btn ghost" id="expbtn" type="button"><span class="dl" aria-hidden="true">⤓</span> <span class="en">Export progress (JSON)</span><span class="ms">Export kemajuan (JSON)</span></button><button class="btn ghost" id="impbtn" type="button"><span class="en">Import progress…</span><span class="ms">Import kemajuan…</span></button><input id="impfile" type="file" accept="application/json,.json" hidden><span class="savemsg" id="impmsg" aria-live="polite"></span></div>
     <p class="lead" style="margin:10px 0 0"><button class="linkbtn" id="resetall" type="button"><span class="en">Erase all progress</span><span class="ms">Padam semua kemajuan</span></button> <span class="en">(your notes in My notebook are kept)</span><span class="ms">(nota anda dalam Buku Nota Saya dikekalkan)</span></p>
   </div></div>
   <div class="topic"><span class="en">Text and sources</span><span class="ms">Teks dan sumber</span></div>
@@ -1395,7 +1395,7 @@ footer.foot p.copy{margin-top:10px}
 
   /* ---------- header search: client-side, over this page only (no network) ---------- */
   function biText(node, lang) { if (!node) return ""; var c = node.cloneNode(true);
-    $$((lang === "ms" ? ".en" : ".ms") + ",script,style,svg,.vh,.tkok,.mk,.tkn,.mk-badge,.xbar,.readck,.conf", c).forEach(function (x) { x.remove(); });
+    $$((lang === "ms" ? ".en" : ".ms") + ",script,style,svg,.vh,.tkok,.mk,.tkn,.mk-badge,.xbar,.readck,.conf,.mn-bar,.mn-card", c).forEach(function (x) { x.remove(); });
     $$("p,li,div,h2,h3,h4,td,th,tr,br,dt,dd", c).forEach(function (x) { x.appendChild(document.createTextNode(" ")); });
     return c.textContent.replace(/\s+/g, " ").trim(); }
   function nrm(s) { return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -1695,8 +1695,16 @@ footer.foot p.copy{margin-top:10px}
   paint(); window.addEventListener("focus",paint); var lb=$("#btn-lang"); if(lb)lb.addEventListener("click",function(){setTimeout(paint,0);});
   $("#expbtn").addEventListener("click",function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0){try{o[k]=JSON.parse(localStorage.getItem(k));}catch(e){}}}}catch(e){}
     var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),course:"SEAA4243",data:o},null,1)],{type:"application/json"});
-    API.saveFile(blob,"seaa4243-progress-"+new Date().toISOString().slice(0,10)+".json",$("#impmsg"),this);});
-  $("#impfile").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-mynotes-v1"&&window.RZNotes){if(RZNotes.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});$("#impmsg").innerHTML=bi("Imported: "+n+" records.","Diimport: "+n+" rekod.");paint();}catch(e){$("#impmsg").innerHTML=bi("Not a valid progress file.","Bukan fail kemajuan yang sah.");}};r.readAsText(f);});
+    var sp=API.saveFile(blob,"seaa4243-progress-"+new Date().toISOString().slice(0,10)+".json",$("#impmsg"),this);
+    /* the file carries the notes too: once it is saved, My notebook counts it as a backup */
+    if(o["seaa4243-mynotes-v1"]&&window.RZNotes&&sp&&sp.then)sp.then(function(){var en=document.querySelector("#impmsg .en");if(en&&/^(Saved|Download started)/.test(en.textContent))RZNotes.markBackup();},function(){});});
+  $("#impbtn").addEventListener("click",function(){$("#impfile").click();});
+  $("#impfile").addEventListener("change",function(){var f=this.files[0];this.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);
+    /* a My notebook backup file: its notes are merged, as the notebook's own import does */
+    if(j&&window.RZNotes&&(j.format==="rz-mynotes"||(j.notes&&typeof j.notes==="object"))){var nd=RZNotes.notesOfFile(j);if(!nd)throw 0;var m=RZNotes.merge(nd);
+      $("#impmsg").innerHTML=m.ok?bi("Notes imported: "+m.added+" new, "+m.updated+" updated, "+m.same+" already up to date.","Nota diimport: "+m.added+" baharu, "+m.updated+" dikemas kini, "+m.same+" sudah terkini."):bi("Not imported: this browser's storage is full or blocked.","Tidak diimport: storan pelayar ini penuh atau disekat.");return;}
+    var d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-mynotes-v1"&&window.RZNotes){if(RZNotes.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});
+    $("#impmsg").innerHTML=n?bi("Imported: "+n+" records.","Diimport: "+n+" rekod."):bi("Nothing to import from this file.","Tiada apa-apa untuk diimport daripada fail ini.");paint();}catch(e){$("#impmsg").innerHTML=bi("Not a valid progress file.","Bukan fail kemajuan yang sah.");}};r.readAsText(f);});
   var armed=false,rb=$("#resetall"),RB=rb.innerHTML;rb.addEventListener("click",function(){if(!armed){armed=true;rb.innerHTML=bi("Tap again to erase all progress","Tekan sekali lagi untuk memadam semua kemajuan");setTimeout(function(){armed=false;rb.innerHTML=RB;},4000);return;}
     var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0&&k!=="seaa4243-prefs"&&k.indexOf("seaa4243-mynotes-")!==0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}armed=false;rb.innerHTML=RB;paint();});
 })();
@@ -2204,19 +2212,20 @@ footer.foot p.copy{margin-top:10px}
   function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
   function pair(v) { return Array.isArray(v) ? [norm(str(v[0], 300)), norm(str(v[1], 300))] : ["", ""]; }
   function num(v) { return typeof v === "number" && isFinite(v) && v >= 0 ? v : 0; }
+  function stamp(v) { return Math.min(num(v), now() + 864e5); }   /* a clock or a file from the future cannot block later edits */
   /* every note that enters the store, from this page, from storage or from a file, passes here */
   function cleanNote(id, n) {
     var m = IDRE.exec(String(id));
     if (!m || !n || typeof n !== "object") return null;
     var o = { page: str(n.page, 80).replace(/[^A-Za-z0-9_-]/g, ""), view: m[2], anchor: m[3], part: +m[1],
-      ord: num(n.ord), t: pair(n.t), pt: pair(n.pt), text: str(n.text, MAXLEN), star: n.star === true, q: n.q === true, c: num(n.c), u: num(n.u) };
+      ord: num(n.ord), t: pair(n.t), pt: pair(n.pt), text: str(n.text, MAXLEN), star: n.star === true, q: n.q === true, c: stamp(n.c), u: stamp(n.u) };
     if (!o.page || (!o.text.trim() && !o.star && !o.q)) return null;
     return o;
   }
   function cleanStore(o) {
     var d = { v: 1, notes: {}, backup: 0, pa: false };
     if (!o || typeof o !== "object") return d;
-    d.backup = num(o.backup); d.pa = o.pa === true;
+    d.backup = stamp(o.backup); d.pa = o.pa === true;
     var ns = o.notes && typeof o.notes === "object" ? o.notes : {};
     Object.keys(ns).forEach(function (id) { var c = cleanNote(id, ns[id]); if (c) d.notes[id] = c; });
     return d;
@@ -2228,11 +2237,15 @@ footer.foot p.copy{margin-top:10px}
     if (!raw) return cleanStore(null);
     try { return cleanStore(JSON.parse(raw)); }
     catch (e) {                                      /* keep what could not be read before anything is written over it */
-      try { if (!localStorage.getItem(KEY + "-broken")) localStorage.setItem(KEY + "-broken", raw); } catch (e2) {}
-      return cleanStore(null);
+      var d = cleanStore(null), k, i;
+      try {
+        for (i = 1; i <= 3; i++) { k = KEY + "-broken" + (i > 1 ? "-" + i : ""); if (localStorage.getItem(k) === raw) break; if (!localStorage.getItem(k)) { localStorage.setItem(k, raw); break; } }
+        if (i > 3) d.broken = true;                  /* three copies kept already: write nothing over this one */
+      } catch (e2) { d.broken = true; }              /* the copy could not be made: write nothing over the original */
+      return d;
     }
   }
-  function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); storeOk = true; return true; } catch (e) { storeOk = false; return false; } }
+  function write(d) { if (d.broken) { storeOk = false; return false; } try { localStorage.setItem(KEY, JSON.stringify(d)); storeOk = true; return true; } catch (e) { storeOk = false; return false; } }
   /* read afresh, change one note, write back: another tab's notes are never overwritten */
   function put(id, note) {
     var d = read();
@@ -2264,8 +2277,8 @@ footer.foot p.copy{margin-top:10px}
   /* the notes inside any of the three file shapes this module accepts */
   function notesOfFile(j) {
     if (!j || typeof j !== "object") return null;
-    var c = j.course != null ? String(j.course).toLowerCase() : null;
-    if (c && c !== PFX.toLowerCase()) return null;
+    if (j.course != null && typeof j.course !== "string") return null;
+    if (j.course && j.course.toLowerCase() !== PFX.toLowerCase()) return null;
     if (j.format === "rz-mynotes" && j.data && typeof j.data === "object") return j.data;
     if (j.data && typeof j.data === "object" && j.data[KEY]) return j.data[KEY];    /* the course home's progress export */
     if (j.notes && typeof j.notes === "object") return j;                           /* the store itself */
@@ -2275,15 +2288,15 @@ footer.foot p.copy{margin-top:10px}
   /* ---------- styles (the page's colour tokens when they exist) ---------- */
   var css = el("style");
   css.textContent =
-    ":root{--mn-bg:#fff8d6;--mn-line:#ead27a;--mn-edge:#d4a400;--mn-q:#1463d6;--mn-qbg:#e3eeff}" +
-    "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}}" +
-    ":root[data-theme=dark]{--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}" +
+    ":root{--mn-bg:#fff8d6;--mn-line:#ead27a;--mn-edge:#d4a400;--mn-star:#8a6a00;--mn-q:#1463d6;--mn-qbg:#e3eeff}" +
+    "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-star:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}}" +
+    ":root[data-theme=dark]{--mn-bg:#2b2714;--mn-line:#5b5021;--mn-edge:#c9a227;--mn-star:#c9a227;--mn-q:#8db8ff;--mn-qbg:#1c2a44}" +
     ".mn-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 10px}" +
     ".mn-btn{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px;border:1px dashed var(--line,#ccc);border-radius:999px;background:transparent;color:var(--muted,#666);font:500 calc(13px*var(--ts,1)) var(--font-ui,system-ui,sans-serif);cursor:pointer}" +
     ".mn-btn:hover{border-color:var(--mn-edge);color:var(--fg,#222)}" +
     ".mn-btn svg,.mn-hbtn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
     ".mn-btn[data-has='1']{border-style:solid;border-color:var(--mn-edge);background:var(--mn-bg);color:var(--fg,#222)}" +
-    ".mn-btn .mn-mk{font-weight:700}.mn-btn .mn-mk.s{color:var(--mn-edge)}.mn-btn .mn-mk.q{color:var(--mn-q)}" +
+    ".mn-mk{display:inline;border:0;padding:0;font-weight:700}.mn-mk.mn-sm{color:var(--mn-star)}.mn-mk.mn-qm{color:var(--mn-q)}" +
     ".mn-card{margin:0 0 16px;padding:10px 12px 8px;border:1px solid var(--mn-line);border-left:4px solid var(--mn-edge);border-radius:10px;background:var(--mn-bg);color:var(--fg,#222);font-family:var(--font-ui,system-ui,sans-serif)}" +
     ".mn-card[hidden]{display:none}" +
     ".mn-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px}" +
@@ -2293,7 +2306,7 @@ footer.foot p.copy{margin-top:10px}
     ".mn-tag[data-tag=star][aria-pressed=true]{background:var(--mn-edge);border-color:var(--mn-edge);color:#1d1406}" +
     ".mn-tag[data-tag=q][aria-pressed=true]{background:var(--mn-qbg);border-color:var(--mn-q);color:var(--mn-q)}" +
     ".mn-text{display:block;width:100%;min-height:4.8em;max-height:60vh;resize:vertical;padding:8px 10px;border:1px solid var(--mn-line);border-radius:8px;background:var(--panel,#fff);color:var(--fg,#222);font:calc(15px*var(--ts,1))/1.5 var(--font-ui,system-ui,sans-serif)}" +
-    ".mn-text:focus{outline:2px solid var(--mn-edge);outline-offset:1px}" +
+    ".mn-text:focus{outline:2px solid var(--mn-star);outline-offset:1px}" +
     ".mn-print{display:none;white-space:pre-wrap;font:calc(14px*var(--ts,1))/1.5 var(--font-ui,system-ui,sans-serif)}" +
     ".mn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0;font-size:calc(12.5px*var(--ts,1));color:var(--muted,#666)}" +
     ".mn-st{flex:1 1 auto;min-width:12em}.mn-st[data-bad]{color:var(--bad,#b42318);font-weight:600}" +
@@ -2302,8 +2315,8 @@ footer.foot p.copy{margin-top:10px}
     ".mn-hbtn{display:inline-flex;align-items:center;gap:6px}" +
     ".mn-hbtn .mn-n{min-width:1.6em;padding:0 5px;border-radius:999px;background:var(--mn-edge);color:#1d1406;font-size:11.5px;line-height:1.55;text-align:center}" +
     ".mn-hbtn .mn-n:empty{display:none}" +
-    "@media (max-width:600px){.mn-hbtn .mn-l{display:none}.mn-hbtn{padding:0 8px}}" +
-    ".mn-flash{outline:3px solid var(--mn-edge);outline-offset:3px}" +
+    "@media (max-width:600px){.mn-hbtn .mn-l{display:none}.mn-hbtn{padding:0 8px}.tools .hsearch{min-width:64px}}" +
+    ".mn-flash{outline:3px solid var(--mn-star);outline-offset:3px}" +
     /* the notebook */
     ".mn-book{font-family:var(--font-ui,system-ui,sans-serif);color:var(--fg,#222)}" +
     ".mn-sum{margin:0 0 4px;font-size:calc(15px*var(--ts,1))}.mn-sum b{font-size:calc(17px*var(--ts,1))}" +
@@ -2316,7 +2329,7 @@ footer.foot p.copy{margin-top:10px}
     ".mn-item{margin:0 0 10px;padding:10px 12px;border:1px solid var(--mn-line);border-left:4px solid var(--mn-edge);border-radius:10px;background:var(--mn-bg);break-inside:avoid}" +
     ".mn-ih{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:0 0 4px}" +
     ".mn-kind{font-size:calc(11.5px*var(--ts,1));font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#666)}" +
-    ".mn-ih a{font-weight:600;color:var(--fg,#222)}.mn-ih .mn-mk{font-weight:700}.mn-ih .mn-mk.s{color:var(--mn-edge)}.mn-ih .mn-mk.q{color:var(--mn-q)}" +
+    ".mn-ih a{font-weight:600;color:var(--fg,#222)}" +
     ".mn-it{white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(15px*var(--ts,1));line-height:1.5}" +
     ".mn-it:empty{display:none}" +
     ".mn-im{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:calc(12.5px*var(--ts,1));color:var(--muted,#666)}" +
@@ -2329,7 +2342,7 @@ footer.foot p.copy{margin-top:10px}
     ".mn-db{padding:14px 16px 18px}" +
     "@media print{" +
     ".mn-bar,.mn-foot,.mn-text,.mn-hbtn,.mn-dlg,.mn-tools,.mn-acts,.mn-im .mn-act,.mn-bk{display:none!important}" +
-    ".mn-print{display:block!important}.mn-card:not([data-has='1']){display:none!important}" +
+    ".mn-print{display:block!important}.mn-card:not([data-has='1']){display:none!important}.mn-card[data-has='1'][hidden]{display:block!important}" +
     ".mn-card,.mn-item{background:#fff!important;border-color:#999!important;color:#000!important}" +
     ".mn-ih a{color:#000!important;text-decoration:none}}";
   D.head.appendChild(css);
@@ -2338,7 +2351,7 @@ footer.foot p.copy{margin-top:10px}
   var ICON_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5.5"/></svg>';
   var KIND = { notes: ["Notes", "Nota"], examples: ["Example", "Contoh"], slides: ["Slide", "Slide"] };
   var WHAT = { notes: ["this section", "seksyen ini"], examples: ["this example", "contoh ini"], slides: ["this slide", "slide ini"] };
-  function marks(n) { return (n.star ? '<span class="mn-mk s" aria-hidden="true">★</span>' : "") + (n.q ? '<span class="mn-mk q" aria-hidden="true">?</span>' : ""); }
+  function marks(n) { return (n.star ? '<span class="mn-mk mn-sm" aria-hidden="true">★</span>' : "") + (n.q ? '<span class="mn-mk mn-qm" aria-hidden="true">?</span>' : ""); }
 
   /* ---------- places on a part page, and their cards ---------- */
   var places = [], byId = {};
@@ -2359,10 +2372,12 @@ footer.foot p.copy{margin-top:10px}
   function makeCard(p) {
     var c = el("div", "mn-card"); c.setAttribute("role", "group");
     var head = el("div", "mn-head", "<b>" + bi("My note", "Nota saya") + "</b>"), tags = el("span", "mn-tags");
+    head.firstChild.id = "mnh-" + p.id.replace(/\//g, "-"); c.setAttribute("aria-labelledby", head.firstChild.id);
     p.tStar = btn("mn-tag", bi("★ Important", "★ Penting")); p.tStar.setAttribute("data-tag", "star");
     p.tQ = btn("mn-tag", bi("? Not clear yet", "? Belum faham")); p.tQ.setAttribute("data-tag", "q");
     tags.appendChild(p.tStar); tags.appendChild(p.tQ); head.appendChild(tags); c.appendChild(head);
-    p.ta = el("textarea", "mn-text"); p.ta.rows = 3; p.ta.setAttribute("spellcheck", "true");
+    p.ta = el("textarea", "mn-text"); p.ta.rows = 3; p.ta.setAttribute("spellcheck", "true"); p.ta.maxLength = MAXLEN;   /* what is shown is what is stored */
+    nameTa(p); ph(p.ta, "Write your note here: a summary in your own words, a question for class, a tip for the examination…", "Tulis nota anda di sini: ringkasan dengan ayat sendiri, soalan untuk kelas, tip untuk peperiksaan…");
     c.appendChild(p.ta); p.pr = el("div", "mn-print"); c.appendChild(p.pr);
     var foot = el("div", "mn-foot"); p.st = el("span", "mn-st"); p.st.setAttribute("aria-live", "polite");
     p.del = btn("mn-link", bi("Delete note", "Padam nota")); p.bk = btn("mn-link", bi("My notebook", "Buku Nota Saya"));
@@ -2371,12 +2386,16 @@ footer.foot p.copy{margin-top:10px}
     p.tStar.addEventListener("click", function () { mark(p, "star"); });
     p.tQ.addEventListener("click", function () { mark(p, "q"); });
     p.ta.addEventListener("input", function () { grow(p.ta); p.dirty = true; say(p, "saving"); clearTimeout(p.timer); p.timer = setTimeout(function () { commit(p); }, 500); });
+    /* keys typed or pressed on a note's controls are the note's own: never page the slides behind it */
+    own(c); own(p.btn);
     p.ta.addEventListener("blur", function () { if (p.dirty) commit(p); });
     p.cls.addEventListener("click", function () { if (p.dirty) commit(p); p.card.hidden = true; syncBtn(p); p.btn.focus(); });
     p.del.addEventListener("click", function () { delNote(p); });
-    p.bk.addEventListener("click", function () { if (p.dirty) commit(p); openBook(p.btn); });
+    p.bk.addEventListener("click", function () { if (p.dirty) commit(p); openBook(p.bk); });
     return c;
   }
+  function own(x) { x.addEventListener("keydown", function (e) { if (e.key !== "Escape") e.stopPropagation(); }); }
+  function nameTa(p) { tip(p.ta, "My note for " + (p.title[0] || p.what[0]), "Nota saya untuk " + (p.title[1] || p.title[0] || p.what[1])); p.ta.removeAttribute("title"); }
   function grow(ta) { if (!ta.offsetParent) return; ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, Math.max(120, innerHeight * 0.6)) + "px"; }
   function noteOf(p) { return read().notes[p.id] || null; }
   function build(p, base) {          /* the note as it now stands on the card, ready to store (or null: nothing left) */
@@ -2391,9 +2410,10 @@ footer.foot p.copy{margin-top:10px}
     if (!n && !base) { say(p, "empty"); syncBtn(p); return; }
     var d = put(p.id, n);
     if (!d) { p.dirty = true; say(p, "fail"); return; }
-    p.u = n ? n.u : 0; say(p, n ? "saved" : "removed"); syncBtn(p); countBadge(d);
+    p.u = n ? n.u : 0; say(p, n ? (p.ta.value.length >= MAXLEN ? "full" : "saved") : "removed"); syncBtn(p); countBadge(d);
   }
   function mark(p, k) {
+    if (!p.dirty) { var n = noteOf(p); if ((n ? n.u : 0) !== p.u) fill(p, n); }   /* never write a stale card over a newer note */
     var b = k === "star" ? p.tStar : p.tQ; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); commit(p);
   }
   var delArm = null;
@@ -2413,6 +2433,7 @@ footer.foot p.copy{margin-top:10px}
     if (s === "saving") p.st.innerHTML = bi("Saving…", "Menyimpan…");
     else if (s === "saved") p.st.innerHTML = bi("Saved in this browser · " + hhmm(now()), "Disimpan dalam pelayar ini · " + hhmm(now()));
     else if (s === "removed") p.st.innerHTML = bi("Note deleted.", "Nota dipadam.");
+    else if (s === "full") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Saved, and full: a note keeps at most 20,000 characters.", "Disimpan, dan penuh: satu nota menyimpan paling banyak 20,000 aksara."); }
     else if (s === "empty") p.st.innerHTML = bi("Kept in this browser only.", "Disimpan dalam pelayar ini sahaja.");
     else if (s === "fail") { p.st.setAttribute("data-bad", "1"); p.st.innerHTML = bi("Not saved: this browser's storage is full or blocked. Copy your text somewhere safe.", "Tidak disimpan: storan pelayar ini penuh atau disekat. Salin teks anda ke tempat yang selamat."); }
   }
@@ -2425,7 +2446,7 @@ footer.foot p.copy{margin-top:10px}
     var n = noteOf(p); p.card.setAttribute("data-has", n ? "1" : "0"); p.pr.textContent = n ? n.text : "";
     p.btn.setAttribute("data-has", n ? "1" : "0"); p.btn.setAttribute("aria-expanded", String(!p.card.hidden));
     p.btn.innerHTML = ICON_NOTE + (n ? bi("My note", "Nota saya") + marks(n) : bi("+ My note", "+ Nota saya"));
-    tip(p.btn, n ? "Show or hide my note for " + p.what[0] : "Write my own note for " + p.what[0], n ? "Papar atau sembunyi nota saya untuk " + p.what[1] : "Tulis nota saya sendiri untuk " + p.what[1]);
+    tip(p.btn, n ? "Show or hide my note for " + p.what[0] : "Add my note for " + p.what[0], n ? "Papar atau sembunyi nota saya untuk " + p.what[1] : "Tulis nota saya sendiri untuk " + p.what[1]);
   }
   function toggle(p) {
     if (p.card.hidden) {
@@ -2440,8 +2461,12 @@ footer.foot p.copy{margin-top:10px}
     var d = read();
     places.forEach(function (p) {
       var n = d.notes[p.id] || null;
-      if (!p.dirty && D.activeElement !== p.ta) {
-        if ((n ? n.u : 0) !== p.u) fill(p, n);
+      if (!p.dirty) {                  /* a card with nothing unsaved always shows the stored note, focused or not */
+        if ((n ? n.u : 0) !== p.u) {
+          var f = D.activeElement === p.ta, a = p.ta.selectionStart, b = p.ta.selectionEnd;
+          fill(p, n); grow(p.ta);
+          if (f) { try { p.ta.setSelectionRange(Math.min(a, p.ta.value.length), Math.min(b, p.ta.value.length)); } catch (x) {} }
+        }
         if (n && p.card.hidden && !p.closedByUser) p.card.hidden = false;
       }
       syncBtn(p);
@@ -2457,9 +2482,10 @@ footer.foot p.copy{margin-top:10px}
   function followSlide() {
     if (!slideP) return; var i = slideNo(), id = "p" + PART + "/slides/" + (i + 1);
     if (id === slideP.id) return;
-    if (slideP.dirty) commit(slideP);
+    if (slideP.dirty) { commit(slideP); if (slideP.dirty) return; }   /* not saved (storage full): keep the text and its warning on screen */
+    if (delArm === slideP) disarm(slideP);                             /* an armed Delete belongs to the slide it was armed on */
     delete byId[slideP.id]; slideP.id = id; slideP.anchor = String(i + 1); slideP.ord = i; slideP.title = slideTitle(i); byId[id] = slideP;
-    var n = noteOf(slideP); fill(slideP, n); slideP.st.innerHTML = ""; slideP.closedByUser = false;
+    nameTa(slideP); var n = noteOf(slideP); fill(slideP, n); slideP.st.innerHTML = ""; slideP.closedByUser = false;
     slideP.card.hidden = !n; syncBtn(slideP); grow(slideP.ta);
   }
 
@@ -2487,7 +2513,7 @@ footer.foot p.copy{margin-top:10px}
     /* the tall cards of sections in a hidden view are sized when the view opens */
     D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".tab, [data-goto]")) setTimeout(function () { places.forEach(function (p) { if (!p.card.hidden) grow(p.ta); }); }, 60); });
     window.addEventListener("pagehide", function () { places.forEach(function (p) { if (p.dirty) commit(p); }); });
-    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") places.forEach(function (p) { if (p.dirty) commit(p); }); });
+    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") places.forEach(function (p) { if (p.dirty) commit(p); }); else syncAll(); });
     headerButton(d);
   }
 
@@ -2511,8 +2537,8 @@ footer.foot p.copy{margin-top:10px}
       hd.appendChild(x); dlg.appendChild(hd); var body = el("div", "mn-db"); dlg.appendChild(body); D.body.appendChild(dlg);
       x.addEventListener("click", function () { dlg.close(); });
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-      dlg.addEventListener("close", function () { bookRoot = null; if (dlg._from && dlg._from.focus) dlg._from.focus(); });
-      dlg._body = body;
+      dlg.addEventListener("close", function () { bookRoot = null; var f = dlg._from; if (!f || !f.isConnected || !f.getClientRects().length) f = hbtn; if (f && f.focus) f.focus(); });
+      dlg._body = body; own(dlg);
     }
     dlg._from = from || hbtn; bookRoot = dlg._body; bookOpts = { dialog: true };
     renderBook(); relabel(dlg); dlg.showModal();
@@ -2547,7 +2573,7 @@ footer.foot p.copy{margin-top:10px}
       '<button type="button" data-f="star" aria-pressed="' + (filter === "star") + '">' + bi("★ Important", "★ Penting") + "</button>" +
       '<button type="button" data-f="q" aria-pressed="' + (filter === "q") + '">' + bi("? Not clear yet", "? Belum faham") + "</button></div></div>";
     h += '<div class="mn-acts"><button type="button" class="btn ghost mn-exp"><span class="dl" aria-hidden="true">⤓</span> ' + bi("Save a backup file", "Simpan fail backup") + "</button>" +
-      '<label class="btn ghost mn-implab">' + bi("Import a backup file…", "Import fail backup…") + '<input type="file" class="mn-imp" accept="application/json,.json" hidden></label>' +
+      '<button type="button" class="btn ghost mn-implab">' + bi("Import a backup file…", "Import fail backup…") + '</button><input type="file" class="mn-imp" accept="application/json,.json" hidden>' +
       (bookOpts.dialog ? (M.book ? '<a class="btn ghost" href="' + esc(M.book) + '">' + bi("Open as a page (print, PDF)", "Buka sebagai halaman (cetak, PDF)") + "</a>" : "")
         : '<button type="button" class="btn ghost mn-print-btn">' + bi("Print or save as PDF", "Cetak atau simpan sebagai PDF") + "</button>") +
       '<span class="savemsg mn-msg" aria-live="polite"></span></div>';
@@ -2576,6 +2602,7 @@ footer.foot p.copy{margin-top:10px}
     $$(".mn-filter button", bookRoot).forEach(function (b) { b.addEventListener("click", function () { filter = b.getAttribute("data-f"); renderBook(); var nb = $('.mn-filter button[data-f="' + filter + '"]', bookRoot); if (nb) nb.focus(); }); });
     $(".mn-exp", bookRoot).addEventListener("click", function () { exportFile(this, $(".mn-msg", bookRoot)); });
     $(".mn-imp", bookRoot).addEventListener("change", function () { importFile(this, $(".mn-msg", bookRoot)); });
+    $(".mn-implab", bookRoot).addEventListener("click", function () { $(".mn-imp", bookRoot).click(); });
     var pb = $(".mn-print-btn", bookRoot); if (pb) pb.addEventListener("click", function () { window.print(); });
     $$("[data-mn-go]", bookRoot).forEach(function (a) { a.addEventListener("click", function (e) { goNote(e, a.getAttribute("data-mn-go")); }); });
     $$(".mn-bdel", bookRoot).forEach(function (b) {
@@ -2615,8 +2642,7 @@ footer.foot p.copy{margin-top:10px}
     if (f.size > MAXFILE) { msg.innerHTML = bi("This file is too large to be a notes backup.", "Fail ini terlalu besar untuk menjadi fail backup nota."); return; }
     var r = new FileReader();
     r.onload = function () {
-      var j = null; try { j = JSON.parse(r.result); } catch (e) {}
-      var src = notesOfFile(j);
+      var j = null, src = null; try { j = JSON.parse(r.result); src = notesOfFile(j); } catch (e) {}
       if (!src) { msg.innerHTML = bi("This is not a notes backup of this course.", "Ini bukan fail backup nota bagi kursus ini."); return; }
       var res = merge(src);
       if (!res.ok) { msg.innerHTML = bi("Not imported: this browser's storage is full or blocked.", "Tidak diimport: storan pelayar ini penuh atau disekat."); return; }
@@ -2636,7 +2662,8 @@ footer.foot p.copy{margin-top:10px}
   }
 
   /* ---------- go ---------- */
-  window.RZNotes = { key: KEY, merge: merge, list: function () { return list(read()); }, version: "0.1" };
+  function markBackup() { var d = read(); d.backup = now(); if (write(d)) syncAll(); }
+  window.RZNotes = { key: KEY, merge: merge, notesOfFile: notesOfFile, markBackup: markBackup, list: function () { return list(read()); }, version: "0.1" };
   if (MODE === "page") { bookRoot = $("#mnbook"); bookOpts = { dialog: false }; renderBook(); }
   else if (MODE === "home") { homeEl = $("#mnhome"); paintHome(); }
   else initPart();

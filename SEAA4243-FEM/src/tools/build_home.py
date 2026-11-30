@@ -75,7 +75,7 @@ body = f'''
   <div id="progress"><div class="topic">{B("Your progress", "Kemajuan anda")}</div>
   <div class="card">
     <p class="lead">{B("Progress is kept in this browser only. Export it to a file to move it to another device or to keep a copy; import that file on the other device. It is your own record, not a gradebook.", "Kemajuan disimpan dalam pelayar ini sahaja. Export ke fail untuk memindahkannya ke peranti lain atau menyimpan salinan; import fail itu pada peranti lain. Ia rekod anda sendiri, bukan buku gred.")}</p>
-    <div class="recbar"><button class="btn ghost" id="expbtn" type="button"><span class="dl" aria-hidden="true">⤓</span> {B("Export progress (JSON)", "Export kemajuan (JSON)")}</button><label class="btn ghost" for="impfile">{B("Import progress…", "Import kemajuan…")}</label><input id="impfile" type="file" accept="application/json,.json" hidden><span class="savemsg" id="impmsg" aria-live="polite"></span></div>
+    <div class="recbar"><button class="btn ghost" id="expbtn" type="button"><span class="dl" aria-hidden="true">⤓</span> {B("Export progress (JSON)", "Export kemajuan (JSON)")}</button><button class="btn ghost" id="impbtn" type="button">{B("Import progress…", "Import kemajuan…")}</button><input id="impfile" type="file" accept="application/json,.json" hidden><span class="savemsg" id="impmsg" aria-live="polite"></span></div>
     <p class="lead" style="margin:10px 0 0"><button class="linkbtn" id="resetall" type="button">{B("Erase all progress", "Padam semua kemajuan")}</button> {B("(your notes in My notebook are kept)", "(nota anda dalam Buku Nota Saya dikekalkan)")}</p>
   </div></div>
   <div class="topic">{B("Text and sources", "Teks dan sumber")}</div>
@@ -103,8 +103,16 @@ script = r'''
   paint(); window.addEventListener("focus",paint); var lb=$("#btn-lang"); if(lb)lb.addEventListener("click",function(){setTimeout(paint,0);});
   $("#expbtn").addEventListener("click",function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0){try{o[k]=JSON.parse(localStorage.getItem(k));}catch(e){}}}}catch(e){}
     var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),course:"SEAA4243",data:o},null,1)],{type:"application/json"});
-    API.saveFile(blob,"seaa4243-progress-"+new Date().toISOString().slice(0,10)+".json",$("#impmsg"),this);});
-  $("#impfile").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-mynotes-v1"&&window.RZNotes){if(RZNotes.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});$("#impmsg").innerHTML=bi("Imported: "+n+" records.","Diimport: "+n+" rekod.");paint();}catch(e){$("#impmsg").innerHTML=bi("Not a valid progress file.","Bukan fail kemajuan yang sah.");}};r.readAsText(f);});
+    var sp=API.saveFile(blob,"seaa4243-progress-"+new Date().toISOString().slice(0,10)+".json",$("#impmsg"),this);
+    /* the file carries the notes too: once it is saved, My notebook counts it as a backup */
+    if(o["seaa4243-mynotes-v1"]&&window.RZNotes&&sp&&sp.then)sp.then(function(){var en=document.querySelector("#impmsg .en");if(en&&/^(Saved|Download started)/.test(en.textContent))RZNotes.markBackup();},function(){});});
+  $("#impbtn").addEventListener("click",function(){$("#impfile").click();});
+  $("#impfile").addEventListener("change",function(){var f=this.files[0];this.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);
+    /* a My notebook backup file: its notes are merged, as the notebook's own import does */
+    if(j&&window.RZNotes&&(j.format==="rz-mynotes"||(j.notes&&typeof j.notes==="object"))){var nd=RZNotes.notesOfFile(j);if(!nd)throw 0;var m=RZNotes.merge(nd);
+      $("#impmsg").innerHTML=m.ok?bi("Notes imported: "+m.added+" new, "+m.updated+" updated, "+m.same+" already up to date.","Nota diimport: "+m.added+" baharu, "+m.updated+" dikemas kini, "+m.same+" sudah terkini."):bi("Not imported: this browser's storage is full or blocked.","Tidak diimport: storan pelayar ini penuh atau disekat.");return;}
+    var d=j.data||j,n=0;Object.keys(d).forEach(function(k){if(k.indexOf("seaa4243-")!==0)return;if(k==="seaa4243-mynotes-v1"&&window.RZNotes){if(RZNotes.merge(d[k]).ok)n++;return;}localStorage.setItem(k,JSON.stringify(d[k]));n++;});
+    $("#impmsg").innerHTML=n?bi("Imported: "+n+" records.","Diimport: "+n+" rekod."):bi("Nothing to import from this file.","Tiada apa-apa untuk diimport daripada fail ini.");paint();}catch(e){$("#impmsg").innerHTML=bi("Not a valid progress file.","Bukan fail kemajuan yang sah.");}};r.readAsText(f);});
   var armed=false,rb=$("#resetall"),RB=rb.innerHTML;rb.addEventListener("click",function(){if(!armed){armed=true;rb.innerHTML=bi("Tap again to erase all progress","Tekan sekali lagi untuk memadam semua kemajuan");setTimeout(function(){armed=false;rb.innerHTML=RB;},4000);return;}
     var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0&&k!=="seaa4243-prefs"&&k.indexOf("seaa4243-mynotes-")!==0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}armed=false;rb.innerHTML=RB;paint();});
 })();

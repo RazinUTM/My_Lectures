@@ -11,14 +11,16 @@ src/
 │                   make_pdf.py (slide PDFs), functest*.py (Playwright checks)
 ├── mj/             decks and their material: decklib.py, build_wN.py (one per claude.ai deck), eqs_*.py + eqs_*/
 │                   (equations, MathJax SVG), figs_*.py + figs_*/ (figures), web_img/ (images with credits),
-│                   deck_wN/ (deck projects as published, with the asset ids), labs/ (Explorer sources)
+│                   deck_wN/ (deck projects as published, with the asset ids), labs/ (Explorer sources);
+│                   the 1D decks build_b1.py, build_b2.py → deck_b1/, deck_b2/ are built locally (decklocal.py),
+│                   with eqs_bar.py + eqs_bar/ and figs_bar.py + figs_bar/ shared by both bar parts
 └── fonts/          fonts for PDFs and previews: run `npm ci` here once
 ```
 
 Order of work after a content change:
 
 1. Equations or figures changed: `python3 mj/eqs_<x>.py` or `mj/figs_<x>.py` (equations need `npm ci` in `mj/`).
-2. Deck changed: `python3 mj/build_wN.py`, then publish `mj/deck_wN/project/` to its claude.ai deck
+2. Deck changed: `python3 mj/build_wN.py` (1D: `mj/build_b1.py`, `mj/build_b2.py`, not published), then publish `mj/deck_wN/project/` to its claude.ai deck
    (read the live files first; the site reads the same deck through `tools/build_part.py`).
 3. `./build.sh` for the site; `python3 tools/make_pdf.py <part-folder> <file>.pdf` for a slide PDF.
 4. Run the checks: `python3 tools/functest.py 01-heat-transfer-1`, `functest_p2.py` … `functest_p5.py`,
@@ -27,6 +29,9 @@ Order of work after a content change:
    `functest_annotate.py` (the annotation toolbar with a mouse, with touch and a pen, and on a phone;
    `--site <course folder> <page>` runs it on a page of another course), and `functest_slideink.py` (My slide ink and My notebook: writing, per
    slide, eraser, undo, full screen, printing, backup and import, two tabs, blocked storage, the course home, a phone).
+   Where Python's Playwright is not installed: `NODE_PATH=$(npm root -g) node tools/functest_1d.cjs 1d-01-bar-1`
+   (the 1D pages; `--shots <dir>` saves screenshots, `ALLSLIDES=1` every slide), `functest_annotate.cjs`, and
+   `make_pdf.py` prints through `tools/print_pdf.cjs`.
 
 “Try it yourself” boxes: in `tools/content_pN.py`, `TRY("id id")` just before a section's `KP([...])` lists
 the Explorer tasks (`LAB_TASKS` ids) that the section prepares. The box is empty in the page;

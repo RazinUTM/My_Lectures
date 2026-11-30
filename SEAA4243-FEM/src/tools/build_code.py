@@ -12,6 +12,16 @@ SITE = os.path.join(HERE, "..", "..")
 CODE = os.path.join(SITE, "code")
 
 PACKS = [
+    dict(id="bar", zip="seaa4243-bar.zip", files=["fe_bar.py"],
+         title="The axial bar: collocation, weighted residuals and Galerkin elements",
+         explorers=["bar"], part="1D Bar Element Parts 1-2",
+         does="Exact solution of the cantilever bar for four load shapes; collocation and the weighted "
+              "residual method with a polynomial guess; linear and quadratic Galerkin elements with the "
+              "element matrices, assembly, the support by row-column condensation, the reaction, end forces "
+              "and stresses; Worked Examples 1.1, 1.2 and 2.1; a mesh study.",
+         use=["Check your collocation or weighted residual system (print c['k'], c['r']).",
+              "Check a hand-assembled [K], {R}, U, B1 and the element forces of a bar (fem(bar, ne, order)).",
+              "Run the mesh study an assignment asks for and plot u(x) and F(x) against the exact solution."]),
     dict(id="shape", zip="seaa4243-shape-functions.zip", files=["fe_shape_functions.py"],
          title="Shape functions of the 4-node and 8-node rectangles",
          explorers=["shape"], part="Heat Transfer Part 1",
@@ -40,7 +50,7 @@ PACKS = [
 ]
 ALL = dict(id="all", zip="seaa4243-fem-python-all.zip",
            files=[f for p in PACKS for f in p["files"]],
-           title="All companion code (shape functions, heat conduction, plane stress)")
+           title="All companion code (bar, shape functions, heat conduction, plane stress)")
 
 STAMP = (2026, 10, 1, 0, 0, 0)
 
@@ -60,7 +70,7 @@ def readme(pack, outputs):
          "=" * 56, "", pack["title"], ""]
     if "does" in pack:
         L += ["Goes with: " + pack["part"] + " (" + ", ".join(
-            {"shape": "Shape Function Explorer", "heat": "Heat Conduction Explorer",
+            {"bar": "Bar Explorer", "shape": "Shape Function Explorer", "heat": "Heat Conduction Explorer",
              "cant": "Cantilever Explorer", "stress": "Stress Recovery Explorer"}[e]
             for e in pack["explorers"]) + ")", "",
               "What it does", "  " + pack["does"], ""]

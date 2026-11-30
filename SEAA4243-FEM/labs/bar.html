@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif"><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600">⌂ SEAA 4243 · Course home</a><a href="../1d-01-bar-1/index.html#lab-code" style="color:#830f3e;text-decoration:none;font-weight:600">⤓ Python code</a></nav><script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>
+<title>Bar Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout concept: a lab bench — the live plot is the instrument, tasks sit beside it like a worksheet clipped to the bench. */
+:root {
+  --bg: #f7f5f2; --surface: #fffefb; --panel: #f3eeea; --ink: #15223b; --body: #3a4354; --muted: #687385;
+  --line: #e0e3e9; --grid: #e3e2db; --axis: #c3c2b7;
+  --accent: #830f3e; --btn: #830f3e; --teal: #1f6fa3; --task: #fff4e0; --task-line: #f0cf95; --task-ink: #6b4500;
+  --good: #2e7d5b; --warn: #a2461c; --focus: #830f3e;
+  --s1: #2a78d6; --s2: #eb6834; --ref: #898781;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+    --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+    --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+    --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+    --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+  --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+  --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+  --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+  --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--body); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header.top { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; color: var(--ink); text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--body); }
+h2 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lab { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tasks" "viewer" "controls" "study"; }
+@media (min-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); grid-template-areas: "viewer tasks" "viewer controls" "study study"; align-items: start; }
+}
+.tasks { grid-area: tasks; } .viewer { grid-area: viewer; } .controls { grid-area: controls; } .study { grid-area: study; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tasks { background: var(--task); border: 1px solid var(--task-line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tasks h2 { font-size: 20px; }
+.tasks ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.tasks li { color: var(--ink); }
+.tasks li::marker { font-weight: 600; color: var(--task-ink); }
+details { margin-top: 4px; }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--task-ink); width: fit-content; border-radius: 6px; }
+summary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .seg label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+details p { margin: 6px 0 0; font-size: 15px; color: var(--body); }
+.canvas-wrap { position: relative; width: 100%; }
+canvas { display: block; width: 100%; border-radius: 10px; background: var(--surface); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ro { background: var(--panel); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ro .v { font-family: var(--f-mono); font-size: 20px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ro .s { font-size: 13px; color: var(--body); }
+.ro.flag .v { color: var(--warn); }
+.legend { display: flex; flex-direction: column; gap: 4px; }
+.legend .bar { height: 12px; border-radius: 6px; border: 1px solid var(--line); }
+.legend .ticks { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend .cap { font-size: 13px; color: var(--body); }
+.group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--body); font-size: 14px; font-weight: 500; user-select: none; }
+.seg input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.field input, .field select { font: 500 15px var(--f-mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+button { font: 600 14px var(--f-body); color: var(--surface); background: var(--btn); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--btn); border: 1px solid var(--line); }
+button:disabled { opacity: 0.55; cursor: progress; }
+.notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--warn); color: var(--ink); font-size: 15px; }
+.notice[hidden] { display: none !important; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td { font-family: var(--f-mono); color: var(--ink); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--body); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { display: inline-block; width: 18px; height: 2px; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--body); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; }
+.tip b { font-family: var(--f-mono); color: var(--ink); }
+.tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip i { display: inline-block; width: 14px; height: 2px; }
+.study-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .study-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+footer.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+footer.foot p { margin: 0 0 6px; }
+.kbd { font-family: var(--f-mono); font-size: 13px; background: var(--panel); border-radius: 6px; padding: 1px 6px; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 520px) { th, td { padding: 5px 6px; font-size: 13px; } .ro .v { font-size: 18px; } }
+
+/* the lecturer's avatar, standing at the right of the header */
+header.top { position: relative; padding-right: 128px; min-height: 120px; }
+header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; width: auto; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+@media (max-width: 520px) { header.top { padding-right: 84px; min-height: 96px; } header.top .labava { height: 100px; } }
+
+.tasks h3.tg { margin-top: 6px; color: var(--task-ink); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ro.good .v { color: var(--good); }
+details.sys summary { color: var(--accent); }
+.mat td { font-size: 13px; }
+.mat td.br { border-left: 2px solid var(--axis); }
+#c-deg .seg label, #c-ne .seg label { min-width: 36px; text-align: center; }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+</style>
+<div class="wrap">
+  <header class="top"><img class="labava" src="data:image/webp;base64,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" alt="" title="Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin">
+    <p class="eyebrow">SEAA 4243 Finite Element Method · QR Explorer</p>
+    <h1>Bar Explorer</h1>
+    <p class="lede">The bar equation EA u″ = −q solved four ways: a guessed polynomial forced by collocation or by weighted residuals, and Galerkin finite elements with linear or quadratic elements. Change the load, the guess or the mesh and compare with the exact solution.</p>
+  </header>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h">Your tasks</h2>
+      <h3 class="tg">Part 1 · a guessed polynomial</h3>
+      <ol>
+        <li>Press <b>Worked Example 1.1</b> (collocation, quartic guess). Read a<sub>1</sub> … a<sub>5</sub> and the tip displacement.
+          <details><summary>Check answer</summary><p>a<sub>2</sub> = 2.5 × 10<sup>−6</sup>, a<sub>3</sub> = −1.25 × 10<sup>−7</sup>, a<sub>4</sub> = a<sub>5</sub> = 0; u(L) = 9.375 × 10<sup>−6</sup> m, the exact value. The exact solution is a quadratic, and a quartic guess contains every quadratic, so the residual can be zero everywhere.</p></details></li>
+        <li>Choose the <b>parabolic</b> load and a <b>quadratic</b> guess (degree 2). Look at collocation, then at the weighted residual. Which gives the exact force at the support?
+          <details><summary>Check answer</summary><p>The weighted residual: 13.33 kN = P + q<sub>0</sub>L/3, the total load. Collocation gives 12.50 kN. The weight 1 makes the area under R(x) zero, which is overall equilibrium of the bar. Tip displacement: −10.0% (collocation) and −6.7% (weighted residual).</p></details></li>
+        <li>Keep that case on the weighted residual and switch the plot to <b>R(x)</b>. Where is R zero, and what about its area?
+          <details><summary>Check answer</summary><p>R(x) = q<sub>0</sub>(x²/L² − 1/3): zero at x = L/√3 ≈ 0.58L, negative before and positive after, with equal areas. Collocation would put the zero at L/2 instead, and the areas no longer cancel.</p></details></li>
+        <li>Choose the <b>sine</b> load and collocation. Raise the degree until the tip error is below 0.1%. Which degree?
+          <details><summary>Check answer</summary><p>Degree 6 (+0.04%); degree 4 is −1.0% and degree 5 −0.7%. No polynomial is exactly a sine, so the error only shrinks. The weighted residual gives the exact tip displacement and reaction already at degree 3, because its weights 1 and x enforce overall force and moment balance.</p></details></li>
+      </ol>
+      <h3 class="tg">Part 2 · finite elements</h3>
+      <ol start="5">
+        <li>Press <b>Worked Example 2.1</b> (two linear elements). Read U<sub>2</sub>, U<sub>3</sub> and the reaction.
+          <details><summary>Check answer</summary><p>U<sub>2</sub> = 5.47 × 10<sup>−6</sup> m, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN (the support pulls the bar towards −x with 20 kN). Element forces from EA du/dx: 17.5 and 12.5 kN, the exact values at the element midpoints.</p></details></li>
+        <li>With linear elements, choose the <b>sine</b> or <b>parabolic</b> load. Compare the nodal displacements with the exact ones. Then look between the nodes.
+          <details><summary>Check answer</summary><p>At the nodes the values agree to every digit shown, on any mesh: a property of linear Galerkin bar elements with constant EA. Between the nodes u is a straight line and misses the curve.</p></details></li>
+        <li>Switch to <b>quadratic</b> elements, two of them, with the uniform load. Look at u and at F.
+          <details><summary>Check answer</summary><p>Both are exact everywhere: the exact u is a quadratic and F is linear, which a quadratic element contains. Compare the text’s Section 2.9.2.</p></details></li>
+        <li>Linear elements, <b>sine</b> load, plot <b>F(x)</b>. Refine until the force in element 1 is within 1% of the exact force at the support.
+          <details><summary>Check answer</summary><p>Eight elements: 16.29 kN against 16.37 kN (−0.5%); four give −1.9%. The end force −b<sub>1</sub> = 16.37 kN from {b} = [k]{u} − {q} is exact on every mesh: recover the reaction from the element equation, not from EA du/dx.</p></details></li>
+      </ol>
+    </section>
+    <section class="viewer card" aria-label="Bar and results">
+      <div class="canvas-wrap"><canvas id="plot" aria-label="The bar with its load, and the chosen quantity along it: exact and approximate"></canvas></div>
+      <p class="cv-note" id="cvnote"></p>
+      <div class="readouts" id="ro"></div>
+      <div id="tabs"></div>
+      <details class="sys"><summary>Show the system of equations</summary><div class="table-wrap"><table class="mat" id="mat"></table></div><p class="hint" id="mathint"></p></details>
+    </section>
+    <section class="controls card" aria-label="Controls">
+      <div class="group"><h3>Method</h3><div id="c-method"></div></div>
+      <div class="group" id="g-deg"><h3>Degree of the guess</h3><div id="c-deg"></div></div>
+      <div class="group" id="g-ne"><h3>Number of elements</h3><div id="c-ne"></div></div>
+      <div class="group"><h3>Load q(x)</h3><div id="c-load"></div></div>
+      <div class="group"><h3>Plot</h3><div id="c-view"></div></div>
+      <div class="group"><h3>Bar</h3>
+        <div class="fields">
+          <label class="field"><span>E (kN/m²)</span><input id="i-E" type="number" step="any" value="200000000"></label>
+          <label class="field"><span>A (m²)</span><input id="i-A" type="number" step="any" value="0.04"></label>
+          <label class="field"><span>L (m)</span><input id="i-L" type="number" step="any" min="0.1" value="5"></label>
+          <label class="field"><span>P (kN)</span><input id="i-P" type="number" step="any" value="10"></label>
+          <label class="field"><span>q₀ (kN/m)</span><input id="i-q" type="number" step="any" value="2"></label>
+        </div>
+      </div>
+      <div class="row"><button id="b-we11" type="button">Worked Example 1.1</button><button id="b-we21" type="button">Worked Example 2.1</button><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Bar fixed at x = 0 with an end load P at x = L; q(x) = q<sub>0</sub>, q<sub>0</sub>x/L, q<sub>0</sub>(x/L)² or q<sub>0</sub> sin(πx/L), acting along +x. Collocation forces R(x) = EA u″ + q to zero at the points x = kL/n, k = 1 … n − 1, for a guess of degree n (the text’s Worked Example 1.1 uses L/3, L/2, 2L/3; for the uniform load the answer is the same). The weighted residual uses the weights 1, x, …, x<sup>n−2</sup>. Both satisfy u(0) = 0 and EA u′(L) = P first, (1.7) and (1.8). Elements: (2.41) and (2.42), loads by 8-point Gauss quadrature, the support by row–column condensation (2.52). Force at the support: EA u′(0) for a guess; for elements both EA du/dx in element 1 and the end force −b<sub>1</sub> of {b} = [k]{u} − {q}.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapters 1–2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/* fe_core.js — SEAA 4243 FE labs.
+   Banded Cholesky solver, 4- and 8-node rectangular plane elements, 4-node heat element,
+   structured meshes, stress recovery and perceptual colour ramps.
+   Notation follows Mohd Yassin et al. (2020): nodes 1-2-3-4 anticlockwise from the bottom-left,
+   mid-side nodes 5 (bottom), 6 (right), 7 (top), 8 (left). */
+var FE = (function () {
+  "use strict";
+
+  function SingularError(message, kind) { this.name = "SingularError"; this.message = message; this.kind = kind || "singular"; this.singular = true; }
+  SingularError.prototype = Object.create(Error.prototype);
+
+  /* ---------------- banded symmetric matrix (upper band, row-major) ---------------- */
+  function band(n, hb) { return { n: n, hb: hb, w: hb + 1, a: new Float64Array(n * (hb + 1)) }; }
+  function bAdd(K, i, j, v) { if (j < i) { var t = i; i = j; j = t; } K.a[i * K.w + (j - i)] += v; }
+  function bGet(K, i, j) { if (j < i) { var t = i; i = j; j = t; } var d = j - i; return d > K.hb ? 0 : K.a[i * K.w + d]; }
+  function bCopy(K) { return { n: K.n, hb: K.hb, w: K.w, a: K.a.slice() }; }
+  function bMul(K, x) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, y = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      var base = i * w; y[i] += a[base] * x[i];
+      var jmax = Math.min(n - 1, i + hb);
+      for (var j = i + 1; j <= jmax; j++) { var v = a[base + j - i]; if (v !== 0) { y[i] += v * x[j]; y[j] += v * x[i]; } }
+    }
+    return y;
+  }
+  /* fixed: array of [dof, value]; modifies K and F in place */
+  function bDirichlet(K, F, fixed) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, k, j;
+    for (k = 0; k < fixed.length; k++) {
+      var p = fixed[k][0], g = fixed[k][1];
+      if (g !== 0) for (j = Math.max(0, p - hb); j <= Math.min(n - 1, p + hb); j++) if (j !== p) F[j] -= bGet(K, j, p) * g;
+    }
+    for (k = 0; k < fixed.length; k++) {
+      var q = fixed[k][0];
+      for (j = Math.max(0, q - hb); j < q; j++) a[j * w + (q - j)] = 0;
+      for (var d = 1; d <= hb && q + d < n; d++) a[q * w + d] = 0;
+      a[q * w] = 1; F[q] = fixed[k][1];
+    }
+  }
+  /* Cholesky K = U^T U on the band; returns x with K x = F. Throws SingularError for a non-positive pivot. */
+  function bSolve(K, F) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a.slice(), i, j, k, s;
+    for (i = 0; i < n; i++) {
+      var jmax = Math.min(n - 1, i + hb), ref = Math.abs(K.a[i * w]) || 1;
+      for (j = i; j <= jmax; j++) {
+        s = a[i * w + (j - i)];
+        for (k = Math.max(0, j - hb); k < i; k++) s -= a[k * w + (i - k)] * a[k * w + (j - k)];
+        if (j === i) {
+          if (!(s > 1e-10 * ref)) throw new SingularError("The stiffness matrix is singular at equation " + (i + 1) + ".", "pivot");
+          a[i * w] = Math.sqrt(s);
+        } else a[i * w + (j - i)] = s / a[i * w];
+      }
+    }
+    var x = Float64Array.from(F);
+    for (i = 0; i < n; i++) { s = x[i]; for (k = Math.max(0, i - hb); k < i; k++) s -= a[k * w + (i - k)] * x[k]; x[i] = s / a[i * w]; }
+    for (i = n - 1; i >= 0; i--) { s = x[i]; var jm = Math.min(n - 1, i + hb); for (j = i + 1; j <= jm; j++) s -= a[i * w + (j - i)] * x[j]; x[i] = s / a[i * w]; }
+    return x;
+  }
+
+  /* ---------------- shape functions on the natural square [-1, 1]^2 ---------------- */
+  var XI = [-1, 1, 1, -1, 0, 1, 0, -1], ETA = [-1, -1, 1, 1, -1, 0, 1, 0];
+  function shapeQ4(xi, eta) {
+    var N = new Float64Array(4), dx = new Float64Array(4), de = new Float64Array(4);
+    for (var i = 0; i < 4; i++) {
+      N[i] = 0.25 * (1 + XI[i] * xi) * (1 + ETA[i] * eta);
+      dx[i] = 0.25 * XI[i] * (1 + ETA[i] * eta);
+      de[i] = 0.25 * ETA[i] * (1 + XI[i] * xi);
+    }
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shapeQ8(xi, eta) {
+    var N = new Float64Array(8), dx = new Float64Array(8), de = new Float64Array(8), i;
+    for (i = 0; i < 4; i++) {
+      var cx = XI[i], cy = ETA[i];
+      N[i] = 0.25 * (1 + cx * xi) * (1 + cy * eta) * (cx * xi + cy * eta - 1);
+      dx[i] = 0.25 * cx * (1 + cy * eta) * (2 * cx * xi + cy * eta);
+      de[i] = 0.25 * cy * (1 + cx * xi) * (cx * xi + 2 * cy * eta);
+    }
+    N[4] = 0.5 * (1 - xi * xi) * (1 - eta); dx[4] = -xi * (1 - eta); de[4] = -0.5 * (1 - xi * xi);
+    N[5] = 0.5 * (1 + xi) * (1 - eta * eta); dx[5] = 0.5 * (1 - eta * eta); de[5] = -eta * (1 + xi);
+    N[6] = 0.5 * (1 - xi * xi) * (1 + eta); dx[6] = -xi * (1 + eta); de[6] = 0.5 * (1 - xi * xi);
+    N[7] = 0.5 * (1 - xi) * (1 - eta * eta); dx[7] = -0.5 * (1 - eta * eta); de[7] = -eta * (1 - xi);
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shape(nen, xi, eta) { return nen === 8 ? shapeQ8(xi, eta) : shapeQ4(xi, eta); }
+
+  /* strain-displacement matrix of a rectangular a x b element at (xi, eta); row-major 3 x 2nen */
+  function Bmat(nen, a, b, xi, eta) {
+    var s = shape(nen, xi, eta), m = 2 * nen, B = new Float64Array(3 * m);
+    for (var i = 0; i < nen; i++) {
+      var dNdx = s.dxi[i] * 2 / a, dNdy = s.deta[i] * 2 / b;
+      B[2 * i] = dNdx; B[m + 2 * i + 1] = dNdy; B[2 * m + 2 * i] = dNdy; B[2 * m + 2 * i + 1] = dNdx;
+    }
+    return { B: B, N: s.N };
+  }
+  function Dmat(E, nu, plane) {
+    var c;
+    if (plane === "strain") {
+      c = E / ((1 + nu) * (1 - 2 * nu));
+      return [c * (1 - nu), c * nu, 0, c * nu, c * (1 - nu), 0, 0, 0, c * (1 - 2 * nu) / 2];
+    }
+    c = E / (1 - nu * nu);
+    return [c, c * nu, 0, c * nu, c, 0, 0, 0, c * (1 - nu) / 2];
+  }
+  var G2 = [[-1 / Math.sqrt(3), 1], [1 / Math.sqrt(3), 1]];
+  var G3 = [[-Math.sqrt(0.6), 5 / 9], [0, 8 / 9], [Math.sqrt(0.6), 5 / 9]];
+  function kPlane(nen, a, b, D, t) {
+    var m = 2 * nen, k = new Float64Array(m * m), g = nen === 8 ? G3 : G2, DB = new Float64Array(3 * m);
+    for (var p = 0; p < g.length; p++) for (var q = 0; q < g.length; q++) {
+      var B = Bmat(nen, a, b, g[p][0], g[q][0]).B, f = t * (a / 2) * (b / 2) * g[p][1] * g[q][1], r, c, i, j;
+      for (r = 0; r < 3; r++) for (c = 0; c < m; c++) DB[r * m + c] = D[r * 3] * B[c] + D[r * 3 + 1] * B[m + c] + D[r * 3 + 2] * B[2 * m + c];
+      for (i = 0; i < m; i++) for (j = 0; j < m; j++) k[i * m + j] += f * (B[i] * DB[j] + B[m + i] * DB[m + j] + B[2 * m + i] * DB[2 * m + j]);
+    }
+    return k;
+  }
+  /* 4-node heat element, text (2.49) */
+  function kHeat(a, b, kx, ky) {
+    var s1 = b * kx / (3 * a) + a * ky / (3 * b), s2 = -b * kx / (3 * a) + a * ky / (6 * b),
+        s3 = -b * kx / (6 * a) - a * ky / (6 * b), s4 = b * kx / (6 * a) - a * ky / (3 * b);
+    return [s1, s2, s3, s4, s2, s1, s4, s3, s3, s4, s1, s2, s4, s3, s2, s1];
+  }
+
+  /* ---------------- structured meshes (numbered by columns to keep the band narrow) ---------------- */
+  function meshPlane(nen, L, H, Nx, Ny) {
+    var a = L / Nx, b = H / Ny, X = [], Y = [], conn = [], i, j;
+    if (nen === 4) {
+      for (i = 0; i <= Nx; i++) for (j = 0; j <= Ny; j++) { X.push(i * a); Y.push(j * b); }
+      var id = function (i, j) { return i * (Ny + 1) + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    } else {
+      var S = 3 * Ny + 2;
+      for (i = 0; i <= Nx; i++) {
+        for (j = 0; j <= 2 * Ny; j++) { X.push(i * a); Y.push(j * b / 2); }
+        if (i < Nx) for (j = 0; j <= Ny; j++) { X.push((i + 0.5) * a); Y.push(j * b); }
+      }
+      var full = function (i, j2) { return i * S + j2; }, mid = function (i, j) { return i * S + 2 * Ny + 1 + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++)
+        conn.push(full(i, 2 * j), full(i + 1, 2 * j), full(i + 1, 2 * j + 2), full(i, 2 * j + 2), mid(i, j), full(i + 1, 2 * j + 1), mid(i, j + 1), full(i, 2 * j + 1));
+    }
+    return { nen: nen, L: L, H: H, Nx: Nx, Ny: Ny, a: a, b: b, nn: X.length, ne: Nx * Ny, X: Float64Array.from(X), Y: Float64Array.from(Y), conn: Int32Array.from(conn) };
+  }
+  function findNode(m, x, y) {
+    var best = -1, d = Infinity;
+    for (var i = 0; i < m.nn; i++) { var dd = Math.hypot(m.X[i] - x, m.Y[i] - y); if (dd < d) { d = dd; best = i; } }
+    return best;
+  }
+  /* element containing (X, Y) and its natural coordinates */
+  function locate(m, X, Y) {
+    var i = Math.min(m.Nx - 1, Math.max(0, Math.floor(X / m.a))), j = Math.min(m.Ny - 1, Math.max(0, Math.floor(Y / m.b)));
+    var e = j * m.Nx + i, x0 = i * m.a, y0 = j * m.b;
+    return { e: e, i: i, j: j, x: X - x0, y: Y - y0, xi: 2 * (X - x0) / m.a - 1, eta: 2 * (Y - y0) / m.b - 1 };
+  }
+
+  /* ---------------- plane stress / plane strain cantilever ---------------- */
+  /* o: {nen, L, H, Nx, Ny, E, nu, t, plane, q (N/m, + up), load: 'edge'|'point', support: 'fixed'|'vonly'} */
+  function solvePlane(o) {
+    var m = meshPlane(o.nen, o.L, o.H, o.Nx, o.Ny), nen = o.nen, nd = 2 * m.nn, D = Dmat(o.E, o.nu, o.plane);
+    var ke = kPlane(nen, m.a, m.b, D, o.t), e, i, j, hb = 0, dofs = new Int32Array(2 * nen);
+    for (e = 0; e < m.ne; e++) {
+      var lo = Infinity, hi = -Infinity;
+      for (i = 0; i < nen; i++) { var nd_ = m.conn[e * nen + i]; lo = Math.min(lo, 2 * nd_); hi = Math.max(hi, 2 * nd_ + 1); }
+      hb = Math.max(hb, hi - lo);
+    }
+    var K = band(nd, hb), F = new Float64Array(nd), M = 2 * nen;
+    for (e = 0; e < m.ne; e++) {
+      for (i = 0; i < nen; i++) { dofs[2 * i] = 2 * m.conn[e * nen + i]; dofs[2 * i + 1] = 2 * m.conn[e * nen + i] + 1; }
+      for (i = 0; i < M; i++) for (j = i; j < M; j++) bAdd(K, dofs[i], dofs[j], ke[i * M + j]);
+    }
+    var P = o.q * o.H; /* total end force (N), negative = downward */
+    if (o.load === "point") F[2 * findNode(m, o.L, o.H) + 1] += P;
+    else for (j = 0; j < m.Ny; j++) {
+      e = j * m.Nx + (m.Nx - 1);
+      var c = m.conn.subarray(e * nen, e * nen + nen);
+      if (nen === 4) { F[2 * c[1] + 1] += o.q * m.b / 2; F[2 * c[2] + 1] += o.q * m.b / 2; }
+      else { F[2 * c[1] + 1] += o.q * m.b / 6; F[2 * c[5] + 1] += 2 * o.q * m.b / 3; F[2 * c[2] + 1] += o.q * m.b / 6; }
+    }
+    var fixed = [];
+    for (i = 0; i < m.nn; i++) if (Math.abs(m.X[i]) < 1e-12) { if (o.support !== "vonly") fixed.push([2 * i, 0]); fixed.push([2 * i + 1, 0]); }
+    var res = { o: o, mesh: m, D: D, F: F, fixed: fixed, nd: nd, hb: hb, P: P };
+    if (o.support === "vonly") {
+      res.error = new SingularError("Nothing stops the plate from sliding in x: a rigid-body mode, so [K] is singular.", "rigid");
+      return res;
+    }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.U = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KU = bMul(K0, res.U), Rx = 0, Ry = 0, Mz = 0;
+    for (i = 0; i < fixed.length; i++) {
+      var p = fixed[i][0], r = KU[p] - F0[p], node = p >> 1;
+      if (p % 2 === 0) { Rx += r; Mz += -(m.Y[node] - o.H / 2) * r; } else { Ry += r; Mz += m.X[node] * r; }
+    }
+    res.reaction = { Rx: Rx, Ry: Ry, M: Mz };
+    res.tipNode = findNode(m, o.L, o.H);
+    res.tip = res.U[2 * res.tipNode + 1];
+    return res;
+  }
+  function elemDofs(res, e) {
+    var nen = res.mesh.nen, d = new Int32Array(2 * nen);
+    for (var i = 0; i < nen; i++) { var n = res.mesh.conn[e * nen + i]; d[2 * i] = 2 * n; d[2 * i + 1] = 2 * n + 1; }
+    return d;
+  }
+  function stressInElement(res, e, xi, eta) {
+    var m = res.mesh, nen = m.nen, M = 2 * nen, B = Bmat(nen, m.a, m.b, xi, eta).B, d = elemDofs(res, e), D = res.D;
+    var eps = [0, 0, 0];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < M; c++) eps[r] += B[r * M + c] * res.U[d[c]];
+    var sig = [D[0] * eps[0] + D[1] * eps[1], D[3] * eps[0] + D[4] * eps[1], D[8] * eps[2]];
+    return { eps: eps, sig: sig };
+  }
+  function stressAt(res, X, Y) { var L = locate(res.mesh, X, Y), s = stressInElement(res, L.e, L.xi, L.eta); s.loc = L; return s; }
+  function displacementAt(res, X, Y) {
+    var m = res.mesh, L = locate(m, X, Y), N = shape(m.nen, L.xi, L.eta).N, u = 0, v = 0;
+    for (var i = 0; i < m.nen; i++) { var n = m.conn[L.e * m.nen + i]; u += N[i] * res.U[2 * n]; v += N[i] * res.U[2 * n + 1]; }
+    return [u, v];
+  }
+  function derived(s) {
+    var c = (s[0] + s[1]) / 2, R = Math.hypot((s[0] - s[1]) / 2, s[2]);
+    return { s1: c + R, s2: c - R, c: c, R: R, theta: 0.5 * Math.atan2(2 * s[2], s[0] - s[1]) * 180 / Math.PI,
+             vm: Math.sqrt(s[0] * s[0] - s[0] * s[1] + s[1] * s[1] + 3 * s[2] * s[2]) };
+  }
+  /* nodal stresses: per element (unaveraged) and averaged over the elements sharing a node */
+  function nodalStresses(res) {
+    var m = res.mesh, nen = m.nen, ne = m.ne, un = new Float64Array(ne * nen * 3), av = new Float64Array(m.nn * 3), cnt = new Float64Array(m.nn);
+    var cen = new Float64Array(ne * 3);
+    for (var e = 0; e < ne; e++) {
+      for (var i = 0; i < nen; i++) {
+        var s = stressInElement(res, e, XI[i], ETA[i]).sig, n = m.conn[e * nen + i];
+        for (var k = 0; k < 3; k++) { un[(e * nen + i) * 3 + k] = s[k]; av[n * 3 + k] += s[k]; }
+        cnt[n] += 1;
+      }
+      var sc = stressInElement(res, e, 0, 0).sig; cen[e * 3] = sc[0]; cen[e * 3 + 1] = sc[1]; cen[e * 3 + 2] = sc[2];
+    }
+    for (var p = 0; p < m.nn; p++) for (var q = 0; q < 3; q++) av[p * 3 + q] /= cnt[p];
+    return { unav: un, avg: av, cen: cen };
+  }
+
+  /* ---------------- steady heat conduction on a square plate ---------------- */
+  /* o: {L, n, k, q, edges: {bottom, right, top, left}: {type: 'T'|'ins'|'flux', value}} */
+  function solveHeat(o) {
+    var n = o.n, L = o.L, a = L / n, nn = (n + 1) * (n + 1), id = function (i, j) { return j * (n + 1) + i; };
+    var X = new Float64Array(nn), Y = new Float64Array(nn), i, j, e, conn = [];
+    for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { X[id(i, j)] = i * a; Y[id(i, j)] = j * a; }
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    var ke = kHeat(a, a, o.k, o.k), K = band(nn, n + 2), F = new Float64Array(nn), fq = o.q * a * a / 4;
+    for (e = 0; e < n * n; e++) for (var p = 0; p < 4; p++) {
+      F[conn[4 * e + p]] += fq;
+      for (var q = p; q < 4; q++) bAdd(K, conn[4 * e + p], conn[4 * e + q], ke[p * 4 + q]);
+    }
+    var sides = {
+      bottom: function (s) { return id(s, 0); }, top: function (s) { return id(s, n); },
+      left: function (s) { return id(0, s); }, right: function (s) { return id(n, s); }
+    };
+    var fluxIn = 0, fixedVal = {}, order = ["top", "left", "right", "bottom"];
+    for (var name in sides) {
+      var ed = o.edges[name];
+      if (ed.type === "flux") { for (var s = 0; s < n; s++) { F[sides[name](s)] += ed.value * a / 2; F[sides[name](s + 1)] += ed.value * a / 2; } fluxIn += ed.value * L; }
+    }
+    order.forEach(function (name) {
+      var ed = o.edges[name];
+      if (ed.type === "T") for (var s = 0; s <= n; s++) { var node = sides[name](s); if (!(node in fixedVal)) fixedVal[node] = ed.value; }
+    });
+    var fixed = Object.keys(fixedVal).map(function (k) { return [+k, fixedVal[k]]; });
+    var res = { n: n, L: L, a: a, nn: nn, X: X, Y: Y, conn: Int32Array.from(conn), generated: o.q * L * L, fluxIn: fluxIn, fixed: fixed, k: o.k };
+    if (!fixed.length) { res.error = new SingularError("No edge has a fixed temperature, so the temperature level is undetermined and [K] is singular.", "float"); return res; }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.T = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KT = bMul(K0, res.T), R = 0;
+    for (i = 0; i < fixed.length; i++) R += KT[fixed[i][0]] - F0[fixed[i][0]];
+    res.reaction = R;
+    var imax = 0; for (i = 1; i < nn; i++) if (res.T[i] > res.T[imax]) imax = i;
+    res.imax = imax;
+    return res;
+  }
+  function heatAt(res, X, Y) {
+    var n = res.n, a = res.a, i = Math.min(n - 1, Math.max(0, Math.floor(X / a))), j = Math.min(n - 1, Math.max(0, Math.floor(Y / a)));
+    var e = j * n + i, xi = 2 * (X - i * a) / a - 1, eta = 2 * (Y - j * a) / a - 1, s = shapeQ4(xi, eta), T = 0, gx = 0, gy = 0;
+    for (var p = 0; p < 4; p++) { var t = res.T[res.conn[4 * e + p]]; T += s.N[p] * t; gx += s.dxi[p] * 2 / a * t; gy += s.deta[p] * 2 / a * t; }
+    return { T: T, gx: gx, gy: gy, qx: -res.k * gx, qy: -res.k * gy, e: e };
+  }
+
+  /* ---------------- reference beam theory for the cantilever ---------------- */
+  function timoshenko(o) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, A = o.t * o.H, G = o.E / (2 * (1 + o.nu));
+    var Eb = o.plane === "strain" ? o.E / (1 - o.nu * o.nu) : o.E;
+    var bend = P * Math.pow(o.L, 3) / (3 * Eb * I), shear = P * o.L / (5 / 6 * G * A);
+    return { bend: bend, shear: shear, total: bend + shear, I: I };
+  }
+  function beamStress(o, X, Y) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, c = o.H / 2, yp = Y - c;
+    return { sxx: P * (o.L - X) * yp / I, sxy: -P * (c * c - yp * yp) / (2 * I) };
+  }
+
+  /* ---------------- colour: OKLab interpolation of anchor ramps ---------------- */
+  function hex2rgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; }
+  function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  function toLab(hex) {
+    var c = hex2rgb(hex).map(lin);
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromLab(L) {
+    var l = Math.pow(L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2], 3), m = Math.pow(L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2], 3), s = Math.pow(L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2], 3);
+    var r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+    return [r, g, b].map(function (v) { return Math.round(255 * Math.min(1, Math.max(0, gam(v)))); });
+  }
+  /* returns a 256-entry Uint8ClampedArray LUT (rgb triplets) for anchor hex colours */
+  function makeLUT(anchors) {
+    var labs = anchors.map(toLab), lut = new Uint8ClampedArray(256 * 3), nseg = labs.length - 1;
+    for (var i = 0; i < 256; i++) {
+      var t = i / 255 * nseg, k = Math.min(nseg - 1, Math.floor(t)), f = t - k, A = labs[k], B = labs[k + 1];
+      var rgb = fromLab([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]);
+      lut[3 * i] = rgb[0]; lut[3 * i + 1] = rgb[1]; lut[3 * i + 2] = rgb[2];
+    }
+    return lut;
+  }
+  var RAMPS = {
+    heat: { light: ["#fdf3e6", "#f8c99c", "#ef9156", "#d4562b", "#9b2c17", "#5c1a0f"], dark: ["#2e1a14", "#6e2b17", "#b4472a", "#e57a48", "#f6b98c", "#fde9d6"] },
+    mag: { light: ["#e6f0fc", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"], dark: ["#16253a", "#1c4a85", "#2f7bd8", "#86b6ef", "#dce9fb"] },
+    div: { light: ["#0d366b", "#3987e5", "#b7d3f6", "#f0efec", "#f5c1b7", "#e05544", "#7d1d18"], dark: ["#b7d3f6", "#4f94e6", "#21487a", "#383835", "#7a302a", "#e2604f", "#f6c1b7"] }
+  };
+  var lutCache = {};
+  function lut(name, mode) { var key = name + mode; if (!lutCache[key]) lutCache[key] = makeLUT(RAMPS[name][mode]); return lutCache[key]; }
+  function cssGradient(name, mode) {
+    var L = lut(name, mode), stops = [];
+    for (var i = 0; i <= 10; i++) { var k = Math.round(i * 25.5); stops.push("rgb(" + L[3 * k] + "," + L[3 * k + 1] + "," + L[3 * k + 2] + ") " + (i * 10) + "%"); }
+    return "linear-gradient(90deg, " + stops.join(", ") + ")";
+  }
+
+  return {
+    SingularError: SingularError, band: band, bAdd: bAdd, bGet: bGet, bMul: bMul, bDirichlet: bDirichlet, bSolve: bSolve,
+    shapeQ4: shapeQ4, shapeQ8: shapeQ8, shape: shape, XI: XI, ETA: ETA, Bmat: Bmat, Dmat: Dmat, kPlane: kPlane, kHeat: kHeat,
+    meshPlane: meshPlane, findNode: findNode, locate: locate, solvePlane: solvePlane, stressAt: stressAt, stressInElement: stressInElement,
+    displacementAt: displacementAt, derived: derived, nodalStresses: nodalStresses, solveHeat: solveHeat, heatAt: heatAt,
+    timoshenko: timoshenko, beamStress: beamStress, lut: lut, cssGradient: cssGradient, RAMPS: RAMPS
+  };
+})();
+if (typeof module !== "undefined") module.exports = FE;
+</script>
+<script>/* lab_ui.js — shared UI helpers for the SEAA 4243 FE labs */
+var UI = (function () {
+  "use strict";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function mode() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function onTheme(cb) {
+    if (mq && mq.addEventListener) mq.addEventListener("change", cb);
+    new MutationObserver(cb).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmt(x, d) {
+    if (x == null || !isFinite(x)) return "—";
+    var s = Math.abs(x) >= 1e5 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(Math.max(1, d - 1)) : x.toFixed(d);
+    return s.replace("-", "−");
+  }
+  function fmtSig(x, sig) {
+    if (x == null || !isFinite(x)) return "—";
+    if (x === 0) return "0";
+    var d = Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(x))));
+    return fmt(x, Math.min(d, 6));
+  }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function pct(x) { return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(Math.abs(x) < 1 ? 2 : 1) + "%"; }
+  /* size a canvas to its container width with a given aspect; returns {ctx, w, h, dpr} in CSS pixels */
+  function fitCanvas(canvas, aspect, maxH) {
+    var w = Math.max(240, Math.floor(canvas.parentElement.clientWidth));
+    var h = Math.round(w / aspect); if (maxH && h > maxH) { h = maxH; }
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.style.height = h + "px"; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+  /* world -> screen transform fitting box [x0,x1]x[y0,y1] into w x h with padding */
+  function view(box, w, h, pad) {
+    var sx = (w - 2 * pad) / (box[1] - box[0]), sy = (h - 2 * pad) / (box[3] - box[2]), s = Math.min(sx, sy);
+    var ox = pad + ((w - 2 * pad) - s * (box[1] - box[0])) / 2 - s * box[0];
+    var oy = h - pad - ((h - 2 * pad) - s * (box[3] - box[2])) / 2 + s * box[2];
+    return { s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; }, inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; } };
+  }
+  /* fill the screen rectangle covering world box with a scalar field; val(x, y) returns a number or NaN */
+  function paintField(ctx, V, box, dpr, val, lo, hi, lutArr) {
+    var px0 = Math.floor(V.X(box[0]) * dpr), px1 = Math.ceil(V.X(box[1]) * dpr), py0 = Math.floor(V.Y(box[3]) * dpr), py1 = Math.ceil(V.Y(box[2]) * dpr);
+    var W = Math.max(1, px1 - px0), H = Math.max(1, py1 - py0), img = ctx.createImageData(W, H), d = img.data, span = hi - lo || 1;
+    for (var j = 0; j < H; j++) {
+      var wy = (V.Y(0) * dpr - (py0 + j + 0.5)) / (V.s * dpr);
+      if (wy < box[2] || wy > box[3]) continue;
+      for (var i = 0; i < W; i++) {
+        var wx = ((px0 + i + 0.5) / dpr - V.X(0)) / V.s;
+        if (wx < box[0] || wx > box[1]) continue;
+        var v = val(wx, wy); if (!(v === v)) continue;
+        var k = Math.max(0, Math.min(255, Math.round((v - lo) / span * 255))) * 3, o = (j * W + i) * 4;
+        d[o] = lutArr[k]; d[o + 1] = lutArr[k + 1]; d[o + 2] = lutArr[k + 2]; d[o + 3] = 255;
+      }
+    }
+    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; tmp.getContext("2d").putImageData(img, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, px0, py0); ctx.restore();
+  }
+  /* marching squares on a sampled grid; returns array of segments [x1,y1,x2,y2] in world coordinates */
+  function contours(val, box, nx, ny, level) {
+    var segs = [], dx = (box[1] - box[0]) / nx, dy = (box[3] - box[2]) / ny, g = [], i, j;
+    for (j = 0; j <= ny; j++) { g.push([]); for (i = 0; i <= nx; i++) g[j].push(val(box[0] + i * dx, box[2] + j * dy) - level); }
+    function lerp(x1, y1, v1, x2, y2, v2) { var t = v1 / (v1 - v2); return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; }
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      var x = box[0] + i * dx, y = box[2] + j * dy, a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], d = g[j + 1][i], pts = [];
+      if ((a > 0) !== (b > 0)) pts.push(lerp(x, y, a, x + dx, y, b));
+      if ((b > 0) !== (c > 0)) pts.push(lerp(x + dx, y, b, x + dx, y + dy, c));
+      if ((c > 0) !== (d > 0)) pts.push(lerp(x + dx, y + dy, c, x, y + dy, d));
+      if ((d > 0) !== (a > 0)) pts.push(lerp(x, y + dy, d, x, y, a));
+      if (pts.length >= 2) segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+      if (pts.length === 4) segs.push([pts[2][0], pts[2][1], pts[3][0], pts[3][1]]);
+    }
+    return segs;
+  }
+  function legend(host, ramp, lo, hi, caption, n) {
+    host.innerHTML = "";
+    var bar = el("div", { class: "bar" }); bar.style.background = FE.cssGradient(ramp, mode());
+    var ticks = el("div", { class: "ticks" }); n = n || 5;
+    for (var i = 0; i < n; i++) ticks.appendChild(el("span", null, fmtSig(lo + (hi - lo) * i / (n - 1), 3)));
+    host.appendChild(el("div", { class: "cap" }, caption)); host.appendChild(bar); host.appendChild(ticks);
+  }
+  /* bind a radio-group "seg" control */
+  function seg(host, name, options, value, onChange) {
+    host.innerHTML = ""; host.classList.add("seg"); host.setAttribute("role", "radiogroup");
+    options.forEach(function (o, k) {
+      var id = name + "-" + k, inp = el("input", { type: "radio", name: name, id: id, value: String(o.value) });
+      if (String(o.value) === String(value)) inp.checked = true;
+      inp.addEventListener("change", function () { if (inp.checked) onChange(o.value); });
+      var lab = el("label", { for: id }); lab.innerHTML = o.label;
+      host.appendChild(inp); host.appendChild(lab);
+    });
+  }
+  /* SVG line chart. series: [{name, color, points: [{x, y}]}]; opt: {xlog, xlabel, ylabel, ref: {y, label}, yfmt, xfmt, height} */
+  function lineChart(host, series, opt) {
+    host.innerHTML = ""; opt = opt || {};
+    var W = Math.max(280, host.clientWidth), H = opt.height || 260, m = { l: 62, r: 16, t: 14, b: 44 };
+    var all = []; series.forEach(function (s) { s.points.forEach(function (p) { all.push(p); }); });
+    if (!all.length) return;
+    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; });
+    if (opt.ref) ys.push(opt.ref.y);
+    var fx = opt.xlog ? function (v) { return Math.log10(v); } : function (v) { return v; };
+    var x0 = Math.min.apply(null, xs.map(fx)), x1 = Math.max.apply(null, xs.map(fx)); if (x1 === x0) { x0 -= 0.5; x1 += 0.5; }
+    var padx = (x1 - x0) * 0.06; x0 -= padx; x1 += padx;
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pady = (y1 - y0) * 0.12 || Math.abs(y1) * 0.1 || 1; y0 -= pady; y1 += pady;
+    var SX = function (v) { return m.l + (fx(v) - x0) / (x1 - x0) * (W - m.l - m.r); }, SY = function (v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); };
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", opt.aria || "Convergence chart");
+    function add(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
+    function txt(x, y, s, at) { var e = add("text", Object.assign({ x: x, y: y, fill: css("--muted"), "font-size": 12, "font-family": "IBM Plex Sans, system-ui, sans-serif" }, at || {})); e.textContent = s; return e; }
+    var step = niceStep((y1 - y0) / 4), yt = Math.ceil(y0 / step) * step;
+    for (; yt <= y1 + 1e-12; yt += step) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(yt), y2: SY(yt), stroke: css("--grid"), "stroke-width": 1 });
+      txt(m.l - 8, SY(yt) + 4, (opt.yfmt || function (v) { return fmtSig(v, 3); })(yt), { "text-anchor": "end" });
+    }
+    var xticks = (opt.xticks || xs.filter(function (v, k) { return xs.indexOf(v) === k; })).filter(function (v) { var u = fx(v); return u >= x0 && u <= x1; });
+    xticks.forEach(function (v) { txt(SX(v), H - m.b + 18, (opt.xfmt || String)(v), { "text-anchor": "middle" }); });
+    add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 });
+    if (opt.xlabel) txt((m.l + W - m.r) / 2, H - 6, opt.xlabel, { "text-anchor": "middle" });
+    if (opt.ylabel) txt(14, (m.t + H - m.b) / 2, opt.ylabel, { "text-anchor": "middle", transform: "rotate(-90 14 " + ((m.t + H - m.b) / 2) + ")" });
+    if (opt.ref) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(opt.ref.y), y2: SY(opt.ref.y), stroke: css("--ref"), "stroke-width": 1.5 });
+      var above = all.filter(function (p) { return p.y > opt.ref.y; }).length, below = all.length - above;
+      txt(W - m.r, SY(opt.ref.y) + (above > below ? 16 : -7), opt.ref.label, { "text-anchor": "end", fill: css("--body") });
+    }
+    series.forEach(function (s) {
+      if (!s.points.length) return;
+      var d = s.points.map(function (p, k) { return (k ? "L" : "M") + SX(p.x).toFixed(1) + " " + SY(p.y).toFixed(1); }).join(" ");
+      add("path", { d: d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      s.points.forEach(function (p) { add("circle", { cx: SX(p.x), cy: SY(p.y), r: 4.5, fill: s.color, stroke: css("--surface"), "stroke-width": 2 }); });
+    });
+    var cross = add("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" });
+    host.appendChild(svg);
+    if (series.length > 1) {
+      var lg = el("div", { class: "chart-legend" });
+      series.forEach(function (s) { var sp = el("span"); var i = el("i"); i.style.background = s.color; sp.appendChild(i); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); });
+      host.insertBefore(lg, svg);
+    }
+    var tip = el("div", { class: "tip" }); tip.hidden = true; host.appendChild(tip);
+    function show(evt) {
+      var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width, best = null, bd = Infinity;
+      xs.forEach(function (v) { var dd = Math.abs(SX(v) - px); if (dd < bd) { bd = dd; best = v; } });
+      if (best == null || bd > 40) { hide(); return; }
+      cross.setAttribute("x1", SX(best)); cross.setAttribute("x2", SX(best)); cross.setAttribute("visibility", "visible");
+      tip.innerHTML = ""; tip.appendChild(el("div", null, (opt.xname || "x") + " " + (opt.xfmt || String)(best)));
+      series.forEach(function (s) {
+        var p = s.points.filter(function (q) { return q.x === best; })[0]; if (!p) return;
+        var row = el("div", { class: "r" }), left = el("span"), key = el("i"); key.style.background = s.color;
+        left.appendChild(key); left.appendChild(document.createTextNode(" " + (p.label || s.name)));
+        var b = el("b", null, (opt.yfmt || function (v) { return fmtSig(v, 4); })(p.y)); row.appendChild(b); row.appendChild(left); tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var tx = SX(best) / W * r.width + 12; if (tx > r.width - 170) tx = SX(best) / W * r.width - 170;
+      tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (svg.offsetTop + 8) + "px";
+    }
+    function hide() { tip.hidden = true; cross.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
+  }
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function table(host, head, rows) {
+    host.innerHTML = ""; var wrap = el("div", { class: "table-wrap" }), t = el("table"), tr = el("tr");
+    head.forEach(function (h) { tr.appendChild(el("th", { scope: "col" }, h)); }); t.appendChild(tr);
+    rows.forEach(function (r) { var row = el("tr"); r.forEach(function (c) { row.appendChild(el("td", null, c)); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  }
+  function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
+  function halo(ctx, s, x, y, color, align, size, weight) {
+    ctx.font = (weight || 600) + " " + (size || 13) + "px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = css("--surface"); ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y);
+  }
+  /* Milestones: a task the lab can see completed from its own state. Recorded in this browser
+     (so a part page opened later can read it) and posted to a parent page if there is one. */
+  var _ms = {};
+  function milestone(lab, id) {
+    if (_ms[id]) return; _ms[id] = true;
+    var key = "seaa4243-lab-" + lab, rec = {};
+    try { rec = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { rec = {}; }
+    rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
+  }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, fitCanvas: fitCanvas, view: view,
+           paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var DEF = { method: "colloc", deg: 4, ne: 2, load: "uniform", view: "u", E: 200e6, A: 0.04, L: 5, P: 10, q0: 2 };
+  var S = JSON.parse(JSON.stringify(DEF)), R = null, cv = UI.$("#plot");
+  var GX = [-0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498, 0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363];
+  var GW = [0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.3626837833783620, 0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
+  function gauss(f, a, b) { var s = 0; for (var i = 0; i < 8; i++) s += GW[i] * f(0.5 * (b - a) * GX[i] + 0.5 * (b + a)); return 0.5 * (b - a) * s; }
+  function gaussN(f, a, b, n) { var h = (b - a) / n, s = 0; for (var k = 0; k < n; k++) s += gauss(f, a + k * h, a + (k + 1) * h); return s; }
+  function q(x) { var s = x / S.L; return S.q0 * (S.load === "uniform" ? 1 : S.load === "triangular" ? s : S.load === "parabolic" ? s * s : Math.sin(Math.PI * s)); }
+  function totalQ() { return S.q0 * S.L * ({ uniform: 1, triangular: 0.5, parabolic: 1 / 3, sine: 2 / Math.PI })[S.load]; }
+  function EA() { return S.E * S.A; }
+  function Fex(x) { var L = S.L, q0 = S.q0, s = x / L; return S.P + ({ uniform: q0 * (L - x), triangular: q0 * L * (1 - s * s) / 2, parabolic: q0 * L * (1 - s * s * s) / 3, sine: q0 * L / Math.PI * (1 + Math.cos(Math.PI * s)) })[S.load]; }
+  function uex(x) { var L = S.L, q0 = S.q0, s = x / L;
+    var qq = ({ uniform: q0 * (L * x - x * x / 2), triangular: q0 * L * (x - x * s * s / 3) / 2, parabolic: q0 * L * (x - x * s * s * s / 4) / 3, sine: q0 * L / Math.PI * (x + L / Math.PI * Math.sin(Math.PI * s)) })[S.load];
+    return (S.P * x + qq) / EA(); }
+  function solveLin(A, b) {   /* Gaussian elimination with partial pivoting; A, b copied */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k;
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var t = M[k]; M[k] = M[p]; M[p] = t;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+  /* ---- Chapter 1: a global polynomial ------------------------------------------------- */
+  function bcRows(n) {
+    var r0 = [], r1 = [], j; for (j = 0; j <= n; j++) { r0.push(j === 0 ? 1 : 0); r1.push(j === 0 ? 0 : EA() * j * Math.pow(S.L, j - 1)); }
+    return { rows: [r0, r1], rhs: [0, S.P] };
+  }
+  function solvePoly() {
+    var n = S.deg, s = bcRows(n), j, k, pts = [];
+    if (S.method === "colloc") {
+      for (k = 1; k < n; k++) { var x = k * S.L / n; pts.push(x); var row = []; for (j = 0; j <= n; j++) row.push(j >= 2 ? EA() * j * (j - 1) * Math.pow(x, j - 2) : 0); s.rows.push(row); s.rhs.push(-q(x)); }
+    } else {
+      for (var m = 0; m <= n - 2; m++) {
+        var rw = []; for (j = 0; j <= n; j++) rw.push(j >= 2 ? EA() * j * (j - 1) * Math.pow(S.L, m + j - 1) / (m + j - 1) : 0);
+        s.rows.push(rw); s.rhs.push(-gaussN(function (x) { return Math.pow(x, m) * q(x); }, 0, S.L, 8));
+      }
+    }
+    var a = solveLin(s.rows, s.rhs);
+    return { kind: "poly", a: a, k: s.rows, r: s.rhs, pts: pts,
+             u: function (x) { var v = 0; for (var j = 0; j < a.length; j++) v += a[j] * Math.pow(x, j); return v; },
+             F: function (x) { var v = 0; for (var j = 1; j < a.length; j++) v += j * a[j] * Math.pow(x, j - 1); return EA() * v; },
+             Res: function (x) { var v = 0; for (var j = 2; j < a.length; j++) v += j * (j - 1) * a[j] * Math.pow(x, j - 2); return EA() * v + q(x); } };
+  }
+  /* ---- Chapter 2: Galerkin elements ----------------------------------------------------- */
+  function Nlin(Le, x) { return [(Le - x) / Le, x / Le]; }
+  function dNlin(Le) { return [-1 / Le, 1 / Le]; }
+  function Nq(Le, x) { return [(Le - 2 * x) * (Le - x) / (Le * Le), 4 * x * (Le - x) / (Le * Le), -x * (Le - 2 * x) / (Le * Le)]; }
+  function dNq(Le, x) { return [(4 * x - 3 * Le) / (Le * Le), (4 * Le - 8 * x) / (Le * Le), (4 * x - Le) / (Le * Le)]; }
+  function solveFem() {
+    var o = S.method === "lin" ? 1 : 2, ne = S.ne, Le = S.L / ne, nn = ne * o + 1, i, j, e, ea = EA();
+    var ke = o === 1 ? [[1, -1], [-1, 1]].map(function (r) { return r.map(function (v) { return v * ea / Le; }); })
+                     : [[7, -8, 1], [-8, 16, -8], [1, -8, 7]].map(function (r) { return r.map(function (v) { return v * ea / (3 * Le); }); });
+    var K = [], Rv = [], conn = [], qs = [];
+    for (i = 0; i < nn; i++) { K.push(new Array(nn).fill(0)); Rv.push(0); }
+    for (e = 0; e < ne; e++) {
+      var d = []; for (i = 0; i <= o; i++) d.push(e * o + i); conn.push(d);
+      var x1 = e * Le, qe = [];
+      for (i = 0; i <= o; i++) qe.push(gauss(function (s) { return q(x1 + s) * (o === 1 ? Nlin(Le, s) : Nq(Le, s))[i]; }, 0, Le));
+      qs.push(qe);
+      for (i = 0; i <= o; i++) { Rv[d[i]] += qe[i]; for (j = 0; j <= o; j++) K[d[i]][d[j]] += ke[i][j]; }
+    }
+    Rv[nn - 1] += S.P;
+    var Kr = [], Rr = []; for (i = 1; i < nn; i++) { Kr.push(K[i].slice(1)); Rr.push(Rv[i]); }
+    var Uf = solveLin(Kr, Rr), U = [0].concat(Uf);
+    var B1 = 0; for (j = 0; j < nn; j++) B1 += K[0][j] * U[j]; B1 -= Rv[0];
+    var b = conn.map(function (d, e) { return d.map(function (_, i) { var s = 0; for (var j = 0; j <= o; j++) s += ke[i][j] * U[d[j]]; return s - qs[e][i]; }); });
+    function at(x) { var e = Math.min(Math.floor(x / Le), ne - 1); return { e: e, s: x - e * Le }; }
+    return { kind: "fem", o: o, Le: Le, U: U, K: K, R: Rv, B1: B1, b: b, conn: conn, ke: ke, qs: qs,
+             xn: U.map(function (_, i) { return i * Le / o; }),
+             u: function (x) { var p = at(x), N = o === 1 ? Nlin(Le, p.s) : Nq(Le, p.s), v = 0; for (var i = 0; i <= o; i++) v += N[i] * U[conn[p.e][i]]; return v; },
+             F: function (x) { var p = at(x), N = o === 1 ? dNlin(Le) : dNq(Le, p.s), v = 0; for (var i = 0; i <= o; i++) v += N[i] * U[conn[p.e][i]]; return ea * v; } };
+  }
+  function solve() { R = (S.method === "colloc" || S.method === "wrm") ? solvePoly() : solveFem(); }
+
+  /* ---- drawing -------------------------------------------------------------------------- */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function sci(v) { if (v === 0) return "0"; var e = Math.floor(Math.log10(Math.abs(v))); if (e >= -2 && e <= 4) return UI.fmtSig(v, 3); var m = v / Math.pow(10, e); return (Math.round(m * 1000) / 1000 + "×10" + sup(e)).replace("-", "−"); }
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function draw() {
+    var f = UI.fitCanvas(cv, 1.55, 520), ctx = f.ctx, W = f.w, H = f.h, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal");
+    ctx.clearRect(0, 0, W, H);
+    var ml = 64, mr = 50, top = 16, barH = 78, X = function (x) { return ml + x / S.L * (W - ml - mr); };
+    /* the bar */
+    var yb = top + 46;
+    ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+    ctx.fillRect(X(0), yb - 9, X(S.L) - X(0), 18); ctx.strokeRect(X(0), yb - 9, X(S.L) - X(0), 18);
+    ctx.beginPath(); ctx.moveTo(X(0), yb - 26); ctx.lineTo(X(0), yb + 26); ctx.lineWidth = 2.6; ctx.stroke();
+    for (var h = -24; h < 24; h += 8) { ctx.beginPath(); ctx.moveTo(X(0) - 10, yb + h + 8); ctx.lineTo(X(0), yb + h); ctx.lineWidth = 1; ctx.stroke(); }
+    var qmax = Math.max(Math.abs(S.q0), 1e-12);
+    for (var k = 0; k < 14; k++) { var xa = (k + 0.5) / 14 * S.L, len = 26 * q(xa) / qmax; if (Math.abs(len) < 2) continue;
+      arrowH(ctx, X(xa) - len / 2, yb - 20, X(xa) + len / 2, yb - 20, teal, 1.5); }
+    arrowH(ctx, X(S.L), yb, X(S.L) + Math.min(46, mr + 30), yb, acc, 2.6);
+    UI.halo(ctx, "q(x)", X(S.L * 0.5), yb - 36, teal, "center", 13, 600);
+    UI.halo(ctx, "P = " + UI.fmtSig(S.P, 3), X(S.L) - 4, yb + 24, acc, "right", 13, 600);
+    if (R.kind === "fem") R.xn.forEach(function (x, i) { var isCorner = R.o === 1 || i % 2 === 0; ctx.beginPath(); ctx.arc(X(x), yb, isCorner ? 5 : 3.5, 0, 2 * Math.PI); ctx.fillStyle = isCorner ? acc : UI.css("--surface"); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = acc; ctx.stroke(); });
+    if (R.kind === "poly" && S.method === "colloc") R.pts.forEach(function (x) { ctx.beginPath(); ctx.moveTo(X(x), yb + 12); ctx.lineTo(X(x) - 5, yb + 21); ctx.lineTo(X(x) + 5, yb + 21); ctx.closePath(); ctx.fillStyle = acc; ctx.fill(); });
+    /* the chart */
+    var c0 = top + barH + 14, c1 = H - 34, n = 240, xs = [], ex = [], ap = [], i, x;
+    var view = S.view === "R" && R.kind !== "poly" ? "u" : S.view;
+    for (i = 0; i <= n; i++) { x = i / n * S.L; xs.push(x);
+      if (view === "u") { ex.push(uex(x)); ap.push(R.u(x)); } else if (view === "F") { ex.push(Fex(x)); ap.push(R.F(Math.min(x, S.L * (1 - 1e-9)))); } else { ex.push(0); ap.push(R.Res(x)); } }
+    var lo = Math.min.apply(null, ex.concat(ap)), hi = Math.max.apply(null, ex.concat(ap));
+    if (view === "u") lo = Math.min(lo, 0);
+    if (hi - lo < 1e-15 * Math.max(1, Math.abs(hi))) { hi += Math.abs(hi) * 0.1 + 1e-9; lo -= Math.abs(lo) * 0.1 + 1e-9; }
+    var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    var Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    var st = niceStep((hi - lo) / 5); ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var yt = Math.ceil(lo / st) * st; yt <= hi; yt += st) { ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(yt)); ctx.lineTo(W - mr, Y(yt)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(sci(Math.abs(yt) < st * 1e-6 ? 0 : yt), ml - 6, Y(yt)); }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var xst = niceStep(S.L / 5); for (var xt = 0; xt <= S.L + 1e-9; xt += xst) { ctx.fillStyle = muted; ctx.fillText(UI.fmtSig(xt, 3), X(xt), c1 + 6); }
+    ctx.fillText("x (m)", (ml + W - mr) / 2, c1 + 20);
+    ctx.strokeStyle = UI.css("--axis"); ctx.beginPath(); ctx.moveTo(ml, Y(Math.max(lo, Math.min(hi, 0)))); ctx.lineTo(W - mr, Y(Math.max(lo, Math.min(hi, 0)))); ctx.stroke();
+    if (view !== "R") line(ctx, xs, ex, X, Y, ink, 2.6, []);
+    if (view === "R") { ctx.fillStyle = acc; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); xs.forEach(function (x, i) { ctx.lineTo(X(x), Y(ap[i])); }); ctx.lineTo(X(S.L), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+    if (view === "F" && R.kind === "fem" && R.o === 1) {   /* constant per element: draw as steps without the vertical joins */
+      for (var e = 0; e < S.ne; e++) { var xa1 = e * R.Le, xa2 = (e + 1) * R.Le, v = R.F(xa1 + R.Le / 2); ctx.strokeStyle = acc; ctx.lineWidth = 2.4; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(X(xa1), Y(v)); ctx.lineTo(X(xa2), Y(v)); ctx.stroke();
+        dot(ctx, X(xa1), Y(-R.b[e][0]), teal, "sq"); dot(ctx, X(xa2), Y(R.b[e][R.o]), teal, "sq"); }
+    } else line(ctx, xs, ap, X, Y, acc, 2.4, view === "R" ? [] : [7, 5]);
+    if (view === "u" && R.kind === "fem") R.xn.forEach(function (x, i) { dot(ctx, X(x), Y(R.U[i]), acc, "o"); });
+    if (view === "F" && R.kind === "fem" && R.o === 2) R.b.forEach(function (be, e) { dot(ctx, X(e * R.Le), Y(-be[0]), teal, "sq"); dot(ctx, X((e + 1) * R.Le), Y(be[2]), teal, "sq"); });
+    var lab = { u: "u(x) (m)", F: "F(x) = EA du/dx (kN)", R: "R(x) = EA u″ + q (kN/m)" }[view];
+    ctx.save(); ctx.translate(14, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(lab, 0, 0); ctx.restore();
+    var legend = view === "R" ? "residual of the guess (shaded: its area)" : "black: exact · red " + (R.kind === "fem" && view === "F" && R.o === 1 ? "lines: EA du/dx in each element · blue squares: end forces from {b} = [k]{u} − {q}" : R.kind === "fem" && view === "F" ? "dashed: EA du/dx · blue squares: end forces {b}" : "dashed: approximation" + (R.kind === "fem" ? ", dots at the nodes" : ""));
+    UI.$("#cvnote").textContent = (S.view === "R" && R.kind !== "poly" ? "R(x) belongs to a guessed polynomial; showing u(x). " : "") + legend + ".";
+  }
+  function line(ctx, xs, ys, X, Y, color, lw, dash) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); xs.forEach(function (x, i) { if (i) ctx.lineTo(X(x), Y(ys[i])); else ctx.moveTo(X(x), Y(ys[i])); }); ctx.stroke(); ctx.setLineDash([]); }
+  function dot(ctx, x, y, color, kind) { ctx.beginPath(); if (kind === "sq") ctx.rect(x - 5, y - 5, 10, 10); else ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = UI.css("--surface"); ctx.stroke(); }
+  function arrowH(ctx, x1, y, x2, y2, color, lw) { var d = x2 > x1 ? 1 : -1; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - d * 5, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - d * 8, y - 4); ctx.lineTo(x2 - d * 8, y + 4); ctx.closePath(); ctx.fill(); }
+
+  /* ---- readouts, tables, system ------------------------------------------------------------ */
+  function pctErr(a, e) { return Math.abs(e) < 1e-300 ? 0 : 100 * (a - e) / e; }
+  function r6(v) { return Math.round(v * 1e6) / 1e6; }
+  function roBox(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); d.appendChild(UI.el("span", { class: "s" }, s)); host.appendChild(d); }
+  var lastTip = 0, lastF = 0;
+  function readouts() {
+    var ro = UI.$("#ro"); ro.innerHTML = "";
+    var ue = uex(S.L), ua = R.u(S.L), et = pctErr(ua, ue); lastTip = et;
+    roBox(ro, "u(L)", sci(ua) + " <small>m</small>", "exact " + sci(ue) + " · " + (Math.abs(et) < 0.0005 ? "exact" : UI.pct(et)), Math.abs(et) < 0.05 ? "good" : "");
+    var Fe = S.P + totalQ();
+    if (R.kind === "poly") {
+      var Fa = R.F(0), ef = pctErr(Fa, Fe); lastF = ef;
+      roBox(ro, "Force at the support", UI.fmtSig(Fa, 4) + " <small>kN</small>", "EA u′(0) · exact " + UI.fmtSig(Fe, 4) + " · " + (Math.abs(ef) < 0.0005 ? "exact" : UI.pct(ef)), Math.abs(ef) < 0.05 ? "good" : "");
+      var emax = 0, um = 0; for (var i = 0; i <= 200; i++) { var x = i / 200 * S.L; emax = Math.max(emax, Math.abs(R.u(x) - uex(x))); um = Math.max(um, Math.abs(uex(x))); }
+      roBox(ro, "Largest error in u", (100 * emax / (um || 1) < 0.005 ? "0.00" : UI.fmt(100 * emax / (um || 1), 2)) + " <small>%</small>", "over the bar, relative to the largest u", emax / (um || 1) < 5e-4 ? "good" : "");
+    } else {
+      var F1 = R.F(R.Le / 2), eF = pctErr(F1, Fe); lastF = eF;
+      roBox(ro, "Reaction B₁", UI.fmtSig(R.B1, 4) + " <small>kN</small>", "struck row K₁ⱼUⱼ − R₁ · exact " + UI.fmtSig(-Fe, 4), Math.abs(pctErr(-R.B1, Fe)) < 0.05 ? "good" : "");
+      roBox(ro, "EA du/dx at x = 0", UI.fmtSig(R.F(0), 4) + " <small>kN</small>", "exact F(0) = " + UI.fmtSig(Fe, 4) + " · " + (Math.abs(pctErr(R.F(0), Fe)) < 0.0005 ? "exact" : UI.pct(pctErr(R.F(0), Fe))), Math.abs(pctErr(R.F(0), Fe)) < 0.05 ? "good" : "");
+      lastF = pctErr(R.F(0), Fe);
+    }
+    var t = UI.$("#tabs"), rows = [];
+    if (R.kind === "poly") {
+      UI.table(t, ["Coefficient", "Value", "Term"], R.a.map(function (a, j) { return ["a" + sub(j + 1), sci(Math.abs(a) < 1e-14 * Math.max.apply(null, R.a.map(Math.abs)) ? 0 : a), j === 0 ? "1" : j === 1 ? "x" : "x" + sup(j)]; }));
+    } else {
+      R.xn.forEach(function (x, i) { rows.push([String(i + 1), UI.fmtSig(x, 4), sci(R.U[i]), sci(uex(x)), Math.abs(uex(x)) < 1e-300 ? "—" : UI.pct(pctErr(R.U[i], uex(x)))]); });
+      UI.table(t, ["Node", "x (m)", "U (m)", "exact u", "error"], rows);
+      var et2 = UI.el("table"), tw = UI.el("div", { class: "table-wrap" }), hr = UI.el("tr");
+      ["Element", "EA du/dx (kN)", "end forces {b} (kN)", "exact −F, F at ends"].forEach(function (hh) { hr.appendChild(UI.el("th", { scope: "col" }, hh)); }); et2.appendChild(hr);
+      R.b.forEach(function (be, e) { var tr = UI.el("tr"); [String(e + 1), R.o === 1 ? UI.fmtSig(R.F(e * R.Le + R.Le / 2), 4) : UI.fmtSig(R.F(e * R.Le), 4) + " → " + UI.fmtSig(R.F((e + 1) * R.Le * (1 - 1e-12)), 4), be.map(function (v) { return UI.fmtSig(r6(v), 4); }).join(", "), UI.fmtSig(-Fex(e * R.Le), 4) + ", " + UI.fmtSig(Fex((e + 1) * R.Le), 4)].forEach(function (c) { tr.appendChild(UI.el("td", null, c)); }); et2.appendChild(tr); });
+      tw.appendChild(et2); t.appendChild(tw);
+    }
+    system();
+  }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function system() {
+    var host = UI.$("#mat"); host.innerHTML = ""; var M, r, hint;
+    if (R.kind === "poly") { M = R.k; r = R.r; hint = "[k]{a} = {r}: row 1 is u(0) = 0, row 2 is EA u′(L) = P, the others are the residual equations (" + (S.method === "colloc" ? "collocation at x = " + R.pts.map(function (x) { return UI.fmtSig(x, 3); }).join(", ") : "weights 1" + (S.deg > 2 ? ", x" : "") + (S.deg > 3 ? ", …, x" + sup(S.deg - 2) : "")) + ")."; }
+    else if (R.K.length <= 9) { M = R.K; r = R.R.map(function (v, i) { return i === 0 ? UI.fmtSig(v, 4) + " + B₁" : v; }); hint = "[K]{U} = {R} assembled, before the support condition U₁ = 0 strikes row and column 1."; }
+    else { UI.$("#mathint").textContent = "The assembled [K] is shown for up to 9 nodes; use fewer elements to see it."; return; }
+    M.forEach(function (row, i) { var tr = UI.el("tr"); row.forEach(function (v) { tr.appendChild(UI.el("td", null, sci(v))); }); var td = UI.el("td", { class: "br" }, typeof r[i] === "string" ? r[i] : sci(r[i])); tr.appendChild(td); host.appendChild(tr); });
+    UI.$("#mathint").textContent = hint;
+  }
+
+  /* ---- milestones ------------------------------------------------------------------------------ */
+  var acted = false, seen = {};
+  document.addEventListener("pointerdown", function () { acted = true; }, true);
+  document.addEventListener("change", function () { acted = true; }, true);
+  function isDef() { return S.E === DEF.E && S.A === DEF.A && S.L === DEF.L && S.P === DEF.P && S.q0 === DEF.q0; }
+  function milestones() {
+    if (!acted) return;
+    seen[S.method + ":" + S.load + ":" + S.deg] = 1;
+    if (S.method === "colloc" && S.deg === 4 && S.load === "uniform" && isDef()) UI.milestone("bar", "we11");
+    if (S.load === "parabolic" && S.deg === 2 && seen["colloc:parabolic:2"] && seen["wrm:parabolic:2"]) UI.milestone("bar", "para");
+    if (S.view === "R" && S.method === "wrm" && S.load === "parabolic" && S.deg === 2) UI.milestone("bar", "resid");
+    if (S.load === "sine" && S.method === "colloc" && Math.abs(lastTip) < 0.1) UI.milestone("bar", "sine");
+    if (S.method === "lin" && S.ne === 2 && S.load === "uniform" && isDef()) UI.milestone("bar", "we21");
+    if (S.method === "lin" && (S.load === "sine" || S.load === "parabolic") && S.view === "u") UI.milestone("bar", "nodal");
+    if (S.method === "quad" && S.ne === 2 && S.load === "uniform") UI.milestone("bar", "quad2");
+    if (S.method === "lin" && S.load === "sine" && S.view === "F" && S.ne >= 8) UI.milestone("bar", "refine");
+  }
+
+  /* ---- controls ------------------------------------------------------------------------------- */
+  function segs() {
+    UI.seg(UI.$("#c-method"), "method", [{ value: "colloc", label: "Collocation" }, { value: "wrm", label: "Weighted residual" }, { value: "lin", label: "Linear elements" }, { value: "quad", label: "Quadratic elements" }], S.method, function (v) { S.method = v; if ((v === "lin" || v === "quad") && S.view === "R") S.view = "u"; segs(); update(); });
+    UI.seg(UI.$("#c-deg"), "deg", [2, 3, 4, 5, 6, 7].map(function (d) { return { value: d, label: String(d) }; }), S.deg, function (v) { S.deg = +v; update(); });
+    UI.seg(UI.$("#c-ne"), "ne", [1, 2, 3, 4, 6, 8, 12, 16].map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { S.ne = +v; update(); });
+    UI.seg(UI.$("#c-load"), "load", [{ value: "uniform", label: "uniform" }, { value: "triangular", label: "triangular" }, { value: "parabolic", label: "parabolic" }, { value: "sine", label: "sine" }], S.load, function (v) { S.load = v; update(); });
+    var vo = [{ value: "u", label: "u(x)" }, { value: "F", label: "F(x)" }]; if (S.method === "colloc" || S.method === "wrm") vo.push({ value: "R", label: "R(x)" });
+    UI.seg(UI.$("#c-view"), "view", vo, S.view, function (v) { S.view = v; update(); });
+    UI.$("#g-deg").hidden = !(S.method === "colloc" || S.method === "wrm"); UI.$("#g-ne").hidden = !UI.$("#g-deg").hidden;
+  }
+  function sync() { UI.$("#i-E").value = S.E; UI.$("#i-A").value = S.A; UI.$("#i-L").value = S.L; UI.$("#i-P").value = S.P; UI.$("#i-q").value = S.q0; segs(); }
+  function update() { solve(); draw(); readouts(); milestones(); }
+  [["#i-E", "E", true], ["#i-A", "A", true], ["#i-L", "L", true], ["#i-P", "P", false], ["#i-q", "q0", false]].forEach(function (p) {
+    UI.$(p[0]).addEventListener("change", function () { var v = parseFloat(this.value); if (isFinite(v) && (!p[2] || v > 0)) { S[p[1]] = v; update(); } else this.value = S[p[1]]; });
+  });
+  UI.$("#b-we11").addEventListener("click", function () { var v = S.view === "R" ? "u" : S.view; S = JSON.parse(JSON.stringify(DEF)); S.view = v; sync(); update(); });
+  UI.$("#b-we21").addEventListener("click", function () { var v = S.view === "R" ? "u" : S.view; S = JSON.parse(JSON.stringify(DEF)); S.method = "lin"; S.ne = 2; S.view = v; sync(); update(); });
+  UI.$("#b-reset").addEventListener("click", function () { S = JSON.parse(JSON.stringify(DEF)); sync(); update(); });
+  sync(); update();
+  UI.onTheme(function () { draw(); });
+  var lastW = 0; var onResize = UI.debounce(function () { var w = cv.parentElement.clientWidth; if (w !== lastW) { lastW = w; draw(); } }, 80);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(cv.parentElement); else window.addEventListener("resize", onResize);
+})();
+</script>
+<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. The lecturer's avatar and some other items are excepted: see the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</footer><script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>
+<script src="../shared/rz-share.js"></script>
+
+</body>
+</html>

@@ -22,6 +22,62 @@ def course_example(f):
 
 
 SCRIPTS = {
+    11: [
+        ("Collocation or WRM", "Collocation atau WRM",
+         '''# A guessed polynomial for the cantilever bar, by collocation and by the weighted residual.
+# Change the load ("uniform", "triangular", "parabolic", "sine") and the degree, then Run.
+from fe_bar import Bar, collocation, wrm, poly_u, reaction
+
+bar = Bar(E=200e6, A=0.04, L=5.0, P=10.0, q0=2.0, load="parabolic")
+deg = 2
+ue = bar.u(bar.L)
+print(f"exact: u(L) = {ue:.4e} m, support force = {bar.P + bar.total_load():.3f} kN")
+for name, s in (("collocation", collocation(bar, deg)), ("weighted residual", wrm(bar, deg))):
+    uL = poly_u(s["a"], bar.L)
+    print(f"{name:18s} u(L) = {uL:.4e} m ({100 * (uL - ue) / ue:+.2f} %), support force = {reaction(bar, s['a']):.3f} kN")
+print("[k] of the weighted residual:"); print(wrm(bar, deg)["k"])
+'''),
+        ("Degree study", "Kajian darjah",
+         '''# Sine load: raise the degree of the guess and watch the tip error of each method.
+from fe_bar import Bar, collocation, wrm, poly_u
+
+bar = Bar(load="sine")
+ue = bar.u(bar.L)
+for deg in range(2, 8):
+    ec = 100 * (poly_u(collocation(bar, deg)["a"], bar.L) - ue) / ue
+    ew = 100 * (poly_u(wrm(bar, deg)["a"], bar.L) - ue) / ue
+    print(f"degree {deg}: collocation {ec:+8.3f} %   weighted residual {ew:+8.3f} %")
+'''),
+        ("Course example", "Contoh kursus", course_example("fe_bar.py")),
+    ],
+    12: [
+        ("Linear or quadratic elements", "Linear atau quadratic element",
+         '''# Galerkin bar elements: change ne, order (1 or 2) and the load, then Run.
+from fe_bar import Bar, fem, print_matrix
+
+bar = Bar(E=200e6, A=0.04, L=5.0, P=10.0, q0=2.0, load="uniform")
+res = fem(bar, ne=2, order=1)
+print_matrix(res["K"], 1e6, "[K] (before the support is imposed)")
+print("{R} =", res["R"])
+print("U   =", res["U"])
+print("exact u at the nodes =", bar.u(res["x"]))
+print("reaction B1 =", round(res["reaction"], 3), "kN")
+for e, b in enumerate(res["b"]):
+    print(f"element {e + 1}: end forces b = {b.round(3)} kN, EA du/dx = {res['F_mid'][e]:.3f} kN")
+'''),
+        ("Mesh study", "Kajian mesh",
+         '''# Sine load, linear elements: u between the nodes and the force at the support as the mesh is refined.
+from fe_bar import Bar, fem, fem_u, fem_F
+
+bar = Bar(load="sine")
+print(f"exact: u(0.3L) = {bar.u(0.3 * bar.L):.6e} m, F(0) = {bar.force(0.0):.4f} kN")
+for ne in (1, 2, 4, 8, 16, 32):
+    r = fem(bar, ne, 1)
+    print(f"{ne:2d} elements: u(0.3L) = {fem_u(bar, r, [0.3 * bar.L])[0]:.6e}, "
+          f"EA du/dx at 0 = {fem_F(bar, r, [0.0])[0]:8.4f}, -b1 = {-r['b'][0][0]:8.4f} kN")
+'''),
+        ("Course example", "Contoh kursus", course_example("fe_bar.py")),
+    ],
     1: [
         ("N at a point", "N pada satu titik",
          '''# Q4 element: shape functions, temperature and heat flux at one point.

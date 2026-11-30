@@ -9,10 +9,10 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "mj" / "labs" / "out"
 SK = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
       '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>\n</head>\n<body>\n')
 CODE = {"shape": "../01-heat-transfer-1/index.html#lab-code", "heat": "../02-heat-transfer-2/index.html#lab-code",
-        "cant": "../index.html", "stress": "../index.html"}
+        "cant": "../index.html", "stress": "../index.html", "bar": "../1d-01-bar-1/index.html#lab-code"}
 LICENCE = "https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md"
 A = "color:#830f3e;text-decoration:none;font-weight:600"
-for name in ["shape", "heat", "cant", "stress"]:
+for name in ["shape", "heat", "cant", "stress", "bar"]:
     src = (OUT / f"{name}.html").read_text()
     bar = (f'<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;'
            f'padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif">'

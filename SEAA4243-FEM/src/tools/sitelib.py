@@ -212,6 +212,15 @@ def SCHEME(rows, total):
 # ---- course structure (shared by the home page and the part pages) -------------
 # (n, slug, topic, part label, description pair, built)
 COURSE_PARTS = [
+    # one-dimensional problems, Weeks 1-7 (text: Mohd Yassin et al., MSNM 2018); part numbers 11-17 so that the 2D parts keep theirs
+    (11, "1d-01-bar-1", "1D Bar Element", "Part 1 of 2", ("What a numerical method does: the bar ODE from equilibrium, the exact solution, collocation and the weighted residual method.", "Apa yang numerical method lakukan: bar ODE daripada equilibrium, penyelesaian tepat, collocation dan weighted residual method."), True),
+    (12, "1d-02-bar-2", "1D Bar Element", "Part 2 of 2", ("Galerkin: linear and quadratic shape functions, integration by parts, [k] and {r}, assembly, the support condition, the worked example.", "Galerkin: shape function linear dan kuadratik, integration by parts, [k] dan {r}, assembly, support condition, contoh bekerja."), True),
+    (13, "1d-03-beam", "1D Beam Element", "Week 3", ("Euler–Bernoulli beam ODE, Hermite shape functions with four dofs, the beam [k] and load vector.", "ODE Euler–Bernoulli beam, Hermite shape function dengan empat dof, [k] beam dan load vector."), False),
+    (14, "1d-04-truss", "Plane Truss and Frame", "Part 1 of 2 · Truss", ("The bar at an angle: transformation matrix, assembly of a plane truss, member forces.", "Bar pada satu sudut: transformation matrix, assembly plane truss, member force."), False),
+    (15, "1d-05-frame", "Plane Truss and Frame", "Part 2 of 2 · Frame", ("The beam-column element, its transformation, a plane frame solved.", "Beam-column element, transformation-nya, plane frame diselesaikan."), False),
+    (16, "1d-06-buckling", "Eigenproblems", "Part 1 of 2 · Buckling", ("Beam with a constant axial load, the geometric stiffness matrix, critical loads as eigenvalues.", "Beam dengan axial load malar, geometric stiffness matrix, critical load sebagai eigenvalue."), False),
+    (17, "1d-07-vibration", "Eigenproblems", "Part 2 of 2 · Vibration", ("Equations of motion of bar and beam, the mass matrix, natural frequencies and mode shapes.", "Equation of motion bar dan beam, mass matrix, natural frequency dan mode shape."), False),
+    # two-dimensional problems, Weeks 9-15 (text: Mohd Yassin et al., MSNM 2020)
     (1, "01-heat-transfer-1", "2D Heat Transfer", "Part 1 of 2", ("PDE, boundary conditions, the four-node element and its shape functions, gradient and flux.", "PDE, boundary condition, four-node element dan shape function-nya, gradient dan flux."), True),
     (2, "02-heat-transfer-2", "2D Heat Transfer", "Part 2 of 2", ("Galerkin, integration by parts, [k], assembly, essential conditions, the worked example in MATLAB.", "Galerkin, integration by parts, [k], assembly, essential condition, contoh bekerja dalam MATLAB."), True),
     (3, "03-plane-stress-1", "Plane Stress", "Part 1 of 3", ("Equilibrium, Hooke, strain–displacement, the PDE in matrix form, boundary conditions, [N] with two dofs per node.", "Equilibrium, Hooke, strain–displacement, PDE dalam bentuk matrix, boundary condition, [N] dengan dua dof setiap node."), True),
@@ -239,6 +248,7 @@ def slideink_parts():
 
 # (id, name, home blurb pair, where it is used pair, code pack id)
 EXPLORERS = [
+    ("bar", "Bar Explorer", ("EA u″ = −q by collocation, weighted residuals, linear and quadratic elements, against the exact solution.", "EA u″ = −q melalui collocation, weighted residual, linear dan quadratic element, berbanding penyelesaian tepat."), ("1D Bar Element · Parts 1–2", "1D Bar Element · Part 1–2"), "bar"),
     ("shape", "Shape Function Explorer", ("N<sub>1</sub>…N<sub>8</sub> as colour maps; drag a point and read the weights.", "N<sub>1</sub>…N<sub>8</sub> sebagai peta warna; seret satu titik dan baca nilai N<sub>i</sub>."), ("Heat Transfer · Part 1", "Heat Transfer · Part 1"), "shape"),
     ("heat", "Heat Conduction Explorer", ("The 1 m plate solved live: edit edges and mesh, probe, energy balance, mesh study.", "Plat 1 m diselesaikan secara langsung: ubah tepi dan mesh, probe, energy balance, kajian mesh."), ("Heat Transfer · Part 2", "Heat Transfer · Part 2"), "heat"),
     ("cant", "Cantilever Explorer", ("Q4 and Q8 meshes of the cantilever: tip deflection, reactions, convergence.", "Mesh Q4 dan Q8 bagi cantilever: tip deflection, reaction, convergence."), ("Plane Stress · Parts 1–2 · ANSYS demo", "Plane Stress · Part 1–2 · Demo ANSYS"), "ps"),

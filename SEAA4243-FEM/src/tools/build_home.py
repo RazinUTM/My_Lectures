@@ -36,7 +36,17 @@ def excard(k, name, desc, where, pack):
 
 groups = {}
 for p in COURSE_PARTS: groups.setdefault(p[2], []).append(p)
-cards = "".join(f'<div class="topic">{t}</div><div class="parts">' + "".join(card(*p) for p in ps) + '</div>' for t, ps in groups.items())
+# two halves of the course: the 1D parts (slugs 1d-…, Weeks 1-7) and the 2D parts (Weeks 9-15)
+HALF = {True: ("One-dimensional problems · Weeks 1–7", "Masalah satu dimensi · Minggu 1–7", "Bar, beam, truss, frame, buckling and vibration (text: Mohd Yassin et al., MSNM 2018).", "Bar, beam, truss, frame, buckling dan vibration (teks: Mohd Yassin et al., MSNM 2018)."),
+        False: ("Two-dimensional problems · Weeks 9–15", "Masalah dua dimensi · Minggu 9–15", "Heat transfer and plane stress, then ANSYS (text: Mohd Yassin et al., MSNM 2020).", "Heat transfer dan plane stress, kemudian ANSYS (teks: Mohd Yassin et al., MSNM 2020).")}
+cards, seen = "", set()
+for t, ps in groups.items():
+    one = ps[0][1].startswith("1d-")
+    if one not in seen:
+        seen.add(one); h = HALF[one]
+        cards += f'<h2 class="half" style="font-size:20px;margin:26px 0 2px">{B(h[0], h[1])}</h2><p class="lead" style="margin:0 0 4px">{B(h[2], h[3])}</p>'
+    cards += f'<div class="topic">{t}</div><div class="parts">' + "".join(card(*p) for p in ps) + '</div>'
+
 labs = "".join(excard(*e) for e in EXPLORERS)
 allp = MAN["all"]
 
@@ -51,7 +61,7 @@ body = f'''
     <div class="htitle">
       {KICKER}
       {fold_h1("Finite Element Method")}
-      <p class="sub" id="hsub">{B("Two-dimensional problems: heat transfer and plane stress in five sessions, then one session with ANSYS. Each part has notes, slides, worked examples in answer-scheme form, exercises and an interactive Explorer.", "Masalah dua dimensi: heat transfer dan plane stress dalam lima sesi, kemudian satu sesi dengan ANSYS. Setiap bahagian ada nota, slides, contoh bekerja dalam bentuk skema jawapan, latihan dan Explorer interaktif.")}</p>
+      <p class="sub" id="hsub">{B("One-dimensional elements in the first half (bar, beam, truss, frame, buckling, vibration), two-dimensional problems in the second (heat transfer, plane stress, then ANSYS). Each part has notes, slides, worked examples in answer-scheme form, exercises and an interactive Explorer.", "Element satu dimensi pada separuh pertama (bar, beam, truss, frame, buckling, vibration), masalah dua dimensi pada separuh kedua (heat transfer, plane stress, kemudian ANSYS). Setiap bahagian ada nota, slides, contoh bekerja dalam bentuk skema jawapan, latihan dan Explorer interaktif.")}</p>
     </div>
     <div class="tools">{PREFS_BTNS.format(info=INFO_BTN)}</div>
   </div>
@@ -61,7 +71,7 @@ body = f'''
   <div class="vhead" style="margin-top:12px" id="homehead"><div class="vtxt"><h2>{B("Course home", "Laman kursus")}</h2>
     <p class="todo"><b>{B("What to do", "Apa perlu dibuat")}</b> {B("Open a part and start from its Start tab; every part page has a ⌂ button that brings you back here. Continue opens the part you used last.", "Buka satu bahagian dan mula dari tab Mula; setiap halaman bahagian ada butang ⌂ untuk kembali ke sini. Sambung membuka bahagian yang terakhir anda gunakan.")}</p>
     <p class="counts"><span class="cl">{B("Progress:", "Kemajuan:")}</span> <b id="overall">0 %</b> {B("overall: the mean over the parts that are available.", "keseluruhan: purata bahagian yang tersedia.")}</p></div>
-    <a class="btn" id="contbtn" href="01-heat-transfer-1/index.html">{B("Continue", "Sambung")} →</a></div>
+    <a class="btn" id="contbtn" href="1d-01-bar-1/index.html">{B("Continue", "Sambung")} →</a></div>
   <div id="parts">{cards}</div>
   <div id="explorers"><div class="topic">{B("Explorers and Python code", "Explorer dan kod Python")}</div>
   <p class="lead" style="margin:0 0 10px">{B("Each Explorer runs in the browser, on a phone too. The Python code solves the same problems in the same notation: use it to check hand calculations, and for assignments and projects.", "Setiap Explorer berjalan dalam pelayar, termasuk telefon. Kod Python menyelesaikan masalah yang sama dengan notasi yang sama: guna untuk menyemak pengiraan tangan, dan untuk assignment serta projek.")}</p>
@@ -79,7 +89,7 @@ body = f'''
     <p class="lead" style="margin:10px 0 0"><button class="linkbtn" id="resetall" type="button">{B("Erase all progress", "Padam semua kemajuan")}</button> {B("(your ink on the slides is kept)", "(conteng anda atas slide dikekalkan)")}</p>
   </div></div>
   <div class="topic">{B("Text and sources", "Teks dan sumber")}</div>
-  <div class="card"><p class="lead" style="margin:0">{B("Text: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020. Third-party images are credited where they appear (MIT, BSD, LGPL and CC BY licences). Python code: MIT licence.", "Teks: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020. Imej pihak ketiga dikreditkan di tempat ia muncul (lesen MIT, BSD, LGPL dan CC BY). Kod Python: lesen MIT.")}</p></div>
+  <div class="card"><p class="lead" style="margin:0">{B("Texts: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 (Weeks 1–7), and <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020 (Weeks 9–15). Third-party images are credited where they appear (MIT, BSD, LGPL and CC BY licences). Python code: MIT licence.", "Teks: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 (Minggu 1–7), dan <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020 (Minggu 9–15). Imej pihak ketiga dikreditkan di tempat ia muncul (lesen MIT, BSD, LGPL dan CC BY). Kod Python: lesen MIT.")}</p></div>
 </main>
 <footer class="foot"><p class="lect"><img class="fava" data-avsrc="head" alt="" width="40" height="40" decoding="async">{B("Lecturer: Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · arazin@utm.my", "Pensyarah: Prof. Madya Ts. Dr. Ahmad Razin Zainal Abidin · arazin@utm.my")}</p>
 {copyright_line()}</footer>
@@ -117,7 +127,7 @@ script = r'''
     var ks=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0&&k!=="seaa4243-prefs"&&k.indexOf("seaa4243-slideink-")!==0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}armed=false;rb.innerHTML=RB;paint();});
 })();
 </script>'''
-cfg = {"title": "SEAA 4243 Finite Element Method", "description": "Course home: heat transfer and plane stress by finite elements, with notes, slides, exercises, Explorers and Python code.",
+cfg = {"title": "SEAA 4243 Finite Element Method", "description": "Course home: one-dimensional elements (bar, beam, truss, frame, buckling, vibration) and two-dimensional problems (heat transfer, plane stress) by finite elements, with notes, slides, exercises, Explorers and Python code.",
        "course": {"part": 0, "prefix": "seaa4243", "key": "seaa4243-home-v1", "prefs": "seaa4243-prefs", "lang": "en", "avatarBase": "shared/avatar/", "regions": HOME_REGIONS,
                   "slideink": {"mode": "home", "parts": slideink_parts()}}}
 (SITE / "index.html").write_text(page(cfg, body, script_extra=script))

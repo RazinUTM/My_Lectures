@@ -20,7 +20,7 @@ no address in that file, Dr RJ is in offline mode: he points to the matching sec
 typed leaves the browser.
 
 How to call it, from the course folder (needs beautifulsoup4 and lxml):
-  python3 tools/add_tutor.py                      all six parts
+  python3 tools/add_tutor.py                      all parts
   python3 tools/add_tutor.py 03-plane-stress-1    one part
 
 Why it is like this: the part pages are generated (src/build.sh runs the page builder, then this script), so the
@@ -39,7 +39,8 @@ course = Path(__file__).resolve().parent.parent  # SEAA4243-FEM/
 tools = course / "tools" / "rz-tutor" / "tools"
 
 APP = "seaa4243"
-PARTS = {"01-heat-transfer-1": "p1", "02-heat-transfer-2": "p2", "03-plane-stress-1": "p3",
+PARTS = {"1d-01-bar-1": "p11", "1d-02-bar-2": "p12",
+         "01-heat-transfer-1": "p1", "02-heat-transfer-2": "p2", "03-plane-stress-1": "p3",
          "04-plane-stress-2": "p4", "05-plane-stress-3": "p5", "06-ansys-demo": "p6"}
 CSS = ":root{--rz-top:86px}"                      # height of the sticky tab bar and progress line (.navwrap), as on SEAA 4333
 HOOKS = []                                        # the engine exposes window.RZ and window.RZ_AVS itself (since 24 Nov 2026)

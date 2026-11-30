@@ -5,9 +5,9 @@ generated: edit the sources here and rebuild; a hand edit to a built page is los
 
 ```
 src/
-├── build.sh        rebuild the site: Explorers → code packs → part pages → course home → Dr RJ (tools/add_tutor.py)
+├── build.sh        rebuild the site: Explorers → code packs → part pages → course home → notebook → Dr RJ (tools/add_tutor.py)
 ├── tools/          site builder: sitelib.py (shared pieces), build_part.py, content_pN.py (one per part),
-│                   build_home.py, build_code.py (code/ packs and manifest), sync_labs.py, pyrun.py (Run in browser),
+│                   build_home.py, build_notebook.py (My notebook), build_code.py (code/ packs and manifest), sync_labs.py, pyrun.py (Run in browser),
 │                   make_pdf.py (slide PDFs), functest*.py (Playwright checks)
 ├── mj/             decks and their material: decklib.py, build_wN.py (one per claude.ai deck), eqs_*.py + eqs_*/
 │                   (equations, MathJax SVG), figs_*.py + figs_*/ (figures), web_img/ (images with credits),
@@ -27,7 +27,8 @@ Order of work after a content change:
    `functest_slides.py`, `functest_py.py` (needs a local Pyodide 0.29.5 in `$PYODIDE_DIR`), and
    `functest_try.py` (every “Try it yourself” button of the six parts, at 1400 px and 400 px), and
    `functest_annotate.py` (the annotation toolbar with a mouse, with touch and a pen, and on a phone;
-   `--site <course folder> <page>` runs it on a page of another course).
+   `--site <course folder> <page>` runs it on a page of another course), and `functest_mynotes.py` (My notes and My notebook: writing, marks,
+   slides, the dialog, the notebook page, backup and import, two tabs, blocked storage, the course home, a phone).
    Where Python's Playwright is not installed: `NODE_PATH=$(npm root -g) node tools/functest_1d.cjs 1d-01-bar-1`
    (the 1D pages; `--shots <dir>` saves screenshots, `ALLSLIDES=1` every slide), `functest_annotate.cjs`, and
    `make_pdf.py` prints through `tools/print_pdf.cjs`.

@@ -1,12 +1,16 @@
 # SEAA 4243 Finite Element Method
 
-Faculty of Civil Engineering, Universiti Teknologi Malaysia. Two-dimensional problems: heat
-transfer and plane stress by finite elements, then one session with ANSYS.
+Faculty of Civil Engineering, Universiti Teknologi Malaysia. One-dimensional elements in the
+first half (Weeks 1–7: bar, beam, truss, frame, buckling, vibration), two-dimensional problems in
+the second (Weeks 9–15: heat transfer and plane stress by finite elements, then one session with ANSYS).
 
 Website: <https://razinutm.github.io/My_Lectures/SEAA4243-FEM/>
 
 | Part | Folder | Contents |
 |---|---|---|
+| 1D Bar Element, Part 1 | [`1d-01-bar-1/`](1d-01-bar-1/) | what a numerical method does; the bar ODE from equilibrium; natural and essential conditions; the exact solution; collocation; the weighted residual method (Week 1) |
+| 1D Bar Element, Part 2 | [`1d-02-bar-2/`](1d-02-bar-2/) | Galerkin; linear and quadratic shape functions; integration by parts and the boundary terms; [k] and {r}; assembly; row–column condensation; Worked Example 2.1 (Week 2) |
+| 1D Beam, Truss and Frame, Eigenproblems | (to follow) | listed on the course home as “coming”: Weeks 3–7 |
 | 2D Heat Transfer, Part 1 | [`01-heat-transfer-1/`](01-heat-transfer-1/) | PDE, boundary conditions, the four-node element, shape functions, gradient and flux |
 | 2D Heat Transfer, Part 2 | [`02-heat-transfer-2/`](02-heat-transfer-2/) | Galerkin, integration by parts, [k], assembly, essential conditions, the worked example |
 | Plane Stress, Part 1 | [`03-plane-stress-1/`](03-plane-stress-1/) | equilibrium, Hooke’s law (plane stress and plane strain), strain–displacement, boundary conditions, [N] |
@@ -29,7 +33,8 @@ Bahasa Melayu; technical terms stay in English.
 ```
 SEAA4243-FEM/
 ├── index.html                course home: parts, Explorers, Python code, progress export
-├── 01-heat-transfer-1/       one folder per part
+├── 1d-01-bar-1/              one folder per part: the 1D parts (Weeks 1–7) start with 1d-
+├── 01-heat-transfer-1/       … and the 2D parts (Weeks 9–15) keep their numbers
 │   ├── index.html            the part page (engine and styles inlined)
 │   ├── slides/deck.html      slide sections, loaded by the Slides tab
 │   ├── slides/img/           slide images
@@ -85,7 +90,7 @@ Worker has `"feedback": true` for app `seaa4243`.
 
 ## Python code
 
-`code/fe_shape_functions.py`, `code/fe_heat_q4.py` and `code/fe_plane_stress.py` follow the notes
+`code/fe_bar.py`, `code/fe_shape_functions.py`, `code/fe_heat_q4.py` and `code/fe_plane_stress.py` follow the notes
 step by step in the text's notation. Each reproduces the course example when run; the README
 next to it lists the expected output. Requires Python 3.8+ and numpy (matplotlib for plots).
 
@@ -97,8 +102,10 @@ GitHub Pages and on a local server; other hosts show the scripts with a link her
 
 ## Text and licence
 
-Text: Mohd Yassin et al., *Two-Dimensional Finite Element Formulations for Heat, Solids and
-Fluids (with Matlab)*, MSNM 2020. Course material: CC BY-NC-SA 4.0; code: MIT. See
+Texts: Mohd Yassin, Zainal Abidin, Kasiman, Mohd Noor and Jamil Abd Nazir, *Finite Element
+Formulations for Statics and Dynamics of Plane Structures (with Matlab)*, MSNM 2018 (revised 2019),
+for the 1D parts; Mohd Yassin et al., *Two-Dimensional Finite Element Formulations for Heat, Solids
+and Fluids (with Matlab)*, MSNM 2020, for the 2D parts. Course material: CC BY-NC-SA 4.0; code: MIT. See
 [`LICENSE.md`](LICENSE.md). Third-party images are credited where they appear. The QR encoder in `shared/rz-share.js` is
 qrcode-generator 2.0.4 (Copyright (c) 2009 Kazuhiko Arase, MIT licence), embedded unmodified with its header; the QR test
 reads the codes back with jsQR (Apache-2.0) and pngjs (MIT), installed outside the repository.

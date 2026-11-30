@@ -1,0 +1,462 @@
+# 1D Bar Element — Part 1
+What every numerical method does, shown on the simplest equation of structures: the bar ODE EA u″ = −q, derived from equilibrium, then turned into a matrix system [k]{u} = {r} by collocation and by the weighted residual method.
+
+[start-outcomes] After this part you should be able to
+1. Derive the bar ODE EA d²u/dx² = −q from the equilibrium of a differential element and Hooke’s law, and classify its boundary conditions as natural (force) or essential (displacement).
+2. Solve the bar ODE exactly by direct integration for a cantilever bar with a distributed and an end load.
+3. Convert the ODE into simultaneous algebraic equations [k]{u} = {r} by collocation, starting from a guessed polynomial.
+4. Apply the weighted residual method, and explain why it gives the support reaction exactly when the first weight is 1.
+
+[notes-n1] Notes 1. What the finite element method is, and what all numerical methods share
+This course is about one method, the finite element method (FEM), used for two kinds of structures: one-dimensional members (bars, beams, trusses, frames) in the first half, and two-dimensional continua (heat conduction in a plate, plane stress) in the second. We begin with the simplest member of all, a bar that carries only axial load, because every idea of the method can be seen on it with numbers small enough to follow by hand.
+FEM is “everything”, and FEM is “nothing” Everything: it gives an engineer the displacements, forces and stresses of structures far too complex for a closed-form solution. Nothing: what it gives is only an approximate solution of a differential equation (an ODE or a PDE). FEM adds no new mechanics; it is one more numerical method for differential equations. The first view motivates the study; the second guides it: every topic starts from the differential equation.
+## The one idea all numerical methods share
+The finite element method (FEM), the finite difference method (FDM), the boundary element method (BEM) and the meshless (meshfree) methods differ in how they do it, but they all do the same thing: they convert the continuous differential equation into an “equivalent” set of simultaneous algebraic equations in matrix form,
+EQUATION (1.14): [equation b_kur: source not available in the page]
+which a computer solves. The rest of this part shows that conversion twice on the bar; Part 2 shows the finite element version of it.
+## Where civil engineers meet the axial bar
+- Truss members. Every member of a pin-jointed truss is a bar; Week 4 assembles bars at angles into a plane truss.
+- Piles. A pile under a head load, resisted by skin friction along its length, is a bar with a distributed axial load q(x).
+- Hangers, ties and ground anchors. Members in tension whose own weight or bond stress acts along them.
+- Columns under axial load , before buckling (Week 6) is considered.
+Key points:
+- FEM gives approximate solutions of differential equations; it adds no new mechanics.
+- FEM, FDM, BEM and meshfree methods all convert the equation into [k]{u} = {r}.
+- Every topic starts from the differential equation of the problem.
+Quick check (not graded): Why is FEM called “nothing” in the text?
+Options: Its answers are only approximate solutions of an ODE or PDE | It cannot model real structures | It needs no boundary conditions
+Explanation shown after answering: FEM is a numerical method for differential equations: whatever it gives, displacement, force or stress, is an approximate solution of the governing ODE or PDE. That is why each topic begins with the equation.
+
+[notes-n2] Notes 2. The bar equation from equilibrium, and its boundary conditions
+Take a straight bar of length L, Young’s modulus E and area A, fixed at x = 0. It carries a distributed axial load q(x), force per unit length along +x, and an end load P at x = L. The unknown is the axial displacement u(x) of every cross-section.
+[Figure: The bar problem: fixed at x = 0, distributed load q(x) along it, end load P (text Fig. 1.1).]
+## Equilibrium of a differential element
+Cut a slice of length dx. The axial force on its left face is F. On the right face it has changed by an amount we do not know; if the change is continuous, a Taylor series represents it, and for a small dx the higher-order terms are negligible:
+EQUATION : [equation b_taylor: source not available in the page]
+[Figure: The differential element: F on the left face, F + dF on the right, q dx along it (text Fig. 2.1c).]
+The bar moves only along x, so only the x-equilibrium is needed:
+EQUATION (2.1)–(2.2): [equation b_equil: source not available in the page]
+The argument you will reuse Unknown change → Taylor series → keep the first-order term → equilibrium of the slice. The same four steps give the beam equation in Week 3, the equation of motion in Week 7, and the heat and plane-stress PDEs after the break.
+## Hooke’s law closes the equation
+Equilibrium gives one equation with F unknown. The material and the kinematics relate F to u:
+EQUATION (2.3)–(2.5): [equation b_hooke: source not available in the page]
+EQUATION (2.6)–(2.7): [equation b_F: source not available in the page]
+Substituting into dF/dx = −q gives the ordinary differential equation of the bar, the domain equation of this part and the next:
+EQUATION (2.8): [equation b_ode: source not available in the page]
+## Boundary conditions: two kinds
+A second-order ODE needs two boundary conditions for a unique solution, one at each end here. At an end either the force is known or the displacement is known:
+EQUATION : [equation b_bc_types: source not available in the page]
+For the cantilever bar the end x = L has a known force and the end x = 0 a known displacement:
+EQUATION (1.2)–(1.3): [equation b_bcs: source not available in the page]
+Why the names In Part 2 the force conditions appear by themselves, “naturally”, in the boundary terms of integration by parts; the displacement conditions must be imposed, they are “essential” to a unique solution. With force conditions at both ends the bar could slide as a rigid body: at least one condition must be essential.
+Key points:
+- dF/dx = −q (equilibrium) and F = EA du/dx (Hooke) give EA u″ = −q, (2.8).
+- Natural (force) condition: EA du/dx given; essential (displacement) condition: u given.
+- Two conditions for a second-order ODE, at least one essential.
+Quick check (not graded): A bar has a known force at both ends and no displacement condition. What is wrong?
+Options: Nothing: two conditions are enough | The bar can move as a rigid body, so u is not unique | The ODE becomes first order
+Explanation shown after answering: Adding any constant to u leaves EA u″ and EA u′ unchanged, so every force condition is still satisfied: the solution is unique only up to a rigid-body shift. At least one essential condition is needed.
+
+[notes-n3] Notes 3. The exact solution, the yardstick
+Before solving the bar numerically, solve it exactly. For constant EA and uniform q the ODE integrates twice, and the two boundary conditions fix the two constants:
+EQUATION : [equation b_integrate: source not available in the page]
+EQUATION (1.4): [equation b_exact: source not available in the page]
+EQUATION : [equation b_force_exact: source not available in the page]
+A misprint in the text The text’s (1.4) prints “P + ql”; read it as P + qL, as in (1.18). The axial force P + q(L − x) is the end load plus the load still to the right of x, which is what equilibrium of the part to the right demands.
+## The worked example of this part and the next
+The same cantilever bar runs through Worked Examples 1.1, 1.2 and 2.1, so the methods can be compared on one problem:
+[Figure: Worked Examples 1.1, 1.2 and 2.1 (text Figs. 1.2 and 2.7).]
+EQUATION : [equation b_we_data: source not available in the page]
+EQUATION : [equation b_we_exact: source not available in the page]
+Checks you can always make Units: (kN + kN m^{−1} × m)/kN × m = m. Equilibrium: F(0) = 20 kN = P + qL, the whole load. Sense: the tip moves 9.4 μm, small for a 5 m steel bar of 40 000 mm² under 20 kN, as it should be. Why bother with a numerical method when (1.4) exists? Because (1.4) exists only for simple data. Make EA vary, add supports or join members at angles, and the closed form is gone; a method that works on the simple bar, and can be checked against (1.4), will then still work.
+Key points:
+- u = (P + qL)x/EA − qx²/2EA; F = P + q(L − x).
+- Worked example: u(L) = 9.375 × 10^{−6} m, F(0) = 20 kN.
+- The exact solution is the yardstick for every numerical method in this topic.
+Quick check (not graded): For the worked example, what is the axial force at mid-length, x = 2.5 m?
+Options: 10 kN | 15 kN | 20 kN
+Explanation shown after answering: F = P + q(L − x) = 10 + 2(2.5) = 15 kN: the end load plus the 5 kN of distributed load to the right of the section.
+
+[notes-n4] Notes 4. Collocation: guess, satisfy, force the residual to zero
+Now pretend (1.4) is unknown. The basic numerical technique has three steps: guess a solution with unknown constants, satisfy the boundary conditions, and force the domain equation to hold at enough points.
+## 1 · Guess
+EQUATION (1.5): [equation b_guess: source not available in the page]
+Five unknown constants a_1 … a_5, so five equations are needed.
+## 2 · Satisfy the boundary conditions
+EQUATION (1.6)–(1.7): [equation b_bc1: source not available in the page]
+EQUATION (1.8): [equation b_bc2: source not available in the page]
+Two equations.
+## 3 · The residual, forced to zero at points
+Substituted into the domain equation, the guess leaves an error, the residual R(x). It is not zero, because the guess is not (yet) the solution:
+EQUATION (1.9): [equation b_resid: source not available in the page]
+The domain equation must hold everywhere in the bar, so it may be evaluated wherever we like. Forcing R to zero at three points, the text’s choice of L/3, L/2 and 2L/3, gives the three missing equations, and they are algebraic:
+EQUATION (1.11): [equation b_colloc: source not available in the page]
+This is collocation . Grouped and written as a matrix, the five equations are the “equivalent” algebraic form of the ODE and its boundary conditions:
+EQUATION (1.13): [equation b_kmat: source not available in the page]
+## Worked Example 1.1
+With the numbers of §3:
+EQUATION (1.16): [equation b_we11_k: source not available in the page]
+EQUATION (1.17): [equation b_we11_a: source not available in the page]
+[Figure: Collocation against the exact solution (text Fig. 1.3).]
+Exact here, and why that is a special case The numerical solution equals (1.4) because the exact solution is a quadratic and a quartic guess contains every quadratic: the residual can be made zero everywhere, not only at three points. In general the guess cannot contain the exact solution, and the answer improves only as the order of the guess (later, the number of elements) is raised.
+Key points:
+- Guess → satisfy the boundary conditions → force the residual to zero → [k]{u} = {r}.
+- Collocation: R(x_k) = 0 at as many points as unknowns remain.
+- Worked Example 1.1: a_2 = 2.5 × 10^{−6}, a_3 = −1.25 × 10^{−7}, a_4 = a_5 = 0, exact.
+Quick check (not graded): A cubic guess u = a_1 + a_2x + a_3x² + a_4x³ is used for the cantilever bar. At how many points must the residual be forced to zero?
+Options: two | three | four
+Explanation shown after answering: Four unknowns; the two boundary conditions give two equations, so two collocation points supply the rest.
+
+[notes-n5] Notes 5. The weighted residual method
+The weighted residual method (WRM) changes only step 3. Instead of making the residual zero at points, it makes integrals of the residual zero. If the residual should not exist, the area under it should not either:
+EQUATION : [equation b_area: source not available in the page]
+One integral gives one equation. To get three, make three independent residuals first, by multiplying R with three independent weight functions , 1, x and x², and set each integral to zero:
+EQUATION (1.23): [equation b_wrm_w: source not available in the page]
+[Figure: Three weighted residuals of one residual function (text Fig. 1.5).]
+Integrating term by term gives three algebraic equations, (1.24); with the two boundary equations, the system is
+EQUATION (1.24): [equation b_wrm_res: source not available in the page]
+EQUATION (1.26): [equation b_wrm_mat: source not available in the page]
+Worked Example 1.2 puts in the numbers and returns the same a_i as Worked Example 1.1, again the exact solution, for the same reason:
+EQUATION (1.27): [equation b_we12_k: source not available in the page]
+## What the weight 1 buys: the reaction, exactly
+Integrate the first weighted residual directly. The integral of EA u″ is EA u′ at the ends, and EA u′(L) = P is already satisfied, so
+EQUATION : [equation b_react: source not available in the page]
+The weight 1 is overall equilibrium of the bar: whatever the guess, the force at the support equals the end load plus the whole distributed load. The weight x does the same for the moment of the loads about x = 0, and makes the tip displacement exact. Collocation promises neither.
+## When the guess cannot hold the answer
+Give the bar a parabolic load and only a quadratic guess, so that neither method can be exact:
+EQUATION : [equation b_para_load: source not available in the page]
+EQUATION : [equation b_para_a3: source not available in the page]
+EQUATION : [equation b_para_tip: source not available in the page]
+[Figure: The residual of each method: zero at one point, or zero in area.]
+[Figure: Displacement and axial force: the weighted residual has the exact force at the support.]
+Both are approximate: the tip is 10.0% low by collocation and 6.7% low by the weighted residual. But the weighted residual spreads the error over the whole bar and keeps the bar in equilibrium; that is why the finite element method is built on it.
+Key points:
+- WRM: ∫ w_i R dx = 0 for independent weights w_i; one equation per weight.
+- Weight 1 = overall equilibrium: the support force is exact for any guess.
+- Parabolic load, quadratic guess: tip −10.0% (collocation), −6.7% (WRM); reaction 12.50 against 13.33 kN.
+Quick check (not graded): In the weighted residual method, which weight makes the support reaction exact?
+Options: w = 1 | w = x | w = x²
+Explanation shown after answering: ∫ 1 · R dx = EA u′(L) − EA u′(0) + ∫ q dx = 0 with EA u′(L) = P gives EA u′(0) = P + ∫ q dx: equilibrium of the whole bar.
+
+[notes-n6] Notes 6. From weighted residuals to finite elements
+Every numerical method in this course follows one pipeline. Learn to see it, and each new topic is the same pipeline with a different equation:
+EQUATION : [equation b_pipeline: source not available in the page]
+## Three things still missing
+- One polynomial for the whole bar. For a bar with a step in its area, two supports or a point load in its span, one smooth polynomial fits badly. FEM uses simple pieces, the elements, joined at nodes.
+- Constants with no meaning. a_3 = −1.25 × 10^{−7} means nothing to an engineer. FEM writes the guess with shape functions, so that the unknowns are the nodal displacements u_i.
+- Boundary conditions satisfied by hand. Rows 1 and 2 of (1.26) were written separately. In FEM the force conditions appear by themselves after integration by parts, and the displacement conditions are imposed at the end. The Galerkin method of Part 2 fixes all three. Its guess and its weights are the same functions, the shape functions:
+EQUATION : [equation b_gal_guess: source not available in the page]
+EQUATION : [equation b_gal_weight: source not available in the page]
+and for one linear element it ends with the stiffness matrix you met in structural analysis:
+EQUATION : [equation b_k_preview: source not available in the page]
+## The software side
+The text closes each chapter with MATLAB code (§1.5). This course provides the same steps in Python, fe_bar.py (Explorer tab), and the Bar Explorer, which runs collocation, the weighted residual and the elements live. Use them to check a hand calculation, and to see what happens when the guess cannot contain the answer: the sine load below is such a case.
+Key points:
+- ODE + BCs → guess → R ≠ 0 → force R to zero → [k]{u} = {r} → solve.
+- FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).
+- Next: shape functions, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.
+
+[slides-1] Slide 1: 1D Bar Element Part 1 of 2
+SEAA 4243 Finite Element Method · Week 1 · 2L + 1T 1D Bar Element Part 1 of 2 What every numerical method does, shown on the bar: the ODE from equilibrium, collocation and the weighted residual method Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Struc
+
+[slides-2] Slide 2: Seven weeks of one-dimensional elements, then two-dimensional problems after the break
+Course map · the first half Seven weeks of one-dimensional elements, then two-dimensional problems after the break 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · assembly 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · assembly 5 Frame beam-column element 6 Buckling eigenproblem · P_{cr} 7 Vibration [m] · natural frequencies CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand ca
+
+[slides-3] Slide 3: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Derive the bar ODE EA u″ = −q from equilibrium and Hooke’s law, and classify its boundary conditions as natural or essential. 2 Solve the bar ODE exactly for a cantilever bar with a distributed and an end load. 3 Turn the ODE into [k]{u} = {r} by collocation, starting from a guessed polynomial. 4 Apply the weighted residual method, and expla
+
+[slides-4] Slide 4: Eight blocks, five short activities, one break
+Session map · 180 minutes Eight blocks, five short activities, one break 0:00 What FEM is 20 min A1 · 5 min 0:20 The bar ODE 35 min A2 · 8 min 0:55 Exact solution 15 min no activity 1:10 Collocation 15 min no activity 1:25 Break 10 min no activity 1:35 Collocation (cont.) 20 min A3 · 8 min 1:55 Weighted residual 40 min QR + A4 2:35 To Galerkin 25 min Exit ticket How the activities work Amber slide = your turn. Pairs,
+
+[slides-5] Slide 5: What the finite element method is
+1 Block 1 · 0:00 – 0:20 What the finite element method is “Everything” for the engineer, “nothing” for the mathematician: an approximate solution of a differential equation. SEAA 4243 · 1D Bar Element — Part 1 5
+
+[slides-6] Slide 6: FEM is “everything” — and FEM is “nothing”
+Block 1 · the idea that organises the course FEM is “everything” — and FEM is “nothing” “Everything” Displacements, forces and stresses of structures far too complex for a closed-form solution: a bridge, a dam, a tall building. “Nothing” Only an approximate solution of an ODE or a PDE. FEM adds no mechanics; it is one more numerical method for differential equations. Why The first view motivates the study. The second
+
+[slides-7] Slide 7: All numerical methods convert the equation into simultaneous algebraic equations
+Block 1 · one idea, many methods All numerical methods convert the equation into simultaneous algebraic equations The continuous problem An ODE or PDE holds at infinitely many points, with boundary conditions at the ends. → The “equivalent” discrete problem A finite number of unknowns and as many algebraic equations, in matrix form, for a computer. (1.14) SEAA 4243 · 1D Bar Element — Part 1 7
+
+[slides-8] Slide 8: A member that carries only axial load
+Block 1 · where civil engineers meet the bar A member that carries only axial load Unknown: the axial displacement u(x). Data: E, A, L, the distributed load q(x) along the bar and the end load P. Bars in structures Every member of a pin-jointed truss (Week 4) A pile under a head load, resisted by skin friction q(x) Hangers and ties under their own weight Ground anchors with bond stress along them Columns, before buck
+
+[slides-9] Slide 9: Everything or nothing?
+5 MIN Activity 1 · pairs · think and share Everything or nothing? Discuss Name two members of a building or a bridge that act as bars. For each, what is q(x), and which end is fixed? A software package gives a tip displacement of 9.4 μm for a 5 m steel bar. What would you check before trusting it? Hint Think of what FEM is “nothing but”: if it solves a differential equation, what equation, and with which boundary con
+
+[slides-10] Slide 10: The bar equation from equilibrium
+2 Block 2 · 0:20 – 0:55 The bar equation from equilibrium A slice dx, a Taylor series, equilibrium and Hooke’s law: the argument behind every equation of this course. SEAA 4243 · 1D Bar Element — Part 1 10
+
+[slides-11] Slide 11: The force changes across dx by an amount we do not know
+Block 2 · the differential element The force changes across dx by an amount we do not know The argument The change of F across dx is unknown but continuous: a Taylor series represents it. For a small dx the higher-order terms are negligible: F + dF. The bar moves along x only, so only ΣF_x = 0 is needed. (2.1)–(2.2) SEAA 4243 · 1D Bar Element — Part 1 11
+
+[slides-12] Slide 12: Equilibrium + material + kinematics = the bar ODE
+Block 2 · Hooke’s law closes the equation Equilibrium + material + kinematics = the bar ODE (2.3)–(2.5) (2.6)–(2.7) (2.8) Check Units check: EA u″ is kN × m^{−1}, the same as q (kN m^{−1}). SEAA 4243 · 1D Bar Element — Part 1 12
+
+[slides-13] Slide 13: Two conditions for a second-order ODE — of two kinds
+Block 2 · boundary conditions Two conditions for a second-order ODE — of two kinds Cantilever bar (1.2)–(1.3) Why the names Force conditions appear by themselves (“naturally”) after integration by parts next week; displacement conditions must be imposed, they are “essential”. At least one essential condition, or the bar slides as a rigid body. SEAA 4243 · 1D Bar Element — Part 1 13
+
+[slides-14] Slide 14: Integrate twice; the two conditions fix the two constants
+Block 2 · the exact solution, the yardstick Integrate twice; the two conditions fix the two constants (1.4) Watch out The text’s (1.4) prints P + ql: read P + qL. SEAA 4243 · 1D Bar Element — Part 1 14
+
+[slides-15] Slide 15: A steel hanger under its own weight
+8 MIN Activity 2 · pairs · derive and solve A steel hanger under its own weight A hanger 4 m long hangs from a ceiling A = 5 × 10^{−4} m², E = 200 × 10^6 kN m^{−2}, γ = 77 kN m^{−3}, 50 kN at the lower end; x down from the ceiling. (a) What are q, P and the two boundary conditions? Which kind is each? (b) Find u(x), the elongation and the largest stress. Eight minutes. Units: kN and m. SEAA 4243 · 1D Bar Element — Pa
+
+[slides-16] Slide 16: The hanger is the cantilever bar turned vertical
+Activity 2 · answer The hanger is the cantilever bar turned vertical Check u(0) = 0 is essential; EA du/dx = 50 kN at x = L is natural. The self-weight adds only 0.0031 mm to the 2.000 mm elongation. SEAA 4243 · 1D Bar Element — Part 1 16
+
+[slides-17] Slide 17: 
+Break 10 minutes · back at 1:35
+
+[slides-18] Slide 18: Collocation: guess, satisfy, force
+3 Block 3 · 1:10 – 1:55 Collocation: guess, satisfy, force Pretend the exact solution is unknown: guess a polynomial, satisfy the boundary conditions, force the residual to zero at points. SEAA 4243 · 1D Bar Element — Part 1 18
+
+[slides-19] Slide 19: Guess with unknown constants, then satisfy the boundary conditions
+Block 3 · steps 1 and 2 Guess with unknown constants, then satisfy the boundary conditions (1.5) (1.6)–(1.7) (1.8) Why Five unknowns, two equations so far. Three more are needed — from the domain equation. SEAA 4243 · 1D Bar Element — Part 1 19
+
+[slides-20] Slide 20: The residual is not zero — so force it to zero at three points
+Block 3 · step 3 The residual is not zero — so force it to zero at three points (1.9) (1.11) The domain equation must hold everywhere, so we may evaluate it wherever we like; each point gives one algebraic equation. (1.13) SEAA 4243 · 1D Bar Element — Part 1 20
+
+[slides-21] Slide 21: With the numbers: the exact solution comes back
+Block 3 · Worked Example 1.1 With the numbers: the exact solution comes back (1.16) Watch out Exact because the exact solution is a quadratic, which the quartic guess contains. In general the guess cannot contain it. SEAA 4243 · 1D Bar Element — Part 1 21
+
+[slides-22] Slide 22: A cubic guess under a triangular load
+8 MIN Activity 3 · pairs · collocation by hand A cubic guess under a triangular load Data (a) Write R(x). (b) Write the four equations: u(0) = 0, EA u′(L) = P, R(L/3) = 0, R(2L/3) = 0. (c) Solve. Is the answer exact? Why? Hint q = 6x/2 = 3x kN m^{−1}, so R = 1000(2a_3 + 6a_4x) + 3x. Eight minutes. SEAA 4243 · 1D Bar Element — Part 1 22
+
+[slides-23] Slide 23: Exact again — because the residual is a straight line
+Activity 3 · answer Exact again — because the residual is a straight line Check A cubic guess leaves a residual linear in x; zero at two points means zero everywhere. SEAA 4243 · 1D Bar Element — Part 1 23
+
+[slides-24] Slide 24: The weighted residual method
+4 Block 4 · 1:55 – 2:35 The weighted residual method Make integrals of the residual vanish instead of point values — the step from which FEM is built. SEAA 4243 · 1D Bar Element — Part 1 24
+
+[slides-25] Slide 25: If the residual should not exist, neither should its area
+Block 4 · the idea If the residual should not exist, neither should its area (1.23) One integral gives one equation. Three independent weights, 1, x and x², give three. SEAA 4243 · 1D Bar Element — Part 1 25
+
+[slides-26] Slide 26: Integrate term by term; the same answer as collocation for this load
+Block 4 · the system and Worked Example 1.2 Integrate term by term; the same answer as collocation for this load (1.26) (1.24) (1.27) Check Solved: a_2 = 2.5 × 10^{−6}, a_3 = −1.25 × 10^{−7}, a_4 = a_5 = 0, the exact solution again. SEAA 4243 · 1D Bar Element — Part 1 26
+
+[slides-27] Slide 27: Overall equilibrium: the support force is exact for any guess
+Block 4 · what the weight 1 buys Overall equilibrium: the support force is exact for any guess Weight 1 Force balance of the whole bar: support force = P + total distributed load. Weight x Moment balance about the support: makes the tip displacement exact as well. Collocation Neither: a few point values carry no global balance. SEAA 4243 · 1D Bar Element — Part 1 27
+
+[slides-28] Slide 28: Parabolic load, quadratic guess: both approximate, one in equilibrium
+Block 4 · when the guess is too simple Parabolic load, quadratic guess: both approximate, one in equilibrium Tip: −10.0% (collocation), −6.7% (WRM). Support force: 12.50 against 13.33 kN, which the weighted residual has exactly. SEAA 4243 · 1D Bar Element — Part 1 28
+
+[slides-29] Slide 29: Bar Explorer: when the guess cannot hold the answer
+10 MIN QR Explorer · pairs, one phone Bar Explorer: when the guess cannot hold the answer Scan, then do 1 Parabolic load, degree 2: compare collocation and the weighted residual. Which has the exact support force? 2 Same case on the weighted residual: plot R(x). Where is it zero? What about its area? 3 Sine load, collocation: raise the degree until the tip error is below 0.1%. Bar Explorer razinutm.github.io/ My_Lect
+
+[slides-30] Slide 30: Set up and solve one weighted residual
+6 MIN Activity 4 · individual · one weighted residual Set up and solve one weighted residual A bar, L = 4 m, P = 5 kN, uniform q = 3 kN m^{−1} Guess u = a_1 + a_2x + a_3x²; impose u(0) = 0 and EA u′(L) = P. Write ∫_0^L R dx = 0 and find EA·a_3 and EA·a_2. Compare EA·a_2 with P + qL. Is u exact? Hint R = EA u″ + q = 2EA a_3 + q, so ∫_0^L R dx = 2EA a_3L + qL. Six minutes. SEAA 4243 · 1D Bar Element — Part 1 30
+
+[slides-31] Slide 31: From weighted residuals to finite elements
+5 Block 5 · 2:35 – 3:00 From weighted residuals to finite elements Three things are still missing; the Galerkin method of Part 2 supplies all three. SEAA 4243 · 1D Bar Element — Part 1 31
+
+[slides-32] Slide 32: One pipeline for every topic of the course
+Block 5 · the pipeline One pipeline for every topic of the course One polynomial for the whole bar Fits badly with steps, supports or point loads. FEM: simple pieces, elements, joined at nodes. Constants with no meaning a_3 = −1.25 × 10^{−7}? FEM: shape functions, so the unknowns are nodal displacements. Conditions by hand FEM: force conditions appear by themselves; displacement conditions are imposed at the end. SEA
+
+[slides-33] Slide 33: Three questions before you leave
+5 MIN Activity 5 · individual · exit ticket Three questions before you leave Questions Which boundary condition of the cantilever bar is natural, and which essential? A cubic guess is used. How many collocation points are needed? Which weight makes the support reaction exact in the weighted residual method, and why? Answers next week Name and matric number on the sheet: for feedback, not marks. Five minutes. SEAA 424
+
+[slides-34] Slide 34: Next week: the Galerkin bar element
+Wrap-up · what to take away and what to prepare Next week: the Galerkin bar element Today in four lines ΣF_x = 0 on a slice + Hooke → EA u″ = −q, (2.8). Natural (force) and essential (displacement) conditions; at least one essential. Collocation: guess, satisfy the conditions, force R = 0 at points → [k]{u} = {r}. Weighted residual: ∫w R dx = 0; the weight 1 keeps the bar in equilibrium. Before Bar Part 2 Read text §
+
+[examples-y1] Example 1 · A steel hanger: the ODE, its boundary conditions and the exact solution
+Exam type derive (2.8), classify the conditions, solve by integration Units kN, m Source text §2.2 and (1.4), new data 20 marks Question A steel hanger 4 m long, of area 5 × 10^{−4} m², hangs from a ceiling and carries 50 kN at its lower end. Steel has E = 200 × 10^6 kN m^{−2} and unit weight 77 kN m^{−3}. With x measured down from the ceiling, (a) derive the differential equation of the hanger from the equilibrium of a slice dx, (b) state its boundary conditions and their kind, (c) solve for u(x) and find the elongation and the largest stress.
+[Figure: The hanger of Example 1.]
+Physical picture. The hanger is the cantilever bar of the text turned vertical: fixed at x = 0, its self-weight is a uniform axial load q = γA along +x, and the 50 kN is the end load P. The top section carries everything below it, so the largest force and stress are at the ceiling; the self-weight is small, 0.154 kN against 50 kN, so expect almost the elongation of a weightless rod, PL/EA = 2.0 mm.
+Plan. Slice dx → ΣF_x = 0 → Hooke → (2.8) → conditions → integrate twice → u(L), σ_{max} → checks.
+## Step 1 (a) Equilibrium of a slice [4]
+Forces on the slice: F upward on the top face (acting towards −x), F + dF on the bottom face (towards +x), weight q dx (towards +x):
+EQUATION : [equation b_equil: source not available in the page]
+## Step 2 (a) Hooke’s law [4]
+EQUATION : [equation b_hooke: source not available in the page]
+EQUATION : [equation b_F: source not available in the page]
+so the ODE is
+EQUATION : [equation b_ode: source not available in the page]
+EQUATION : [equation x1_hang_q: source not available in the page]
+## Step 3 (b) Boundary conditions [3]
+At the ceiling the displacement is known, u(0) = 0: essential. At the lower end the force is known, EA du/dx = P = 50 kN: natural. One of each, so the problem is well posed.
+## Step 4 (c) Integration [5]
+EQUATION : [equation b_integrate: source not available in the page]
+EQUATION : [equation x1_hang_u: source not available in the page]
+EQUATION : [equation x1_hang_tip: source not available in the page]
+## Step 5 (c) Largest force and stress [4]
+EQUATION : [equation x1_hang_F: source not available in the page]
+Check. F(0) = 50.154 kN = 50 kN + weight of the hanger, γAL = 77(5 × 10^{−4})(4) = 0.154 kN.
+Answer. u = (50.154x − 0.01925x²)/10^5 m; elongation 2.003 mm; σ_{max} = 100.3 MPa at the ceiling. Interpretation The self-weight adds only 0.15% to the elongation, 0.0031 mm: for a short steel hanger it could be left out. It matters for long members: a 400 m steel cable would stretch 31 mm under its own weight alone, and its top stress would be 30.8 MPa before any load. The displacement grows almost linearly with x because the force is almost constant; the small curvature, −qx²/2EA, is the self-weight. Marking scheme (suggested) · 20 What earns the marks Marks
+Slice with F, F + dF, q dx and ΣF_x = 0 4
+Hooke, strain–displacement, (2.8) 4
+Both conditions with their kind 3
+Two integrations, two constants, u(L) 5
+F(0), σ_{max} and the equilibrium check 4
+Total 20
+
+[examples-y2] Example 2 · Collocation with a cubic guess under a triangular load
+Exam type set up [k]{a} = {r} by collocation, solve, compare Units kN, m Source text §1.2, in the style of Exercise 1.2 20 marks Question A bar 2 m long with EA = 1000 kN is fixed at x = 0 and carries an end load of 4 kN at x = 2 m and a triangular axial load q = 6x/L kN m^{−1}. Using the guess u = a_1 + a_2x + a_3x² + a_4x³ and collocation at x = L/3 and 2L/3, (a) write the four equations in matrix form, (b) solve them, (c) compare with the exact solution and explain the result. Physical picture. The load grows from 0 at the support to 6 kN m^{−1} at the tip, a total of 6 kN, so the support carries 4 + 6 = 10 kN. The axial force falls from 10 kN to 4 kN along the bar, faster near the tip where the load is larger; u(x) is a cubic, which the guess contains.
+Plan. u(0) = 0 → EA u′(L) = P → R(x) → R(L/3) = R(2L/3) = 0 → 4 × 4 → solve → exact solution.
+## Step 1 (a) The guess and its residual [4]
+EQUATION : [equation x2c_data: source not available in the page]
+R(x) = EA(2a_3 + 6a_4x) + 6x/2 = 1000(2a_3 + 6a_4x) + 3x.
+## Step 2 (a) Four equations [6]
+EQUATION : [equation x2c_eqs: source not available in the page]
+In matrix form [k]{a} = {r}: rows (1, 0, 0, 0 | 0), (0, 1000, 4000, 12 000 | 4), (0, 0, 2000, 4000 | −2), (0, 0, 2000, 8000 | −4).
+## Step 3 (b) Solution [4]
+Subtracting the third equation from the fourth: 4000a_4 = −2.
+EQUATION : [equation x2c_sol: source not available in the page]
+EQUATION : [equation x2c_u: source not available in the page]
+Check. Support force EA u′(0) = 1000(0.010) = 10 kN = 4 + 6 ✓
+## Step 4 (c) Exact solution [4]
+EQUATION : [equation x2c_exact: source not available in the page]
+Answer. a_1 = 0, a_2 = 0.010, a_3 = 0, a_4 = −5 × 10^{−4}; u(L) = 0.016 m, identical to the exact solution. Interpretation Collocation is exact here, and the reason is not luck: the exact solution is a cubic, the guess is a cubic, so the residual is linear in x, and a straight line that is zero at two points is zero everywhere. With a quadratic guess the residual would be 2EAa_3 + 3x, which cannot vanish everywhere, and the answer would depend on where the single point is put. That is the general lesson of §4: collocation is exact only when the guess can hold the exact solution. Marking scheme (suggested) · 20 What earns the marks Marks
+Residual R(x) of the cubic guess 4
+Two boundary rows and two collocation rows in matrix form 6
+Solution and the support-force check 4
+Exact solution and the reason they agree 6
+Total 20
+
+[examples-y3] Example 3 · Collocation against the weighted residual when the guess is too simple
+Exam type both methods with one guess, errors, the reaction property Units kN, m Source text §1.2–§1.3, the bar of Worked Example 1.1 with a parabolic load 20 marks Question The bar of Worked Example 1.1 (EA = 8 × 10^6 kN, L = 5 m, P = 10 kN) now carries q = 2(x/L)² kN m^{−1}. With the guess u = a_1 + a_2x + a_3x², (a) solve by collocation at x = L/2, (b) solve by the weighted residual with the weight 1, (c) compare the tip displacement and the support force with the exact solution, and explain which method keeps the bar in equilibrium. Physical picture. The load is concentrated near the tip: its resultant is q_0L/3 = 3.33 kN, acting at 3L/4 from the support. The exact u is a quartic, so a quadratic guess cannot represent it; both answers will be approximate. A method that respects overall equilibrium must still give the support force 13.33 kN.
+Plan. Shared rows: a_1 = 0, EA(a_2 + 2a_3L) = P → (a) R(L/2) = 0 → (b) ∫R dx = 0 → exact solution → compare.
+## Step 1 The shared equations [3]
+EQUATION : [equation b_para_load: source not available in the page]
+u(0) = 0 gives a_1 = 0; EA u′(L) = P gives a_2 = P/EA − 2a_3L.
+## Step 2 (a) Collocation at L/2 [4]
+R(L/2) = 2EAa_3 + q_0/4 = 0:
+EQUATION : [equation x3_colloc: source not available in the page]
+## Step 3 (b) Weighted residual, weight 1 [4]
+∫_0^L R dx = 2EAa_3L + q_0L/3 = 0:
+EQUATION : [equation x3_wrm: source not available in the page]
+## Step 4 (c) Comparison [5]
+EQUATION : [equation x3_exact: source not available in the page]
+EQUATION : [equation x3_tips: source not available in the page]
+EQUATION : [equation x3_react: source not available in the page]
+Answer. Tip: 7.031 × 10^{−6} m (−10.0%) by collocation, 7.292 × 10^{−6} m (−6.7%) by the weighted residual. Support force: 12.50 kN against the exact 13.33 kN, which the weighted residual reproduces.
+## Step 5 (c) Why [4]
+EQUATION : [equation b_react: source not available in the page]
+The weight 1 turns the residual equation into overall equilibrium, so the support force is exact for any guess; collocation at one point has no such property.
+[Figure: Example 3: displacement and axial force by the two methods.]
+Interpretation Both methods replace the curved force diagram by a straight line, the best a quadratic u can do, but they place it differently. Collocation pins the line to the exact slope at mid-length only; the weighted residual makes the residual’s area vanish, so the line starts at the exact support force. Adding the weight x (a cubic guess) would also make the tip displacement exact, since ∫x R dx = 0 is the moment balance about the support. This is the property the finite element method inherits from the weighted residual. Marking scheme (suggested) · 20 What earns the marks Marks
+Shared boundary equations 3
+Collocation a_3, a_2 4
+Weighted residual a_3, a_2 4
+Exact solution, tip errors and support forces 5
+The weight-1 equilibrium argument 4
+Total 20
+
+[exercises-b1] Exercise B1 · Exact solution of a cantilever bar
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b2] Exercise B2 · Collocation with a quadratic guess
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b3] Exercise B3 · One weighted residual: the support force
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b4] Exercise B4 · A row of the weighted residual matrix
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-quick] Exercises: quick concept questions
+- All numerical methods for differential equations (FEM, FDM, BEM, meshfree) share one idea. Which?
+- Which boundary condition of the cantilever bar is a natural (force) condition?
+- In the derivation of (2.8), why can the right-face force be written F + dF?
+- Collocation with a quartic guess reproduced the exact solution in Worked Example 1.1 because
+- With a parabolic load and a quadratic guess, the weighted residual gives the support force 13.33 kN and collocation 12.50 kN. The exact value is
+- Which is NOT one of the things the Galerkin finite element method improves over the basic WRM?
+- A student solves EA u″ = −q for a cantilever bar fixed at x = 0 with an end load P at x = L. One line contains the slip. Which one?
+
+[lab-we11] Explorer task 1 · Press Worked Example 1.1 (collocation, quartic guess). Read a_1 … a_5 and the tip displacement.
+Ticks itself: detected with collocation, degree 4 and the text’s numbers · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-para] Explorer task 2 · Parabolic load, quadratic guess: compare collocation with the weighted residual. Which gives the exact force at the support?
+Ticks itself: detected when both methods have been shown for that case · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-resid] Explorer task 3 · Same case, weighted residual: plot R(x). Where is it zero, and what about its area?
+Ticks itself: detected when R(x) is shown for that case · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-sine] Explorer task 4 · Sine load, collocation: raise the degree until the tip error is below 0.1%. Which degree?
+Ticks itself: detected when the tip error falls below 0.1% · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-code] Lab · Python code for assignments and projects
+Python code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_bar.py (.zip, 22 kB) ⤓ All course code (.zip, 61 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_bar.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_bar.py · 345 lines Copy """
+SEAA 4243 Finite Element Method - the axial bar, from a guessed polynomial to finite elements
+==============================================================================================
+Companion code for the Bar Explorer (1D Bar Element, Parts 1 and 2).
+What it does
+Solves the bar equation EA u'' = -q(x) on 0 <= x <= L, fixed at x = 0 and with an end load
+P at x = L (the cantilever bar of the text), in four ways, and compares each with the exact
+solution:
+1. collocation a global polynomial, the residual forced to zero at points (1.13)
+2. weighted residual the same polynomial, the residual weighted by 1, x, x^2 ... (1.26)
+3. linear elements Galerkin
+
+[lab-run] Lab · Run the code in your browser
+Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Collocation or WRM Degree study Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
+
+[feedback-tab] Feedback tab
+The Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks.
+
+[glossary-finite-element-method-fem] Glossary: finite element method (FEM)
+finite element method (FEM): A numerical method that approximates the solution of an ODE or PDE by splitting the domain into elements joined at nodes and interpolating the unknowns with shape functions.
+
+[glossary-numerical-method] Glossary: numerical method
+numerical method: Any method that turns a differential equation into simultaneous algebraic equations [k]{u} = {r} for a computer to solve.
+
+[glossary-ode-pde] Glossary: ODE · PDE
+ODE · PDE: Ordinary differential equation (one independent variable, here x) · partial differential equation (several, such as x and y).
+
+[glossary-bar] Glossary: bar
+bar: A straight member that carries only axial load; its unknown is the axial displacement u(x).
+
+[glossary-axial-force-f] Glossary: axial force F
+axial force F: F = EA du/dx, tension positive; F = P + q(L − x) in the cantilever bar.
+
+[glossary-distributed-axial-load-q-x] Glossary: distributed axial load q(x)
+distributed axial load q(x): Force per unit length acting along the bar (kN m^{−1} ), such as self-weight of a hanger or skin friction on a pile.
+
+[glossary-differential-element] Glossary: differential element
+differential element: A slice of length dx whose equilibrium, with a first-order Taylor series for the change of force, gives the ODE.
+
+[glossary-domain-equation-strong-form] Glossary: domain equation · strong form
+domain equation · strong form: The ODE that holds at every point inside the bar, EA u″ = −q.
+
+[glossary-natural-force-boundary-condition] Glossary: natural (force) boundary condition
+natural (force) boundary condition: A known end force, EA du/dx = F; in Galerkin FEM it appears by itself after integration by parts.
+
+[glossary-essential-displacement-boundary-condition] Glossary: essential (displacement) boundary condition
+essential (displacement) boundary condition: A known end displacement, u = ū; it must be imposed, and at least one is needed for a unique solution.
+
+[glossary-well-posed-problem] Glossary: well-posed problem
+well-posed problem: An ODE with enough boundary conditions of the right kind for exactly one solution: two for the bar, at least one essential.
+
+[glossary-guessed-trial-solution] Glossary: guessed (trial) solution
+guessed (trial) solution: An assumed form with unknown constants, such as u = a_1 + a_2 x + … + a_5 x⁴.
+
+[glossary-residual-r-x] Glossary: residual R(x)
+residual R(x): What is left when the guess is put into the domain equation, R = EA u″ + q; zero everywhere only for the exact solution.
+
+[glossary-collocation] Glossary: collocation
+collocation: Forcing the residual to zero at chosen points, one equation per point.
+
+[glossary-weighted-residual-method-wrm] Glossary: weighted residual method (WRM)
+weighted residual method (WRM): Forcing ∫ w_i R dx to zero for independent weight functions w_i , one equation per weight.
+
+[glossary-weight-function] Glossary: weight function
+weight function: The function that multiplies the residual before integration: 1, x, x² in the basic WRM; the shape functions in Galerkin.
+
+[glossary-indicial-notation-k-ij-u-j-r-i] Glossary: indicial notation k_{ij} u_j = r_i
+indicial notation k_{ij} u_j = r_i: The matrix equation written with indices; a repeated index j means a sum over j.
+
+[glossary-closed-form-exact-solution] Glossary: closed-form (exact) solution
+closed-form (exact) solution: A solution as a formula, such as (1.4); the yardstick for checking a numerical method.
+
+[glossary-convergence] Glossary: convergence
+convergence: The numerical answer approaching the exact one as the order of the guess, or the number of elements, is raised.
+
+[glossary-galerkin-method] Glossary: Galerkin method
+Galerkin method: The weighted residual method with the shape functions as weights; the basis of FEM (Part 2).

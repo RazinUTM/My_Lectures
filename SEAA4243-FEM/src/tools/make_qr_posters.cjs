@@ -12,6 +12,7 @@
 
    How to call it, from anywhere (writes <course>/qr/qr-poster.pdf in each of the four courses):
      NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/make_qr_posters.cjs
+   Give course folders as arguments to make only those posters (node make_qr_posters.cjs SEAA4243-FEM).
    Needs Node with Playwright and its Chromium (the PDF is printed by the browser). Run it again when a page is
    added or renamed. */
 const fs = require('fs'), path = require('path');
@@ -38,8 +39,8 @@ const COURSES = [
     ['Units', '', dirs('SEAA4333-RCD2', /^\d\d-/).map(d => ({ rel: `SEAA4333-RCD2/${d}/index.html`, t: titleOf(`SEAA4333-RCD2/${d}/index.html`).replace(/^SEAA 4333 · /, '') }))],
     ['Explorers', '', ['staircase', 'frame', 'wind', 'column', 'foundation', 'retaining-wall'].map(n => ({ rel: `SEAA4333-RCD2/labs/${n}.html`, t: titleOf(`SEAA4333-RCD2/labs/${n}.html`).replace(/ · SEAA 4333$/, '') }))]] },
   { dir: 'SEAA4243-FEM', code: 'SEAA 4243', name: 'Finite Element Method', home: 'SEAA4243-FEM/index.html', groups: [
-    ['Parts', 'Bahagian', dirs('SEAA4243-FEM', /^\d\d-/).map(d => ({ rel: `SEAA4243-FEM/${d}/index.html`, t: titleOf(`SEAA4243-FEM/${d}/index.html`).replace(/^SEAA 4243 · /, '') }))],
-    ['Explorers', '', ['shape', 'heat', 'cant', 'stress'].map(n => ({ rel: `SEAA4243-FEM/labs/${n}.html`, t: titleOf(`SEAA4243-FEM/labs/${n}.html`) }))]] },
+    ['Parts', 'Bahagian', [...dirs('SEAA4243-FEM', /^1d-\d\d-/), ...dirs('SEAA4243-FEM', /^\d\d-/)].map(d => ({ rel: `SEAA4243-FEM/${d}/index.html`, t: titleOf(`SEAA4243-FEM/${d}/index.html`).replace(/^SEAA 4243 · /, '') }))],
+    ['Explorers', '', ['bar', 'shape', 'heat', 'cant', 'stress'].map(n => ({ rel: `SEAA4243-FEM/labs/${n}.html`, t: titleOf(`SEAA4243-FEM/labs/${n}.html`) }))]] },
   { dir: 'SEAA3012-CE-Lab-II', code: 'SEAA 3012', name: 'Civil Engineering Laboratory II', home: 'SEAA3012-CE-Lab-II/index.html', groups: [
     ['Lab S2 Influence Lines', '', [['', 'Lab S2 · the page'], ['#notes', 'Lab S2 · Notes'], ['#slides', 'Lab S2 · Slides'], ['#explorer', 'Lab S2 · Explorer'], ['#exercises', 'Lab S2 · Exercises'], ['#lab', 'Lab S2 · Lab data sheet']]
       .map(([h, t]) => ({ rel: 'SEAA3012-CE-Lab-II/S2-influence-lines/index.html', hash: h, t }))]] },
@@ -81,7 +82,8 @@ function poster(c){
 
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
-  for (const c of COURSES){
+  const only = process.argv.slice(2);              // optional: course folders to make, e.g. SEAA4243-FEM (default: all four)
+  for (const c of COURSES.filter(c => !only.length || only.includes(c.dir))){
     const { html, cards, pages } = poster(c), out = path.join(ROOT, c.dir, 'qr', 'qr-poster.pdf');
     fs.mkdirSync(path.dirname(out), { recursive: true });
     await p.setContent(html, { waitUntil: 'load' });

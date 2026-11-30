@@ -1,0 +1,473 @@
+# 1D Bar Element — Part 2
+Galerkin bar element: shape function linear dan kuadratik, integration by parts dan natural boundary term, element matrix [k] dan load vector {r}, assembly, support condition, dan contoh bekerja dalam teks diselesaikan dan disemak.
+
+[start-outcomes] Selepas bahagian ini, anda sepatutnya boleh
+1. Menerbitkan shape function linear dan kuadratik bagi bar element daripada polynomial dan nilai nodal-nya, dan menyemak Kronecker delta serta partition of unity.
+2. Mengaplikasi Galerkin method dan integration by parts pada bar ODE untuk mendapat k_{ij} u_j = q_i + b_i , dan mengenal pasti boundary term sebagai natural condition.
+3. Menilai element matrix [k] dan equivalent nodal load {q} bagi linear dan quadratic bar element.
+4. Meng-assemble element, mengenakan support condition melalui row–column condensation, menyelesaikan, dan mendapatkan reaction, element end force dan stress.
+
+[notes-n1] Nota 1. Apa yang Galerkin ubah dalam weighted residual method
+Part 1 menukar bar ODE kepada algebraic equation dengan guessed polynomial dan weighted residual method. Galerkin weighted residual method, bentuk yang digunakan dalam finite element, mengekalkan idea itu dan mengubah tiga perkara.
+## 1 · Shape function dan degree of freedom
+PERSAMAAN : [equation g_compare: source not available in the page]
+Unknown u_1, u_2 ialah displacement pada node, iaitu degree of freedom (dof): nombor yang boleh dibaca dan disemak oleh jurutera.
+## 2 · Integration by parts
+- Ia merendahkan derivative daripada d²u/dx² kepada du/dx, yang melonggarkan continuity yang diperlukan oleh guess: guess linear mempunyai second derivative sifar tetapi first derivative yang berguna.
+- Ia menghasilkan boundary term yang tepat sama dengan force condition: ia muncul dengan sendiri, jadi dipanggil natural .
+## 3 · Displacement condition di akhir
+Oleh kerana unknown ialah nodal displacement, displacement yang diketahui hanyalah dof yang diketahui: ia dikenakan selepas persamaan di-assemble dan sebelum diselesaikan. Ia essential untuk penyelesaian unik.
+Strong form dan weak form ODE EA u″ = −q, yang memerlukan u″, ialah strong form. Selepas integration by parts pernyataan itu hanya memerlukan u′: ia telah “dilemahkan”, maka dipanggil weak form.
+PERSAMAAN : [equation d_strong_weak: source not available in the page]
+Bubnov–Galerkin dan Petrov–Galerkin Apabila weight ialah shape function itu sendiri, kaedah itu ialah Bubnov–Galerkin, yang digunakan dalam kursus ini (dan memberi [k] yang simetri). Dengan weight lain ia ialah Petrov–Galerkin.
+Isi penting:
+- Guess = Σ N_iu_i: unknown ialah nodal displacement (dof).
+- Integration by parts: weak form (u′ sahaja) dan natural force term.
+- Essential (displacement) condition dikenakan selepas assembly.
+Semakan pantas (tidak dimarkah): Mengapa guess linear u = N_1u_1 + N_2u_2 hanya boleh digunakan selepas integration by parts?
+Pilihan: Second derivative-nya sifar, tetapi first derivative-nya tidak | Ia tidak memenuhi boundary condition | Ia mempunyai terlalu banyak unknown
+Penjelasan yang dipaparkan selepas menjawab: Dalam strong form, u linear memberi u″ = 0 dan residual tidak membawa maklumat tentang u_1, u_2. Selepas integration by parts hanya u′ muncul, dan guess linear memilikinya.
+
+[notes-n2] Nota 2. Degree of freedom dan shape function
+Bar element mempunyai dua node (linear) atau tiga (kuadratik, dengan mid-node). Mulakan dengan polynomial yang mempunyai pemalar sebanyak bilangan node:
+PERSAMAAN (2.10): [equation g_poly: source not available in the page]
+## Linear element
+Nilai polynomial pada dua node dan samakan setiap nilai dengan dof-nya:
+PERSAMAAN (2.13): [equation g_lin_nodes: source not available in the page]
+PERSAMAAN (2.14): [equation g_lin_coef: source not available in the page]
+Gantikan semula dan kumpulkan term dalam u_1 dan u_2:
+PERSAMAAN (2.15): [equation g_lin_u: source not available in the page]
+PERSAMAAN (2.16): [equation g_lin_N: source not available in the page]
+[Rajah: Shape function linear, x diukur dari node 1 (teks Rajah 2.3).]
+## Quadratic element
+Tiga node pada x = 0, L/2 dan L memberi tiga persamaan untuk a_1, a_2, a_3:
+PERSAMAAN (2.17): [equation g_quad_nodes: source not available in the page]
+PERSAMAAN (2.18): [equation g_quad_coef: source not available in the page]
+PERSAMAAN (2.20): [equation g_quad_N: source not available in the page]
+[Rajah: Shape function kuadratik (teks Rajah 2.4).]
+## Dua sifat yang perlu disemak setiap kali
+PERSAMAAN : [equation g_kron: source not available in the page]
+Setiap N_i bernilai 1 pada node sendiri dan 0 pada node lain (Kronecker delta), jadi u pada node i tepat u_i; dan N_i berjumlah 1 di mana-mana (partition of unity), jadi anjakan rigid body u_i = c memberi u(x) = c tanpa strain. Bentuk ringkas u = N_iu_i, dengan hasil tambah atas indeks berulang, meliputi kedua-dua element.
+PERSAMAAN (2.12): [equation g_ui: source not available in the page]
+Isi penting:
+- Linear: N_1 = (L − x)/L, N_2 = x/L.
+- Kuadratik: N_2 = 4x(L − x)/L², maksimum pada mid-node; fungsi hujung menjunam di bawah sifar.
+- Semakan: N_i(x_j) = δ_{ij} dan ΣN_i = 1.
+Semakan pantas (tidak dimarkah): Dalam quadratic element sepanjang L, berapakah N_2 (fungsi mid-node) pada x = L/4?
+Pilihan: 0.50 | 0.75 | 1.00
+Penjelasan yang dipaparkan selepas menjawab: N_2 = 4(L/4)(3L/4)/L² = 3/4. Semak: N_1 = (L/2)(3L/4)/L² = 0.375, N_3 = −(L/4)(L/2)/L² = −0.125, dan 0.375 + 0.75 − 0.125 = 1.
+
+[notes-n3] Nota 3. Discretisation melalui Galerkin: integration by parts dan boundary term
+Masukkan guess u = N_ju_j ke dalam ODE. Ia bukan penyelesaian, jadi residual kekal; Galerkin memberatinya dengan setiap shape function secara bergilir, satu persamaan setiap dof:
+PERSAMAAN (2.25): [equation g_resid: source not available in the page]
+PERSAMAAN (2.26): [equation g_weight: source not available in the page]
+## Integration by parts
+Integral pertama ialah hasil darab N_i dan satu derivative, jadi integration by parts memindahkan satu derivative kepada weight:
+PERSAMAAN : [equation g_ibp_rule: source not available in the page]
+Dof u_j ialah pemalar dan keluar dari integral. Disusun semula, (2.26) menjadi
+PERSAMAAN (2.27): [equation g_ibp: source not available in the page]
+## Boundary term ialah end force
+EA du/dx ialah axial force F (tegangan positif). Boundary term mengambil F pada dua hujung, setiap satu didarab dengan nilai N_i di situ, dan Kronecker delta menentukan persamaan mana menerima force mana:
+PERSAMAAN (2.29)–(2.31): [equation g_bterm: source not available in the page]
+Jadi b_i hanyalah force yang dikenakan pada element di node i, positif dalam arah +x: pada hujung bebas yang dibebani P, b = P; pada support, b ialah reaction (tidak diketahui sehingga akhir); pada node yang menyambung dua element, internal force kedua-dua element saling membatalkan. Bagi quadratic element, fungsi mid-node sifar pada kedua-dua hujung, jadi b_2 = 0, iaitu (2.32) dalam teks. Persamaan yang telah di-discretise ialah weak form :
+PERSAMAAN (2.33): [equation g_weak: source not available in the page]
+Sign convention dalam kursus ini Teks menulis boundary term dengan reaction F_0, F_L yang tandanya ditakrifkan berlawanan dengan internal force (2.9). Nota ini menggunakan satu peraturan sahaja: b_i ialah external force pada node i, positif dalam arah +x. Ia memberi nombor yang sama dengan teks dalam Worked Example 2.1 (b = P = 10 kN di hujung, B_1 = −20 kN di support).
+Isi penting:
+- Beri weight dengan N_i, integrate, integration by parts: (2.27).
+- [N_i F]_0^L: b_1 = −F(0), b_2 = F(L) bagi linear element; mid-node quadratic element tidak menerima apa-apa.
+- Weak form (2.33): ∫ N_i′EA N_j′ dx u_j = ∫ qN_i dx + b_i.
+Semakan pantas (tidak dimarkah): Satu linear element berakhir pada hujung bebas yang dibebani P = 10 kN di node 2-nya. Berapakah b_1 dan b_2 jika node 1 dikongsi dengan element lain?
+Pilihan: b_1 = −F pada node 1 (dalaman, terbatal semasa assembly), b_2 = 10 kN | b_1 = 0, b_2 = 0 | b_1 = 10, b_2 = −10 kN
+Penjelasan yang dipaparkan selepas menjawab: Di hujung, boundary term ialah force yang dikenakan, 10 kN. Di node yang dikongsi, b_1 element itu ialah tarikan jirannya, sama besar dan bertentangan dengan b_2 jiran, jadi kedua-duanya terbatal semasa assembly dan load global di situ sifar (teks menulisnya sebagai 0 dari awal).
+
+[notes-n4] Nota 4. Element matrix dan load vector
+Weak form, ditulis untuk satu element, ialah persamaan equilibrium tempatan bagi element itu:
+PERSAMAAN (2.34)–(2.37): [equation g_kij: source not available in the page]
+## Linear element
+dN_1/dx = −1/L dan dN_2/dx = 1/L ialah pemalar, jadi setiap entri ialah satu hasil darab kali L:
+PERSAMAAN (2.40a): [equation g_k12: source not available in the page]
+PERSAMAAN (2.41a): [equation g_klin: source not available in the page]
+Anda pernah bertemu matrix ini EA/L ialah axial stiffness sesuatu member dalam analisis struktur: force yang memanjangkannya sebanyak satu unit panjang. Baris berjumlah sifar kerana menggerakkan kedua-dua node bersama (anjakan rigid body) tidak memerlukan force.
+## Quadratic element
+Sekarang derivative linear dalam x dan hasil darabnya kuadratik. Satu entri secara tangan:
+PERSAMAAN : [equation g_dNq: source not available in the page]
+PERSAMAAN (2.40b): [equation g_k12q: source not available in the page]
+PERSAMAAN (2.41b): [equation g_kquad: source not available in the page]
+## Equivalent nodal load
+q_i = ∫ qN_i dx ialah bahagian distributed load yang diambil oleh node i: load pada node yang mengubah bentuk element seperti distributed load. Bagi q seragam:
+PERSAMAAN (2.42b): [equation g_qlin: source not available in the page]
+[Rajah: Equivalent nodal load bagi load seragam (teks Rajah 2.5).]
+Load tidak seragam tidak dikongsi sama rata. Load segi tiga yang meningkat ke arah node 2 memberi node 2 dua kali bahagian node 1:
+PERSAMAAN : [equation g_qtri: source not available in the page]
+Semak setiap load vector q_i mesti berjumlah kepada jumlah load pada element, kerana ΣN_i = 1: qL/2 + qL/2 = qL; qL/6 + 2qL/3 + qL/6 = qL; q_0L/6 + q_0L/3 = q_0L/2.
+Isi penting:
+- Linear: [k] = (EA/L)[1 −1; −1 1]; {q} = {qL/2, qL/2}.
+- Kuadratik: [k] = (EA/3L)[7 −8 1; −8 16 −8; 1 −8 7]; {q} = {qL/6, 2qL/3, qL/6}.
+- Baris [k] berjumlah sifar; q_i berjumlah kepada jumlah load.
+Semakan pantas (tidak dimarkah): Satu quadratic element membawa load seragam q di sepanjang L. Berapa banyak pergi ke mid-node?
+Pilihan: qL/3 | qL/2 | 2qL/3
+Penjelasan yang dipaparkan selepas menjawab: q_2 = ∫ q 4x(L − x)/L² dx = 2qL/3; hujung mengambil qL/6 setiap satu. Fungsi mid-node meliputi luas terbesar, jadi ia mengambil bahagian terbesar.
+
+[notes-n5] Nota 5. Assembly dan support condition
+Bar sebenar terdiri daripada banyak element yang disambung pada node. Nomborkan node secara global di sepanjang bar; setiap element mengetahui node tempatannya 1, 2 (dan 3), dan superscript menunjukkan element mana yang memiliki sesuatu kuantiti.
+[Rajah: Penomboran tempatan dan global bagi dua linear element (teks Rajah 2.6a).]
+## Assembly
+Pada node yang dikongsi, kedua-dua element mempunyai displacement yang sama, U_2 = u^1_2 = u^2_1, jadi persamaan mereka untuk node itu ditambah. Setiap element matrix ditambah ke dalam baris dan lajur dof global-nya:
+PERSAMAAN (2.44b): [equation g_assem: source not available in the page]
+PERSAMAAN (2.44d): [equation g_KUR: source not available in the page]
+[K] ialah global stiffness matrix, {U} dof global dan {R} global load vector. Bagi mesh kuadratik, peraturan yang sama menindih blok 3 × 3 pada node yang dikongsi, (2.45).
+## Support: row–column condensation
+[K] yang di-assemble adalah singular: bar masih boleh bergerak sebagai rigid body. Displacement yang diketahui menghapuskan kebebasan itu. Lajurnya didarab dengan nilai yang diketahui berpindah ke sebelah kanan, dan baris serta lajurnya dibuang:
+PERSAMAAN (2.50)–(2.51): [equation g_rowcol: source not available in the page]
+n dof yang diketahui memadatkan sistem N × N kepada (N − n) × (N − n). Bagi cantilever bar, U_1 = 0, jadi tiada apa berpindah ke kanan dan baris serta lajur 1 hanya dibuang. Selepas penyelesaian, baris yang dibuang memberi reaction:
+PERSAMAAN : [equation g_react: source not available in the page]
+Isi penting:
+- Assembly: K_{IJ} += k_{ij}, R_I += r_i, dengan I, J nombor global bagi i, j tempatan.
+- U yang diketahui: pindahkan lajurnya × nilai ke kanan, buang baris dan lajurnya.
+- Baris yang dibuang, dinilai selepas penyelesaian, memberi reaction.
+Semakan pantas (tidak dimarkah): Dua linear element yang serupa, setiap satu dengan EA/L = k, disambung. Berapakah K_{22} dalam matrix yang di-assemble?
+Pilihan: k | 2k | −k
+Penjelasan yang dipaparkan selepas menjawab: Node 2 ialah node tempatan 2 bagi element 1 dan node tempatan 1 bagi element 2: K_{22} = k^1_{22} + k^2_{11} = k + k = 2k.
+
+[notes-n6] Nota 6. Worked Example 2.1, dan apa yang ditunjukkannya
+Worked Example 2.1 menyelesaikan bar Part 1 (EA = 8 × 10^6 kN, L = 5 m, P = 10 kN, q = 2 kN m^{−1}) dengan dua linear element, L_e = 2.5 m, kemudian dengan dua quadratic element.
+## Element matrix dan load
+PERSAMAAN (2.55): [equation g_we_k: source not available in the page]
+PERSAMAAN (2.56)–(2.57): [equation g_we_r: source not available in the page]
+## Assemble, condense, solve
+PERSAMAAN (2.58)–(2.60): [equation g_we_K: source not available in the page]
+PERSAMAAN : [equation g_we_red: source not available in the page]
+PERSAMAAN (2.62): [equation g_we_U: source not available in the page]
+## Reaction, end force, stress
+PERSAMAAN (2.64): [equation g_we_B: source not available in the page]
+PERSAMAAN : [equation g_endforce: source not available in the page]
+PERSAMAAN (2.67)–(2.68): [equation g_we_b: source not available in the page]
+PERSAMAAN : [equation g_we_sig: source not available in the page]
+[Rajah: Dua linear element berbanding penyelesaian tepat.]
+## Apa yang ditunjukkan oleh contoh ini
+- Nodal displacement adalah tepat , 5.47 dan 9.38 × 10^{−6} m ialah nilai (1.4) pada x = 2.5 dan 5 m. Bagi bar dengan EA malar, linear Galerkin element memberi nilai nodal yang tepat bagi sebarang load; di antara node u ialah garis lurus dan tidak tepat.
+- EA du/dx malar dalam setiap element , 17.5 dan 12.5 kN, iaitu force tepat pada titik tengah setiap element, tetapi salah di hujungnya: 12.5% rendah di support.
+- End force {b} = [k]{u} − {q} adalah tepat : 20, 15 dan 10 kN. Reaction dan member-end force patut diperoleh daripada persamaan element, bukan daripada EA du/dx.
+- Dua quadratic element tepat di mana-mana , kerana u tepat ialah kuadratik:
+PERSAMAAN (2.71)–(2.72): [equation g_we_q: source not available in the page]
+PERSAMAAN : [equation g_we_qU: source not available in the page]
+## Memperhalusi mesh
+Dengan load yang tidak dapat diwakili dengan tepat oleh element, di sini q = 2 sin(πx/L), memperhalusi mesh membawa EA du/dx menghampiri force tepat, manakala end force daripada {b} tepat pada setiap mesh:
+[Rajah: Force di support berbanding bilangan linear element, sine load.]
+Assignment 1 ialah pengiraan tangan jenis ini. Kod MATLAB dalam teks (§2.10) dan fe_bar.py kursus ini (tab Explorer) melakukan langkah yang sama; gunakannya untuk menyemak setiap matrix dan nombor penyelesaian anda sendiri.
+Isi penting:
+- Worked Example 2.1: U_2 = 5.47, U_3 = 9.38 × 10^{−6} m, B_1 = −20 kN.
+- Linear element: u nodal tepat, EA du/dx tepat hanya pada titik tengah element, {b} tepat.
+- Quadratic element: tepat di mana-mana bagi load seragam.
+Semakan pantas (tidak dimarkah): Dalam Worked Example 2.1 dengan dua linear element, berapakah EA du/dx dalam element 1?
+Pilihan: 20 kN | 17.5 kN | 15 kN
+Penjelasan yang dipaparkan selepas menjawab: EA(U_2 − U_1)/L_e = 8 × 10^6(5.47 × 10^{−6})/2.5 = 17.5 kN, iaitu force tepat pada x = 1.25 m. Force di support, 20 kN, datang daripada b_1.
+
+[slides-1] Slide 1: 1D Bar Element Part 2 of 2
+SEAA 4243 Finite Element Method · Week 2 · 2L + 1T 1D Bar Element Part 2 of 2 The Galerkin bar element: shape functions, integration by parts, [k] and {r}, assembly and the worked example Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab) , MSNM 2018 — §2.3–§2.10
+
+[slides-2] Slide 2: Last week in one slide
+Recap · Bar Part 1 Last week in one slide (2.8) Collocation forces R = 0 at points; the weighted residual forces ∫w R dx = 0 and, with w = 1, keeps the bar in equilibrium. Three things still missing One polynomial for the whole bar Constants a_i with no meaning Boundary conditions satisfied by hand Why Today’s Galerkin element fixes all three. SEAA 4243 · 1D Bar Element — Part 2 2
+
+[slides-3] Slide 3: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Derive linear and quadratic shape functions and check the Kronecker delta and partition of unity. 2 Apply Galerkin and integration by parts to obtain k_{ij}u_j = q_i + b_i, and read the boundary terms as the natural conditions. 3 Evaluate [k] and the equivalent nodal loads of linear and quadratic bar elements. 4 Assemble, impose the support by row–column condensation, solve, and recover reactions, end forces and stresses. Check Assignment 1 (re
+
+[slides-4] Slide 4: Eight blocks, five short activities, one break
+Session map · 180 minutes Eight blocks, five short activities, one break 0:00 Galerkin 15 min no activity 0:15 Shape functions 25 min A1 · 5 min 0:40 Integration by parts 30 min A2 · 6 min 1:10 [k] and {r} 15 min no activity 1:25 Break 10 min no activity 1:35 [k] and {r} (cont.) 15 min A3 · 6 min 1:50 Assembly, support 25 min no activity 2:15 Worked Example 2.1 45 min A4 + QR + exit Bring Calculator, pen, the text open at §2.4. A phone for the QR Explorer. Your notes from Part 1. After class Exercises on this part’s pag
+
+[slides-5] Slide 5: What Galerkin changes
+1 Block 1 · 0:00 – 0:15 What Galerkin changes Shape functions and dofs, integration by parts, and displacement conditions imposed at the end. SEAA 4243 · 1D Bar Element — Part 2 5
+
+[slides-6] Slide 6: The Galerkin weighted residual method
+Block 1 · three changes The Galerkin weighted residual method 1 · Shape functions and dofs The unknowns u_i are nodal displacements: numbers an engineer can check. 2 · Integration by parts Lowers u″ to u′ and produces the force (natural) boundary terms by itself. 3 · Essential conditions last A known displacement is a known dof: imposed after assembly, before solving. SEAA 4243 · 1D Bar Element — Part 2 6
+
+[slides-7] Slide 7: Degrees of freedom and shape functions
+2 Block 2 · 0:15 – 0:40 Degrees of freedom and shape functions From a polynomial with as many constants as nodes to functions that are 1 at their own node and 0 at the others. SEAA 4243 · 1D Bar Element — Part 2 7
+
+[slides-8] Slide 8: Evaluate at the nodes, solve for the constants, collect the dofs
+Block 2 · the linear element Evaluate at the nodes, solve for the constants, collect the dofs (2.13) (2.14) (2.15) (2.16) SEAA 4243 · 1D Bar Element — Part 2 8
+
+[slides-9] Slide 9: Three nodes, three constants
+Block 2 · the quadratic element Three nodes, three constants (2.17) (2.18) (2.20) SEAA 4243 · 1D Bar Element — Part 2 9
+
+[slides-10] Slide 10: Kronecker delta and partition of unity
+Block 2 · two checks Kronecker delta and partition of unity Kronecker delta u at node i is exactly u_i: the dofs really are nodal displacements. Partition of unity Equal u_i = c give u(x) = c everywhere: a rigid-body shift, no strain, no force. (2.12) SEAA 4243 · 1D Bar Element — Part 2 10
+
+[slides-11] Slide 11: Evaluate the shape functions
+5 MIN Activity 1 · pairs · shape functions at a point Evaluate the shape functions An element of length L = 4 m Linear: N_1, N_2 at x = 1 m. If u_1 = 2 mm and u_2 = 6 mm, what is u(1)? Quadratic: N_1, N_2, N_3 at x = 1 m. Check the sum. Which quadratic N_i is negative at x = 1 m? Hint Linear: N_1 = (L − x)/L. Quadratic: (2.20) with L = 4, x = 1. Five minutes. SEAA 4243 · 1D Bar Element — Part 2 11
+
+[slides-12] Slide 12: Integration by parts and the boundary terms
+3 Block 3 · 0:40 – 1:10 Integration by parts and the boundary terms Weight the residual with each shape function, move one derivative onto the weight, and the end forces appear by themselves. SEAA 4243 · 1D Bar Element — Part 2 12
+
+[slides-13] Slide 13: One equation per dof
+Block 3 · weight with each shape function One equation per dof (2.25) (2.26) SEAA 4243 · 1D Bar Element — Part 2 13
+
+[slides-14] Slide 14: Stiffness, loads and boundary terms
+Block 3 · the result Stiffness, loads and boundary terms (2.27) (2.29)–(2.31) b_i = external force on node i, along +x Free end with P: b = P Support: b = the reaction, found at the end Shared node: the two elements’ forces cancel Quadratic mid-node: N_2 = 0 at both ends, so b_2 = 0 (2.33) SEAA 4243 · 1D Bar Element — Part 2 14
+
+[slides-15] Slide 15: Which equation gets which force?
+6 MIN Activity 2 · pairs · the boundary terms Which equation gets which force? Two linear elements, fixed at x = 0, P at x = L Write b^1_1, b^1_2, b^2_1, b^2_2. Which are unknown, which cancel, which are P? For one quadratic element over the whole bar, what is b_2 (mid-node) and why? Hint Use N_i(0) and N_i(L) in [N_iF]_0^L. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 15
+
+[slides-16] Slide 16: 
+Break 10 minutes · back at 1:35
+
+[slides-17] Slide 17: The element matrix and the load vector
+4 Block 4 · 1:10 – 1:50 The element matrix and the load vector Evaluate the integrals: the stiffness you know from structural analysis, and loads shared to the nodes. SEAA 4243 · 1D Bar Element — Part 2 17
+
+[slides-18] Slide 18: Constant derivatives: one product times L
+Block 4 · the linear element Constant derivatives: one product times L (2.34)–(2.37) (2.40a) (2.41a) Check EA/L is the axial stiffness of a member; each row adds to zero because a rigid-body shift needs no force. SEAA 4243 · 1D Bar Element — Part 2 18
+
+[slides-19] Slide 19: Linear derivatives, quadratic products
+Block 4 · the quadratic element Linear derivatives, quadratic products (2.40b) (2.41b) SEAA 4243 · 1D Bar Element — Part 2 19
+
+[slides-20] Slide 20: The distributed load shared to the nodes
+Block 4 · equivalent nodal loads The distributed load shared to the nodes (2.42b) (2.43b) Check Check: the q_i add up to the total load on the element. SEAA 4243 · 1D Bar Element — Part 2 20
+
+[slides-21] Slide 21: [k] and {q} of one element
+6 MIN Activity 3 · pairs · one element [k] and {q} of one element Aluminium element: L = 2 m, A = 0.002 m², E = 70 × 10^6 kN m^{−2} Evaluate [k]. A triangular load rises from 0 at node 1 to 12 kN m^{−1} at node 2. Find q_1, q_2. Check your loads two ways. Hint q_i = ∫_0^L q N_i dx with q = 12x/L. Two checks: the total load, and its moment about node 1. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 21
+
+[slides-22] Slide 22: Assembly and the support condition
+5 Block 5 · 1:50 – 2:15 Assembly and the support condition Add the element equations at shared nodes, then strike the known displacement. SEAA 4243 · 1D Bar Element — Part 2 22
+
+[slides-23] Slide 23: Shared node, shared displacement: the equations add
+Block 5 · assembly Shared node, shared displacement: the equations add U_2 = u^1_2 = u^2_1: one global dof at the shared node. (2.44b) (2.44d) SEAA 4243 · 1D Bar Element — Part 2 23
+
+[slides-24] Slide 24: Row–column condensation, and the reaction from the struck row
+Block 5 · the support Row–column condensation, and the reaction from the struck row (2.50)–(2.51) Why [K] is singular Every row adds to zero: equal displacements everywhere produce no force. One known displacement removes the freedom. Cantilever bar U_1 = 0: nothing moves to the right; strike row and column 1, solve, then evaluate row 1 for the reaction. SEAA 4243 · 1D Bar Element — Part 2 24
+
+[slides-25] Slide 25: Worked Example 2.1
+6 Block 6 · 2:15 – 3:00 Worked Example 2.1 The bar of Part 1 with two linear elements, then two quadratic ones — and what the numbers tell us. SEAA 4243 · 1D Bar Element — Part 2 25
+
+[slides-26] Slide 26: Two linear elements, L e = 2.5 m
+Block 6 · elements, assembly, solution Two linear elements, L_e = 2.5 m (2.55) (2.56)–(2.57) (2.62) SEAA 4243 · 1D Bar Element — Part 2 26
+
+[slides-27] Slide 27: Reaction, end forces and stresses
+8 MIN Activity 4 · pairs · finish the example Reaction, end forces and stresses With U_2 = 5.47 × 10^{−6} m and U_3 = 9.38 × 10^{−6} m Evaluate the struck row 1 for B_1. Compute {b} = [k]{u} − {q} for each element. Compute EA du/dx in each element. Where is it exact? Eight minutes. SEAA 4243 · 1D Bar Element — Part 2 27
+
+[slides-28] Slide 28: Exact nodal values and end forces; element forces exact at midpoints
+Activity 4 · answer Exact nodal values and end forces; element forces exact at midpoints (2.64) (2.67)–(2.68) SEAA 4243 · 1D Bar Element — Part 2 28
+
+[slides-29] Slide 29: Exact everywhere: the exact u is a quadratic
+Block 6 · two quadratic elements Exact everywhere: the exact u is a quadratic (2.71)–(2.72) Linear elements Nodal u exact for constant EA, any load; u straight between nodes; force constant per element. Quadratic elements Strain varies linearly: exact here, and far more accurate per dof when the load varies. SEAA 4243 · 1D Bar Element — Part 2 29
+
+[slides-30] Slide 30: Bar Explorer: what the elements get right
+10 MIN QR Explorer · pairs, one phone Bar Explorer: what the elements get right Scan, then do 1 Press Worked Example 2.1. Read U_2, U_3 and B_1. 2 Sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes. 3 Plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force. Bar Explorer razinutm.github.io/ My_Lectures/SEAA4243-FEM/ labs/bar.html Pairs, one phone. SEAA 4243 · 1D Bar Element — Part 2 30
+
+[slides-31] Slide 31: EA du/dx converges; the end force from {b} is exact on every mesh
+Block 6 · refining the mesh EA du/dx converges; the end force from {b} is exact on every mesh Practice for reports Put a node at every change of section and every point load. Report reactions and member-end forces from the element equations. For stresses inside an element, refine the mesh until the value stops changing. SEAA 4243 · 1D Bar Element — Part 2 31
+
+[slides-32] Slide 32: A stepped bar
+6 MIN Activity 5 · individual · exit ticket A stepped bar Fixed at the left Segment 1: 2 m, A_1 = 0.002 m²; segment 2: 1 m, A_2 = 0.001 m²; E = 200 × 10^6 kN m^{−2}. 60 kN at the step, 20 kN at the tip, both along +x. Find U_2, U_3, B_1, σ^1, σ^2. Six minutes. Name and matric number on the sheet. SEAA 4243 · 1D Bar Element — Part 2 32
+
+[slides-33] Slide 33: Next week: the Euler–Bernoulli beam element
+Wrap-up · what to take away and what to prepare Next week: the Euler–Bernoulli beam element Today in four lines u = N_iu_i; N_i(x_j) = δ_{ij}, ΣN_i = 1. Galerkin + integration by parts: k_{ij}u_j = q_i + b_i; b_i are the end forces. [k] = (EA/L)[1 −1; −1 1]; uniform q: qL/2 per node. Assemble, strike the support, solve; reaction from the struck row; {b} = [k]{u} − {q}. Before Week 3 Assignment 1. Exercises and Bar Explorer tasks 5–8. Read text §3.1–§3.3 (beam ODE, Hermite shape functions). Questions: arazin@utm.my · Off
+
+[examples-y1] Contoh 1 · Shape function, stiffness matrix dan nodal load bagi linear element
+Jenis soalan derive N_i, [k] by integration, {q} for a triangular load Unit kN, m Sumber text §2.4–§2.6, new data 20 markah Soalan An aluminium bar element of length 2 m has A = 0.002 m² and E = 70 × 10^6 kN m^{−2}. It carries a triangular axial load rising from 0 at node 1 to 12 kN m^{−1} at node 2. (a) From u = a_1 + a_2x, derive N_1 and N_2 and check them. (b) Derive [k] by integration and evaluate it. (c) Find the equivalent nodal loads and check them. Gambaran fizikal. Element ini ialah spring dengan stiffness EA/L di antara node-nya. Load berjumlah ½(12)(2) = 12 kN dengan centroid pada 2L/3 dari node 1, jadi node 2 sepatutnya mengambil lebih daripada node 1: mengikut lever rule, dua pertiga berbanding satu pertiga.
+Plan. Nodal conditions → a_1, a_2 → N_i → checks → dN_i/dx → k_{ij} → numbers → q_i by integration → total check.
+## Step 1 (a) Shape function [5]
+PERSAMAAN : [equation g_lin_nodes: source not available in the page]
+PERSAMAAN : [equation g_lin_coef: source not available in the page]
+PERSAMAAN : [equation g_lin_u: source not available in the page]
+PERSAMAAN : [equation g_lin_N: source not available in the page]
+Check. N_1(0) = 1, N_1(L) = 0, N_2(0) = 0, N_2(L) = 1; N_1 + N_2 = 1.
+## Step 2 (b) Stiffness melalui integration [5]
+dN_1/dx = −1/L, dN_2/dx = 1/L:
+PERSAMAAN : [equation y1_k: source not available in the page]
+PERSAMAAN : [equation g_klin: source not available in the page]
+## Step 3 (c) Equivalent nodal load [6]
+PERSAMAAN : [equation y1_tri: source not available in the page]
+PERSAMAAN : [equation y1_num: source not available in the page]
+Check. q_1 + q_2 = 12 kN = total load; the ratio 1 : 2 matches the lever rule.
+## Step 4 Keputusan [4]
+Answer. N_1 = (2 − x)/2, N_2 = x/2; [k] = 7.0 × 10^4[1 −1; −1 1] kN m^{−1}; {q} = {4, 8} kN. Tafsiran Consistent load menghasilkan semula paduan load (12 kN) dan moment-nya tentang node 1 (12 × 4/3 = 16 kN m = 8 × 2), sebab itulah ia sama dengan bahagian lever rule bagi linear element. Melonggokkan 6 kN di setiap node mengekalkan paduan tetapi memindahkannya ke tengah: nodal displacement kemudian akan salah. Bagi quadratic element, bahagiannya bukan lagi lever rule yang mudah; ia datang hanya daripada ∫qN_i dx. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+Nodal condition dan a_1, a_2 3
+N_i dengan kedua-dua semakan 2
+k_{ij} melalui integration dan nombornya 5
+q_1, q_2 melalui integration 6
+Semakan jumlah dan lever rule 4
+Jumlah 20
+
+[examples-y2] Contoh 2 · Stepped bar dengan dua load
+Jenis soalan two elements of different area, assemble, condense, solve, reaction, stresses Unit kN, m Sumber text §2.7–§2.8, new data 20 markah Soalan The steel bar of the figure (E = 200 × 10^6 kN m^{−2}) is fixed at its left end. Segment 1 is 2 m long with A_1 = 0.002 m², segment 2 is 1 m long with A_2 = 0.001 m². Loads of 60 kN at the step and 20 kN at the free end act along the bar. Using one linear element per segment, find the nodal displacements, the reaction and the stress in each segment.
+[Rajah: Stepped bar bagi Contoh 2.]
+Gambaran fizikal. Segmen 2 hanya membawa 20 kN di hujung; segmen 1 membawa kedua-dua load, 80 kN, dan dinding membekalkan 80 kN dalam arah bertentangan. Kedua-dua segmen kebetulan mempunyai stiffness EA/L yang sama, jadi langkah bergerak empat kali ganda pergerakan hujung relatif kepadanya.
+Plan. k^1, k^2 → [K] and {R} → strike row and column 1 → solve 2 × 2 → B_1 from row 1 → stresses.
+## Step 1 Element matrix [3]
+PERSAMAAN : [equation y2_k: source not available in the page]
+## Step 2 Assembly [5]
+Element 1 menyambung node 1–2, element 2 node 2–3; K_{22} = k^1 + k^2. Tiada distributed load, jadi {R} hanya mengandungi nodal force:
+PERSAMAAN : [equation y2_K: source not available in the page]
+## Step 3 Support dan penyelesaian [5]
+U_1 = 0: buang baris dan lajur 1.
+PERSAMAAN : [equation y2_red: source not available in the page]
+Check. Row 2: 10^5(−2 × 4 + 2 × 5) × 10^{−4} = 20 kN ✓
+## Step 4 Reaction [3]
+PERSAMAAN : [equation y2_B: source not available in the page]
+Check. B_1 + 60 + 20 = 0 ✓
+## Step 5 Stress [4]
+PERSAMAAN : [equation y2_sig: source not available in the page]
+Answer. U_2 = 0.40 mm, U_3 = 0.50 mm; B_1 = −80 kN; σ^1 = 40 MPa, σ^2 = 20 MPa (tension). Tafsiran Tanpa distributed load, force adalah malar dalam setiap segmen, jadi satu linear element setiap segmen adalah tepat: jawapannya sama dengan statik tangan, F = 80 dan 20 kN. Membahagi dua A_2 menggandakan σ^2 dan pemanjangan segmen 2 tetapi tidak mengubah U_2 dan reaction, kerana segmen 1 masih membawa 80 kN. Letakkan node pada setiap perubahan keratan dan setiap point load: element matrix mengandaikan EA malar dan load hanya pada node atau tersebar di sepanjang element. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+k^1, k^2 3
+[K] dengan K_{22} = k^1 + k^2, {R} 5
+Condensation dan U_2, U_3 5
+B_1 dan semakan equilibrium 3
+σ^1, σ^2 4
+Jumlah 20
+
+[examples-y3] Contoh 3 · Worked Example 2.1 dalam teks: dua linear element, disemak
+Jenis soalan distributed and end load, assembly, reaction, end forces, stresses, accuracy Unit kN, m Sumber text §2.9.1 20 markah Soalan The cantilever bar of the figure (E = 200 × 10^6 kN m^{−2}, A = 0.04 m², L = 5 m, q = 2 kN m^{−1}, P = 10 kN) is modelled with two equal linear elements. (a) Form [k] and {r} of each element. (b) Assemble, impose the support and solve. (c) Find the reaction, the end forces and the stress in each element, and compare with the exact solution.
+[Rajah: Bar bagi Contoh 3 (teks Rajah 2.7).]
+Gambaran fizikal. Jumlah load 10 + 2(5) = 20 kN, semuanya dibawa oleh support. Force jatuh secara linear dari 20 kN di dinding kepada 10 kN di hujung; tip displacement tepat ialah 9.375 × 10^{−6} m (Part 1). Jangkakan dua element menunjukkan force malar masing-masing, di antara nilai tersebut.
+Plan. [k], {q} → {r} with b’s → [K], {R} → strike U_1 → U_2, U_3 → B_1 → {b} = [k]{u} − {q} → σ → compare.
+## Step 1 (a) Element matrix dan load [4]
+PERSAMAAN : [equation g_we_k: source not available in the page]
+PERSAMAAN : [equation g_we_r: source not available in the page]
+## Step 2 (b) Assembly [4]
+PERSAMAAN : [equation g_we_K: source not available in the page]
+## Step 3 (b) Support dan penyelesaian [4]
+PERSAMAAN : [equation g_we_red: source not available in the page]
+PERSAMAAN : [equation g_we_U: source not available in the page]
+Check. Row 3: 10^6(−3.2 × 5.47 + 3.2 × 9.38) × 10^{−6} = 12.5 kN ✓
+## Step 4 (c) Reaction, end force, stress [5]
+PERSAMAAN : [equation g_we_B: source not available in the page]
+PERSAMAAN : [equation g_we_b: source not available in the page]
+PERSAMAAN : [equation g_we_sig: source not available in the page]
+Answer. U_2 = 5.47 × 10^{−6} m, U_3 = 9.38 × 10^{−6} m; B_1 = −20 kN; end forces 20, 15, 10 kN; σ = 437.5 and 312.5 kN m^{−2}.
+## Step 5 (c) Perbandingan [3]
+[Rajah: Contoh 3 berbanding penyelesaian tepat.]
+Nodal displacement dan end force sama dengan nilai tepat; stress element sama dengan stress tepat pada x = 1.25 dan 3.75 m.
+Tafsiran Teks memetik stress di hujung element sebagai b/A, −500, 375, −375 dan 250 kN m^{−2}, bertanda sebagai force pada node; sebagai tegangan ia ialah 500 dan 375 dalam element 1 serta 375 dan 250 dalam element 2, iaitu nilai tepat pada titik tersebut. E du/dx pula memberi purata setiap element. Laporkan design stress daripada end force (atau perhalusi mesh): dinding, di mana stress paling besar, ialah tempat E du/dx bagi mesh kasar paling tersasar. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+[k] dan {r} dengan boundary term 4
+[K] dan {R} 4
+Condensation dan penyelesaian dengan semakan 4
+B_1, {b} kedua-dua element, σ 5
+Perbandingan dengan penyelesaian tepat 3
+Jumlah 20
+
+[exercises-b1] Latihan B1 · Stiffness dan load bagi linear element
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b2] Latihan B2 · Quadratic element
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b3] Latihan B3 · Stepped bar
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b4] Latihan B4 · Dua linear element: cantilever bar
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-quick] Latihan: soalan konsep pantas
+- Integration by parts digunakan dalam Galerkin method terutamanya untuk
+- Bagi linear element sepanjang L, N_2 pada x = L/4 bersamaan
+- Satu linear element mempunyai E = 200 × 10^6 kN m^{−2} , A = 0.002 m², L = 2 m. k_{11} -nya ialah
+- Mengapa [K] bar yang di-assemble singular sebelum support dikenakan?
+- Dalam linear element di bawah load seragam, EA du/dx sama dengan axial force tepat
+- Yang manakah memberi support reaction yang tepat daripada mesh linear, pada sebarang mesh?
+- Seorang pelajar menyelesaikan Worked Example 2.1 dengan dua linear element (EA = 8 × 10^6 kN, L_e = 2.5 m, q = 2 kN m^{−1} , P = 10 kN). Satu baris mengandungi kesilapan. Yang mana?
+
+[lab-we21] Tugasan Explorer 1 · Tekan Worked Example 2.1 (dua linear element). Baca U_2 , U_3 dan reaction.
+Ditanda sendiri: dikesan dengan dua linear element dan nombor teks · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-nodal] Tugasan Explorer 2 · Linear element, sine atau parabolic load: bandingkan nodal displacement dengan yang tepat, kemudian lihat di antara node.
+Ditanda sendiri: dikesan apabila u(x) ditunjukkan untuk kes itu · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-quad2] Tugasan Explorer 3 · Dua quadratic element, load seragam: lihat u dan F.
+Ditanda sendiri: dikesan dengan dua quadratic element dan load seragam · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-refine] Tugasan Explorer 4 · Linear element, sine load, plot F(x): perhalusi sehingga force dalam element 1 dalam lingkungan 1% daripada force support yang tepat.
+Ditanda sendiri: dikesan dengan lapan element atau lebih · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-code] Lab · Kod Python untuk assignment dan projek
+Kod Python untuk assignment dan projek Langkah dan notasi yang sama seperti nota, ditulis dalam Python biasa. Guna untuk menyemak setiap matrix dan nombor dalam pengiraan tangan, dan untuk menjalankan apa yang tidak praktikal dibuat dengan tangan: kajian mesh, contour plot, geometri dan beban anda sendiri. ⤓ Muat turun fe_bar.py (.zip, 22 kB) ⤓ Semua kod kursus (.zip, 61 kB) Unzip, kemudian pasang Python 3.8 atau lebih baharu dan jalankan pip install numpy matplotlib (matplotlib hanya untuk plot). Jalankan python fe_bar.py . Ia menghasilkan semula contoh kursus; README.txt menyenaraikan output yang sepatutnya keluar. Baca docstring di bahagian atas fail untuk notasi, penomboran dan unit, dan cara memanggilnya untuk masalah anda sendiri. Pengiraan tangan tetap pengiraan tangan: dalam ujian atau assignment yang meminta langkah, tunjukkan sendiri. Tunjuk kod · fe_bar.py · 345 baris Salin """
+SEAA 4243 Finite Element Method - the axial bar, from a guessed polynomial to finite elements
+==============================================================================================
+Companion code for the Bar Explorer (1D Bar Element, Parts 1 and 2).
+What it does
+Solves the bar equation EA u'' = -q(x) on 0 <= x <= L, fixed at x = 0 and with an end load
+P at x = L (the cantilever bar of the text), in four ways, and compares each with the exact
+solution:
+1. collocation a global polynomial, the residual forced to zero at points (1.13)
+2. weighted residual the same polynomial, the residual weighted by 1, x, x^2 ... (1.26)
+3. linear elements Galerkin finite elements with two nodes per element (2.41a)
+4. quadratic elements Galerkin finite elements with three nodes per element (2.41b)
+For the elements it also returns the element matrices, the assembled [K] and {R}, the
+support reaction, the end forces of every element and the stresses.
+Notation (text: Mohd Ya
+
+[lab-run] Lab · Jalankan kod dalam browser
+Jalankan kod dalam browser percubaan Ubah skrip pendek dan jalankan di sini, tanpa pemasangan. Python berjalan pada peranti anda sendiri; tiada apa yang dihantar ke mana-mana. Larian pertama memuat turun Python, lebih kurang 9 MB (lebih kurang 20 MB apabila skrip membuat plot), dan mengambil 10–30 s; larian seterusnya sesaat dua. Linear atau quadratic element Kajian mesh Contoh kursus ▶ Jalankan ■ Henti Set semula skrip Ctrl+Enter (⌘+Enter) menjalankan skrip. Suntingan anda disimpan dalam browser ini; Set semula skrip memulihkan yang asal. Untuk assignment atau projek, muat turun kod di atas dan jalankan di komputer anda.
+
+[feedback-tab] Tab Maklum balas
+Tab Maklum balas, tab terakhir halaman ini: Nilai bahagian ini dari 1 hingga 5 dan nyatakan apa yang paling membantu, tulis Perkara paling mengelirukan (apa yang masih kurang jelas), Lapor kesilapan dalam sesuatu section (typo, tanda yang salah, butang yang tidak berfungsi), Suka halaman ini, dan baca Apa yang baharu. Ia tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini; ia tidak digunakan untuk markah.
+
+[glossary-galerkin-bubnov-galerkin-method] Glosari: Galerkin (Bubnov–Galerkin) method
+Galerkin (Bubnov–Galerkin) method: Weighted residual method dengan shape function sebagai weight; memberi [k] yang simetri.
+
+[glossary-petrov-galerkin-method] Glosari: Petrov–Galerkin method
+Petrov–Galerkin method: Weighted residual method yang weight-nya berbeza daripada shape function.
+
+[glossary-degree-of-freedom-dof] Glosari: degree of freedom (dof)
+degree of freedom (dof): Nilai nodal bagi field yang tidak diketahui: di sini axial displacement u_i bagi node i.
+
+[glossary-shape-function-n-i] Glosari: shape function N_i
+shape function N_i: Fungsi yang meng-interpolate dof, u = N_i u_i ; 1 di node i, 0 di node lain.
+
+[glossary-linear-bar-element] Glosari: linear bar element
+linear bar element: Dua node; N_1 = (L − x)/L, N_2 = x/L; strain malar.
+
+[glossary-quadratic-bar-element] Glosari: quadratic bar element
+quadratic bar element: Tiga node (hujung dan tengah); N_i kuadratik; strain berubah secara linear.
+
+[glossary-kronecker-delta] Glosari: Kronecker delta
+Kronecker delta: N_i (x_j ) = δ_{ij} : 1 jika i = j, 0 jika tidak; menjadikan dof sebagai nilai nodal.
+
+[glossary-partition-of-unity] Glosari: partition of unity
+partition of unity: ΣN_i = 1 di mana-mana; anjakan rigid body tidak memberi strain.
+
+[glossary-integration-by-parts] Glosari: integration by parts
+integration by parts: ∫N_i (EA u′)′ dx = [N_i EA u′] − ∫N_i ′EA u′ dx; merendahkan derivative dan menghasilkan boundary term.
+
+[glossary-strong-form-weak-form] Glosari: strong form · weak form
+strong form · weak form: ODE dengan u″ · pernyataan ter-integrate dengan u′ sahaja, asal persamaan element.
+
+[glossary-boundary-term-b-i] Glosari: boundary term b_i
+boundary term b_i: External force pada node i element, positif dalam arah +x: load yang dikenakan, reaction, atau internal force yang terbatal semasa assembly.
+
+[glossary-element-stiffness-matrix-k] Glosari: element stiffness matrix [k]
+element stiffness matrix [k]: k_{ij} = ∫N_i ′EA N_j ′ dx; (EA/L)[1 −1; −1 1] bagi linear element.
+
+[glossary-equivalent-nodal-loads-q] Glosari: equivalent nodal loads {q}
+equivalent nodal loads {q}: q_i = ∫qN_i dx: distributed load yang dikongsi ke node; jumlahnya sama dengan jumlah load.
+
+[glossary-local-and-global-numbering] Glosari: local and global numbering
+local and global numbering: Setiap element menomborkan node sendiri 1, 2 (3); mesh menomborkan semua node di sepanjang bar.
+
+[glossary-assembly] Glosari: assembly
+assembly: Menambah [k] dan {r} setiap element ke dalam baris dan lajur dof global-nya: K_{IJ} += k_{ij} .
+
+[glossary-global-stiffness-matrix-k] Glosari: global stiffness matrix [K]
+global stiffness matrix [K]: Matrix yang di-assemble; singular sehingga sekurang-kurangnya satu displacement ditetapkan.
+
+[glossary-row-column-condensation] Glosari: row–column condensation
+row–column condensation: Mengenakan dof yang diketahui: pindahkan lajurnya × nilai ke sebelah kanan, buang baris dan lajurnya.
+
+[glossary-reaction-b-1] Glosari: reaction B_1
+reaction B_1: Force daripada support pada node 1, daripada baris yang dibuang: B_1 = K_{1j} U_j − R_1 .
+
+[glossary-element-end-forces-b] Glosari: element end forces {b}
+element end forces {b}: {b} = [k]{u} − {q} bagi satu element; end force yang tepat bagi bar dengan EA malar.
+
+[glossary-element-stress] Glosari: element stress
+element stress: σ = E du/dx; malar dalam linear element dan sama dengan stress tepat pada titik tengahnya di bawah load seragam.
+
+[glossary-nodal-exactness] Glosari: nodal exactness
+nodal exactness: Linear Galerkin bar element dengan EA malar memberi nodal displacement yang tepat bagi sebarang load.

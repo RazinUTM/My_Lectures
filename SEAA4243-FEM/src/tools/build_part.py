@@ -38,13 +38,15 @@ cfg = {"title": f"SEAA 4243 · {PART['title']}", "description": PART["sub"][0],
                   "slideTitles": [html.unescape(t) for t in re.findall(r'<div class="sl" data-title="([^"]*)"', slides_html)]}}
 
 # siblings in the same topic, and the previous / next built part
-built = [p for p in COURSE_PARTS if p[5]]
+# in course order (the 1D parts come first): previous = the nearest built part before this one; next = the part after
+# this one, linked if built, shown as "coming" if not
 topic = next(p[2] for p in COURSE_PARTS if p[0] == PART["n"])
 sibs = [p for p in COURSE_PARTS if p[2] == topic]
-idx = [p[0] for p in built].index(PART["n"])
-prev_p = built[idx - 1] if idx > 0 else None
-next_p = built[idx + 1] if idx + 1 < len(built) else None
-next_soon = next((p for p in COURSE_PARTS if p[0] == PART["n"] + 1), None) if not next_p else None
+pos = [p[0] for p in COURSE_PARTS].index(PART["n"])
+prev_p = next((p for p in reversed(COURSE_PARTS[:pos]) if p[5]), None)
+after = COURSE_PARTS[pos + 1] if pos + 1 < len(COURSE_PARTS) else None
+next_p = after if after and after[5] else None
+next_soon = after if after and not after[5] else None
 
 
 def tab(view, en, ms, badge=True):
@@ -101,6 +103,7 @@ head = f'''
 '''
 
 # ---- start -----------------------------------------------------------------
+TXT = PART.get("text", ("Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020",) * 2)
 total_min = sum(minutes.values())
 
 
@@ -144,7 +147,7 @@ start = f'''
       {P(*PART["covers"])}
       <h3>{B("After this part you should be able to", "Selepas bahagian ini, anda sepatutnya boleh")}</h3>
       {OL(mod.OUTCOMES, "lo")}
-      <p class="lead" style="margin-top:12px">{B(f"Text: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020, {PART['textref']}.", f"Teks: Mohd Yassin et al., <i>Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab)</i>, MSNM 2020, {PART['textref']}.")}</p>
+      <p class="lead" style="margin-top:12px">{B(f"Text: {TXT[0]}, {PART['textref']}.", f"Teks: {TXT[1]}, {PART['textref']}.")}</p>
     </div>
   </div>
   <div class="grid2" style="margin-top:18px">

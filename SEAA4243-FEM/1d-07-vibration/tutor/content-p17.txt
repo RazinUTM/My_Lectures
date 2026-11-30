@@ -1,0 +1,537 @@
+# Eigenproblems — Part 2
+Free vibration as an eigenproblem: the equations of motion of the bar and the beam with d’Alembert’s inertia force, the consistent mass matrices, natural frequencies and mode shapes from ([K] − ω²[M]){D} = 0, the text’s cantilever and frame, convergence, and a revision of Weeks 1–7 for the Test.
+
+[start-outcomes] After this part you should be able to
+1. Explain free vibration as an eigenproblem, write ([K] − ω²[M]){D} = 0 from harmonic motion, and convert eigenvalues into natural frequencies in rad/s and Hz.
+2. Derive the equations of motion of the bar and the beam from a slice with d’Alembert’s inertia force, and solve the bar’s exactly for its natural frequencies.
+3. Derive the consistent mass matrices of the bar and the beam by Galerkin, evaluate their entries by integration, and check them (symmetry, total mass).
+4. Assemble [K] and [M] of beams and plane frames, impose the supports, find the natural frequencies and mode shapes, and judge them against exact values and convergence.
+
+[notes-n1] Notes 1. Free vibration: the second eigenproblem
+Pull a cantilever aside and let it go: it swings back and forth at a rate of its own, whatever the size of the pull. A guitar string, a footbridge under walkers, a floor carrying a pump all do the same. No load governs this motion; only the stiffness and the mass of the structure do. That makes free vibration the second eigenproblem of the course, beside the buckling of Week 6.
+[Figure: Free vibration in one mode: (a) the cantilever of Worked Example 5.1 keeps one shape, only its size changes; (b) the tip moves as a sine wave of period T = 2π/ω.]
+Natural frequency and mode shape A structure left to move freely, with no load and no damping, vibrates in a combination of special patterns. In each pattern, a mode shape , every point moves in step, as d̂ sin ωt, at one natural frequency ω. A structure with n dofs has n of them. They matter because of resonance : a load that varies near a natural frequency, even a small one, drives large deformation.
+## One spring and one mass
+The whole idea fits a single dof: a mass m on a spring k. With no load, Newton’s law (or d’Alembert’s inertia force −m ü in the equilibrium) gives m ü + k u = 0. Try a harmonic motion:
+EQUATION : [equation v_sdof: source not available in the page]
+The amplitude û cancels: any size of swing is allowed, but only at ω = √(k/m). A stiffer spring vibrates faster, a heavier mass slower. With many dofs, k becomes [K], m becomes the mass matrix [M], and the static equation of Weeks 1–5 gains an inertia term and loses its load:
+EQUATION : [equation v_static: source not available in the page]
+## The eigenproblem, as in Table 5.1
+The text groups the two eigenproblems in Table 5.1. For vibration, the eigenvalue is the square of a natural frequency and the eigenvector is the vector of mode-shape amplitudes {d̂}:
+EQUATION Table 5.1, adapted: [equation v_table: source not available in the page]
+Signs in Table 5.1 The text’s Table 5.1 lists [B] = [M] and [B] = [K_G] under the general statement (5.1), ([A] + λ[B]){d} = 0, yet prints the vibration statement as ([K] − λ[M]){d} = 0 and the buckling one as ([K] + P[K_G]){d} = 0. The table above is adapted: both columns are in the minus form, so [B] is −[M] and −[K_G], and the eigenvalue of vibration is written ω². With λ = ω² positive, the minus form is the one that the derivation in §4 gives and the one that MATLAB’s eig([K],[M]) solves. Week 6 showed that the text’s + P in the buckling column is a misprint for the same reason. Three ways to quote the same frequency, and the units that make λ come out in s^{−2}:
+EQUATION : [equation v_units: source not available in the page]
+EQUATION : [equation v_kmunits: source not available in the page]
+Key points:
+- Free vibration: no load, but inertia; [K]{D} + [M]{D̈} = {0}, governed by stiffness and mass only.
+- Eigenproblem ([K] − λ[M]){d̂} = 0 with λ = ω²; eigenvector = mode shape (Table 5.1).
+- ω = √λ in rad/s, f = ω/2π in Hz, T = 1/f in s; resonance when a load varies near a natural frequency.
+Quick check (not graded): A computer gives λ_1 = 400 s^{−2} for a structure. Its fundamental natural frequency is
+Options: ω = 400 rad/s, f = 63.7 Hz | ω = 20 rad/s, f = 3.18 Hz | f = 400/2π = 63.7 Hz
+Explanation shown after answering: λ = ω², so ω = √400 = 20 rad/s and f = 20/2π = 3.18 Hz; the period is 0.314 s. Reading λ as ω is the commonest slip, and the units show it: λ is in s^{−2}.
+
+[notes-n2] Notes 2. The equations of motion of the bar and the beam
+The equations of motion come from the slices of Weeks 1 and 3 with one change, stated in the text: the load now varies with time and sets the member moving, and by d’Alembert’s principle the motion is resisted by an inertia force, ρA times the acceleration per unit length, acting against the positive direction of the acceleration. ρA is the mass per unit length. Treat the inertia force as one more load on the slice, and equilibrium does the rest.
+[Figure: The slices with the inertia force: (a) the bar (text Fig. 5.1c); (b) the beam (text Fig. 5.2b), in the signs of Week 3.]
+## The bar
+Axial equilibrium of the slice, with F = EA ∂u/∂x as in Week 1:
+EQUATION (5.5)–(5.7): [equation v_bar_eq: source not available in the page]
+EQUATION (5.10): [equation v_bar_pde: source not available in the page]
+This is a partial differential equation in x and t. Free vibration solves only its homogeneous part, q = 0; as for buckling, no force (natural) condition is needed, only the essential conditions of the supports:
+EQUATION (5.11)–(5.12): [equation v_bar_free: source not available in the page]
+## The beam
+The vertical forces gain the inertia ρA ẅ dx; the moments about the right face are those of Week 3, since the extra terms are of order dx²:
+EQUATION (5.30), (5.32): [equation v_beam_v: source not available in the page]
+EQUATION (5.31), (5.33): [equation v_beam_m: source not available in the page]
+EQUATION (5.35)–(5.36): [equation v_beam_pde: source not available in the page]
+EQUATION (5.37)–(5.38): [equation v_beam_free: source not available in the page]
+Two slips and a sign convention in the text’s derivation The text draws w and q downward (EI w″ = −M), so its (5.30)–(5.35) differ in sign from the ones above; that is a convention, not a slip: the signs cancel and (5.36) is the same. But (5.31) lacks the moment −V dx of the shear force: as printed it gives ∂M/∂x = 0, not (5.33). And (5.6) writes the inertia force without its dx; divide by dx only after putting it back. Neither slip changes a number.
+EQUATION : [equation v_text_signs: source not available in the page]
+## The yardsticks: exact frequencies
+Before discretising, solve the bar exactly, fixed at x = 0 and free at x = L. Separate the variables, u = U(x) sin ωt:
+EQUATION : [equation v_bar_sep: source not available in the page]
+The fixed end gives U(0) = 0; at the free end no force acts, EA U′(L) = 0. The second condition can be met with a ≠ 0 only at special values of ω, the eigenproblem in miniature again:
+EQUATION : [equation v_bar_exact: source not available in the page]
+c is the speed of an axial wave along the bar. With the material of Worked Example 5.1 and L = 4 m:
+EQUATION : [equation v_bar_exact_n: source not available in the page]
+The beam has a fourth-order equation and a transcendental characteristic equation for each pair of supports; its roots β_nL give the classical frequencies used in §5 to check the finite element results:
+EQUATION : [equation v_beam_exact: source not available in the page]
+Key points:
+- D’Alembert: the inertia force ρA ü (or ρA ẅ) per length acts against the acceleration; add it to the slice as a load.
+- Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration takes q = 0 and the essential conditions only.
+- Exact: fixed–free bar ω_n = (2n − 1)πc/2L, c = √(E/ρ); beam ω_n = (β_nL)²√(EI/ρAL⁴).
+Quick check (not graded): In the slice of the vibrating bar, which way does the inertia force ρA ü dx act?
+Options: Along the acceleration, like the load q | It does not act on a slice, only at the nodes | Against the positive direction of the acceleration ü
+Explanation shown after answering: D’Alembert’s principle writes Newton’s law as equilibrium: q dx + dF − ρA ü dx = 0. The term −ρA ü dx is a force opposing the acceleration, which is why it carries the opposite sign to q in (5.10).
+
+[notes-n3] Notes 3. Galerkin: the consistent mass matrices
+Galerkin follows Weeks 2 and 3 step by step. The only new feature is the time derivative, and the text’s argument for it is short: the shape functions depend on x only, so whatever varies in time must be carried by the nodal dofs.
+## 1 · Guess and weight (bar)
+EQUATION (5.13): [equation v_bar_interp: source not available in the page]
+EQUATION (5.14)–(5.15): [equation v_bar_weight: source not available in the page]
+## 2 · Integrate by parts, and take N_j out of the time derivative
+The space derivative is integrated by parts once, as in Week 2; the time derivative is not, because it is not an x derivative:
+EQUATION : [equation v_bar_ibp: source not available in the page]
+The boundary term holds the end forces. In free vibration no force is applied: at a free end it vanishes, and at a support it is a reaction on a held dof, struck out later. As the text says, the integration by parts here only relaxes the continuity needed of N_j.
+## 3 · Two matrices
+Changing the sign of the whole equation:
+EQUATION (5.16)–(5.19): [equation v_bar_kmu: source not available in the page]
+The first matrix is the bar stiffness of Week 2. The second is the consistent mass matrix ; the text calls it “equivalent”, because it comes from the shape functions in the same way as the equivalent nodal loads of Week 2. The text works out m_{12}:
+EQUATION (5.20)–(5.22): [equation v_m12: source not available in the page]
+EQUATION (5.18), (5.23): [equation v_mbar: source not available in the page]
+## The beam
+With the Hermite functions of Week 3, w = N_jd_j (5.39), the fourth derivative is integrated by parts twice and the time derivative not at all:
+EQUATION (5.42)–(5.45): [equation v_beam_gal: source not available in the page]
+The text shows m_{13}; with ξ = x/L every entry is a polynomial integral over 0 to 1:
+EQUATION (5.46)–(5.48): [equation v_m13: source not available in the page]
+[Figure: Two entries as areas: N_1N_3 is positive, so m_{13} > 0; N_2N_4 is negative along the whole element, so m_{24} < 0.]
+Entry m_{24} deserves its own line, because the text prints it wrongly. N_2 and N_4 factor neatly:
+EQUATION : [equation v_m24: source not available in the page]
+EQUATION (5.49): [equation v_mbeam: source not available in the page]
+A misprint in the text: m_{24} of (5.49) (5.49) prints −13L² in row 2, column 4, and −3L² in row 4, column 2. A mass matrix must be symmetric, since m_{ij} = ρA∫N_iN_j dx = m_{ji}, and the integral above gives −3L². The frame matrix (5.90), both MATLAB listings and every number of Worked Example 5.1 use −3L²; so do these notes. Checks you can make on any [m] It is symmetric, and its diagonal is positive. And it carries the right mass: move the element rigidly by one unit, and the kinetic-energy product {d}^T[m]{d} must equal the element’s mass ρAL. For the beam, the w rows and columns add up to 420/420:
+EQUATION : [equation v_msum: source not available in the page]
+The text mentions, and sets aside, the simpler lumped mass matrix , which puts half the mass at each node. The course code computes it only for comparison (§5):
+EQUATION : [equation v_lumped: source not available in the page]
+For the 2 m elements of Worked Example 5.1 the beam [m] is, with three decimals as the text prints it:
+EQUATION (5.56): [equation v_we_mm: source not available in the page]
+Key points:
+- [k]{d} + [m]{d̈} = {0}; m_{ij} = ρA∫N_iN_j dx with the same N_i as [k] (consistent, the text’s “equivalent”).
+- Bar: (ρAL/6)[2 1; 1 2] (5.23). Beam: (ρAL/420)[156 22L 54 −13L; …] (5.49), with m_{24} = −3L²ρAL/420, not −13L².
+- Checks: symmetric; a rigid translation gives {d}^T[m]{d} = ρAL.
+Quick check (not graded): A bar element has a total mass ρAL = 6 t. What are m_{11} and m_{12} of its consistent mass matrix?
+Options: 2 t and 1 t | 3 t and 0 | 6 t and 6 t
+Explanation shown after answering: (ρAL/6)[2 1; 1 2] = [2 1; 1 2] t, and the four entries add up to 6 t, the mass of the element. 3 t and 0 is the lumped mass matrix, which the text does not use.
+
+[notes-n4] Notes 4. The eigenproblem: natural frequencies and mode shapes
+[k]{d} + [m]{d̈} = {0} still has time in it. The text removes it by separation of variables: in free vibration every dof moves harmonically, with an amplitude d̂_j and one frequency ω common to all:
+EQUATION (5.24), (5.50): [equation v_harm: source not available in the page]
+Substituting and dividing by sin ωt, which is not zero at most instants, gives the element eigenproblem:
+EQUATION (5.25)–(5.26), (5.51)–(5.52): [equation v_eig: source not available in the page]
+Assembled and with the held dofs struck out, as in Weeks 2–5, a non-trivial {D} needs a zero determinant. Its expansion is the characteristic polynomial of Week 6, now in λ = ω²:
+EQUATION (5.27)–(5.28), (5.53)–(5.54): [equation v_det: source not available in the page]
+Each λ_i gives ω_i = √λ_i, the i-th natural frequency; the lowest, ω_1, is the fundamental frequency . Each λ_i put back into the equations gives its mode shape {D}_i, with one equation missing, as in Week 6, so its size is ours to choose:
+EQUATION : [equation v_norm: source not available in the page]
+Two scalings, one shape MATLAB’s eig([K],[M]), and the course code, return mass-normalised modes; the text’s option (ii) sets one dof to 1. They differ only by a factor. The modes are also orthogonal through [M] and [K]; dynamic analysis under time-varying loads, the subject of the text’s next chapter, builds on this.
+## One bar element by hand
+The fixed–free bar of §2 as a single element: u_1 is held, so row and column 1 go, and a 1 × 1 eigenproblem is left:
+EQUATION : [equation v_bar1: source not available in the page]
+## Two bar elements by hand
+Two elements of L_e = L/2: node 2 collects from both, node 3 from one. A dimensionless μ keeps the arithmetic clean:
+EQUATION : [equation v_bar2: source not available in the page]
+EQUATION : [equation v_bar2_om: source not available in the page]
+EQUATION : [equation v_bar2_modes: source not available in the page]
+[Figure: The fixed–free bar by 1, 2 and 8 linear elements against the exact quarter and three-quarter sine waves (ω in rad/s).]
+Every frequency is above the exact one, and the higher mode is worse: 2.59% and 19.5% with two elements. An assumed displacement shape is stiffer than the real one; with the consistent mass this places the finite element frequencies above the exact ones, as the buckling loads of Week 6 were. A single beam element shows the same, with a far better first mode, since a cubic follows a cantilever’s bending well:
+EQUATION : [equation v_beam1: source not available in the page]
+Key points:
+- {d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = 0 into ([k] − λ[m]){d̂} = 0, λ = ω² (5.26), (5.52).
+- |[K] − λ[M]| = 0 after striking held dofs; modes mass-normalised (eig) or with one dof = 1.
+- Fixed–free bar: 1 element √3 c/L (+10.3%); 2 elements 7μ² − 10μ + 1 = 0 (+2.59%, +19.5%): from above.
+Quick check (not graded): eig([K],[M]) returns mode 1 of a cantilever as {0.1949, 0.1669, 0.5741, 0.1976}; a classmate writes {0.3395, 0.2908, 1, 0.3441}. Who is right?
+Options: Only eig: its vector is the true amplitude | Both: the second is the first divided by 0.5741, so the tip is 1 | Neither: a mode must have unit length
+Explanation shown after answering: A mode has a shape but no fixed size: the equations are homogeneous, one is always missing. eig scales so that {D}^T[M]{D} = 1; the text’s option (ii) sets one dof, here the tip, to 1. The amplitude of a real vibration depends on how it was started.
+
+[notes-n5] Notes 5. Worked Example 5.1: a cantilever of two elements
+Worked Example 5.1 of the text puts the procedure together on the cantilever of Worked Example 3.1: 4 m long, a 0.2 m square steel section, two elements.
+[Figure: Worked Example 5.1: the cantilever, its two elements and the dofs D_1 … D_6 (text Fig. 5.3).]
+EQUATION : [equation v_we_data: source not available in the page]
+Which I, and which unit for ρ? Fig. 5.3 gives I = 1.33 × 10^{−4} and the listing 1.333e-4; the printed FEM columns of Table 5.2 need the exact 0.2⁴/12 = 1.3333 × 10^{−4} m⁴ (with 1.333e-4 the 2nd mode would read 130.06, 129.12, 128.98). And ρ = 76 is labelled kg m^{−3}, but with E in kN m^{−2} a consistent density is in t m^{−3}; 76 is roughly the unit weight of steel in kN m^{−3}. The text’s numbers use 76, and so do these notes; with steel’s 7.85 t m^{−3} every ω would be √(76/7.85) = 3.11 times higher.
+## Element and global matrices
+Both elements are 2 m long, so they share [k] (5.55), the matrix of Week 3, and [m] (5.56) of §3. Assembly by D_{2n−1} = w_n, D_{2n} = θ_n gives (5.57) and (5.58); the text introduces (5.57) as “the assembled global mass matrix”, but it is [K]:
+EQUATION (5.55): [equation v_we_k: source not available in the page]
+EQUATION (5.57): [equation v_we_K: source not available in the page]
+EQUATION (5.58): [equation v_we_M: source not available in the page]
+Node 2 collects from both elements: M_{33} = 2.258 + 2.258 = 4.517 and M_{44} = 0.232 + 0.232 = 0.463, while M_{34} = −0.637 + 0.637 = 0. The w entries of [M] add up to 12.16 t = ρAL, the mass of the cantilever.
+## The clamp, the reduced eigenproblem and its roots
+The clamp holds D_1 = D_2 = 0; the listing keeps K(3:end,3:end) and M(3:end,3:end), the four dofs of nodes 2 and 3:
+EQUATION (5.60): [equation v_we_redK: source not available in the page]
+EQUATION : [equation v_we_redM: source not available in the page]
+The determinant is a quartic in λ; eig([K],[M]) returns its roots, (5.61), and their square roots, (5.62):
+EQUATION (5.3): [equation v_we_poly: source not available in the page]
+EQUATION (5.61)–(5.62): [equation v_we_lam: source not available in the page]
+The modes, with the tip deflection D_5 set to 1, and mode 1 as eig returns it:
+EQUATION : [equation v_we_modes: source not available in the page]
+EQUATION : [equation v_we_mn: source not available in the page]
+## Validation against the exact solution
+EQUATION : [equation v_we_exact: source not available in the page]
+EQUATION : [equation v_we_err: source not available in the page]
+[Figure: The four modes of Worked Example 5.1, mass-normalised: two elements (left) and eight (right) against the exact modes (text Fig. 5.4).]
+Two elements give ω_1 within 0.05% and ω_2 within 0.9%; modes 3 and 4 are 22% and 80% high, because four dofs cannot follow the two and three crossings of the axis that those modes make. Table 5.2 of the text refines the mesh:
+EQUATION Table 5.2: [equation v_t52: source not available in the page]
+A misprint in Table 5.2 The exact 2nd mode is 128.98 rad/s (β_2L = 4.694091 and I = 0.2⁴/12), not the printed 128.96, which comes from I = 1.333e-4 with β_2L cut to 4.694. The difference is small but matters when errors are compared: the 8-element 128.99 is 0.008% above 128.98, not 0.02% above 128.96. Fig. 5.4 of the text draws mass-normalised modes. For a cantilever every such mode ends at the same height, which shows that Fig. 5.4 was drawn with a finer mesh than two elements:
+EQUATION : [equation v_tip: source not available in the page]
+## Convergence: from above, with h⁴ for the beam and h² for the bar
+EQUATION : [equation v_conv: source not available in the page]
+EQUATION : [equation v_h: source not available in the page]
+[Figure: Convergence: the beam’s errors fall with slope 4 and the bar’s with slope 2 on log-log axes (left); the second cantilever frequency approaches 128.98 rad/s from above (right).]
+Halving the element length divides the beam’s frequency error by about 16 and the bar’s by 4: cubic Hermite elements against linear ones, as for the buckling loads of Week 6. With the consistent mass both approach from above. The lumped mass, not used in the text, approaches from below for the bar (620.79 rad/s with two elements against 637.04), so it can make a coarse model look better than it is.
+Key points:
+- Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, two elements; free dofs D_3 … D_6.
+- ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); exact 20.58, 128.98, 361.15, 707.72.
+- Error ÷16 per halving (beam), ÷4 (bar); consistent mass from above; Table 5.2’s exact 128.96 should be 128.98.
+Quick check (not graded): With two elements, ω_4 of the cantilever is 80% too high. What fixes it?
+Options: A lumped mass matrix | Nothing: higher modes cannot be computed | More elements: eight bring it within 0.3%
+Explanation shown after answering: Mode 4 crosses the axis three times; four dofs cannot follow it. With eight elements ω_4 = 709.30 rad/s against the exact 707.72 (+0.22%). A lumped mass would lower the frequencies, but for the wrong reason.
+
+[notes-n6] Notes 6. The plane frame, Worked Example 5.3, and Weeks 1–7
+A plane frame needs no new mechanics. As the beam-column stiffness of Week 5 superposed the bar and the beam, so does its mass matrix: the bar’s (5.23), scaled to the denominator 420, in the axial dofs 1 and 4, and the beam’s (5.49) in the transverse dofs 2, 3, 5 and 6:
+EQUATION (5.90): [equation v_mframe: source not available in the page]
+EQUATION : [equation v_mframe_why: source not available in the page]
+The local matrices are turned to the global axes with the [T] of Week 4, assembled by global dof numbers, and the supported eigenproblem is solved as before:
+EQUATION (5.91)–(5.94), (4.51): [equation v_transform: source not available in the page]
+Why [m′] can be turned at all The axial entries (140, 70) and the transverse ones (156, 54) both add up to 420/420: the element carries the same mass whichever way it moves. A rigid move along global x therefore gives ρAL at any angle β, and the transformed [m] stays a proper mass matrix. A lumped or inconsistent [m′] with unequal sums would not.
+EQUATION : [equation v_mrigid: source not available in the page]
+## Worked Example 5.3
+The text’s frame is a column and a beam, each of two elements, on a pin and a roller. Its data come from the MATLAB listing of §5.7.3:
+[Figure: Worked Example 5.3: column 3 m (elements 1, 2), beam 2 m (elements 3, 4), pin at node 1, roller at node 5 (text Fig. 5.8b, with the dimensions of its matrices).]
+EQUATION : [equation v_f_data: source not available in the page]
+Units and dimensions in Worked Example 5.3 Fig. 5.8 labels the frame 5 m high and 4 m wide, but every matrix of the example belongs to a 3 m column and a 2 m beam, the lengths of the listing. The example works in N, kg and m (E = 200 × 10^9 N m^{−2}, ρ = 7860 kg m^{−3}), so ω still comes out in rad/s. The column elements, β = 90°: the local [m′] (5.96) and, after [T], the global [m] (5.100). Turning a vertical member swaps the axial and transverse blocks, and the rotation couples with global x:
+EQUATION (5.96): [equation v_f_m1: source not available in the page]
+EQUATION (5.100): [equation v_f_mg: source not available in the page]
+The beam elements, β = 0, need no transformation. Their stiffness (5.97) has a misprint, shown corrected here with the listing’s I:
+EQUATION (5.97): [equation v_f_k3: source not available in the page]
+Two slips around (5.97) and Table 5.4 Entry (4,4) of (5.97) is printed 200; it is EA/L = 2000 × 10^6, as (5.101) prints it. And the text uses two values of I: (5.95), (5.103) and (5.104)–(5.106) the listing’s 8.33 × 10^{−6}, while (5.97), (5.101) and the FEM row of Table 5.4 use 0.1⁴/12 = 8.3333 × 10^{−6} m⁴. The difference shows only in the fourth significant figure of modes 3–5 (71.76 against 71.78 Hz, 139.69 against 139.72, 260.85 against 260.90). Assembled into 15 × 15 matrices (5.103), with D_1 = D_2 = D_{14} = 0 struck out (the listing’s fv = [3:13 15]), the twelve free dofs give (5.104)–(5.106):
+EQUATION (5.104)–(5.106): [equation v_f_res: source not available in the page]
+[Figure: The first four frame modes: four elements (solid) and 32 elements (dashed) (text Fig. 5.9).]
+Mode 1, at 3.31 Hz, is a sideways sway: the pin and the roller do not stop the frame from leaning, and only the column’s bending resists it. Mode 2 bends the column, mode 3 mainly the beam. Table 5.4 compares five frequencies with Cook et al.; the code adds the finer meshes, with the I of the table:
+EQUATION Table 5.4: [equation v_t54: source not available in the page]
+The table is headed “50 beam elements”, but its FEM row is the four-element model with I = 0.1⁴/12. Modes 1 and 2 are already converged; modes 4 and 5 drop by about 12% when each member is cut into eight, to within about 1% of Cook’s values. The 14% gap in mode 4 of the table is the coarse mesh, not a different formulation.
+## Weeks 1–7 on one page, for the Test
+The Test is this week. Every topic of the first half followed the same pipeline: a differential equation from a slice, Galerkin with shape functions, element matrices, transformation where members are inclined, assembly, the supports, and a solve, either [K]{D} = {R} or an eigenproblem:
+Week Element and equation Element matrices System and results
+1–2 Bar: EA u″ = −q (2.8); collocation, WRM, Galerkin [k] = (EA/L)[1 −1; −1 1], {r} consistent loads [K]{U} = {R}; reaction from the struck row; stress EΔu/L
+3 Beam: EI w⁗ = q; Hermite, 4 dofs [k] (3.43), consistent loads of q [K]{D} = {R}; M = EI w″, V = dM/dx
+4 Truss: the bar at an angle β [k] = [T]^T[k′][T], 4 × 4 member force from the local {d′}
+5 Frame: beam-column, 6 dofs [k′] (4.43), [T] (4.51) N, V, M of each element
+6 Buckling: EI w⁗ + P w″ = 0 [k], [k_G] (5.82) ([K] − P[K_G]){D} = 0; P_{cr} = π²EI/(KL)²
+7 Vibration: EI w⁗ + ρA ẅ = 0, EA u″ − ρA ü = 0 [k], [m] (5.23), (5.49), (5.90) ([K] − ω²[M]){D} = 0; ω = √λ, f = ω/2π
+Use the Explorers and the code of each week to check a hand calculation, and the find-the-slip questions to practise the checks: units, symmetry, equilibrium, and an eigenvalue above the exact one. After the break, Week 9 takes the same pipeline into two dimensions with heat transfer in a plate.
+Key points:
+- Frame: [m′] (5.90) = bar mass in dofs 1, 4 + beam mass in dofs 2, 3, 5, 6; [m] = [T]^T[m′][T], as [k].
+- Worked Example 5.3: f = 3.31, 35.25, 71.76, 139.69, 260.85 Hz with 4 elements; 32 elements: 3.31, 35.07, 70.96, 123.52, 228.39 Hz.
+- Slips: (5.97) k′_{44} = 2000, not 200 (× 10⁶); two I values; Table 5.4’s FEM row is 4 elements, not 50.
+Quick check (not graded): In Worked Example 5.3, which dof does the roller at node 5 hold?
+Options: D_{13}, the horizontal translation | D_{14}, the vertical (y) translation of node 5 | D_{15}, the rotation
+Explanation shown after answering: Node n carries D_{3n−2} = x, D_{3n−1} = y and D_{3n} = θ, so node 5 has D_{13}, D_{14}, D_{15}. The roller holds y only: that is why the frame can sway in mode 1.
+
+[slides-1] Slide 1: Eigenproblems Part 2 of 2 · Vibration
+SEAA 4243 Finite Element Method · Week 7 · 2L + 1T Eigenproblems Part 2 of 2 · Vibration Free vibration: the equations of motion, the consistent mass matrix, and natural frequencies and mode shapes from ([K] − ω²[M]){D} = 0 Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and
+
+[slides-2] Slide 2: Buckling was ([K] − P[K G ]){D} = 0; today one matrix changes
+Recap · Week 6 Buckling was ([K] − P[K_G]){D} = 0; today one matrix changes Week 6 · buckling {R} = {0}, yet a bent shape exists at P_1, P_2, …: the roots of |[K] − P[K_G]| = 0. Worked Example 5.2: P_1 = 16 573.1 kN, 0.75% above Euler, from above. Weeks 3 and 5 · reused The Hermite cubics and the beam [k] of Week 3; the beam-column [k′] and the rotation [T] of Weeks 4–5. Nothing in them changes today. Today · mass in
+
+[slides-3] Slide 3: Week 7 closes the 1D half: vibration, then the Test
+Course map · the first half Week 7 closes the 1D half: vibration, then the Test 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems. Today the bar and beam ODEs of Weeks 1 and 3 gain an inertia t
+
+[slides-4] Slide 4: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Explain free vibration as an eigenproblem, write ([K] − ω²[M]){D} = 0 from harmonic motion, and turn λ into ω (rad/s), f (Hz) and T. 2 Derive the equations of motion of the bar and the beam from a slice with d’Alembert’s inertia force, and the exact bar frequencies. 3 Derive the consistent mass matrices by Galerkin, evaluate entries by integ
+
+[slides-5] Slide 5: Seven blocks, five short activities, one break
+Session map · 180 minutes Seven blocks, five short activities, one break 0:00 Free vibration 20 min A1 · 5 min 0:20 Equations of motion 30 min A2 · 8 min 0:50 Galerkin, [m] 35 min A3 · 6 min 1:25 Break 10 min no activity 1:35 Eigen­problem, WE 5.1 45 min A4 + QR 2:20 Conver­gence, frame 25 min no activity 2:45 Weeks 1–7 15 min A5 exit How the activities work Amber slide = your turn. Pairs, on paper, 5–8 minutes. Hint
+
+[slides-6] Slide 6: Free vibration: the second eigenproblem
+1 Block 1 · 0:00 – 0:20 Free vibration: the second eigenproblem Pulled aside and let go, a structure moves with no load at all: at its own frequencies, in its own shapes. SEAA 4243 · Eigenproblems — Part 2 6
+
+[slides-7] Slide 7: One shape that keeps its form, a size that changes as sin ωt
+Block 1 · natural frequency and mode shape One shape that keeps its form, a size that changes as sin ωt Free vibration No load and no damping: the structure moves in special patterns, the mode shapes . In each, every point moves in step as d̂ sin ωt at one natural frequency ω. n dofs give n of them. A load varying near one drives large motion: resonance . Why The amplitude û cancels: any size is allowed, but only at
+
+[slides-8] Slide 8: Inertia replaces the load; Table 5.1 puts both eigenproblems side by side
+Block 1 · the statement Inertia replaces the load; Table 5.1 puts both eigenproblems side by side Table 5.1, adapted Watch out The text lists [B] = [M], [K_G] under ([A] + λ[B]){d} = 0, yet prints ([K] − λ[M]){d} = 0 and ([K] + P[K_G]){d} = 0. Adapted here: both in the minus form that eig solves. Check λ = ω² is in s^{−2}: kN m^{−1} over t, or N m^{−1} over kg. SEAA 4243 · Eigenproblems — Part 2 8
+
+[slides-9] Slide 9: Resonance: why ω matters
+5 MIN Activity 1 · pairs · compute and judge Resonance: why ω matters A pump on a floor, as one mass on one spring (a) m = 12 t, k = 2.0 × 10^5 kN m^{−1}. Find λ, ω, f and T. (b) The pump runs at 1200 rpm. Compare its frequency with f. What happens when it starts? (c) Name two changes that move f away from the pump, and say which way each moves it. Hint λ = k/m: kN m^{−1} over t gives s^{−2}. 1200 rpm is 1200/60 revo
+
+[slides-10] Slide 10: The equations of motion
+2 Block 2 · 0:20 – 0:50 The equations of motion The slices of Weeks 1 and 3 with one more force: d’Alembert’s inertia, ρA times the acceleration, against the motion. SEAA 4243 · Eigenproblems — Part 2 10
+
+[slides-11] Slide 11: Newton on a slice, written as equilibrium
+8 MIN Activity 2 · pairs · derive Newton on a slice, written as equilibrium Text Figs. 5.1c and 5.2b, in the signs of Weeks 1 and 3 ρA is the mass per unit length. By d’Alembert, an inertia force ρA ü dx (bar) or ρA ẅ dx (beam) resists the motion, acting against the positive acceleration. (a) Bar: write ΣF_x = 0 with F, F + dF, q dx and the inertia force. Divide by dx. (b) Put F = EA ∂u/∂x. Write the PDE, and its for
+
+[slides-12] Slide 12: EA u″ − ρA ü = −q and EI w⁗ + ρA ẅ = q
+Activity 2 · answer EA u″ − ρA ü = −q and EI w⁗ + ρA ẅ = q Bar · (5.5)–(5.10) (5.10) Beam · (5.30)–(5.36) (5.36) Why Free vibration: q = 0, and only the essential conditions of the supports, as for buckling. Watch out The text draws w and q down; the signs cancel and (5.36) is the same. But (5.31) misses −V dx, and (5.6) writes the inertia force without its dx. SEAA 4243 · Eigenproblems — Part 2 12
+
+[slides-13] Slide 13: Exact frequencies: the eigenproblem in miniature
+Block 2 · the yardsticks Exact frequencies: the eigenproblem in miniature Why c = √(E/ρ) is the speed of an axial wave. U(x) is the mode shape, ω the natural frequency. Check Every finite element frequency today is checked against one of these. Fixed–free bar: a quarter sine, then three quarters… SEAA 4243 · Eigenproblems — Part 2 13
+
+[slides-14] Slide 14: Galerkin: the consistent mass matrix
+3 Block 3 · 0:50 – 1:25 Galerkin: the consistent mass matrix The shape functions of Weeks 2 and 3 carry x; the nodal dofs carry t. One new integral: ρA∫N_iN_j dx. SEAA 4243 · Eigenproblems — Part 2 14
+
+[slides-15] Slide 15: Weight, integrate by parts in x only, and two matrices appear
+Block 3 · the bar, step by step Weight, integrate by parts in x only, and two matrices appear (5.14)–(5.15) (5.18), (5.23) (5.16)–(5.19). The text works m_{12} = ρA∫_0^L N_1N_2 dx = ρAL/6 (5.20)–(5.22). SEAA 4243 · Eigenproblems — Part 2 15
+
+[slides-16] Slide 16: The Hermite cubics again: twice by parts for [k], not at all for [m]
+Block 3 · the beam The Hermite cubics again: twice by parts for [k], not at all for [m] (5.42)–(5.45) Why EI w⁗ twice by parts, as in Week 3: [k] (3.43). The inertia term not at all. Check (5.46)–(5.48): with ξ = x/L every entry is a polynomial integral from 0 to 1. Read entries as areas: N_2N_4 ≤ 0 all along, so m_{24} < 0. SEAA 4243 · Eigenproblems — Part 2 16
+
+[slides-17] Slide 17: m 24 by integration — and a misprint
+6 MIN Activity 3 · pairs · integrate m_{24} by integration — and a misprint Two Hermite shape functions of Week 3 (a) Factor N_2N_4 and show that it is never positive on 0 ≤ x ≤ L. (b) Evaluate m_{24} with ξ = x/L. Compare with (5.49), which prints −13L² in row 2 but −3L² in row 4. (c) For the 2 m elements of Worked Example 5.1 (ρA = 3.04): m_{24} = ? Which value does (5.56) print? Hint N_2N_4 = −(x³/L)(1 − x/L)³. Wi
+
+[slides-18] Slide 18: m 24 = −3L² · ρAL/420: (5.49) misprints −13L²
+Activity 3 · answer m_{24} = −3L² · ρAL/420: (5.49) misprints −13L² (5.49) Watch out Corrected entry in maroon. (5.90), both MATLAB listings and every number of Worked Example 5.1 use −3L². Check Checks on any [m]: symmetric, positive diagonal, and a rigid move carries the whole mass: 156 + 54 + 54 + 156 = 420. SEAA 4243 · Eigenproblems — Part 2 18
+
+[slides-19] Slide 19: 
+Break 10 minutes · back at 1:35
+
+[slides-20] Slide 20: Natural frequencies and modes
+4 Block 4 · 1:35 – 2:20 Natural frequencies and modes Harmonic motion removes time; a zero determinant gives λ = ω². A bar by hand, then the text’s cantilever, Worked Example 5.1. SEAA 4243 · Eigenproblems — Part 2 20
+
+[slides-21] Slide 21: {d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = {0} into ([k] − λ[m]){d̂} = {0}
+Block 4 · the eigenproblem {d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = {0} into ([k] − λ[m]){d̂} = {0} (5.26), (5.52) (5.28), (5.54) Why ω_1 = √λ_1, the lowest, is the fundamental frequency . Each λ_i put back gives its mode {D}_i, with one equation missing. Check Two scalings, one shape: eig returns {D}^T[M]{D} = 1; the text’s option (ii) sets one dof to 1. SEAA 4243 · Eigenproblems — Part 2 21
+
+[slides-22] Slide 22: A fixed–free bar as two elements
+8 MIN Activity 4 · pairs · two elements by hand A fixed–free bar as two elements L = 4 m, E = 200 × 10^6 kN m^{−2}, ρ = 76, fixed at node 1 Two elements of L_e = L/2; u_1 = 0 is struck out: (a) Where do the 2 and the 4 on the diagonal come from? (b) Divide by EA/L_e, write the determinant in μ and solve for both μ. (c) ω = √(6μ) c/L_e with c = 1622.21 m s^{−1}: find ω_1, ω_2, the % errors against 637.04 and 1911.13,
+
+[slides-23] Slide 23: Two roots, two modes — both above the exact values
+Activity 4 · answer Two roots, two modes — both above the exact values Check An assumed shape is stiffer than the real one: with the consistent mass every ω is above the exact, and the higher mode is worse. SEAA 4243 · Eigenproblems — Part 2 23
+
+[slides-24] Slide 24: The cantilever of Worked Example 3.1, two elements of 2 m
+Block 4 · Worked Example 5.1 · data and assembly The cantilever of Worked Example 3.1, two elements of 2 m Data E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 0.2⁴/12 = 1.3333 × 10^{−4} m⁴, EI = 26 666.7 kN m², ρ = 76, ρA = 3.04, L = 4 m. Node n carries D_{2n−1} = w_n, D_{2n} = θ_n. K(1:4,1:4) += k^1; K(3:6,3:6) += k^2. (5.57) (5.58) SEAA 4243 · Eigenproblems — Part 2 24
+
+[slides-25] Slide 25: Strike D 1 and D 2 ; four free dofs give four frequencies
+Block 4 · Worked Example 5.1 · the clamp and the roots Strike D_1 and D_2; four free dofs give four frequencies (5.60) (5.61)–(5.62) Check λ is in s^{−2}; ω = √λ in rad s^{−1}; f = ω/2π in Hz. The fundamental period is 1/3.277 = 0.31 s. (5.3) Why Hand check of mode 1 on the tip row: [K]_r{D} / [M]_r{D} = 1024/2.414 = 424. SEAA 4243 · Eigenproblems — Part 2 25
+
+[slides-26] Slide 26: Two elements: ω 1 within 0.05%, ω 4 80% high
+Block 4 · Worked Example 5.1 · modes and validation Two elements: ω_1 within 0.05%, ω_4 80% high SEAA 4243 · Eigenproblems — Part 2 26
+
+[slides-27] Slide 27: Vibration Explorer: [m] and Worked Example 5.1 live
+10 MIN QR Explorer · pairs, one phone Vibration Explorer: [m] and Worked Example 5.1 live Scan, then do 1 Tab 1: press m_{24} . What is ρA∫N_2N_4 dx for L = 2 m, ρA = 3.04? Choose ‘as printed (5.49)’: what goes wrong? 2 Tab 2: press Worked Example 5.1 . Read λ_1 … λ_4 and ω_1 … ω_4. How close are ω_1, ω_2 to exact? Why are modes 3 and 4 so far off? 3 Tab 4: press Worked Example 5.3 , read f_1 … f_5, then cut each mem
+
+[slides-28] Slide 28: Convergence, the frame, and Weeks 1–7
+5 Block 5 · 2:20 – 3:00 Convergence, the frame, and Weeks 1–7 Refine the cantilever, turn [m′] with [T] for a frame, Worked Example 5.3 — and the whole first half on one page for the Test. SEAA 4243 · Eigenproblems — Part 2 28
+
+[slides-29] Slide 29: Halve h: error ÷16 for the beam, ÷4 for the bar — from above
+Block 5 · convergence Halve h: error ÷16 for the beam, ÷4 for the bar — from above Table 5.2 Watch out Table 5.2 prints the exact 2nd mode as 128.96; it is 128.98 for I = 0.2⁴/12. The 8-element 128.99 is 0.008% high. SEAA 4243 · Eigenproblems — Part 2 29
+
+[slides-30] Slide 30: The frame mass: bar plus beam, turned with the [T] of Week 4
+Block 5 · the plane frame The frame mass: bar plus beam, turned with the [T] of Week 4 (5.90) (5.91)–(5.94) Check Bar (5.23) × 420/6 in the axial dofs 1, 4; beam (5.49) in dofs 2, 3, 5, 6. Both sets add up to 420/420: a rigid move carries ρAL at any angle β, so [T]^T[m′][T] stays a proper mass matrix. Worked Example 5.3 Column 3 m, beam 2 m, two elements each; 0.1 m square; E = 200 × 10^9 N m^{−2}, ρ = 7860 kg m^{−3}
+
+[slides-31] Slide 31: Twelve free dofs; the frame sways first, at 3.31 Hz
+Block 5 · Worked Example 5.3 · results Twelve free dofs; the frame sways first, at 3.31 Hz (5.104)–(5.106) Table 5.4 Watch out (5.97) prints k′_{44} = 200: it is EA/L = 2000 (× 10^6). Table 5.4’s FEM row is the 4-element model, not “50 elements”; eight per member bring modes 4 and 5 within about 1% of Cook et al. SEAA 4243 · Eigenproblems — Part 2 31
+
+[slides-32] Slide 32: One pipeline for the whole first half — and for the Test
+Block 5 · Weeks 1–7 on one page One pipeline for the whole first half — and for the Test Week Element and equation Element matrices System and results 1–2 Bar: EA u″ = −q (2.8); WRM, Galerkin [k] = (EA/L)[1 −1; −1 1]; consistent {r} [K]{U} = {R}; reactions; σ = EΔu/L 3 Beam: EI w⁗ = q; Hermite, 4 dofs [k] (3.43); consistent loads of q [K]{D} = {R}; M = EI w″, V = dM/dx 4 Truss: the bar at an angle β [k] = [T]^T[k′][T
+
+[slides-33] Slide 33: Weeks 1–7 in four questions
+5 MIN Activity 5 · individual · exit ticket Weeks 1–7 in four questions A bar element, L = 2 m, EA = 4 × 10^5 kN, ρA = 3 t m^{−1} (a) Write its [k] and its consistent [m] with numbers. (b) Fixed at node 1, free at node 2: find λ, ω and f. (c) Which matrix of which week turns a frame element’s [m′] into the global [m]? (d) Buckling loads and frequencies from Hermite elements: above or below the exact values? Why? Hint
+
+[slides-34] Slide 34: After the break: two-dimensional heat transfer
+Wrap-up · what to take away and what to prepare After the break: two-dimensional heat transfer Today in four lines {R} = 0, inertia instead: ([K] − ω²[M]){D} = 0, λ = ω², f = ω/2π. EA u″ − ρA ü = −q (5.10); EI w⁗ + ρA ẅ = q (5.36). m_{ij} = ρA∫N_iN_j dx; beam m_{24} = −3L²ρAL/420, not −13L² (5.49). Worked Example 5.1: ω = 20.59, 130.08 rad/s against 20.58, 128.98; error ÷16 per halving. Before the Test, and Week 9 Re
+
+[examples-y1] Example 1 · Worked Example 5.1: the natural frequencies of a cantilever
+Exam type element matrices, assembly, reduced problem, frequencies, comparison with exact Units kN, m, t Source text §5.4.4, Worked Example 5.1 20 marks Question A steel cantilever 4 m long with a 0.2 m square section (E = 200 × 10^6 kN m^{−2}, A = 0.04 m², ρ = 76 as in the text) is modelled with two beam elements of 2 m (Fig. 5.3). (a) Evaluate the element stiffness and consistent mass matrices and assemble [K] and [M]. (b) Impose the clamp and write the reduced eigenproblem. (c) A computer gives λ = 424.01, 16 920.0, 193 551 and 1 630 489 s^{−2}, and mode 1 with the tip = 1 as {0.3395, 0.2908, 1, 0.3441}; find ω and f, and check λ_1 with one row. (d) Compare with the exact frequencies and comment.
+[Figure: The cantilever of Example 1 (text Fig. 5.3).]
+Physical picture. The clamp holds the deflection and the rotation at node 1, so four dofs remain: w and θ at mid-length and at the tip. Four dofs give four natural frequencies and four modes. The first, a single bow, should be very close to the exact (1.8751)²√(EI/ρAL⁴) and a little above it; the higher ones need more elements.
+Plan. I = 0.2⁴/12, ρA = 3.04 → [k], [m] with L_e = 2 → assemble (dofs 1–4, 3–6) → strike D_1, D_2 → ω = √λ, f = ω/2π → row check → exact (β_nL)² → errors.
+## Step 1 (a) Data and element matrices [4]
+EQUATION : [equation v_we_data: source not available in the page]
+EQUATION : [equation x1_k: source not available in the page]
+EQUATION (5.55): [equation v_we_k: source not available in the page]
+EQUATION : [equation x1_m: source not available in the page]
+EQUATION (5.56): [equation x1_mm: source not available in the page]
+## Step 2 (a) Assembly [4]
+Element 1 occupies D_1–D_4, element 2 D_3–D_6; node 2 receives both:
+EQUATION (5.57): [equation v_we_K: source not available in the page]
+EQUATION (5.58): [equation v_we_M: source not available in the page]
+Check. [M] is symmetric, and its w entries (rows and columns 1, 3, 5) add up to 12.16 t = ρAL = 3.04 × 4.
+## Step 3 (b) The clamp and the reduced eigenproblem [3]
+D_1 = D_2 = 0: strike rows and columns 1 and 2 of [K] and [M]:
+EQUATION (5.60): [equation v_we_redK: source not available in the page]
+EQUATION : [equation v_we_redM: source not available in the page]
+## Step 4 (c) Frequencies, and a row check [5]
+EQUATION (5.61)–(5.62): [equation v_we_lam: source not available in the page]
+EQUATION : [equation x1_row: source not available in the page]
+Check. the other rows give the same λ to the rounding of the printed matrices; and every ω is the square root of λ, not λ itself.
+## Step 5 (d) The exact frequencies and the errors [4]
+EQUATION : [equation v_we_exact: source not available in the page]
+EQUATION : [equation v_we_err: source not available in the page]
+Answer. ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); against the exact 20.58, 128.98, 361.15, 707.72 rad/s: +0.048%, +0.85%, +21.8%, +80.4%. Interpretation Two elements are enough for the first two modes and useless for the last two, and every value lies above the exact one, as an assumed shape must give. The fundamental period is T = 1/3.277 = 0.305 s. A designer would check the fundamental frequency against the frequencies of the loads the cantilever will carry; for that purpose two elements are adequate, while a study of the higher modes needs eight elements or more (Table 5.2: the 2nd mode is 128.99 rad/s with eight). Marking scheme (suggested) · 20 What earns the marks Marks
+I, ρA and [k], [m] of one element with numbers 4
+[K] and [M] assembled, with the node-2 sums and the mass check 4
+Held dofs and the reduced problem 3
+ω = √λ, f = ω/2π, the row check 5
+Exact values, errors and comment 4
+Total 20
+
+[examples-y2] Example 2 · A floor beam under a pump: two elements by hand and a resonance check
+Exam type reduce by hand, diagonal eigenproblem, exact values, resonance, mesh Units kN, m, t Source text §5.4, in the style of Exercise 5.2(iii), new data 20 marks Question A steel floor beam 8 m long is built into stiff walls at both ends. E = 200 × 10^6 kN m^{−2} and I = 3.0 × 10^{−4} m⁴; with its share of the slab it has a mass of 0.6 t per metre. A pump at mid-span runs at 1000 rpm. Using TWO beam elements, (a) state the free dofs and form the reduced [K] and [M]; (b) find the two natural frequencies and their modes; (c) compare with the exact frequencies; (d) comment on resonance, given that 4 and 8 elements give f_1 = 17.62 and 17.60 Hz.
+[Figure: The floor beam of Example 2 and its two modes by two elements, with the exact modes as dots.]
+Physical picture. Both ends are fixed, so only the middle node moves: a deflection w_2 and a rotation θ_2. By symmetry the first belongs to a symmetric mode and the second to an antisymmetric one, so the two cannot couple and both matrices must come out diagonal. The pump drives the beam at 1000/60 = 16.7 Hz; if f_1 is close to that, the floor will shake.
+Plan. Strike D_1, D_2, D_5, D_6 → node-2 sums of [k] and [m] → diagonal 2 × 2 → λ = K_{ii}/M_{ii} → ω, f → exact (β_nL)² → f_{machine}/f_1 → mesh.
+## Step 1 (a) Data and dofs [3]
+EQUATION : [equation x2_data: source not available in the page]
+Node 1 holds D_1, D_2, node 3 holds D_5, D_6; the free dofs are D_3 = w_2 and D_4 = θ_2, the last two of element 1 and the first two of element 2.
+## Step 2 (a) The reduced matrices [5]
+EQUATION : [equation x2_red: source not available in the page]
+Check. the off-diagonal terms cancel, as the symmetry argument predicted: the −6EI/L_e² and −22L_e of element 1 meet the +6EI/L_e² and +22L_e of element 2.
+## Step 3 (b) Frequencies and modes [4]
+EQUATION : [equation x2_lam: source not available in the page]
+EQUATION : [equation x2_closed: source not available in the page]
+## Step 4 (c) The exact frequencies [4]
+EQUATION : [equation x2_exact: source not available in the page]
+## Step 5 (d) Resonance and the mesh [4]
+EQUATION : [equation x2_res: source not available in the page]
+EQUATION : [equation x2_mesh: source not available in the page]
+Answer. f_1 = 17.88 Hz by two elements (exact 17.59 Hz, +1.62%), symmetric; f_2 = 64.47 Hz (exact 48.50 Hz, +32.9%), antisymmetric. The pump at 16.67 Hz runs at 0.95 f_1: too close. Interpretation The fundamental frequency is well predicted by two elements, because one cubic per half-span follows the symmetric bow closely; the second mode needs a cubic to bend twice in each half, so it is 33% high and needs four elements. The pump’s speed is within 5% of f_1, so the beam would be driven near resonance and the floor would shake. Since f ∝ √(EI/ρA), the fix is to move f_1 well away: a stiffer section raises it (doubling I raises f_1 by √2 to 24.9 Hz), or the pump can be mounted on soft isolators so that little of its force reaches the beam. Marking scheme (suggested) · 20 What earns the marks Marks
+Held and free dofs 3
+K_{33}, K_{44}, M_{33}, M_{44} with the cancelling terms 5
+λ, ω, f and the two modes 4
+Exact values and errors 4
+Resonance ratio, mesh comment, a remedy 4
+Total 20
+
+[examples-y3] Example 3 · An L-frame fixed at both ends: [K] and [M] at the joint, and what the frequencies say
+Exam type transform and assemble at a joint, interpret computer output, a one-dof check, mesh Units kN, m, t Source text §5.6, in the style of Exercise 5.3, new data 20 marks Question A steel column AB (4 m, base A) and a beam BC (6 m) meet rigidly at B; A and C are fixed. Both have A = 0.01 m², I = 2.0 × 10^{−4} m⁴, E = 200 × 10^6 kN m^{−2} and ρ = 7.85 t m^{−3}. With ONE element per member, (a) write the global stiffness and mass matrices of each member at B; (b) assemble the 3 × 3 [K] and [M] of the free dofs; (c) a computer gives the frequencies and modes in the table of Step 5: describe the modes and check ω_1 with a one-dof estimate; (d) with 2, 4, 8 and 16 elements per member f_1 becomes 58.15, 57.52, 57.47 and 57.47 Hz: comment.
+[Figure: The L-frame of Example 3 and its first mode with one and with sixteen elements per member.]
+Physical picture. Both ends are fixed, so only joint B moves: two translations and a rotation. The beam, axially very stiff, stops B from moving sideways, and the column, axially stiff, stops it moving down; the rotation of B, resisted only by bending, should be the softest dof, and so the first mode. With one element per member the members themselves cannot bend in their own modes, so expect the frequencies to be well above the converged ones.
+Plan. Column β = 90°: local axial → global y → [k], [m] at its node j = B; beam β = 0: no transformation, node i = B → add → 3 × 3 → read the modes → ω ≈ √(K_{66}/M_{66}) → mesh and member bounds.
+## Step 1 (a) Data and dofs [2]
+EQUATION : [equation x3_data: source not available in the page]
+## Step 2 (a) The column at B [5]
+With c = 0, s = 1 the node block of [T] sends the local transverse direction to −x and the axial one to y. The entries of [T]^T[k′][T] and [T]^T[m′][T] at the column’s top node are
+EQUATION : [equation x3_colk: source not available in the page]
+EQUATION : [equation x3_colm: source not available in the page]
+The coupling k_{xθ} = +6EI/L² and m_{xθ} = +22L·ρAL/420 change sign from the local −6EI/L² and −22L: the local v′ is −x here, as in (5.99) and (5.100).
+## Step 3 (a) The beam at B [3]
+EQUATION : [equation x3_beamk: source not available in the page]
+EQUATION : [equation x3_beamm: source not available in the page]
+## Step 4 (b) Assembly at B [3]
+EQUATION : [equation x3_KM: source not available in the page]
+EQUATION : [equation x3_M: source not available in the page]
+Check. M_{44} = 0.27363 = (156 × 4 + 140 × 6) × 0.0785/420 and M_{55} = 0.27961: the translational masses at B carry the share of both members, as [T] keeps the total mass.
+## Step 5 (c) The computer’s modes, and a one-dof check [4]
+EQUATION : [equation x3_res: source not available in the page]
+Mode 1 is almost a pure rotation of B (θ_B = 1 against translations of 0.02 and 0.09); mode 2 is mainly the sideways translation, resisted by the beam’s axial stiffness; mode 3 mainly the vertical one, resisted by the column’s. A one-dof model of θ_B alone gives
+EQUATION : [equation x3_ray: source not available in the page]
+## Step 6 (d) The mesh [3]
+EQUATION : [equation x3_mesh: source not available in the page]
+EQUATION : [equation x3_bounds: source not available in the page]
+Answer. One element per member: f = 87.40, 180.48, 289.24 Hz, mode 1 a rotation of B (ω_1 = 549.14 rad/s, one-dof estimate 564.3). Converged: f_1 = 57.47 Hz, so one element per member is 52% high. Interpretation The 3 × 3 model is correctly assembled but far too coarse: with one element per member the only dofs are at B, so the members cannot vibrate in their own bending modes. Refined, mode 1 becomes the beam BC bending in a single bow between C and an elastically restrained B: its ω_1 = 361.1 rad/s lies between the 6 m beam fixed–pinned (305.7) and fixed–fixed (443.6), the column holding B partly against rotation. The one-dof check confirms the computer’s ω_1 for the given model, and the bound property shows it is an upper bound; it cannot reveal that the model itself is too coarse. Only the mesh study does. Marking scheme (suggested) · 20 What earns the marks Marks
+Dofs at B 2
+Column at B through [T], with the sign of the coupling 5
+Beam at B 3
+3 × 3 [K] and [M] assembled 3
+Modes described, one-dof estimate 4
+Mesh comment and the member bounds 3
+Total 20
+
+[exercises-b1] Exercise B1 · Entries of the beam mass matrix
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b2] Exercise B2 · A fixed–free bar of two elements, by hand
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b3] Exercise B3 · A fixed–fixed floor beam and a machine
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b4] Exercise B4 · Assembling [M] at a frame joint
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-quick] Exercises: quick concept questions
+- Why does the text call the mass matrix ρA∫N_i N_j dx “equivalent” (consistent)?
+- (5.49) prints m_{24} = −13L²·ρAL/420 and m_{42} = −3L²·ρAL/420. Which is right, and why?
+- The w entries (rows and columns 1 and 3) of a beam element’s [m] add up to
+- A student’s finite element ω_1 of a cantilever, with consistent mass, is 2% below the exact value. What should they suspect?
+- Doubling the number of Hermite beam elements reduces the error of ω_1 by about
+- How is the mass matrix of a frame member at an angle β obtained?
+- A student finds the fundamental frequency of a steel bar 4 m long (E = 200 × 10^6 kN m^{−2} , ρ = 7.85 t m^{−3} ), fixed at x = 0 and free at x = L, with one linear element. One line contains the slip. Which one?
+
+[lab-m24] Explorer task 1 · Tab 1: Press m_{24} , or click the entry in row 2, column 4 of the beam’s [m]. What is ρA∫N_2 N_4 dx for L = 2 m and ρA = 3.04? Then choose ‘as printed (5.49)’: what goes wrong?
+Ticks itself: detected when the entry m_{24} (or m_{42}) of the beam [m] is selected · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-we51] Explorer task 2 · Tab 2: Press Worked Example 5.1 (cantilever, two elements). Read λ_1 … λ_4 and ω_1 … ω_4 (5.61)–(5.62). How close are ω_1 and ω_2 to the exact values, and why are modes 3 and 4 so far off?
+Ticks itself: detected when the Worked Example 5.1 button is pressed · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-conv] Explorer task 3 · Tab 3: With the cantilever of Worked Example 5.1, compare the table with Table 5.2. By what factor does the error of ω_1 fall each time the number of elements is doubled? Then switch the model to the bar, fixed–free with the same data: what is the factor there?
+Ticks itself: detected when the tab has shown the cantilever of Worked Example 5.1 and the fixed–free bar with the same data and the consistent mass · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-cook] Explorer task 4 · Tab 4: Press Worked Example 5.3 and read f_1 … f_5 (5.106). Then cut each member into 8 elements (32 in all). Which frequencies change, and how do they compare with Cook et al. in Table 5.4?
+Ticks itself: detected when the frame of Worked Example 5.3 has been shown with 1 and with 8 elements per member · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-code] Lab · Python code for assignments and projects
+Python code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_vibration.py (.zip, 98 kB) ⤓ All course code (.zip, 336 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_vibration.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_vibration.py · 1139 lines Copy """
+SEAA 4243 Finite Element Method - free vibration of bars, beams and plane frames
+=================================================================================
+Companion code for the Vibration Explorer (1D elements, Week 7: free vibration).
+What it does
+Finds the natural frequencies omega and the mode shapes {d} of bars, beams and plane frames
+with consistent ("equivalent") mass matrices (text Secs. 5.1-5.4 and 5.6):
+1. equations of motion bar EA u'' - rho A u_tt = -q(x, t) (5.10)
+beam EI w'''' + rho A w_tt = q(x, t) (5.36)
+and their free (homogeneous) parts (5.11), (5.37), with u = N_j u_j, w = N_j d_j;
+2. element matrices bar [
+
+[lab-run] Lab · Run the code in your browser
+Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 5.1 Frame of Worked Example 5.3 Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
+
+[feedback-tab] Feedback tab
+The Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks.
+
+[glossary-free-vibration] Glossary: free vibration
+free vibration: Motion of a structure with no load and no damping after it has been disturbed; governed by its stiffness and mass only.
+
+[glossary-natural-frequency-f] Glossary: natural frequency ω, f
+natural frequency ω, f: A frequency at which a structure can vibrate freely: ω = √λ in rad/s, f = ω/2π in Hz.
+
+[glossary-fundamental-frequency] Glossary: fundamental frequency
+fundamental frequency: The lowest natural frequency, ω_1 ; the one most often checked against resonance.
+
+[glossary-period-t] Glossary: period T
+period T: The time of one cycle, T = 1/f = 2π/ω.
+
+[glossary-mode-shape] Glossary: mode shape
+mode shape: The pattern {D} in which every dof moves in step at one natural frequency; defined up to a factor.
+
+[glossary-resonance] Glossary: resonance
+resonance: Large deformation caused by a load, possibly small, that varies at a rate close to a natural frequency.
+
+[glossary-d-alembert-s-principle] Glossary: d’Alembert’s principle
+d’Alembert’s principle: Newton’s law written as equilibrium by adding the inertia force −(mass × acceleration).
+
+[glossary-inertia-force-a-a] Glossary: inertia force ρA ü, ρA ẅ
+inertia force ρA ü, ρA ẅ: Force per unit length that resists the acceleration of a vibrating member; ρA is the mass per length.
+
+[glossary-equation-of-motion] Glossary: equation of motion
+equation of motion: The PDE in x and t of a vibrating member: EA u″ − ρA ü = −q (5.10), EI w⁗ + ρA ẅ = q (5.36).
+
+[glossary-consistent-equivalent-mass-matrix] Glossary: consistent (equivalent) mass matrix
+consistent (equivalent) mass matrix: m_{ij} = ρA∫N_i N_j dx, with the same shape functions as [k]; bar (5.23), beam (5.49), beam-column (5.90).
+
+[glossary-lumped-mass-matrix] Glossary: lumped mass matrix
+lumped mass matrix: A diagonal [m] with the mass shared between the nodes; simpler, not used in the text; gives frequencies below the exact ones for the bar.
+
+[glossary-harmonic-motion] Glossary: harmonic motion
+harmonic motion: {d} = {d̂} sin ωt: every dof moves as a sine wave with amplitude d̂_j and one frequency ω (5.24), (5.50).
+
+[glossary-k-m-d-0] Glossary: ([K] − λ[M]){D} = 0
+([K] − λ[M]){D} = 0: The free-vibration eigenproblem of the assembled, supported structure, λ = ω² (5.54).
+
+[glossary-mass-normalisation] Glossary: mass normalisation
+mass normalisation: Scaling a mode so that {D}^T [M]{D} = 1, as eig([K],[M]) returns it.
+
+[glossary-orthogonality-of-modes] Glossary: orthogonality of modes
+orthogonality of modes: {D}_i^T [M]{D}_j = 0 and {D}_i^T [K]{D}_j = 0 for i ≠ j.
+
+[glossary-axial-wave-speed-c] Glossary: axial wave speed c
+axial wave speed c: c = √(E/ρ); the fixed–free bar has ω_n = (2n − 1)πc/2L.
+
+[glossary-n-l] Glossary: β_n L
+β_n L: Roots of a beam’s characteristic equation (cantilever: cos βL cosh βL = −1); ω_n = (β_n L)²√(EI/ρAL⁴).
+
+[glossary-upper-bound-from-above] Glossary: upper bound (from above)
+upper bound (from above): With the consistent mass, the FE frequencies are never below the exact ones and converge to them from above.
+
+[glossary-rate-of-convergence] Glossary: rate of convergence
+rate of convergence: Error ∝ h⁴ for Hermite beam elements (÷16 per halving), ∝ h² for linear bar elements (÷4).
+
+[glossary-sway-mode] Glossary: sway mode
+sway mode: A frame mode in which the beam level moves sideways, resisted only by the bending of the columns (mode 1 of Worked Example 5.3).
+
+[glossary-eig-k-m] Glossary: eig([K],[M])
+eig([K],[M]): MATLAB call that solves [K]{D} = λ[M]{D}; the course code uses numpy for the same.

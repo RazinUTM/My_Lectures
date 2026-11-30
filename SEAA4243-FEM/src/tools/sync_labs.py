@@ -18,7 +18,12 @@ import sys
 # python3 sync_labs.py [name ...]: sync the named Explorers only (default: every one that is built)
 for name in (sys.argv[1:] or [n for n in CODE if (OUT / f"{n}.html").exists()]):
     src = (OUT / f"{name}.html").read_text()
-    bar = (f'<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;'
+    # dark theme for the strip and the footer (their colours are inline, so the overrides need !important)
+    dark = ('#sitebar{background:#2b2326!important;border-color:#40353a!important}#sitebar a{color:#f0a6c2!important}'
+            '#sitefoot{color:#95a0b2!important;border-color:#40353a!important}#sitefoot a{color:#f0a6c2!important}')
+    style = (f'<style>@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]) {dark.replace("}#", "}:root:not([data-theme=light]) #")}}}'
+             f':root[data-theme="dark"] {dark.replace("}#", "}:root[data-theme=dark] #")}</style>\n')
+    bar = style + (f'<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;'
            f'padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif">'
            f'<a href="../index.html" style="{A}">⌂ SEAA 4243 · Course home</a>'
            f'<a href="{CODE[name]}" style="{A}">⤓ Python code</a></nav>'

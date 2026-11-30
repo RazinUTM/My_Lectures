@@ -290,7 +290,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="2" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student solves Worked Example 2.1 with two linear elements (EA = 8 × 10<sup>6</sup> kN, L<sub>e</sub> = 2.5 m, q = 2 kN m<sup>−1</sup>, P = 10 kN). One line contains the slip. Which one?",
         "Seorang pelajar menyelesaikan Worked Example 2.1 dengan dua linear element (EA = 8 × 10<sup>6</sup> kN, L<sub>e</sub> = 2.5 m, q = 2 kN m<sup>−1</sup>, P = 10 kN). Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>Each element: k = EA/L<sub>e</sub> = 3.2 × 10<sup>6</sup> kN m<sup>−1</sup>.</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>Equivalent nodal loads of each element: q<sub>1</sub> = q<sub>2</sub> = qL<sub>e</sub> = 5 kN.</span></button>'

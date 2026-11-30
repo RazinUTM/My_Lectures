@@ -226,7 +226,7 @@ def parthead(letter, en, ms, marks, how_en, how_ms):
 
 ex_v = f'''
 <section class="view" data-view="exercises" id="v-exercises" role="tabpanel" aria-labelledby="t-exercises" hidden>
-  {vhead("Exercises", "Latihan", "Start the timer. For each question choose Sure or Not sure first, then answer. The summary at the end compares your confidence with your results.", "Mulakan timer. Untuk setiap soalan pilih Yakin atau Tak pasti dahulu, kemudian jawab. Ringkasan di hujung membandingkan keyakinan anda dengan keputusan.",
+  {vhead("Exercises", "Latihan", "Start the timer. For each question choose Sure or Not sure first, then answer. The summary at the end compares your confidence with your results.", "Mulakan timer. Untuk setiap soalan pilih Yakin atau Tidak pasti dahulu, kemudian jawab. Ringkasan di hujung membandingkan keyakinan anda dengan keputusan.",
          "questions answered (B: checked, or solution viewed).", "soalan yang dijawab (B: disemak, atau penyelesaian dilihat).", timer)}
   {parthead("A", "Concept questions", "Soalan konsep", f"{marks_a} × 1 " + B("mark", "markah"), "Click one option. One try: the right answer is marked ✓ and explained.", "Klik satu pilihan. Satu cubaan: jawapan betul ditanda ✓ dan diterangkan.")}
   <div class="card">{"".join(mod.QUICK)}</div>

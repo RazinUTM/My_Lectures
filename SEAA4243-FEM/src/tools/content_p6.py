@@ -450,7 +450,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="4" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student writes the input sheet for the text’s cantilever (4 m × 2 m, t = 0.01 m, q<sub>y</sub> = −5 kN m<sup>−1</sup> on the right edge) before building it in Workbench. One line contains the slip. Which one?",
         "Seorang pelajar menulis helaian input bagi cantilever teks (4 m × 2 m, t = 0.01 m, q<sub>y</sub> = −5 kN m<sup>−1</sup> pada tepi kanan) sebelum membinanya dalam Workbench. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>Unit system Metric (m, kg, N, s); Analysis Type 2D; 2D Behavior Plane Stress; Thickness 0.01 m.</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>Young’s Modulus 2 × 10⁸ Pa; Poisson’s Ratio 0.33.</span></button>'

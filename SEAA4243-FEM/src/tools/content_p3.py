@@ -376,7 +376,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="3" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student builds the plane-stress [E] for E = 200 × 10⁶ kN m<sup>−2</sup> and ν = 0.25, and uses it for a shear strain ε<sub>xy</sub> = 1 × 10<sup>−5</sup>. One line contains the slip. Which one?",
         "Seorang pelajar membina [E] plane stress untuk E = 200 × 10⁶ kN m<sup>−2</sup> dan ν = 0.25, dan menggunakannya untuk shear strain ε<sub>xy</sub> = 1 × 10<sup>−5</sup>. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>E/(1 − ν²) = 200 × 10⁶/(1 − 0.0625) = 213.33 × 10⁶</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>E<sub>11</sub> = E<sub>22</sub> = 213.33 × 10⁶; E<sub>12</sub> = 0.25 × 213.33 × 10⁶ = 53.33 × 10⁶</span></button>'

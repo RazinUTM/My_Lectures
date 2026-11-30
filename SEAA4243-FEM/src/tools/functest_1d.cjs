@@ -105,13 +105,14 @@ function check(cond, msg){ if (cond) { npass++; console.log('PASS ' + msg); } el
   if (await pg.isEnabled('#svfirst')) await pg.click('#svfirst'); await pg.waitForTimeout(200); await pg.click('#svnext'); await pg.waitForTimeout(200);
   check((await pg.innerText('#svcount')).startsWith('2 /'), 'slide viewer pages forward');
   // explorer milestone through the iframe
-  await pg.goto(url + '#lab'); await pg.waitForTimeout(1200);
+  await pg.goto('about:blank'); await pg.goto(url + '#lab'); await pg.waitForTimeout(1500);   // a fresh load: the Explorer opens on its first tab
   const fr = pg.frames().find(f => f.url().includes(`labs/${C.lab.id}.html`));
   check(!!fr, `Explorer iframe loaded (labs/${C.lab.id}.html)`);
   if (fr) {
     const ferrs = await fr.evaluate(() => (window.__errs || []).length).catch(() => 0);
     for (const [btn, ms] of MS) {
-      await fr.click(btn); await pg.waitForTimeout(600);
+      try { await fr.click(btn, {timeout: 8000}); } catch (e) { check(false, `Explorer button ${btn} could not be clicked`); continue; }
+      await pg.waitForTimeout(600);
       check(await pg.evaluate(ms => !!document.querySelector(`.tk[data-ms="${ms}"]`) && document.querySelector(`.tk[data-ms="${ms}"]`).classList.contains('done'), ms), `Explorer milestone ${ms} (${btn}) ticks its task card`);
     }
     if (!MS.length) console.log('NOTE no --ms given: the Explorer milestone was not exercised');

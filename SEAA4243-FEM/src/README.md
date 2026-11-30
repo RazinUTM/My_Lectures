@@ -12,15 +12,15 @@ src/
 ├── mj/             decks and their material: decklib.py, build_wN.py (one per claude.ai deck), eqs_*.py + eqs_*/
 │                   (equations, MathJax SVG), figs_*.py + figs_*/ (figures), web_img/ (images with credits),
 │                   deck_wN/ (deck projects as published, with the asset ids), labs/ (Explorer sources);
-│                   the 1D decks build_b1.py, build_b2.py → deck_b1/, deck_b2/ are built locally (decklocal.py),
-│                   with eqs_bar.py + eqs_bar/ and figs_bar.py + figs_bar/ shared by both bar parts
+│                   the 1D decks build_b1.py … build_b7.py → deck_b1/ … deck_b7/ are built locally (decklocal.py), with
+│                   eqs_bar/beam/truss/frame/buck/vib.py and figs_*.py beside them (the bar's shared by both bar parts)
 └── fonts/          fonts for PDFs and previews: run `npm ci` here once
 ```
 
 Order of work after a content change:
 
 1. Equations or figures changed: `python3 mj/eqs_<x>.py` or `mj/figs_<x>.py` (equations need `npm ci` in `mj/`).
-2. Deck changed: `python3 mj/build_wN.py` (1D: `mj/build_b1.py`, `mj/build_b2.py`, not published), then publish `mj/deck_wN/project/` to its claude.ai deck
+2. Deck changed: `python3 mj/build_wN.py` (1D: `mj/build_b1.py` … `mj/build_b7.py`, not published), then publish `mj/deck_wN/project/` to its claude.ai deck
    (read the live files first; the site reads the same deck through `tools/build_part.py`).
 3. `./build.sh` for the site; `python3 tools/make_pdf.py <part-folder> <file>.pdf` for a slide PDF.
 4. Run the checks: `python3 tools/functest.py 01-heat-transfer-1`, `functest_p2.py` … `functest_p5.py`,

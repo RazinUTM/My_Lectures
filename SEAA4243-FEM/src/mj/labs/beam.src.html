@@ -1,0 +1,807 @@
+<title>Beam Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/* Beam Explorer: three tabs share one bench. The tasks and the shared beam data sit on the right; each tab has its own viewer. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
+.tabs .tab:hover { border-color: var(--axis); color: var(--ink); }
+.tabs .tab[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tabs .tab[aria-selected="true"] .n { color: var(--surface); opacity: 0.75; }
+@media (max-width: 640px) { .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .tabs .tab { border-radius: 10px; padding: 9px 8px; font-size: 14px; justify-content: center; } }
+@media (min-width: 1000px) { .lab { grid-template-rows: auto 1fr; } }
+.viewer th, .viewer table.asm th { text-transform: none; letter-spacing: 0.02em; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cgroup { display: flex; flex-direction: column; gap: 14px; }
+.panel[hidden], .cgroup[hidden], .tgroup[hidden] { display: none !important; }
+.ptitle { display: flex; flex-direction: column; gap: 2px; }
+.ptitle h2 { font-size: 20px; }
+.ptitle p { margin: 0; font-size: 14px; color: var(--muted); }
+.tasks h3.tg { margin-top: 2px; color: var(--task-ink); }
+.tasks li .ok { display: none; margin-left: 6px; color: var(--good); font-weight: 600; }
+.tasks li.done .ok { display: inline; }
+.tasks .others { margin: 2px 0 0; font-size: 13px; color: var(--task-ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tasks .others button { font-size: 13px; padding: 4px 10px; background: transparent; color: var(--task-ink); border: 1px solid var(--task-line); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ro.good .v { color: var(--good); }
+details.sys summary { color: var(--accent); }
+.mat td, .mat th { font-size: 13px; }
+.mat td.br, .mat th.br { border-left: 2px solid var(--axis); }
+.mat th[scope="row"] { text-align: left; font-family: var(--f-body); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--body); }
+#c-ne .seg label, #c-ni .seg label, #c-ne4 .seg label, #c-show .seg label { min-width: 36px; text-align: center; }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+.sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.blk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.say { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--teal); color: var(--ink); font-size: 15px; }
+.say p { margin: 0 0 6px; } .say p:last-child { margin: 0; }
+.field input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--btn); height: 28px; }
+.field .rv { font: 500 13px var(--f-mono); color: var(--ink); }
+.twocol { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .twocol { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+/* Tab 3: assembly */
+.stepbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stepbar .cnt { font: 600 14px var(--f-mono); color: var(--ink); }
+.stepbar .dots { display: flex; gap: 4px; }
+.stepbar .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.stepbar .dots i.on { background: var(--accent); }
+.steptext { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--accent); color: var(--ink); font-size: 15px; }
+.steptext b { font-weight: 600; }
+table.asm { border-collapse: separate; border-spacing: 3px; width: auto; }
+table.asm td, table.asm th { text-align: center; white-space: nowrap; padding: 4px 6px; border: 0; }
+table.asm th { font: 600 12px var(--f-mono); color: var(--muted); letter-spacing: 0; text-transform: none; padding: 2px 4px; }
+table.asm td { background: var(--panel); border-radius: 6px; min-width: 50px; font-family: var(--f-body); }
+table.asm td .sy { display: block; font: 500 12.5px var(--f-body); color: var(--muted); }
+table.asm td .vl { display: block; font: 600 14px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+table.asm td.zero .vl { color: var(--muted); font-weight: 500; }
+table.asm td.hit { background: var(--task); box-shadow: inset 0 0 0 2px var(--task-line); }
+table.asm td.hit .sy { color: var(--task-ink); }
+table.asm td.struck { opacity: 0.4; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+table.asm td.struck .vl, table.asm td.struck .sy { text-decoration: line-through; }
+table.asm th.struck { color: var(--warn); text-decoration: line-through; }
+table.asm td.gap { background: transparent; min-width: 8px; padding: 0; }
+table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
+@media (max-width: 520px) { table.asm { border-spacing: 2px; } table.asm td { min-width: 30px; padding: 3px 2px; } table.asm th { padding: 2px 1px; } table.asm td.gap { min-width: 0; width: 2px; } table.asm td .vl { font-size: 12px; } table.asm td .sy { font-size: 10px; } }
+/* a phone: room at the end of the page, so that the last lines can scroll clear of the floating share button */
+@media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
+/* on a phone the floating share button would sit on the tables and buttons while the page scrolls: it shows only in the room left at the end of the page */
+@media (max-width: 640px) { .rzsh-fab { transition: opacity .2s, transform .2s; } body.fab-hide .rzsh-fab { opacity: 0; pointer-events: none; transform: translateY(16px); } }
+.asmrow { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.asmrow .blk { flex: 0 1 auto; }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 Finite Element Method · QR Explorer</p>
+    <h1>Beam Explorer</h1>
+    <p class="lede">The beam equation EI w⁗ = q solved with two-node Hermite elements, against the exact solution. Three tabs: the shape functions, the beam with its diagrams, and the assembly step by step.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-shape" aria-controls="panel-shape" data-tab="shape" type="button"><span class="n">1</span><span>Shapes</span></button>
+    <button class="tab" role="tab" id="tab-beam" aria-controls="panel-beam" data-tab="beam" type="button"><span class="n">2</span><span>Beam</span></button>
+    <button class="tab" role="tab" id="tab-assembly" aria-controls="panel-assembly" data-tab="assembly" type="button"><span class="n">3</span><span>Assembly</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h">Your tasks</h2>
+      <div class="tgroup" data-for="shape">
+        <h3 class="tg">Task 1 · why Hermite</h3>
+        <ol>
+          <li data-ms="c1">Take <b>2 elements</b> and switch between <b>Linear</b> (w only) and <b>Hermite</b> (w and θ). What happens to the slope at node 2, and how large is the error in w between the nodes?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Linear: the slope jumps at node 2, from −1.050 × 10<sup>−3</sup> in element 1 to −2.151 × 10<sup>−3</sup> in element 2, and w″ = 0 inside each element. The bending energy ∫EI w″² dx behind [k] then sees only the kinks, so a linear element cannot work for a beam. Hermite: both elements share θ<sub>2</sub> = −1.825 × 10<sup>−3</sup>, so the slope is continuous (C¹). The largest error is 3.13 × 10<sup>−6</sup> m at x = 1 and 3 m, which is qL<sub>e</sub><sup>4</sup>/(384EI), against a tip deflection of 6.40 × 10<sup>−3</sup> m. Linear interpolation is off by 4.56 × 10<sup>−4</sup> m.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="beam">
+        <h3 class="tg">Tasks 2–3 · the beam</h3>
+        <ol start="2">
+          <li data-ms="we">Press <b>Worked Example 3.1</b> (cantilever, two elements). Read D<sub>3</sub> … D<sub>6</sub>, the reactions B<sub>1</sub>, B<sub>2</sub> and the end forces {b} of both elements.<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>D = 0, 0, −2.101 × 10<sup>−3</sup>, −1.825 × 10<sup>−3</sup>, −6.402 × 10<sup>−3</sup>, −2.301 × 10<sup>−3</sup> (w in m, θ in rad), equal to the exact (3.52) at x = 2 and 4 m. B<sub>1</sub> = 13 kN up, B<sub>2</sub> = 36 kNm anticlockwise. {b}<sup>1</sup> = 13, 36, −9, −14 and {b}<sup>2</sup> = 9, 14, −5, 0. These give M = −36, −14, 0 kNm (hogging) at x = 0, 2, 4 m and V = 13, 9, 5 kN.</p></details></li>
+          <li data-ms="recover">Stay on the worked example and plot <b>M(x)</b>. Compare EI w″ at the wall with the exact −36 kNm and with the end moment from {b}. Then refine: how many elements until EI w″ at the wall is within 1%?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>With 2 elements, EI w″(0) = −35.33 kNm (−1.9%), but −b<sub>2</sub> of element 1 gives −36.00 exactly. Three elements give −35.70 (−0.82%), so the answer is 3; the error is qL<sub>e</sub><sup>2</sup>/12. Shear is worse: EI w‴ is constant in each element, 11 kN in element 1 against 13 kN, while b<sub>1</sub> = 13 kN. Take M and V from the end forces {b} = [k]{d} − {q} (3.65), not from the derivatives of w.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="assembly">
+        <h3 class="tg">Task 4 · assembly</h3>
+        <ol start="4">
+          <li data-ms="assem">Two elements, the worked example: press <b>Next</b> until the solve step. Which cells does element 2 add to? What are K<sub>33</sub>, K<sub>34</sub>, K<sub>44</sub>, and what do the struck rows 1 and 2 give?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Element 2 adds to rows and columns 3 to 6. K<sub>33</sub> = k<sup>1</sup><sub>33</sub> + k<sup>2</sup><sub>11</sub> = 4.00 + 4.00 = 8.00 × 10<sup>4</sup>, K<sub>34</sub> = −4.00 + 4.00 = 0, K<sub>44</sub> = 5.33 + 5.33 = 10.66 × 10<sup>4</sup>. {R} = {−2 + B<sub>1</sub>, −0.67 + B<sub>2</sub>, −4, 0, −7, 0.67}, where −7 = −2 + P. The struck rows give B<sub>1</sub> = K<sub>13</sub>D<sub>3</sub> + K<sub>14</sub>D<sub>4</sub> − R<sub>1</sub> = 84.00 − 73.00 + 2 = 13 kN and B<sub>2</sub> = 84.00 − 48.67 + 0.67 = 36 kNm.</p></details></li>
+        </ol>
+      </div>
+      <p class="others" id="others"></p>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" id="panel-shape" role="tabpanel" aria-labelledby="tab-shape">
+        <div class="ptitle"><h2>Hermite shape functions</h2><p id="shapedesc"></p></div>
+        <div class="canvas-wrap"><canvas id="shapecv" aria-label="The four Hermite shape functions of a beam element against x over the element length, with the chosen one highlighted"></canvas></div>
+        <p class="cv-note" id="shapenote"></p>
+        <div class="blk"><p class="sub">Values and slopes at node 1 (x = 0) and node 2 (x = Lₑ), and the integrals that make the loads</p><div id="shapetab"></div></div>
+        <div class="blk"><p class="sub" id="loadh">Equivalent nodal loads (3.35)</p><div id="loadtab"></div><p class="hint" id="loadhint"></p></div>
+        <div class="ptitle"><h2>Interpolating a deflection</h2><p id="interpdesc"></p></div>
+        <div class="canvas-wrap"><canvas id="interpcv" aria-label="The exact deflection and slope of the worked example's cantilever, with their linear or Hermite interpolation from the nodal values"></canvas></div>
+        <p class="cv-note" id="interpnote"></p>
+        <div class="readouts" id="ro1"></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" id="panel-beam" role="tabpanel" aria-labelledby="tab-beam" hidden>
+        <div class="ptitle"><h2>The beam: elements against the exact solution</h2><p id="casedesc"></p></div>
+        <div class="canvas-wrap"><canvas id="plot2" aria-label="The beam with its supports, loads, nodes and deformed shape, and the chosen quantity along it: exact and finite element"></canvas></div>
+        <p class="cv-note" id="cvnote2"></p>
+        <div class="readouts" id="ro2"></div>
+        <div class="blk"><p class="sub">Nodes: the solved {D}</p><div id="nodetab"></div></div>
+        <div class="blk"><p class="sub">Elements: loads and end forces</p><div id="elemtab"></div></div>
+        <div class="blk"><p class="sub">M and V at the element ends: from {b}, from the derivatives of w, exact</p><div id="endtab"></div><p class="hint" id="elemhint"></p></div>
+        <details class="sys"><summary>Show the element matrix and the assembled system</summary>
+          <div class="blk"><p class="sub" id="kh"></p><div class="table-wrap"><table class="mat" id="kmat"></table></div></div>
+          <div class="blk"><p class="sub" id="Kh"></p><div class="table-wrap"><table class="mat" id="Kmat"></table></div><p class="hint" id="Khint"></p></div>
+        </details>
+      </div>
+      <!-- Tab 3 -->
+      <div class="panel" id="panel-assembly" role="tabpanel" aria-labelledby="tab-assembly" hidden>
+        <div class="ptitle"><h2>Assembly, step by step</h2><p id="asmdesc"></p></div>
+        <div class="canvas-wrap"><canvas id="mesh3" aria-label="The cantilever divided into beam elements, with the global node numbers and the element being added highlighted"></canvas></div>
+        <div class="stepbar"><button id="as-back" class="ghost" type="button">← Back</button><button id="as-next" type="button">Next →</button><span class="cnt" id="as-cnt"></span><span class="dots" id="as-dots" aria-hidden="true"></span></div>
+        <p class="steptext" id="as-text" aria-live="polite"></p>
+        <div class="asmrow" id="as-elem"></div>
+        <div class="blk"><p class="sub" id="as-kh">Global [K]{D} = {R}</p><div class="table-wrap"><table class="asm" id="as-K"></table></div><p class="hint" id="as-hint"></p></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="cgroup" data-for="shape">
+        <div class="group"><h3>Shape function</h3><div id="c-show"></div></div>
+        <div class="group"><div class="fields"><label class="field"><span>Point load at a / Lₑ = <b class="rv" id="rv-a1"></b></span><input id="i-a1" type="range" min="0" max="1" step="0.05" value="0.5"></label></div></div>
+        <div class="group"><h3>Interpolation</h3><div id="c-interp"></div></div>
+        <div class="group"><h3>Number of elements</h3><div id="c-ni"></div></div>
+      </div>
+      <div class="cgroup" data-for="beam">
+        <div class="group"><h3>Supports</h3><div id="c-case"></div></div>
+        <div class="group"><h3>Number of elements</h3><div id="c-ne"></div></div>
+        <div class="group"><h3>Plot</h3><div id="c-view"></div></div>
+        <div class="group"><div class="fields"><label class="field"><span>P acts at x = a (m)</span><input id="i-a" type="number" step="any" min="0" value="4"></label></div></div>
+      </div>
+      <div class="cgroup" data-for="assembly">
+        <div class="group"><h3>Number of elements</h3><div id="c-ne4"></div></div>
+      </div>
+      <div class="group"><h3>Beam (up +)</h3>
+        <div class="fields">
+          <label class="field"><span>E (kN/m²)</span><input id="i-E" type="number" step="any" value="200000000"></label>
+          <label class="field"><span>I (m⁴)</span><input id="i-I" type="number" step="any" value="0.0001333"></label>
+          <label class="field"><span>L (m)</span><input id="i-L" type="number" step="any" min="0.1" value="4"></label>
+          <label class="field"><span>q (kN/m)</span><input id="i-q" type="number" step="any" value="-2"></label>
+          <label class="field"><span>P (kN)</span><input id="i-P" type="number" step="any" value="-5"></label>
+        </div>
+      </div>
+      <div class="row"><button id="b-we" type="button">Worked Example 3.1</button><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Signs as in Fig. 3.2: w, forces and loads positive up, θ and couples positive anticlockwise, so the text’s downward 2 kN/m and 5 kN are q = −2 kN/m and P = −5 kN. The bending moment M is sagging positive and V = dM/dx. With w up, M = EI w″ and V = EI w‴; the text’s (3.9), EI w″ = −M, is the same law written for w down. End forces of an element: b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L<sub>e</sub>), b<sub>4</sub> = M(L<sub>e</sub>). The boundary terms printed in (3.27)–(3.28) carry sign slips; the right form is +N<sub>i</sub>|<sub>L</sub>V<sub>L</sub> + N<sub>i</sub>|<sub>0</sub>V<sub>0</sub> − N<sub>i</sub>′|<sub>L</sub>M<sub>L</sub> − N<sub>i</sub>′|<sub>0</sub>M<sub>0</sub>. Tab 1: shape functions (3.19). The interpolation uses the exact w and θ of (3.52) at the nodes. Tab 2: [k] (3.43), uniform loads (3.45), a point load inside an element as P N<sub>i</sub>(a), assembly (3.48), supports by striking rows and columns (3.59), reactions from the struck rows (3.61)–(3.62), end forces {b} = [k]{d} − {q} (3.65)–(3.66). M and V from {b} come from statics on each element. The exact solution integrates EI w⁗ = q directly, piece by piece between the supports and the point load. It equals (3.52) for the cantilever. Tab 3: the steps of Worked Example 3.1 for 2 to 4 elements. Units: kN and m.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 3. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var TABS = ["shape", "beam", "assembly"];
+  var DEF = { show: "all", aRel: 0.5, interp: "herm", ni: 2, cs: "cant", ne: 2, view: "w", a: 4, ne4: 2, step: 0,
+              E: 200e6, I: 1.333e-4, L: 4, q: -2, P: -5 };
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  var S = copy(DEF), tab = "shape";
+  function EIv() { return S.E * S.I; }
+
+  /* ---- one element: Hermite shape functions (3.19), [k] (3.43), loads (3.45) ------------------------- */
+  function NN(Le, x, d) {
+    var s = x / Le;
+    if (!d) return [1 - 3 * s * s + 2 * s * s * s, x * (1 - s) * (1 - s), 3 * s * s - 2 * s * s * s, x * s * (s - 1)];
+    if (d === 1) return [(-6 * s + 6 * s * s) / Le, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / Le, -2 * s + 3 * s * s];
+    if (d === 2) return [(-6 + 12 * s) / (Le * Le), (-4 + 6 * s) / Le, (6 - 12 * s) / (Le * Le), (-2 + 6 * s) / Le];
+    return [12 / (Le * Le * Le), 6 / (Le * Le), -12 / (Le * Le * Le), 6 / (Le * Le)];
+  }
+  function kBeam(EI, L) {
+    var c = EI / (L * L * L);
+    return [[12, 6 * L, -12, 6 * L], [6 * L, 4 * L * L, -6 * L, 2 * L * L], [-12, -6 * L, 12, -6 * L], [6 * L, 2 * L * L, -6 * L, 4 * L * L]].map(function (r) { return r.map(function (v) { return c * v; }); });
+  }
+  function qUniform(q, L) { return [q * L / 2, q * L * L / 12, q * L / 2, -q * L * L / 12]; }
+  function dotv(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function solveLin(A, b) {   /* Gaussian elimination with partial pivoting; A, b copied */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k;
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var t = M[k]; M[k] = M[p]; M[p] = t;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+
+  /* ---- the support cases: [position / L, kind] ---------------------------------------------------- */
+  var CASES = {
+    cant: { label: "Cantilever", sup: [[0, "fixed"]], desc: "Fixed at x = 0, free at x = L: the text’s cantilever (Fig. 3.7)." },
+    ss: { label: "Simply supported", sup: [[0, "pin"], [1, "roller"]], desc: "Pinned at x = 0, roller at x = L: w = 0 at both ends, θ free." },
+    ff: { label: "Fixed–fixed", sup: [[0, "fixed"], [1, "fixed"]], desc: "Fixed at both ends: w = θ = 0 at x = 0 and x = L." },
+    prop: { label: "Propped", sup: [[0, "fixed"], [1, "roller"]], desc: "Fixed at x = 0, roller at x = L: a propped cantilever." },
+    two: { label: "Two spans", sup: [[0, "pin"], [0.5, "roller"], [1, "roller"]], desc: "Two equal spans: supports at x = 0, L/2 and L, w = 0 there." }
+  };
+  function held(kind) { return kind === "fixed" ? ["w", "θ"] : ["w"]; }
+
+  /* ---- finite elements: assemble (3.48), condense (3.59), solve (3.60), reactions (3.61), {b} (3.65) ----- */
+  function solveFem(ne, cs, a) {
+    var L = S.L, EI = EIv(), Le = L / ne, nn = ne + 1, nd = 2 * nn, i, j, e, tol = 1e-9 * L;
+    var K = [], R = [], xn = [], ks = [], qs = [], conn = [];
+    for (i = 0; i < nd; i++) { K.push(new Array(nd).fill(0)); R.push(0); }
+    for (i = 0; i < nn; i++) xn.push(i * Le);
+    var jP = null, eP = -1, aP = 0;
+    if (S.P !== 0) {
+      for (i = 0; i < nn; i++) if (Math.abs(xn[i] - a) <= tol) jP = i;
+      if (jP !== null) R[2 * jP] += S.P;   /* a load at a node goes straight into {R}, as R(5) = R(5) + P */
+      else { eP = Math.max(0, Math.min(ne - 1, Math.floor(a / Le))); aP = a - xn[eP]; }
+    }
+    for (e = 0; e < ne; e++) {
+      var d = [2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 3], ke = kBeam(EI, Le), qe = qUniform(S.q, Le);
+      if (e === eP) { var Np = NN(Le, aP); for (i = 0; i < 4; i++) qe[i] += S.P * Np[i]; }   /* consistent load P N_i(a) */
+      conn.push(d); ks.push(ke); qs.push(qe);
+      for (i = 0; i < 4; i++) { R[d[i]] += qe[i]; for (j = 0; j < 4; j++) K[d[i]][d[j]] += ke[i][j]; }
+    }
+    var fixed = [], supNode = [];
+    CASES[cs].sup.forEach(function (sp) { var n = Math.round(sp[0] * ne); supNode.push({ n: n, kind: sp[1] }); fixed.push(2 * n); if (sp[1] === "fixed") fixed.push(2 * n + 1); });
+    fixed.sort(function (x, y) { return x - y; });
+    var free = []; for (i = 0; i < nd; i++) if (fixed.indexOf(i) < 0) free.push(i);
+    var Kc = free.map(function (I) { return free.map(function (J) { return K[I][J]; }); }), Rc = free.map(function (I) { return R[I]; });
+    var Df = solveLin(Kc, Rc), D = new Array(nd).fill(0); free.forEach(function (I, k) { D[I] = Df[k]; });
+    var B = fixed.map(function (g) { return { g: g, v: dotv(K[g], D) - R[g] }; });   /* the struck rows: B = K D - R */
+    var dd = conn.map(function (c) { return c.map(function (g) { return D[g]; }); });
+    var b = dd.map(function (de, e) { return ks[e].map(function (row, i) { return dotv(row, de) - qs[e][i]; }); });
+    function fe(e, s, k) { var v = dotv(NN(Le, s, k), dd[e]); return k >= 2 ? EI * v : v; }
+    /* statics on element e from its {b}: exact M and V (sagging M, V = dM/dx) */
+    function Mb(e, t) { return -b[e][1] + b[e][0] * t + S.q * t * t / 2 + (e === eP && t > aP ? S.P * (t - aP) : 0); }
+    function Vb(e, t) { return b[e][0] + S.q * t + (e === eP && t > aP ? S.P : 0); }
+    function at(x) { var e = Math.max(0, Math.min(ne - 1, Math.floor(x / Le + 1e-12))); return { e: e, s: x - e * Le }; }
+    return { ne: ne, cs: cs, a: a, Le: Le, nn: nn, nd: nd, xn: xn, K: K, R: R, Kc: Kc, Rc: Rc, D: D, B: B, fixed: fixed, free: free, supNode: supNode,
+             ks: ks, qs: qs, b: b, d: dd, conn: conn, jP: jP, eP: eP, aP: aP, fe: fe, Mb: Mb, Vb: Vb, at: at,
+             w: function (x) { var p = at(x); return fe(p.e, p.s, 0); } };
+  }
+
+  /* ---- the exact solution: EI w'''' = q integrated piece by piece -------------------------------------------
+     On each piece (between supports and the point load) w = q t^4/(24EI) + c0 + c1 t + c2 t^2 + c3 t^3, t from
+     the start of the piece. Conditions: the supports and free ends, continuity of w, w', w'' at each joint,
+     and a jump P/EI in w''' under the point load (V jumps by P). */
+  function exactSol(cs, a) {
+    var L = S.L, EI = EIv(), q = S.q, P = S.P, tol = 1e-9 * L;
+    var sups = CASES[cs].sup.map(function (sp) { return { x: sp[0] * L, kind: sp[1] }; });
+    var brk = [0, L];
+    sups.forEach(function (sp) { if (sp.x > tol && sp.x < L - tol) brk.push(sp.x); });
+    var Pin = P !== 0 && a > tol && a < L - tol && !sups.some(function (sp) { return Math.abs(sp.x - a) <= tol; });
+    if (Pin) brk.push(a);
+    brk.sort(function (x, y) { return x - y; });
+    var ns = brk.length - 1, nu = 4 * ns, rows = [], rhs = [];
+    function basis(t, m) { return m === 0 ? [1, t, t * t, t * t * t] : m === 1 ? [0, 1, 2 * t, 3 * t * t] : m === 2 ? [0, 0, 2, 6 * t] : [0, 0, 0, 6]; }
+    function part(t, m) { return q * (m === 0 ? Math.pow(t, 4) / 24 : m === 1 ? Math.pow(t, 3) / 6 : m === 2 ? t * t / 2 : t) / EI; }
+    function cond(terms, val) {   /* terms: [[segment, t, derivative, factor]]: sum factor * w_seg^(m)(t) = val */
+      var r = new Array(nu).fill(0), v = val;
+      terms.forEach(function (tm) { var bs = basis(tm[1], tm[2]); for (var c = 0; c < 4; c++) r[4 * tm[0] + c] += tm[3] * bs[c]; v -= tm[3] * part(tm[1], tm[2]); });
+      rows.push(r); rhs.push(v);
+    }
+    function supAt(x) { for (var i = 0; i < sups.length; i++) if (Math.abs(sups[i].x - x) <= tol) return sups[i]; return null; }
+    function endCond(k, t, x, isRight) {
+      var sp = supAt(x);
+      if (sp) { cond([[k, t, 0, 1]], 0); if (sp.kind === "fixed") cond([[k, t, 1, 1]], 0); else cond([[k, t, 2, 1]], 0); return; }
+      cond([[k, t, 2, 1]], 0);   /* free end: M = 0 */
+      var Pend = P !== 0 && Math.abs(a - x) <= tol ? P : 0;
+      cond([[k, t, 3, 1]], (isRight ? -Pend : Pend) / EI);   /* free end: V = -P at x = L (V = +P at x = 0) */
+    }
+    endCond(0, 0, 0, false);
+    endCond(ns - 1, brk[ns] - brk[ns - 1], L, true);
+    for (var k = 1; k < ns; k++) {
+      var lp = brk[k] - brk[k - 1], sp = supAt(brk[k]);
+      if (sp) { cond([[k - 1, lp, 0, 1]], 0); cond([[k, 0, 0, 1]], 0); }
+      else { cond([[k - 1, lp, 0, 1], [k, 0, 0, -1]], 0); cond([[k - 1, lp, 3, -1], [k, 0, 3, 1]], P / EI); }
+      cond([[k - 1, lp, 1, 1], [k, 0, 1, -1]], 0); cond([[k - 1, lp, 2, 1], [k, 0, 2, -1]], 0);
+    }
+    var c = solveLin(rows, rhs);
+    function seg(x, left) { for (var k = 0; k < ns; k++) if (left ? x <= brk[k + 1] + tol : x < brk[k + 1] - tol) return k; return ns - 1; }
+    function val(x, m, left) { var k = seg(Math.max(0, Math.min(L, x)), left), t = x - brk[k]; return dotv(basis(t, m), c.slice(4 * k, 4 * k + 4)) + part(t, m); }
+    var ex = { brk: brk, w: function (x) { return val(x, 0); }, th: function (x) { return val(x, 1); },
+               M: function (x, left) { return EI * val(x, 2, left); }, V: function (x, left) { return EI * val(x, 3, left); } };
+    /* reactions, keyed by position and held quantity: force up, couple anticlockwise */
+    ex.B = [];
+    sups.forEach(function (sp) {
+      var Pat = P !== 0 && Math.abs(a - sp.x) <= tol ? P : 0, Bw;
+      if (sp.x <= tol) Bw = ex.V(0) - Pat; else if (sp.x >= L - tol) Bw = -ex.V(L, true) - Pat; else Bw = ex.V(sp.x) - ex.V(sp.x, true) - Pat;
+      ex.B.push({ x: sp.x, q: "w", v: Bw });
+      if (sp.kind === "fixed") ex.B.push({ x: sp.x, q: "θ", v: sp.x <= tol ? -ex.M(0) : ex.M(L, true) });
+    });
+    return ex;
+  }
+  /* the text's (3.52): cantilever, uniform q and end load P */
+  function cantExact(x) {
+    var L = S.L, EI = EIv(), q = S.q, A = -S.P - q * L;
+    return { w: q * Math.pow(x, 4) / (24 * EI) + A * Math.pow(x, 3) / (6 * EI) - q * L * L * x * x / (4 * EI) - A * L * x * x / (2 * EI),
+             th: q * Math.pow(x, 3) / (6 * EI) + A * x * x / (2 * EI) - q * L * L * x / (2 * EI) - A * L * x / EI,
+             M: q * x * x / 2 + A * x - q * L * L / 2 - A * L };
+  }
+
+  /* ---- formatting ------------------------------------------------------------------------------------- */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function trimz(t) { return t.indexOf("×") < 0 && t.indexOf("e") < 0 && t.indexOf(".") >= 0 ? t.replace(/0+$/, "").replace(/\.$/, "") : t; }
+  function sci(v, sig) { sig = sig || 4; if (v === 0 || !isFinite(v)) return v === 0 ? "0" : "—"; var e = Math.floor(Math.log10(Math.abs(v))); if (e >= -2 && e <= 4) return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), sig))); var m = v / Math.pow(10, e); var mm = +m.toPrecision(sig); if (Math.abs(mm) >= 10) { mm /= 10; e += 1; } return minus(mm.toFixed(sig - 1) + "×10" + sup(e)); }
+  function f4(v) { return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), 4))); }
+  function fx(v, d) { var t = (+v).toFixed(d); return minus(/^-0(\.0*)?$/.test(t) ? t.slice(1) : t); }
+  function clean(v, scale) { return Math.abs(v) < 1e-10 * (scale || 1) ? 0 : v; }
+  function FS() { return Math.abs(S.P) + Math.abs(S.q * S.L) + 1e-300; }   /* force scale for round-off */
+  function pctErr(a, e) { return Math.abs(e) < 1e-300 ? 0 : 100 * (a - e) / e; }
+  function errTxt(a, e, scale) { if (Math.abs(e) <= 1e-9 * (scale || Math.abs(e))) return Math.abs(a) <= 1e-9 * (scale || 1) ? "exact" : "—"; var p = pctErr(a, e); return Math.abs(p) < 0.0005 ? "exact" : Math.abs(p) < 0.01 ? (p > 0 ? "+" : "−") + Math.abs(p).toPrecision(2) + "%" : UI.pct(p); }
+  /* one column of a table: every value with the same decimals, 4 significant figures of the largest */
+  function colFmt(vals) { var m = Math.max.apply(null, vals.map(Math.abs).concat([0])), d = m > 0 ? Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(m) + 1e-9))) : 0;
+    return function (v) { return fx(v, d); }; }
+  function roBox(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s; d.appendChild(ss); host.appendChild(d); }
+  function htmlTable(host, head, rows, cls) {
+    host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), t = UI.el("table", cls ? { class: cls } : null), tr = UI.el("tr");
+    head.forEach(function (h) { var th = UI.el("th", { scope: "col" }); th.innerHTML = h; tr.appendChild(th); }); t.appendChild(tr);
+    rows.forEach(function (r) { var row = UI.el("tr"); r.forEach(function (c) { var td = UI.el("td"); td.innerHTML = c; row.appendChild(td); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  }
+  function axisScale(lo, hi) { var m = Math.max(Math.abs(lo), Math.abs(hi)); if (!(m > 0)) return 0; var e = Math.floor(Math.log10(m)); return (e < -2 || e > 4) ? e : 0; }
+  /* a y axis: padded range, nice ticks, and a power of ten moved into the axis title */
+  function yAxis(vals, nt, incl0) {
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (incl0) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    var big = Math.max(Math.abs(lo), Math.abs(hi));
+    if (hi - lo < 1e-9 * Math.max(big, 1e-300)) { var dd = big * 0.1 || 1; hi += dd; lo -= dd; }
+    var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    var e10 = axisScale(big, big), sc = Math.pow(10, e10), st = niceStep((hi - lo) / nt), ticks = [];
+    var tdec = Math.max(0, -Math.floor(Math.log10(st / sc) + 1e-9));
+    for (var yt = Math.ceil(lo / st) * st; yt <= hi + 1e-9 * st; yt += st) ticks.push(Math.abs(yt) < st * 1e-6 ? 0 : yt);
+    return { lo: lo, hi: hi, ticks: ticks, e10: e10, tf: function (t) { return minus((t / sc).toFixed(tdec)); } };
+  }
+
+  /* ---- canvas helpers ----------------------------------------------------------------------------------- */
+  function Labels(ctx) { this.ctx = ctx; this.box = []; }
+  Labels.prototype.put = function (s, x, y, color, align, size, force) {   /* halo text, skipped if it would overlap a placed label */
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px IBM Plex Sans, system-ui, sans-serif";
+    var w = ctx.measureText(s).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2, r = [x0 - 2, y - size / 2 - 2, x0 + w + 2, y + size / 2 + 2];
+    if (!force && this.box.some(function (b) { return r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]; })) return false;
+    this.box.push(r); UI.halo(ctx, s, x, y, color, align || "center", size, 600); return true;
+  };
+  Labels.prototype.block = function (x0, y0, x1, y1) { this.box.push([x0, y0, x1, y1]); };
+  function poly(ctx, pts, color, lw, dash) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.setLineDash([]); }
+  function dot(ctx, x, y, color, kind, r) { r = r || 5; ctx.beginPath(); if (kind === "sq") ctx.rect(x - r, y - r, 2 * r, 2 * r); else ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = UI.css("--surface"); ctx.stroke(); }
+  function arrowV(ctx, x, y1, y2, color, lw) { var d = y2 > y1 ? 1 : -1, hd = Math.min(8, Math.abs(y2 - y1) * 0.6); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2 - d * hd * 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - hd * 0.5, y2 - d * hd); ctx.lineTo(x + hd * 0.5, y2 - d * hd); ctx.closePath(); ctx.fill(); }
+  function wall(ctx, x, yc, half, side, ink) {   /* side -1: hatching to the left, +1: to the right */
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x, yc - half); ctx.lineTo(x, yc + half); ctx.stroke();
+    ctx.lineWidth = 1; for (var h = -half + 2; h < half; h += 8) { ctx.beginPath(); ctx.moveTo(x + side * 10, yc + h + 8); ctx.lineTo(x, yc + h); ctx.stroke(); }
+  }
+  function support(ctx, x, yb, kind, side, ink) {
+    if (kind === "fixed") { wall(ctx, x, yb, 22, side, ink); return; }
+    var h = 13, hw = 9, y0 = yb + 4; ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillStyle = UI.css("--surface");
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x - hw, y0 + h); ctx.lineTo(x + hw, y0 + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    var yg = y0 + h;
+    if (kind === "roller") { [-4.5, 4.5].forEach(function (dx) { ctx.beginPath(); ctx.arc(x + dx, yg + 3.2, 2.8, 0, 2 * Math.PI); ctx.stroke(); }); yg += 6.4; }
+    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 13, yg + 1); ctx.lineTo(x + 13, yg + 1); ctx.stroke();
+    ctx.lineWidth = 1; for (var k = -12; k < 13; k += 6) { ctx.beginPath(); ctx.moveTo(x + k, yg + 1); ctx.lineTo(x + k - 4, yg + 6); ctx.stroke(); }
+  }
+  /* grid, y ticks and x ticks of one chart area */
+  function grid(ctx, ax, Y, ml, xr, c0, c1, xticks) {
+    var muted = UI.css("--muted");
+    ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ax.ticks.forEach(function (t) { if (Y(t) < c0 - 1 || Y(t) > c1 + 1) return; ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(t)); ctx.lineTo(xr, Y(t)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(ax.tf(t), ml - 6, Y(t)); });
+    ctx.strokeStyle = UI.css("--axis"); ctx.beginPath(); var y0 = Y(Math.max(ax.lo, Math.min(ax.hi, 0))); ctx.moveTo(ml, y0); ctx.lineTo(xr, y0); ctx.stroke();
+    if (xticks) { ctx.textAlign = "center"; ctx.textBaseline = "top"; xticks.forEach(function (t) { ctx.fillStyle = muted; ctx.fillText(t[1], t[0], c1 + 6); }); }
+  }
+  function ylab(ctx, s, c0, c1) { ctx.save(); ctx.translate(13, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(s, 0, 0); ctx.restore(); }
+  function tickW(ctx, ax) { ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; return Math.max.apply(null, ax.ticks.map(function (t) { return ctx.measureText(ax.tf(t)).width; })); }
+  function xTicks(L, X, span) { var st = niceStep(L / 5); if (span / (L / st) < 34) st *= 2; var dec = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)), out = []; for (var t = 0; t <= L + 1e-9; t += st) out.push([X(t), t.toFixed(dec)]); return out; }
+  function colorWords() { var dk = UI.mode() === "dark"; return { ex: dk ? "white" : "black", fe: dk ? "pink" : "red", b: "blue" }; }
+
+  /* ---- Tab 1: the shape functions and interpolation --------------------------------------------------------- */
+  var SHC = ["--s1", "--s2", "--good", "--accent"];
+  var RI = null;
+  function drawShapes() {
+    var cv = UI.$("#shapecv"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(330, Math.max(w0 / 2.2, 270)), 330), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0, 0, W, H);
+    var LB = new Labels(ctx), ml = 46, mr = 18, c0 = 14, c1 = H - 50, lo = -0.25, hi = 1.12;
+    var X = function (s) { return ml + s * (W - ml - mr); }, Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    var ax = { lo: lo, hi: hi, ticks: [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1], tf: function (t) { return minus(t.toFixed(1)); } };
+    grid(ctx, ax, Y, ml, W - mr, c0, c1, [0, 0.25, 0.5, 0.75, 1].map(function (s) { return [X(s), String(s)]; }));
+    ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif";
+    ctx.fillText("x / Lₑ", (ml + W - mr) / 2, c1 + 22);
+    LB.put("node 1", X(0) + 4, c1 + 36, UI.css("--muted"), "left", 12, true); LB.put("node 2", X(1) - 4, c1 + 36, UI.css("--muted"), "right", 12, true);
+    ylab(ctx, "Nᵢ  (N₂, N₄ divided by Lₑ)", c0, c1);
+    var sel = S.show === "all" ? -1 : +S.show - 1, n = 120, i, k;
+    function val(k, s) { var N = NN(1, s); return N[k]; }   /* with Le = 1, N2 and N4 are N/Le */
+    function slope(k, s) { return NN(1, s, 1)[k]; }
+    var order = [0, 1, 2, 3].filter(function (k) { return k !== sel; }); if (sel >= 0) order.push(sel);
+    order.forEach(function (k) {
+      var pts = []; for (i = 0; i <= n; i++) pts.push([X(i / n), Y(val(k, i / n))]);
+      ctx.globalAlpha = sel < 0 || sel === k ? 1 : 0.22; poly(ctx, pts, UI.css(SHC[k]), sel === k ? 3.2 : 2.2); ctx.globalAlpha = 1;
+    });
+    /* tangents at both nodes for the chosen function: the slope it carries */
+    if (sel >= 0) [0, 1].forEach(function (s) {
+      var m = slope(sel, s), v = val(sel, s), px = (W - ml - mr), py = (c1 - c0) / (hi - lo), dx = 0.16, x1 = s === 0 ? 0 : 1 - dx, x2 = s === 0 ? dx : 1;
+      var y1 = v + m * (x1 - s), y2 = v + m * (x2 - s);
+      poly(ctx, [[X(x1), Y(y1)], [X(x2), Y(y2)]], UI.css("--ink"), 1.6, [5, 4]);
+      dot(ctx, X(s), Y(v), UI.css(SHC[sel]), "o", 5);
+      void px; void py;
+    });
+    /* the point-load position a: N_i(a) */
+    var aR = S.aRel; poly(ctx, [[X(aR), c0], [X(aR), c1]], UI.css("--axis"), 1.2, [4, 4]);
+    LB.put("a", X(aR), c0 + 4, UI.css("--muted"), "center", 12, true);
+    for (k = 0; k < 4; k++) if (sel < 0 || sel === k) dot(ctx, X(aR), Y(val(k, aR)), UI.css(SHC[k]), "o", 4.2);
+    /* labels near each curve */
+    var LP = [[0.13, 0, -12, "N₁"], [0.64, 1, -12, "N₂/Lₑ"], [0.87, 2, -12, "N₃"], [0.36, 3, 14, "N₄/Lₑ"]];
+    LP.forEach(function (p) { if (sel >= 0 && sel !== p[1]) return; var x = X(p[0]), y = Y(val(p[1], p[0])) + p[2]; if (!LB.put(p[3], x, y, UI.css(SHC[p[1]]), "center", 13)) LB.put(p[3], x, y + (p[2] < 0 ? -16 : 16), UI.css(SHC[p[1]]), "center", 13); });
+  }
+  function renderShape() {
+    var Le = S.L / S.ni, a = S.aRel * Le, EI = EIv();
+    UI.$("#shapedesc").innerHTML = "w = N₁d₁ + N₂d₂ + N₃d₃ + N₄d₄ (3.14) on one element of length Lₑ = L/" + S.ni + " = " + f4(Le) + " m; d₁, d₃ are w and d₂, d₄ are θ at the two nodes (Fig. 3.2).";
+    UI.$("#rv-a1").textContent = S.aRel.toFixed(2) + " (a = " + f4(a) + " m)";
+    drawShapes();
+    var sel = S.show === "all" ? -1 : +S.show - 1;
+    UI.$("#shapenote").textContent = (sel < 0 ? "All four shape functions. " : "N" + sub(sel + 1) + " alone: it is 1 (" + (sel % 2 ? "slope 1" : "value 1") + ") at node " + (sel < 2 ? 1 : 2) + " and has zero value and zero slope wherever else a dof sits; dashed: its tangents at the nodes. ") + "N₂ and N₄ carry a length, so they are drawn divided by Lₑ. The dashed vertical line is the point-load position a.";
+    var N0 = NN(Le, 0), N1 = NN(Le, Le), D0 = NN(Le, 0, 1), D1 = NN(Le, Le, 1), Na = NN(Le, a);
+    var ints = [["Lₑ/2", Le / 2], ["Lₑ²/12", Le * Le / 12], ["Lₑ/2", Le / 2], ["−Lₑ²/12", -Le * Le / 12]];
+    htmlTable(UI.$("#shapetab"), ["", "N(0)", "N′(0)", "N(Lₑ)", "N′(Lₑ)", "∫₀<sup>Lₑ</sup> N dx", "N(a)"],
+      [0, 1, 2, 3].map(function (i) { return ["N" + sub(i + 1) + (i % 2 ? " (m)" : ""), f4(clean(N0[i])), f4(clean(D0[i])), f4(clean(N1[i])), f4(clean(D1[i])), ints[i][0] + " = " + f4(ints[i][1]), f4(clean(Na[i]))]; }));
+    var qu = qUniform(S.q, Le), qp = Na.map(function (v) { return S.P * v; }), lf = colFmt(qu.concat(qp));
+    UI.$("#loadh").textContent = "Equivalent nodal loads (3.35): Lₑ = " + f4(Le) + " m, q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + " kN at a = " + f4(a) + " m";
+    htmlTable(UI.$("#loadtab"), ["", "uniform q", "point load P at a", "sum"],
+      ["q₁ (kN)", "q₂ (kNm)", "q₃ (kN)", "q₄ (kNm)"].map(function (nm, i) { return [nm, lf(clean(qu[i], FS())), lf(clean(qp[i], FS())), lf(clean(qu[i] + qp[i], FS()))]; }));
+    UI.$("#loadhint").textContent = "qᵢ = ∫ q Nᵢ dx: a uniform q gives qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12 (3.45), the integrals in the table above times q; a point load gives qᵢ = P Nᵢ(a). The two forces always add up to the load; the two couples balance its moment. With Lₑ = 2 m and q = −2 kN/m these are the text’s −2, −0.67, −2, 0.67 (3.54).";
+    renderInterp();
+  }
+  function renderInterp() {
+    var n = S.ni, L = S.L, Le = L / n, xn = [], i, e;
+    for (i = 0; i <= n; i++) xn.push(i * Le);
+    var wn = xn.map(function (x) { return cantExact(x).w; }), tn = xn.map(function (x) { return cantExact(x).th; });
+    var herm = S.interp === "herm";
+    function wI(e, s) { return herm ? dotv(NN(Le, s), [wn[e], tn[e], wn[e + 1], tn[e + 1]]) : wn[e] + (wn[e + 1] - wn[e]) * s / Le; }
+    function tI(e, s) { return herm ? dotv(NN(Le, s, 1), [wn[e], tn[e], wn[e + 1], tn[e + 1]]) : (wn[e + 1] - wn[e]) / Le; }
+    var emax = 0, xe = 0, M = 600;
+    for (i = 0; i <= M; i++) { var x = i / M * L, ee = Math.min(n - 1, Math.floor(x / Le)), er = Math.abs(wI(ee, x - ee * Le) - cantExact(x).w); if (er > emax) { emax = er; xe = x; } }
+    RI = { n: n, herm: herm, emax: emax, xe: xe, wn: wn, tn: tn, wI: wI, tI: tI, Le: Le };
+    UI.$("#interpdesc").innerHTML = "The worked example’s cantilever (the data under Beam, P at the tip): its exact w and θ = dw/dx from (3.52), against an interpolation of the nodal values on " + n + " element" + (n > 1 ? "s" : "") + ". " + (herm ? "Hermite: w and θ at each node, w = Nᵢdᵢ." : "Linear: w at each node only, joined by straight lines.");
+    drawInterp();
+    var ro = UI.$("#ro1"); ro.innerHTML = ""; var wt = cantExact(L).w;
+    roBox(ro, "Largest error in w", sci(emax, 3) + " <small>m</small>", "at x = " + f4(xe) + " m · " + (Math.abs(wt) > 0 ? (100 * emax / Math.abs(wt)).toPrecision(2) + "% of the tip deflection " + sci(wt, 3) + " m" : ""), emax < 1e-3 * Math.abs(wt) ? "good" : "");
+    if (n > 1) {
+      var jm = -1, jn = 1, tl = 0, tr = 0;
+      for (i = 1; i < n; i++) { var l = tI(i - 1, Le), r = tI(i, 0); if (Math.abs(r - l) > jm) { jm = Math.abs(r - l); jn = i; tl = l; tr = r; } }
+      var jump = Math.abs(tr - tl) <= 1e-12 * Math.abs(tn[jn] || 1) ? 0 : tr - tl;
+      roBox(ro, n === 2 ? "Slope jump at node 2" : "Largest slope jump (node " + (jn + 1) + ")", (jump === 0 ? "0" : sci(Math.abs(jump), 3)) + " <small>rad</small>",
+        "from the left " + sci(tl, 4) + ", from the right " + sci(tr, 4) + " · exact θ" + sub(jn + 1) + " = " + sci(tn[jn], 4), jump === 0 ? "good" : "");
+    } else roBox(ro, "Slope at the nodes", "—", "one element has no inner node: take 2 or 4 elements to see a joint");
+    if (herm) { var M0 = EIv() * dotv(NN(Le, 0, 2), [wn[0], tn[0], wn[1], tn[1]]); roBox(ro, "Curvature: EI w″(0)", f4(M0) + " <small>kNm</small>", "linear in each element; exact M(0) = " + f4(cantExact(0).M) + " kNm"); }
+    else roBox(ro, "Curvature inside", "w″ = 0", "straight pieces: ∫EI w″² dx would see nothing but the kinks at the nodes", "flag");
+  }
+  function drawInterp() {
+    var cv = UI.$("#interpcv"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(470, Math.max(w0 / 1.7, 400)), 470), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0, 0, W, H);
+    var L = S.L, n = RI.n, Le = RI.Le, i, e, k, ink = UI.css("--ink"), acc = UI.css("--accent"), warn = UI.css("--warn");
+    var ns = 240, xs = [], we = [], te = [];
+    for (i = 0; i <= ns; i++) { var x = i / ns * L, c = cantExact(x); xs.push(x); we.push(c.w); te.push(c.th); }
+    var segs = []; for (e = 0; e < n; e++) { var sw = [], st = []; for (k = 0; k <= 40; k++) { var s = k / 40 * Le; sw.push([e * Le + s, RI.wI(e, s)]); st.push([e * Le + s, RI.tI(e, s)]); } segs.push({ w: sw, t: st }); }
+    var axw = yAxis(we.concat([].concat.apply([], segs.map(function (g) { return g.w.map(function (p) { return p[1]; }); }))), 4, true);
+    var axt = yAxis(te.concat([].concat.apply([], segs.map(function (g) { return g.t.map(function (p) { return p[1]; }); }))), 4, true);
+    var ml = Math.max(48, Math.ceil(Math.max(tickW(ctx, axw), tickW(ctx, axt))) + 32), mr = 18, span = W - ml - mr;
+    var X = function (x) { return ml + x / L * span; };
+    var a0 = 12, a1 = Math.round(H * 0.5) - 24, b0 = a1 + 34, b1 = H - 36;
+    var Yw = function (v) { return a1 - (v - axw.lo) / (axw.hi - axw.lo) * (a1 - a0); }, Yt = function (v) { return b1 - (v - axt.lo) / (axt.hi - axt.lo) * (b1 - b0); };
+    var xt = xTicks(L, X, span);
+    grid(ctx, axw, Yw, ml, W - mr, a0, a1, null); grid(ctx, axt, Yt, ml, W - mr, b0, b1, xt);
+    ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText("x (m)", (ml + W - mr) / 2, b1 + 21);
+    ylab(ctx, "w (" + (axw.e10 ? "×10" + sup(axw.e10) + " " : "") + "m)", a0, a1); ylab(ctx, "θ = dw/dx (" + (axt.e10 ? "×10" + sup(axt.e10) + " " : "") + "rad)", b0, b1);
+    /* element boundaries */
+    for (i = 1; i < n; i++) { poly(ctx, [[X(i * Le), a0], [X(i * Le), a1]], UI.css("--axis"), 1, [3, 4]); poly(ctx, [[X(i * Le), b0], [X(i * Le), b1]], UI.css("--axis"), 1, [3, 4]); }
+    poly(ctx, xs.map(function (x, i) { return [X(x), Yw(we[i])]; }), ink, 2.6);
+    poly(ctx, xs.map(function (x, i) { return [X(x), Yt(te[i])]; }), ink, 2.6);
+    segs.forEach(function (g) { poly(ctx, g.w.map(function (p) { return [X(p[0]), Yw(p[1])]; }), acc, 2.4, [7, 5]); poly(ctx, g.t.map(function (p) { return [X(p[0]), Yt(p[1])]; }), acc, 2.4, RI.herm ? [7, 5] : []); });
+    var LB = new Labels(ctx);
+    if (!RI.herm) for (i = 1; i < n; i++) { var l = RI.tI(i - 1, Le), r = RI.tI(i, 0); poly(ctx, [[X(i * Le), Yt(l)], [X(i * Le), Yt(r)]], warn, 3); if (i === 1 || n <= 2) LB.put("jump", X(i * Le) + 6, (Yt(l) + Yt(r)) / 2, warn, "left", 12, true); }
+    RI.wn.forEach(function (v, i) { dot(ctx, X(i * Le), Yw(v), acc, "o", 4.6); });
+    if (RI.herm) RI.tn.forEach(function (v, i) { dot(ctx, X(i * Le), Yt(v), acc, "o", 4.6); });
+    var cw = colorWords();
+    UI.$("#interpnote").textContent = cw.ex + " solid: exact (3.52) · " + cw.fe + " dashed: " + (RI.herm ? "Hermite interpolation of w and θ at the nodes (dots)" : "linear interpolation of w at the nodes (dots); its slope is constant in each element and jumps at the joints (orange bars)") + ". Dotted verticals: element boundaries.";
+  }
+
+  /* ---- Tab 2: the beam ------------------------------------------------------------------------------------------ */
+  var R2 = null, EX2 = null, lastScale = 0;
+  var VIEWS = { w: ["w(x)", "m"], th: ["θ(x) = dw/dx", "rad"], M: ["M(x), sagging +", "kNm"], V: ["V(x) = dM/dx", "kN"] };
+  function drawBeam(cv, R, ex, view, noteEl) {
+    var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(540, Math.max(w0 / 1.5, 400)), 540), ctx = f.ctx, W = f.w, H = f.h;
+    var ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), blue = UI.css("--s1");
+    ctx.clearRect(0, 0, W, H);
+    var L = S.L, ne = R.ne, Le = R.Le, i, e, k, LB = new Labels(ctx);
+    /* values first: they decide the left margin */
+    var exS = [], br = ex.brk;
+    for (k = 0; k < br.length - 1; k++) { var pts = []; for (i = 0; i <= 80; i++) { var x = br[k] + (br[k + 1] - br[k]) * i / 80, lf = i === 80; pts.push([x, view === "w" ? ex.w(x) : view === "th" ? ex.th(x) : view === "M" ? ex.M(x, lf) : ex.V(x, lf)]); } exS.push(pts); }
+    var feS = []; for (e = 0; e < ne; e++) { var p2 = []; for (i = 0; i <= 40; i++) { var s = Le * i / 40; p2.push([e * Le + s, R.fe(e, s, { w: 0, th: 1, M: 2, V: 3 }[view])]); } feS.push(p2); }
+    var sqs = [];
+    if (view === "M") for (e = 0; e < ne; e++) { sqs.push([e * Le, -R.b[e][1]]); sqs.push([(e + 1) * Le, R.b[e][3]]); }
+    if (view === "V") for (e = 0; e < ne; e++) { sqs.push([e * Le, R.b[e][0]]); sqs.push([(e + 1) * Le, -R.b[e][2]]); }
+    var all = [].concat.apply([], exS.concat(feS)).map(function (p) { return p[1]; }).concat(sqs.map(function (p) { return p[1]; }));
+    var c0, c1, ax = yAxis(all, Math.max(3, Math.min(5, Math.floor((H - 190) / 46))), true);
+    var ml = Math.max(48, Math.ceil(tickW(ctx, ax)) + 32), mr = 30, span = W - ml - mr;
+    var X = function (x) { return ml + x / L * span; };
+    /* the beam, its supports and loads */
+    var yb = 72;
+    var sups = CASES[R.cs].sup;
+    if (S.q !== 0) {
+      var na = Math.max(6, Math.min(16, Math.round(span / 34))), up = S.q > 0;
+      for (k = 0; k <= na; k++) { var xa = X(k / na * L); if (up) arrowV(ctx, xa, yb - 6, yb - 28, teal, 1.4); else arrowV(ctx, xa, yb - 28, yb - 6, teal, 1.4); }
+      ctx.strokeStyle = teal; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(X(0), up ? yb - 6 : yb - 28); ctx.lineTo(X(L), up ? yb - 6 : yb - 28); ctx.stroke();
+    }
+    if (S.P !== 0) {
+      var xp = X(R.a), dn = S.P < 0;
+      if (dn) arrowV(ctx, xp, yb - 58, yb - 5, acc, 2.6); else arrowV(ctx, xp, yb + 52, yb + 5, acc, 2.6);
+      var right = R.a < L * 0.6, lab = "P = " + f4(S.P) + " kN";
+      LB.put(lab, xp + (right ? 7 : -7), dn ? yb - 52 : yb + 46, acc, right ? "left" : "right", 13, true);
+    }
+    if (S.q !== 0) { var qlab = "q = " + f4(S.q) + " kN/m", placed = false; [0.5, 0.25, 0.75, 0.1].forEach(function (fr) { if (!placed) placed = LB.put(qlab, X(fr * L), yb - 40, teal, "center", 13); }); }
+    ctx.lineCap = "round"; ctx.strokeStyle = UI.css("--axis"); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X(0), yb); ctx.lineTo(X(L), yb); ctx.stroke(); ctx.lineCap = "butt";
+    sups.forEach(function (sp) { support(ctx, X(sp[0] * L), yb, sp[1], sp[0] < 0.5 ? -1 : 1, ink); });
+    /* the deformed shape, exaggerated */
+    var wmax = 0; for (i = 0; i <= 200; i++) wmax = Math.max(wmax, Math.abs(R.w(i / 200 * L)));
+    var sraw = wmax > 0 ? 24 / wmax : 0; lastScale = sraw;
+    var dpts = []; for (i = 0; i <= 200; i++) { var xx = i / 200 * L; dpts.push([X(xx), yb - sraw * R.w(xx)]); }
+    poly(ctx, dpts, acc, 2.4);
+    R.xn.forEach(function (x, i) { dot(ctx, X(x), yb - sraw * R.D[2 * i], acc, "o", 4); });
+    var gap = span / ne, every = gap >= 20 ? 1 : 2;
+    R.xn.forEach(function (x, i) { if (i === 0 || i === ne || i % every === 0) LB.put(String(i + 1), X(x), yb + 38, muted, "center", 12, i === 0 || i === ne); });
+    /* the chart */
+    c0 = yb + 62; c1 = H - 36;
+    var Y = function (v) { return c1 - (v - ax.lo) / (ax.hi - ax.lo) * (c1 - c0); };
+    grid(ctx, ax, Y, ml, W - mr, c0, c1, xTicks(L, X, span));
+    ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText("x (m)", (ml + W - mr) / 2, c1 + 21);
+    for (i = 1; i < ne; i++) poly(ctx, [[X(i * Le), c0], [X(i * Le), c1]], UI.css("--grid"), 1, [3, 4]);
+    exS.forEach(function (pts) { poly(ctx, pts.map(function (p) { return [X(p[0]), Y(p[1])]; }), ink, 2.6); });
+    feS.forEach(function (pts) { poly(ctx, pts.map(function (p) { return [X(p[0]), Y(p[1])]; }), acc, 2.4, [7, 5]); });
+    sqs.forEach(function (p) { dot(ctx, X(p[0]), Y(p[1]), blue, "sq", 4.5); });
+    if (view === "w") R.xn.forEach(function (x, i) { dot(ctx, X(x), Y(R.D[2 * i]), acc, "o"); });
+    if (view === "th") R.xn.forEach(function (x, i) { dot(ctx, X(x), Y(R.D[2 * i + 1]), acc, "o"); });
+    ylab(ctx, VIEWS[view][0] + " (" + (ax.e10 ? "×10" + sup(ax.e10) + " " : "") + VIEWS[view][1] + ")", c0, c1);
+    var cw = colorWords(), fn = { w: "w = Nᵢdᵢ, dots: the nodal w", th: "θ = Nᵢ′dᵢ, dots: the nodal θ", M: "M = EI w″ of each element (linear)", V: "V = EI w‴ of each element (constant)" }[view];
+    noteEl.textContent = "Top: the beam with the deformed shape (" + cw.fe + ", deflection drawn × " + (sraw ? UI.group(+sraw.toPrecision(2)) : "0") + "), node numbers below. Chart: " + cw.ex + " solid: exact · " + cw.fe + " dashed: " + fn + (sqs.length ? " · " + cw.b + " squares: from the end forces {b} = [k]{d} − {q}" : "") + ".";
+  }
+  function bName(g) { return "B" + sub(g + 1); }
+  function checkX(cs) { return cs === "cant" ? S.L : cs === "two" ? S.L / 4 : S.L / 2; }
+  function mX(cs) { return cs === "ss" || cs === "two" ? S.L / 2 : 0; }
+  function renderBeam() {
+    R2 = solveFem(S.ne, S.cs, S.a); EX2 = exactSol(S.cs, S.a);
+    var R = R2, ex = EX2, L = S.L, ne = R.ne, Le = R.Le, ro = UI.$("#ro2"), e, i;
+    UI.$("#casedesc").textContent = CASES[S.cs].desc + " " + ne + " element" + (ne > 1 ? "s" : "") + " of Lₑ = " + f4(Le) + " m, EI = " + sci(EIv(), 4) + " kNm², uniform q and a point load P at x = " + f4(S.a) + " m" + (R.jP !== null ? " (on node " + (R.jP + 1) + ")" : " (inside element " + (R.eP + 1) + ": consistent loads P Nᵢ(a))") + ".";
+    drawBeam(UI.$("#plot2"), R, ex, S.view, UI.$("#cvnote2"));
+    ro.innerHTML = "";
+    var xc = checkX(S.cs), wc = R.w(xc), wex = ex.w(xc), ws = Math.abs(wex) + 1e-300;
+    roBox(ro, S.cs === "cant" ? "w(L), the tip" : "w at x = " + f4(xc) + " m", sci(wc) + " <small>m</small>", "exact " + sci(wex) + " · " + errTxt(wc, wex), Math.abs(pctErr(wc, wex)) < 0.05 ? "good" : "");
+    R.B.forEach(function (Bv) {
+      var node = Math.floor(Bv.g / 2), isW = Bv.g % 2 === 0, xs = node * Le, exB = ex.B.filter(function (b) { return Math.abs(b.x - xs) < 1e-9 * L && b.q === (isW ? "w" : "θ"); })[0];
+      var ev = exB ? exB.v : NaN;
+      roBox(ro, bName(Bv.g) + (isW ? " · force" : " · couple"), f4(clean(Bv.v, FS())) + " <small>" + (isW ? "kN" : "kNm") + "</small>", "node " + (node + 1) + ", struck row " + (Bv.g + 1) + " · exact " + f4(clean(ev, FS())), Math.abs(Bv.v - ev) < 1e-6 * FS() ? "good" : "");
+    });
+    var xm = mX(S.cs), pe = xm > 0 ? R.at(xm - 1e-12 * L) : { e: 0, s: 0 }, sm = xm > 0 ? xm - pe.e * Le : 0;
+    var Mfe = R.fe(pe.e, sm, 2), Mbv = R.Mb(pe.e, sm), Mex = ex.M(xm, xm > 0);
+    roBox(ro, S.cs === "ss" ? "M at midspan" : S.cs === "two" ? "M over the middle support" : "M at the wall", f4(clean(Mfe, FS() * L)) + " <small>kNm</small>", "EI w″ of element " + (pe.e + 1) + " · from {b} " + f4(clean(Mbv, FS() * L)) + " · exact " + f4(clean(Mex, FS() * L)) + " (" + errTxt(Mfe, Mex, FS() * L) + ")", Math.abs(Mfe - Mex) < 1e-3 * (Math.abs(Mex) + 1e-9) ? "good" : "flag");
+    var Vfe = R.fe(0, 0, 3), Vbv = R.b[0][0], Vex = ex.V(0);
+    roBox(ro, "V at x = 0⁺", f4(clean(Vfe, FS())) + " <small>kN</small>", "EI w‴ of element 1 · b₁ = " + f4(clean(Vbv, FS())) + " · exact " + f4(clean(Vex, FS())), Math.abs(Vfe - Vex) < 1e-3 * (Math.abs(Vex) + 1e-9) ? "good" : "flag");
+    /* nodes */
+    var rows = [];
+    R.xn.forEach(function (x, i) {
+      var w = R.D[2 * i], t = R.D[2 * i + 1], we = ex.w(x), te = ex.th(x);
+      rows.push([String(i + 1), f4(x), sci(clean(w, 1e-30)), sci(clean(we, 1e-30)), sci(clean(t, 1e-30)), sci(clean(te, 1e-30))]);
+    });
+    htmlTable(UI.$("#nodetab"), ["Node", "x (m)", "w = D" + "<sub>2n−1</sub> (m)", "exact w", "θ = D<sub>2n</sub> (rad)", "exact θ"], rows);
+    /* elements */
+    var EL = R.b.map(function (be, e) {
+      var x1 = e * Le, x2 = (e + 1) * Le;
+      return { q: R.qs[e], b: be, Mb: [-be[1], be[3]], Mf: [R.fe(e, 0, 2), R.fe(e, Le, 2)], Me: [ex.M(x1, false), ex.M(x2, true)], Vb: [be[0], -be[2]], Vf: [R.fe(e, 0, 3)], Ve: [ex.V(x1, false), ex.V(x2, true)] };
+    });
+    function all(k) { return [].concat.apply([], EL.map(function (r) { return r[k]; })); }
+    var fq = colFmt(all("q")), fb = colFmt(all("b")), fM = colFmt(all("Mb").concat(all("Mf"), all("Me"))), fV = colFmt(all("Vb").concat(all("Vf"), all("Ve")));
+    var sc = FS() * L;
+    htmlTable(UI.$("#elemtab"), ["Element", "{q} (kN, kNm)", "{b} = [k]{d} − {q}", "meaning"],
+      EL.map(function (r, e) { return [String(e + 1), r.q.map(function (v) { return fq(clean(v, sc)); }).join(", "), r.b.map(function (v) { return fb(clean(v, sc)); }).join(", "), "V, −M, −V, M"]; }));
+    var erows = [];
+    EL.forEach(function (r, e) { [0, 1].forEach(function (k) { var x = (e + k) * Le;
+      erows.push([(e + 1) + (k ? " · right" : " · left"), f4(x), fM(clean(r.Mb[k], sc)), fM(clean(r.Mf[k], sc)), fM(clean(r.Me[k], sc)), fV(clean(r.Vb[k], sc)), fV(clean(r.Vf[0], sc)), fV(clean(r.Ve[k], sc))]); }); });
+    htmlTable(UI.$("#endtab"), ["Element end", "x (m)", "M from {b}", "M = EI w″", "exact M", "V from {b}", "V = EI w‴", "exact V"], erows);
+    UI.$("#elemhint").textContent = "M in kNm (sagging +), V in kN. From {b}: M = −b₂ and V = b₁ at the left end, M = b₄ and V = −b₃ at the right end. These are exact on every mesh, because the nodal values are exact and each element is in equilibrium. EI w″ is linear and EI w‴ constant in each element, so they miss wherever the element carries a load.";
+    /* matrices */
+    var k1 = R.ks[0], kmax = Math.max.apply(null, k1.map(function (r) { return Math.max.apply(null, r.map(Math.abs)); })), ke10 = Math.floor(Math.log10(kmax)), kf = Math.pow(10, ke10);
+    UI.$("#kh").textContent = "[k] of each element (3.43), Lₑ = " + f4(Le) + " m (×10" + sup(ke10) + "; kN, m), with {q} (kN, kNm)";
+    var T = UI.$("#kmat"); T.innerHTML = ""; var hr = UI.el("tr"); hr.appendChild(UI.el("th", { scope: "col" }, "")); ["d₁", "d₂", "d₃", "d₄"].forEach(function (s) { hr.appendChild(UI.el("th", { scope: "col" }, s)); });
+    for (e = 0; e < Math.min(ne, 4); e++) hr.appendChild(UI.el("th", { scope: "col", class: e ? "" : "br" }, "{q}" + sup(e + 1))); T.appendChild(hr);
+    for (i = 0; i < 4; i++) { var tr = UI.el("tr"); tr.appendChild(UI.el("th", { scope: "row" }, "row " + (i + 1))); k1[i].forEach(function (v) { tr.appendChild(UI.el("td", null, fx(v / kf, 3))); }); for (e = 0; e < Math.min(ne, 4); e++) tr.appendChild(UI.el("td", { class: e ? "" : "br" }, fx(clean(R.qs[e][i], sc), 3))); T.appendChild(tr); }
+    var KT = UI.$("#Kmat"); KT.innerHTML = "";
+    if (R.nd <= 10) {
+      UI.$("#Kh").textContent = "Assembled [K] (×10" + sup(ke10) + ") and {R} (3.48), before the supports";
+      var h2 = UI.el("tr"); h2.appendChild(UI.el("th", { scope: "col" }, "")); for (i = 0; i < R.nd; i++) h2.appendChild(UI.el("th", { scope: "col" }, "D" + sub(i + 1))); h2.appendChild(UI.el("th", { scope: "col", class: "br" }, "R")); KT.appendChild(h2);
+      R.K.forEach(function (row, I) { var trr = UI.el("tr"); trr.appendChild(UI.el("th", { scope: "row" }, String(I + 1))); row.forEach(function (v) { trr.appendChild(UI.el("td", null, Math.abs(v) < 1e-9 * kf ? "0" : fx(v / kf, 3))); });
+        trr.appendChild(UI.el("td", { class: "br" }, fx(clean(R.R[I], sc), 3) + (R.fixed.indexOf(I) >= 0 ? " + " + bName(I) : ""))); KT.appendChild(trr); });
+      UI.$("#Khint").textContent = "Rows " + R.fixed.map(function (g) { return g + 1; }).join(", ") + " hold known D = 0 and carry the unknown reactions; striking those rows and columns leaves the " + R.free.length + " × " + R.free.length + " system (3.59). The struck rows then give the reactions, B = Σ K D − R.";
+    } else { UI.$("#Kh").textContent = "Assembled [K]"; UI.$("#Khint").textContent = "The assembled [K] is shown for up to 4 elements (10 dofs); use fewer elements to see it."; }
+  }
+
+  /* ---- Tab 3: assembly ------------------------------------------------------------------------------------------- */
+  var AS = null;
+  function asmData() {
+    var ne = S.ne4, r = solveFem(ne, "cant", S.L), nn = ne + 1, nd = 2 * nn;
+    var kmax = Math.max.apply(null, r.ks[0].map(function (row) { return Math.max.apply(null, row.map(Math.abs)); })), e10 = Math.floor(Math.log10(kmax));
+    var Dm = Math.max.apply(null, r.D.map(Math.abs)) || 1, d10 = Math.floor(Math.log10(Dm));
+    return { ne: ne, nn: nn, nd: nd, r: r, kf: Math.pow(10, e10), e10: e10, df: Math.pow(10, d10), d10: d10, last: ne + 3 };
+  }
+  function kSym(e, i, j) { return "k" + sup(e) + sub(i) + sub(j); }
+  function qSym(e, i) { return "q" + sup(e) + sub(i); }
+  function cell(sy, vl, cls) { var td = UI.el("td", cls ? { class: cls } : null); (Array.isArray(sy) ? sy : [sy]).forEach(function (t, k) { if (t) td.appendChild(UI.el("span", { class: "sy" }, (k ? "+ " : "") + t)); }); (Array.isArray(vl) ? vl : [vl]).forEach(function (t) { td.appendChild(UI.el("span", { class: "vl" }, t)); }); return td; }
+  function kv(v, f) { var x = v / f; return Math.abs(x) < 1e-9 ? "0" : fx(x, 2); }
+  function renderAssembly() {
+    AS = asmData(); var ne = AS.ne, nd = AS.nd, nn = AS.nn, r = AS.r, st = Math.max(0, Math.min(S.step, AS.last)); S.step = st;
+    var added = st >= 1 ? Math.min(st, ne) : 0, cur = st >= 1 && st <= ne ? st : 0, loadStep = st >= ne + 1, supStep = st >= ne + 2, solved = st >= ne + 3;
+    UI.$("#asmdesc").textContent = ne + " beam elements of length Lₑ = " + f4(r.Le) + " m on the cantilever of Worked Example 3.1: EI = " + sci(EIv(), 4) + " kNm², q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + " kN at the tip. Node n carries D" + "₂ₙ₋₁ = wₙ and D₂ₙ = θₙ (Fig. 3.5).";
+    UI.$("#as-cnt").textContent = "Step " + (st + 1) + " of " + (AS.last + 1);
+    var dots = UI.$("#as-dots"); dots.innerHTML = ""; for (var k = 0; k <= AS.last; k++) dots.appendChild(UI.el("i", { class: k <= st ? "on" : "" }));
+    UI.$("#as-back").disabled = st === 0; UI.$("#as-next").disabled = st === AS.last;
+    drawMesh(cur, added, loadStep, supStep);
+    var txt, g0 = function (e) { return 2 * e - 1; };
+    if (st === 0) txt = "<b>Start.</b> " + nn + " nodes with two dofs each, so [K] is " + nd + " × " + nd + " and {R} has " + nd + " rows, all zero. Each element brings its 4 × 4 [k] (3.43) and its {q} (3.45): qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12. Press Next to add element 1.";
+    else if (cur) txt = "<b>Add element " + cur + ".</b> Its local dofs d₁ … d₄ are the global D" + sub(g0(cur)) + " … D" + sub(g0(cur) + 3) + ", so k" + sup(cur) + "ᵢⱼ goes into rows and columns " + g0(cur) + " to " + (g0(cur) + 3) + " of [K], and q" + sup(cur) + "ᵢ into R" + sub(g0(cur)) + " … R" + sub(g0(cur) + 3) + " (highlighted)." + (cur > 1 ? " The 2 × 2 block of node " + cur + " now holds k" + sup(cur - 1) + "₃₃ + k" + sup(cur) + "₁₁, k" + sup(cur - 1) + "₃₄ + k" + sup(cur) + "₁₂ and k" + sup(cur - 1) + "₄₄ + k" + sup(cur) + "₂₂: at the shared node the two elements add." : "");
+    else if (!supStep) txt = "<b>Boundary terms {b}.</b> The end load P = " + f4(S.P) + " kN acts at node " + nn + ", so R" + sub(nd - 1) + " gains P, as the text’s R(5) = R(5) + P. At node 1 the wall supplies an unknown force B₁ and couple B₂, which stay in R₁ and R₂. At the inner nodes the end forces of neighbouring elements cancel.";
+    else if (!solved) txt = "<b>Supports: strike rows and columns.</b> D₁ = w₁ = 0 and D₂ = θ₁ = 0 are known. Columns 1 and 2 times zero move nothing to the right-hand side, so rows and columns 1 and 2 are struck out (3.59). The " + (nd - 2) + " × " + (nd - 2) + " system left is no longer singular: the wall stops the rigid-body motion.";
+    else {
+      var K = r.K, D = r.D;
+      function pm(v, first) { return first ? fx(v, 2) : (v < 0 ? " − " + fx(-v, 2) : " + " + fx(v, 2)); }
+      function row(I, nm, unit) { return "B" + sub(I + 1) + " = K" + sub(I + 1) + "₃D₃ + K" + sub(I + 1) + "₄D₄ − R" + sub(I + 1) + " = " + pm(K[I][2] * D[2], true) + pm(K[I][3] * D[3]) + pm(-r.R[I]) + " = <b>" + f4(clean(r.B[I].v, FS())) + " " + unit + "</b>"; }
+      txt = "<b>Solve.</b> The " + (nd - 2) + " × " + (nd - 2) + " system gives D₃ … D" + sub(nd) + " (green), the exact values of (3.52) at the nodes. The struck rows, evaluated now: " + row(0, "B₁", "kN") + "; " + row(1, "B₂", "kNm") + ". Statics: B₁ = −(qL + P) = " + f4(-(S.q * S.L + S.P)) + " kN, B₂ = −(qL²/2 + PL) = " + f4(-(S.q * S.L * S.L / 2 + S.P * S.L)) + " kNm.";
+    }
+    UI.$("#as-text").innerHTML = txt;
+    /* the element of this step */
+    var eh = UI.$("#as-elem"); eh.innerHTML = "";
+    var showE = cur || (st === 0 ? 1 : 0);
+    if (showE) {
+      var e = showE - 1, ke = r.ks[e], qe = r.qs[e], gs = [0, 1, 2, 3].map(function (i) { return 2 * e + i + 1; });
+      var b1 = UI.el("div", { class: "blk" }); b1.appendChild(UI.el("p", { class: "sub" }, "[k]" + sup(showE) + " of element " + showE + " (×10" + sup(AS.e10) + ")"));
+      var t1e = UI.el("table", { class: "asm" }), hr = UI.el("tr"); hr.appendChild(UI.el("th")); gs.forEach(function (g) { hr.appendChild(UI.el("th", null, "D" + sub(g))); }); t1e.appendChild(hr);
+      for (var i = 0; i < 4; i++) { var tr = UI.el("tr"); tr.appendChild(UI.el("th", { scope: "row" }, String(gs[i]))); for (var j = 0; j < 4; j++) tr.appendChild(cell(kSym(showE, i + 1, j + 1), kv(ke[i][j], AS.kf), cur ? "hit" : "")); t1e.appendChild(tr); }
+      var w1 = UI.el("div", { class: "table-wrap" }); w1.appendChild(t1e); b1.appendChild(w1); eh.appendChild(b1);
+      var b2 = UI.el("div", { class: "blk" }); b2.appendChild(UI.el("p", { class: "sub" }, "{q}" + sup(showE) + " (kN, kNm)"));
+      var t2e = UI.el("table", { class: "asm" }); t2e.appendChild(UI.el("tr")).appendChild(UI.el("th", null, " "));
+      for (i = 0; i < 4; i++) { var tq = UI.el("tr"); tq.appendChild(cell(qSym(showE, i + 1), fx(clean(qe[i], FS()), 2), cur ? "hit" : "")); t2e.appendChild(tq); }
+      b2.appendChild(t2e); eh.appendChild(b2);
+      var b3 = UI.el("div", { class: "blk" }); b3.appendChild(UI.el("p", { class: "sub" }, "Local → global"));
+      b3.appendChild(UI.el("p", { class: "hint" }, "d₁, d₂ (node 1 of the element) → D" + sub(gs[0]) + ", D" + sub(gs[1]) + " of node " + showE + "; d₃, d₄ (node 2) → D" + sub(gs[2]) + ", D" + sub(gs[3]) + " of node " + (showE + 1) + ". 12EI/Lₑ³ = " + f4(12 * EIv() / Math.pow(r.Le, 3)) + ", 4EI/Lₑ = " + f4(4 * EIv() / r.Le) + "."));
+      eh.appendChild(b3);
+    }
+    /* global [K] | {R} (| {D} once solved) */
+    UI.$("#as-kh").innerHTML = "Global [K] (×10" + sup(AS.e10) + "; kN, m) · {R} (kN, kNm)" + (solved ? " · {D} (×10" + sup(AS.d10) + "; m, rad)" : "");
+    var T = UI.$("#as-K"); T.innerHTML = "";
+    var h = UI.el("tr"); h.appendChild(UI.el("th"));
+    for (var J = 0; J < nd; J++) h.appendChild(UI.el("th", { class: supStep && J < 2 ? "struck" : "" }, "D" + sub(J + 1)));
+    h.appendChild(UI.el("th")); h.appendChild(UI.el("th", null, "R")); if (solved) { h.appendChild(UI.el("th")); h.appendChild(UI.el("th", null, "D")); } T.appendChild(h);
+    for (var I = 0; I < nd; I++) {
+      var row = UI.el("tr"); row.appendChild(UI.el("th", { class: supStep && I < 2 ? "struck" : "", scope: "row" }, String(I + 1)));
+      for (J = 0; J < nd; J++) {
+        var sy = [], val = 0;
+        for (var ee = 0; ee < added; ee++) { var li = I - 2 * ee, lj = J - 2 * ee; if (li >= 0 && li <= 3 && lj >= 0 && lj <= 3) { sy.push(kSym(ee + 1, li + 1, lj + 1)); val += r.ks[ee][li][lj]; } }
+        var lo = 2 * (cur - 1), hit = cur && I >= lo && I <= lo + 3 && J >= lo && J <= lo + 3, struck = supStep && (I < 2 || J < 2);
+        row.appendChild(cell(sy.length ? sy : " ", sy.length ? kv(val, AS.kf) : "0", (sy.length && Math.abs(val) > 1e-9 * AS.kf ? "" : "zero") + (hit ? " hit" : "") + (struck ? " struck" : "")));
+      }
+      row.appendChild(UI.el("td", { class: "gap" }));
+      var rs = [], rv = 0; for (ee = 0; ee < added; ee++) { var l = I - 2 * ee; if (l >= 0 && l <= 3) { rs.push(qSym(ee + 1, l + 1)); rv += r.qs[ee][l]; } }
+      var vtxt = rs.length ? fx(clean(rv, FS()), 2) : "0";
+      if (loadStep && I === nd - 2) { rs.push("P"); vtxt = fx(rv + S.P, 2); }
+      if (loadStep && I < 2) { rs.push(I ? "B₂" : "B₁"); vtxt = [vtxt, I ? "+ B₂" : "+ B₁"]; }
+      var rhit = (cur && I >= 2 * (cur - 1) && I <= 2 * (cur - 1) + 3) || (st === ne + 1 && (I < 2 || I === nd - 2));
+      row.appendChild(cell(rs.length ? rs : " ", vtxt, (rs.length ? "" : "zero") + (rhit ? " hit" : "") + (supStep && I < 2 ? " struck" : "")));
+      if (solved) { row.appendChild(UI.el("td", { class: "gap" })); row.appendChild(cell("D" + sub(I + 1), I < 2 ? "0" : kv(r.D[I], AS.df), I < 2 ? "struck" : "solved")); }
+      T.appendChild(row);
+    }
+    UI.$("#as-hint").textContent = "Each cell shows the element terms it holds (kᵉᵢⱼ: element e, local row i, local column j) and their sum. " + (solved ? "D₁ = D₂ = 0 is the wall; the green D solve the reduced system." : supStep ? "Struck: rows and columns 1 and 2 (w₁ = θ₁ = 0)." : "Highlighted: the cells this step touches.");
+  }
+  function drawMesh(cur, added, loadStep, supStep) {
+    var cv = UI.$("#mesh3"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / 124, 200), ctx = f.ctx, W = f.w, H = f.h;
+    var ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), ne = AS.ne, LB = new Labels(ctx);
+    ctx.clearRect(0, 0, W, H);
+    var ml = 26, mr = 22, X = function (x) { return ml + x / S.L * (W - ml - mr); }, yc = 56, Le = S.L / ne;
+    for (var e = 0; e < ne; e++) {
+      var on = e < added, isCur = e + 1 === cur;
+      ctx.fillStyle = isCur ? UI.css("--task") : on ? UI.css("--panel") : UI.css("--surface");
+      ctx.fillRect(X(e * Le), yc - 7, X((e + 1) * Le) - X(e * Le), 14);
+      ctx.setLineDash(on || isCur ? [] : [4, 3]); ctx.strokeStyle = isCur ? UI.css("--task-line") : on ? ink : muted; ctx.lineWidth = isCur ? 2.4 : 1.4;
+      ctx.strokeRect(X(e * Le), yc - 7, X((e + 1) * Le) - X(e * Le), 14); ctx.setLineDash([]);
+      LB.put("(" + (e + 1) + ")", X((e + 0.5) * Le), yc - 22, isCur ? UI.css("--task-ink") : on ? ink : muted, "center", 13, true);
+    }
+    wall(ctx, X(0), yc, 13, -1, ink);
+    for (var i = 0; i <= ne; i++) { ctx.beginPath(); ctx.arc(X(i * Le), yc, 5, 0, 2 * Math.PI); ctx.fillStyle = acc; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = UI.css("--surface"); ctx.stroke();
+      LB.put(String(i + 1), X(i * Le), yc + 29, acc, "center", 13, true); }
+    if (loadStep && S.P !== 0) { var dn = S.P < 0; if (dn) arrowV(ctx, X(S.L), yc - 48, yc - 9, acc, 2.4); else arrowV(ctx, X(S.L), yc + 48, yc + 9, acc, 2.4); LB.put("P", X(S.L) - 8, dn ? yc - 40 : yc + 40, acc, "right", 13, true); }
+    if (supStep) LB.put("D₁ = D₂ = 0", X(0) + 4, yc + 48, UI.css("--warn"), "left", 12, true);
+    LB.put("node numbers below, element numbers above", W - 4, H - 8, muted, "right", 12);
+  }
+
+  /* ---- tasks: ticks from this browser's record ---------------------------------------------------------------- */
+  function ticks() { var rec = {}; try { rec = JSON.parse(localStorage.getItem("seaa4243-lab-beam") || "{}") || {}; } catch (e) { rec = {}; }
+    UI.$$(".tasks li[data-ms]").forEach(function (li) { li.classList.toggle("done", !!rec[li.getAttribute("data-ms")]); }); }
+  function ms(id) { UI.milestone("beam", id); ticks(); }
+
+  /* ---- milestones (only after a user action; the worked example ticks from its own button) ------------------------ */
+  var acted = false, seen = {};
+  ["pointerdown", "keydown", "change"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted !== false) acted = true; }, true); });
+  function isDef() { return S.E === DEF.E && S.I === DEF.I && S.L === DEF.L && S.q === DEF.q && S.P === DEF.P; }
+  function milestones() {
+    if (!acted) return;
+    if (tab === "shape") {
+      if (S.ni === 2) seen[S.interp] = 1;
+      if (seen.lin && seen.herm) ms("c1");
+    } else if (tab === "beam") {
+      if (S.cs === "cant" && isDef() && Math.abs(S.a - S.L) < 1e-9 && S.view === "M" && R2 && EX2) { var m = R2.fe(0, 0, 2), e = EX2.M(0); if (Math.abs(m - e) < 0.01 * Math.abs(e)) ms("recover"); }
+    }
+  }
+
+  /* ---- controls --------------------------------------------------------------------------------------------------- */
+  function neOptions() { return S.cs === "two" ? [2, 4, 6, 8] : [1, 2, 3, 4, 6, 8]; }
+  function segs() {
+    UI.seg(UI.$("#c-show"), "show", [{ value: "all", label: "All" }, { value: "1", label: "N₁" }, { value: "2", label: "N₂" }, { value: "3", label: "N₃" }, { value: "4", label: "N₄" }], S.show, function (v) { S.show = v; update(); });
+    UI.seg(UI.$("#c-interp"), "interp", [{ value: "lin", label: "Linear (w only)" }, { value: "herm", label: "Hermite (w and θ)" }], S.interp, function (v) { S.interp = v; update(); });
+    UI.seg(UI.$("#c-ni"), "ni", [1, 2, 4].map(function (d) { return { value: d, label: String(d) }; }), S.ni, function (v) { S.ni = +v; update(); });
+    UI.seg(UI.$("#c-case"), "case", Object.keys(CASES).map(function (k) { return { value: k, label: CASES[k].label }; }), S.cs, function (v) {
+      S.cs = v; if (v === "two" && S.ne % 2) S.ne += 1; segs(); update(); });
+    UI.seg(UI.$("#c-ne"), "ne", neOptions().map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { S.ne = +v; update(); });
+    UI.seg(UI.$("#c-view"), "view", [{ value: "w", label: "w(x)" }, { value: "th", label: "θ(x)" }, { value: "M", label: "M(x)" }, { value: "V", label: "V(x)" }], S.view, function (v) { S.view = v; update(); });
+    UI.seg(UI.$("#c-ne4"), "ne4", [2, 3, 4].map(function (d) { return { value: d, label: String(d) }; }), S.ne4, function (v) { S.ne4 = +v; S.step = 0; update(); });
+  }
+  function sync() { UI.$("#i-E").value = S.E; UI.$("#i-I").value = S.I; UI.$("#i-L").value = S.L; UI.$("#i-q").value = S.q; UI.$("#i-P").value = S.P; UI.$("#i-a").value = S.a; UI.$("#i-a").max = S.L; UI.$("#i-a1").value = S.aRel; segs(); }
+  var RENDER = { shape: renderShape, beam: renderBeam, assembly: renderAssembly };
+  function update() { RENDER[tab](); milestones(); }
+  [["#i-E", "E", true], ["#i-I", "I", true], ["#i-L", "L", true], ["#i-q", "q", false], ["#i-P", "P", false]].forEach(function (p) {
+    UI.$(p[0]).addEventListener("change", function () {
+      var v = parseFloat(this.value);
+      if (isFinite(v) && (!p[2] || v > 0)) { var old = S.L; S[p[1]] = v; if (p[1] === "L" && (Math.abs(S.a - old) < 1e-12 || S.a > S.L)) S.a = S.L; sync(); update(); } else this.value = S[p[1]];
+    });
+  });
+  UI.$("#i-a").addEventListener("change", function () { var v = parseFloat(this.value); if (isFinite(v) && v >= 0 && v <= S.L) { S.a = v; update(); } else this.value = S.a; });
+  UI.$("#i-a1").addEventListener("input", function () { S.aRel = +this.value; update(); });
+  UI.$("#as-next").addEventListener("click", function () { if (S.step < AS.last) { S.step++; update(); if (S.step === AS.last && acted && S.ne4 === 2 && isDef()) ms("assem"); } });
+  UI.$("#as-back").addEventListener("click", function () { if (S.step > 0) { S.step--; update(); } });
+  function shared() { var keep = { show: S.show, aRel: S.aRel, interp: S.interp, ni: S.ni, view: S.view, ne4: S.ne4, step: S.step }; S = copy(DEF); for (var k in keep) S[k] = keep[k]; }
+  UI.$("#b-we").addEventListener("click", function () { shared(); S.cs = "cant"; S.ne = 2; S.a = S.L; sync(); showTab("beam"); if (acted) ms("we"); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); sync(); update(); });
+
+  /* ---- tabs: routed by this page's own location.hash -------------------------------------------------------------- */
+  var tabBtns = UI.$$(".tabs .tab");
+  function showTab(id) {
+    if (TABS.indexOf(id) < 0) id = "shape";
+    tab = id;
+    tabBtns.forEach(function (t) { var on = t.getAttribute("data-tab") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    TABS.forEach(function (t) { UI.$("#panel-" + t).hidden = t !== id; });
+    UI.$$(".cgroup[data-for], .tgroup[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for") !== id; });
+    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode("Tasks on the other tabs:"));
+    [["shape", "Tab 1 · task 1"], ["beam", "Tab 2 · tasks 2–3"], ["assembly", "Tab 3 · task 4"]].forEach(function (p) {
+      if (p[0] === id) return; var b = UI.el("button", { type: "button" }, p[1]); b.addEventListener("click", function () { showTab(p[0]); }); oth.appendChild(b); });
+    if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    update();
+  }
+  tabBtns.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+    t.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = tabBtns[(i + (e.key === "ArrowRight" ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); showTab(n.getAttribute("data-tab")); });
+  });
+  window.addEventListener("hashchange", function () { showTab((location.hash || "").slice(1)); });
+  sync(); ticks(); showTab((location.hash || "").slice(1) || "shape");
+  UI.onTheme(function () { RENDER[tab](); });
+  var lastW = 0, host = UI.$(".viewer"); var onResize = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; RENDER[tab](); } }, 80);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(host); else window.addEventListener("resize", onResize);
+  window.addEventListener("storage", ticks);
+  /* the share button (shared/rz-share.js) hides while the content scrolls under it; see the CSS */
+  var fabTick = function () { var de = document.documentElement, y = window.scrollY || de.scrollTop; document.body.classList.toggle("fab-hide", y + window.innerHeight < de.scrollHeight - 72); };
+  window.addEventListener("scroll", fabTick, { passive: true }); window.addEventListener("resize", fabTick); if (window.ResizeObserver) new ResizeObserver(fabTick).observe(document.body); fabTick();
+  /* hooks for the course's own checks (set() is not a user action: it records no milestone) */
+  window.BeamLab = { state: function () { return copy(S); }, tab: function () { return tab; }, solveFem: solveFem, exact: exactSol, cantExact: cantExact, NN: NN, kBeam: kBeam,
+                     set: function (o) { for (var k in o) S[k] = o[k]; sync(); update(); }, interp: function () { return RI; }, scale: function () { return lastScale; } };
+})();
+</script>

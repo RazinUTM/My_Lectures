@@ -369,7 +369,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="4" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student recovers the stresses at (3.5, 1.3) m of the 2 × 2 cantilever (E = 200 × 10⁶ N m<sup>−2</sup>, ν = 0.33, Ē = 224.44 × 10⁶ N m<sup>−2</sup>). One line contains the slip. Which one?",
         "Seorang pelajar mendapatkan semula stress pada (3.5, 1.3) m bagi cantilever 2 × 2 (E = 200 × 10⁶ N m<sup>−2</sup>, ν = 0.33, Ē = 224.44 × 10⁶ N m<sup>−2</sup>). Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>The point lies in element 4 (nodes 5, 6, 9, 8), whose node 1 is at (2, 1): local (1.5, 0.3).</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>{ε} = [B]{û<sup>4</sup>} = {0.0016501, −0.0007445, −0.0041348}.</span></button>'

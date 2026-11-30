@@ -1,0 +1,508 @@
+# Plane Truss and Frame — Part 1
+The bar element at an angle: local and global axes, direction cosines, the transformation matrix [T] and [k] = [T]^T [k′][T], assembly of a plane truss by dof numbers, supports, reactions, and member forces back in local axes, checked by the method of joints.
+
+[start-outcomes] After this part you should be able to
+1. Describe a plane truss with local and global axes, and number its global dofs as U_{2i−1} , U_{2i} at node i.
+2. Derive the transformation {u′} = [T]{u} and the element matrix [k] = [T]^T [k′][T] of a bar at any angle, and evaluate them from direction cosines.
+3. Assemble a plane truss by dof numbers, impose pin and roller supports, solve for the displacements and recover the reactions.
+4. Recover member forces and stresses in local axes, and check them by the method of joints.
+
+[notes-n1] Notes 1. Plane structures: local and global axes
+Chapters 2 and 3 placed the elements in a line, so the local axis of every element was the global axis. A truss is a set of bars at different angles (text §4.1–§4.2, Fig. 4.1). Two things are new: each node now moves in two directions, and each member needs a matrix that turns its own axis into the global one.
+[Figure: A typical plane truss (text Fig. 4.1).]
+Plane truss Straight members in one plane, joined at their ends by frictionless pins, with the loads applied at the joints only. Each member then carries an axial force and nothing else: it is the two-node bar element of Week 2.
+## Local and global axes
+Each member has its own local axis x′, from its node 1 to its node 2. Along x′ the bar element holds unchanged: one dof per node, the axial displacement u′, and [k′] = (EA/L)[1 −1; −1 1]. But two members meeting at a joint point in different directions, so their local dofs are not the same quantity and cannot be added. A common, global pair of axes x, y is needed, and each node gets two dofs, one along x and one along y.
+EQUATION : [equation t_overview: source not available in the page]
+EQUATION : [equation t_elemdofs: source not available in the page]
+Local quantities carry a prime, as in the text. The element global dofs u_1 … u_4 belong to one element; the assembled global dofs U_1, U_2, … belong to the whole truss.
+## Numbering the global dofs
+EQUATION : [equation t_dofs: source not available in the page]
+Node 3 carries U_5 (x) and U_6 (y). A truss of n nodes has 2n dofs, so its [K] is 2n × 2n: 6 × 6 for the three-node truss of Worked Example 4.1.
+Why a truss member carries axial force only A pin transmits no moment, and with no load between its ends a member is held by two forces only, one at each pin. Two forces in equilibrium must act along the line joining them: the member axis. A load between the joints, or rigid joints, would bend the member; that needs the beam, which the frame adds next week.
+Key points:
+- Truss member = bar element: axial force only.
+- Local axis x′ along each member (1 dof per node); global x, y for the truss (2 dofs per node).
+- Node i: U_{2i−1} along x, U_{2i} along y; n nodes give a 2n × 2n [K].
+Quick check (not graded): Which global dofs belong to node 4 of a plane truss?
+Options: U_4 and U_5 | U_7 and U_8 | U_8 and U_9
+Explanation shown after answering: Node i carries U_{2i−1} (x) and U_{2i} (y): for i = 4, U_7 and U_8.
+
+[notes-n2] Notes 2. The bar at an angle: direction cosines and [T]
+Fig. 4.2 shows a bar at an angle β to the global x axis. β is measured anticlockwise from x to the member axis x′, which points from the element’s node 1 to its node 2. Each node has two element global dofs (u_1, u_2 at node 1; u_3, u_4 at node 2) and one local dof along the member (u′_1, u′_2).
+[Figure: The inclined bar: its dofs, and the projection of a node’s movement on the member (text Fig. 4.2).]
+## 1 · Project the global displacements on the member
+Only the part of a node’s movement along the member stretches it. The projection of (u_1, u_2) on x′ is
+EQUATION (4.1): [equation t_proj: source not available in the page]
+The part normal to the member turns it slightly as a rigid body (for small displacements) and produces no strain, so it does not appear in u′.
+## 2 · Write it as a matrix
+EQUATION (4.2): [equation t_Tfull: source not available in the page]
+EQUATION (4.3)–(4.4): [equation t_T: source not available in the page]
+[T] is the bar transformation matrix : 2 × 4, it turns the four element global dofs into the two local ones.
+## Direction cosines from the coordinates
+No angle is needed in practice: c and s are the direction cosines of the member, from the coordinates of its node 1 (x_1, y_1) and node 2 (x_2, y_2). They carry their signs automatically, in any quadrant.
+EQUATION : [equation t_cs: source not available in the page]
+For element 2 of Worked Example 4.1, from node 2 at (4, 0) to node 3 at (0, 5):
+EQUATION : [equation t_cs_e2: source not available in the page]
+The text rounds the data of element 2 The text, and its MATLAB code (§4.4.1), use L_2 = 6.4 m and β_2 = 128.7°; the coordinates give √41 = 6.4031 m and 128.66°. This rounding, not the element, is why some printed results differ from the exact ones in the third or fourth figure (B_1 = 8.01 kN against 8 kN, for example). These notes use the text’s data when they reproduce the text and say so; elsewhere they use the coordinates. Either node order works, if you keep it Entering a member from node j to node i adds 180° to β, so c and s change sign and so does [T]. [k] = [T]^T[k′][T] contains [T] twice and does not change, and neither does the axial force N. Choose one order per member and use it for β, for c and s, and for the element dofs.
+Key points:
+- u′_1 = u_1c + u_2s, u′_2 = u_3c + u_4s: the projection on the member.
+- {u′} = [T]{u}, [T] = [c s 0 0; 0 0 c s].
+- c = Δx/L, s = Δy/L from node 1 to node 2 of the element.
+Quick check (not graded): A member runs from node 1 at (1, 1) m to node 2 at (4, 5) m. What are c and s?
+Options: c = 0.6, s = 0.8 | c = 0.8, s = 0.6 | c = 0.75, s = 1.0
+Explanation shown after answering: Δx = 3, Δy = 4, L = 5 m: c = 3/5 = 0.6, s = 4/5 = 0.8. Check: c² + s² = 1.
+
+[notes-n3] Notes 3. Forces, and the element matrix [k] = [T]ᵀ[k′][T]
+Forces transform in the same way. The axial force r′_2 at node 2 has components r′_2 cos β along x and r′_2 sin β along y (Fig. 4.3):
+EQUATION (4.5): [equation t_force: source not available in the page]
+[Figure: The local force resolved into global components (text Fig. 4.3).]
+EQUATION (4.6)–(4.7): [equation t_rT: source not available in the page]
+The 4 × 2 matrix is the transpose of [T]: displacements go from global to local with [T], forces go from local to global with [T]^T.
+## The element matrix in global axes
+Start from the local bar equation of Week 2, put in {u′} = [T]{u}, and multiply both sides by [T]^T so that the right-hand side becomes the global force {r}:
+EQUATION (4.8)–(4.11): [equation t_derive: source not available in the page]
+EQUATION (4.12), (4.14): [equation t_k: source not available in the page]
+Multiplied out, the 4 × 4 element global stiffness matrix of the bar is
+EQUATION (4.13): [equation t_kexp: source not available in the page]
+## Reading [k]
+- Symmetric , built of 2 × 2 blocks ± (EA/L)[c² cs; cs s²]: the node-1 block, the node-2 block and the coupling blocks with a minus sign.
+- Singular, of rank 1 : only stretching along the member produces force. A translation of the whole bar, or a small movement normal to it, needs none. A single bar cannot stand alone; triangles and supports make a truss stable.
+- Special angles give the Week 2 matrix in the right rows and columns:
+EQUATION : [equation t_kspec_v: source not available in the page]
+## Element 2 of Worked Example 4.1
+EQUATION : [equation t_k2num: source not available in the page]
+EQUATION (4.23): [equation t_k2row: source not available in the page]
+Check. The row adds up to zero, 4.89 − 6.10 − 4.89 + 6.10 = 0, and k^2_{22} = (EA/L)s² = 7.61 × 10^5 kN m^{−1}, as in the text.
+Misprints in (4.22)–(4.24) The product for element 3 in (4.24) is written with [k′^2]; it should be [k′^3] (the result, 1.60 × 10^6, is right). The three equations also write {k} and {T} with braces where matrices [k], [T] are meant.
+Key points:
+- {r} = [T]^T{r′}; [k] = [T]^T[k′][T], 4 × 4.
+- [k] = (EA/L)[c², cs, −c², −cs; …]: symmetric, singular, rank 1.
+- β = 0° and 90° give the bar matrix in the x or the y rows only.
+Quick check (not graded): For a vertical member (β = 90°), which entries of [k] are not zero?
+Options: k_{22}, k_{24}, k_{42}, k_{44} | k_{11}, k_{13}, k_{31}, k_{33} | All sixteen
+Explanation shown after answering: c = 0, s = 1: only the s² terms survive, at the y dofs u_2 and u_4. Element 3 of Worked Example 4.1, (4.24), has exactly this pattern.
+
+[notes-n4] Notes 4. Assembly by dof numbers, supports and loads
+Each element’s dofs u_1 … u_4 are global dofs of the truss with other numbers. The element’s node numbers tell which (Fig. 4.4):
+[Figure: Two elements and the assembled truss: local and global numbering (text Fig. 4.4).]
+EQUATION : [equation t_dofmap: source not available in the page]
+Each k_{ab} of the element goes to the row of the global dof of a and the column of the global dof of b. Element 2 runs from node 2 to node 3, so its dofs 1, 2, 3, 4 are the global 3, 4, 5, 6:
+EQUATION : [equation t_map: source not available in the page]
+Adding both elements of Fig. 4.4 into a 6 × 6 matrix gives the assembled [K], with the overlap at node 2; the element forces add in the same way:
+EQUATION (4.15): [equation t_Kasm: source not available in the page]
+EQUATION (4.16): [equation t_Rasm: source not available in the page]
+EQUATION (4.17)–(4.18): [equation t_KUR: source not available in the page]
+Misprint in the correlation list (§4.2.2) The last entry for element 1 reads k^1_{14} → K_{44}; it should be k^1_{44} → K_{44}.
+## Worked Example 4.1 as a map
+The truss of Worked Example 4.1 has three elements: 1 (1 → 2), 2 (2 → 3) and 3 (1 → 3). Each fills the rows and columns of its own four dofs; where two elements share a dof pair their entries add:
+[Figure: [K] of Worked Example 4.1, each cell coloured by the element(s) that fill it.]
+K_{33} = k^1_{33} + k^2_{11} = (20 + 4.89) × 10^5 = 24.9 × 10^5 and K_{66} = k^2_{44} + k^3_{44} = (7.61 + 16) × 10^5 = 23.6 × 10^5 kN m^{−1}.
+## Supports and joint loads
+EQUATION : [equation t_supp: source not available in the page]
+A pin fixes both dofs of its node; a roller fixes only the dof normal to its surface. In Worked Example 4.1 node 1 is pinned (U_1 = U_2 = 0) and node 3 rolls against a vertical wall, which stops x only (U_5 = 0; U_6 is free). A joint load goes straight into {R} at the dof of its direction, with the sign of the global axis: 10 kN down at node 2 is R_4 = −10 kN. At a restrained dof {R} holds the unknown reaction B. The supports are then imposed by striking rows and columns, exactly as in Week 2.
+Count before you solve With m members, r restrained dofs and n nodes: m + r = 2n for a statically determinate truss (Worked Example 4.1: 3 + 3 = 6). With m + r < 2n the truss is a mechanism and the reduced [K] is singular; with m + r > 2n it is indeterminate, which the finite element method solves just as easily.
+Key points:
+- Member i → j: dofs {2i − 1, 2i, 2j − 1, 2j}; k_{ab} → K at (dof of a, dof of b).
+- Pin: two dofs fixed. Roller: the dof normal to its surface fixed.
+- Joint loads straight into {R}; reactions B at the restrained dofs.
+Quick check (not graded): An element runs from node 2 to node 4. Where does its k_{31} go in [K]?
+Options: K_{31} | K_{73} | K_{53}
+Explanation shown after answering: Its dofs are {3, 4, 7, 8}: local 3 → global 7 (row), local 1 → global 3 (column), so K_{73}.
+
+[notes-n5] Notes 5. Worked Example 4.1: assembled, solved, reactions
+Worked Example 4.1 asks for the displacements, the reactions and the member forces of the truss of Fig. 4.5. All members have A = 0.04 m² and E = 200 × 10^6 kN m^{−2}; the data of element 2 are the text’s rounded values.
+[Figure: Worked Example 4.1: (a) the truss, (b) elements and global dofs (text Fig. 4.5).]
+EQUATION : [equation t_we_data: source not available in the page]
+## Local and global element matrices
+EQUATION (4.19)–(4.21): [equation t_we_kl: source not available in the page]
+EQUATION (4.22), (4.24): [equation t_we_k13: source not available in the page]
+EQUATION (4.23): [equation t_we_k2: source not available in the page]
+## Assemble
+Element 1 fills dofs 1–4, element 2 dofs 3–6 and element 3 dofs 1, 2, 5, 6 (Fig. 4.4 and the map of §4). The joint load is placed directly in {R}:
+EQUATION (4.25): [equation t_we_K: source not available in the page]
+EQUATION (4.26)–(4.27): [equation t_we_R: source not available in the page]
+## Supports and solution
+U_1 = U_2 = U_5 = 0: strike rows and columns 1, 2 and 5, which leaves three equations in U_3, U_4, U_6:
+EQUATION (4.28): [equation t_we_red: source not available in the page]
+EQUATION (4.29): [equation t_we_U: source not available in the page]
+Check. Row 4 of [K]{U}: 10^5[−6.10(−4.01) + 7.61(−22.6) − 7.61(−6.25)] × 10^{−6} = −10.0 kN = R_4 ✓
+## Reactions
+The struck rows, evaluated with the solved {U}, give the reactions (the loads at those dofs are zero):
+EQUATION : [equation t_we_B1: source not available in the page]
+EQUATION (4.30)–(4.31): [equation t_we_B: source not available in the page]
+Check. ΣF_x: B_1 + B_5 = 0 ✓; ΣF_y: B_2 − 10 = 0 ✓.
+The text prints B_1 = 8 and B_5 = −8; with its own data they are ±8.01 kN. Moments about node 1 of the real geometry give 5|B_5| = 10 × 4, so |B_5| = 8 kN exactly: the 0.01 kN comes only from rounding β_2, because with β_2 = 128.7° node 3 is not quite at (0, 5).
+Key points:
+- Worked Example 4.1: [K] 6 × 6 with K_{33} = 24.9, K_{66} = 23.6 (× 10^5); R_4 = −10 kN.
+- U_3 = −4.01 × 10^{−6}, U_4 = −2.26 × 10^{−5}, U_6 = −6.25 × 10^{−6} m.
+- B_1 = 8.01, B_2 = 10, B_5 = −8.01 kN (exactly 8, 10, −8 with exact geometry).
+Quick check (not graded): In Worked Example 4.1, which entry of {R} carries the 10 kN load?
+Options: R_3 = −10 | R_4 = −10 | R_6 = −10
+Explanation shown after answering: The load acts at node 2 along −y; the y dof of node 2 is U_{2×2} = U_4, so R_4 = −10 kN.
+
+[notes-n6] Notes 6. Back to the members: forces, stresses and a statics check
+{U} is not yet what the designer needs: that is the force and the stress in each member. Each member takes its four dofs from {U}, turns them into its axis with [T], and uses its local equation, (4.3) and (4.9):
+EQUATION : [equation t_back: source not available in the page]
+EQUATION : [equation t_N: source not available in the page]
+## Element dofs from {U}
+EQUATION (4.32): [equation t_we_u: source not available in the page]
+## Element 1 (β = 0°)
+EQUATION (4.33)–(4.34): [equation t_we_e1: source not available in the page]
+## Element 2 (β = 128.7°)
+EQUATION (4.35): [equation t_we_e2u: source not available in the page]
+EQUATION (4.36): [equation t_we_e2b: source not available in the page]
+Misprint in (4.35) The text prints u′_1 = −1.51 × 10^5; it is −1.51 × 10^{−5} m: cU_3 + sU_4 = −0.6252(−4.01 × 10^{−6}) + 0.7804(−2.26 × 10^{−5}). (4.36) repeats the misprint, but its result, −12.8 kN, is obtained only with the negative exponent. Its −4.9 × 10^{−6} is −4.88 × 10^{−6} m rounded.
+## Element 3 (β = 90°)
+EQUATION (4.37)–(4.38): [equation t_we_e3: source not available in the page]
+## Stresses
+EQUATION (4.39)–(4.41): [equation t_we_sig: source not available in the page]
+Reading the pair {b′}, and the misprint in (4.40) {b′} holds the forces on the two ends of the member along +x′. {8, −8} for element 1 pushes both ends inwards: compression. {−12.8, 12.8} for element 2 pulls them outwards: tension. So N = b′_2, positive in tension. (4.40) prints σ^2 = 320.2 kN m^{−2}; the text’s own data give 320.3 (320.2 is the exact-geometry value). Table 4.1, titled “local dofs”, actually lists the global dofs U_1 … U_6.
+[Figure: Worked Example 4.1 solved: deformed shape and member forces (text Fig. 4.6).]
+## A statics check: the method of joints
+The truss is statically determinate (m + r = 2n), so equilibrium alone gives the member forces, with no E and no A. Draw each member force as tension, pulling the joint towards the far end, and write ΣF_x = ΣF_y = 0 at a joint with two unknowns, joint 2:
+[Figure: Joint 2: free body and the closed force polygon.]
+EQUATION : [equation t_joint2: source not available in the page]
+EQUATION : [equation t_joint31: source not available in the page]
+With the text’s rounded β_2 the finite element forces differ from these by 0.14% (N_1) and 0.06% (N_2). With the exact coordinates the finite element answer equals the method of joints to round-off:
+EQUATION : [equation t_exact: source not available in the page]
+Why one element per member is exact With loads at the joints only, the force in each member is constant and its axial displacement is linear: exactly the two-node element’s shape. So the truss needs no mesh refinement, unlike the bar of Week 2 under a distributed load. The displacements are exact too: U_4 = −2.2576 × 10^{−5} m by finite elements equals the virtual-work value. Assignment 2 is released this week: a plane truss solved by hand through the steps of §4–§6. The text’s §4.5 Exercises 1–3 (Figs. 4.12–4.14) are practice of the same kind. The text’s MATLAB code (§4.4.1) and this course’s fe_truss.py (Explorer tab) do every step; use them to check your matrices and numbers.
+Key points:
+- {u′} = [T]{u}, {b′} = [k′]{u′}; N = b′_2 (tension +), σ = N/A.
+- Worked Example 4.1: N = −8.01 (C), +12.81 (T), −10 (C) kN; σ = 200.3, 320.3, 250 kN m^{−2}.
+- Check by the method of joints; with joint loads one element per member is exact.
+Quick check (not graded): Element 2 has {b′} = {−12.8, 12.8} kN. The member is
+Options: in tension, N = 12.8 kN | in compression, N = −12.8 kN | unloaded: the two forces cancel
+Explanation shown after answering: b′_1 acts at node 1 along −x′ and b′_2 at node 2 along +x′: both pull outwards, so the member is stretched. N = b′_2 = +12.8 kN. The two end forces always cancel; that is the member’s equilibrium, not zero force.
+
+[slides-1] Slide 1: Plane Truss and Frame Part 1 of 2 · Truss
+SEAA 4243 Finite Element Method · Week 4 · 2L + 1T Plane Truss and Frame Part 1 of 2 · Truss The bar element at an angle: direction cosines, the transformation matrix, assembly by dof numbers, and member forces back in local axes Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Static
+
+[slides-2] Slide 2: The bar and the beam lay along one line; today the bar turns
+Recap · Weeks 2 and 3 The bar and the beam lay along one line; today the bar turns Bar (Week 2) Beam (Week 3) Truss member (today) Axis along x along x any angle β to x Dofs per node one: u two: w, θ two: U_x, U_y (global) Element matrix (EA/L)[1 −1; −1 1], 2 × 2 (EI/L³)[12 6L …], 4 × 4 [T]^T[k′][T], 4 × 4 Loads q(x) and nodal P q(x), nodal P and M at the joints only Why Same pipeline as Weeks 2 and 3: element matric
+
+[slides-3] Slide 3: Week 4 opens CLO2: the elements of Weeks 2 and 3 placed in the plane
+Course map · the first half Week 4 opens CLO2: the elements of Weeks 2 and 3 placed in the plane 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems: the bar and the beam from their ODEs. Done. C
+
+[slides-4] Slide 4: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Describe a plane truss with local and global axes, and number its global dofs as U_{2i−1}, U_{2i} at node i. 2 Derive {u′} = [T]{u} and [k] = [T]^T[k′][T] for a bar at any angle, and evaluate them from direction cosines. 3 Assemble a plane truss by dof numbers, impose pin and roller supports, solve, and recover the reactions. 4 Recover membe
+
+[slides-5] Slide 5: Seven blocks, five short activities, one break
+Session map · 180 minutes Seven blocks, five short activities, one break 0:00 Axes and dofs 15 min no activity 0:15 Direction cosines, [T] 20 min A1 · 5 min 0:35 Forces and [k] 30 min A2 · 6 min 1:05 Assembly, supports 20 min A3 · 6 min 1:25 Break 10 min no activity 1:35 Worked Example 4.1 40 min A4 · 10 min 2:15 Member forces, joints 45 min QR + A5 exit How the activities work Amber slide = your turn. Pairs, on pape
+
+[slides-6] Slide 6: Plane structures: local and global axes
+1 Block 1 · 0:00 – 0:15 Plane structures: local and global axes Each member keeps its own axis; the joints need a common one, with two dofs per node. SEAA 4243 · Plane Truss and Frame — Part 1 6
+
+[slides-7] Slide 7: One axis per member, one pair of axes for the structure
+Block 1 · two sets of axes One axis per member, one pair of axes for the structure Plane truss Straight members in one plane, pinned at their ends, loaded at the joints only: each member carries an axial force and nothing else — the bar element of Week 2. Local quantities carry a prime. u_1 … u_4 belong to one element; U_1, U_2, … to the whole truss. SEAA 4243 · Plane Truss and Frame — Part 1 7
+
+[slides-8] Slide 8: The bar at an angle: [T] and [k]
+2 Block 2 · 0:15 – 1:05 The bar at an angle: [T] and [k] Project the node movements onto the member, push the forces back out, and the bar’s [k′] becomes a 4 × 4 [k] in global axes. SEAA 4243 · Plane Truss and Frame — Part 1 8
+
+[slides-9] Slide 9: Only the movement along the member stretches it
+Block 2 · the projection Only the movement along the member stretches it Why A node moving at right angles to the member does not change its length: that movement costs no axial force. β is measured anticlockwise from global x to the member axis x′, pointing from element node 1 to node 2. (4.1) (4.2) SEAA 4243 · Plane Truss and Frame — Part 1 9
+
+[slides-10] Slide 10: c and s come straight from the coordinates — no angle needed
+Block 2 · [T] and the direction cosines c and s come straight from the coordinates — no angle needed (4.3)–(4.4) Special angles β = 0°: c = 1, s = 0. β = 90°: c = 0, s = 1. Horizontal and vertical members need no trigonometry. Element 2 of Worked Example 4.1 From node 2 (4, 0) to node 3 (0, 5): c < 0, s > 0, so β = 128.7° lies in the second quadrant. Signs Take Δx = x_2 − x_1 with the element’s own node order; the si
+
+[slides-11] Slide 11: Number the dofs and find c, s
+5 MIN Activity 1 · pairs · dofs and direction cosines Number the dofs and find c, s A truss with 6 nodes; member 4 runs from node 2 (6, 0) to node 4 (3, 4), in m How many global dofs has the truss? Which are the dofs of node 5? Write the four global dofs of member 4. Find L, c, s and β of member 4. Number the member the other way, 4 → 2. What happens to c, s, β — and to [k]? Hint Node i carries U_{2i−1}, U_{2i}. c =
+
+[slides-12] Slide 12: The axial force at each end is resolved into x and y
+Block 2 · forces go the other way The axial force at each end is resolved into x and y (4.5) Why Displacements go into the member with [T]; forces come out of it with [T]^T. (4.6)–(4.7) SEAA 4243 · Plane Truss and Frame — Part 1 12
+
+[slides-13] Slide 13: Three lines from the bar of Week 2
+Block 2 · the element matrix in global axes Three lines from the bar of Week 2 (4.8)–(4.11) (4.13) (4.12) Check [k′] is the Week 2 bar along the member. [T] carries it into x and y: 4 × 4, symmetric. SEAA 4243 · Plane Truss and Frame — Part 1 13
+
+[slides-14] Slide 14: Three properties that catch errors before assembly
+Block 2 · reading [k] Three properties that catch errors before assembly Symmetric k_{ij} = k_{ji}: check every element matrix you write. Rows pair up k_{11} + k_{13} = 0, k_{12} + k_{14} = 0: shifting the whole member along x or y needs no force. Rank 1 Only the stretch c(u_3 − u_1) + s(u_4 − u_2) costs force. Sideways motion is free, so a truss needs triangles. Why β = 0° gives the Week 2 bar padded with zero y row
+
+[slides-15] Slide 15: Evaluate [k] for a steel member
+6 MIN Activity 2 · pairs · [k] of one member Evaluate [k] for a steel member From node 1 (0, 0) to node 2 (3, 4), in m; E = 200 × 10^6 kN m^{−2}, A = 0.001 m² Find c, s and EA/L. Write the first row of [k] and k_{22}. Check two properties of your matrix. Node 1 is held; node 2 moves 1 mm along +x only. What is the axial force? Tension or compression? Hint Use (4.13). For the last part: u′_2 − u′_1 = c(u_3 − u_1) + s(
+
+[slides-16] Slide 16: Assembly by dof numbers, supports and loads
+3 Block 3 · 1:05 – 1:25 Assembly by dof numbers, supports and loads Each element adds its 16 entries into the rows and columns of its own four global dofs. SEAA 4243 · Plane Truss and Frame — Part 1 16
+
+[slides-17] Slide 17: Element node i → j takes the global dofs 2i − 1, 2i, 2j − 1, 2j
+Block 3 · the dof map Element node i → j takes the global dofs 2i − 1, 2i, 2j − 1, 2j Watch out Misprint in the text’s correlation list for element 1 (§4.2.2): its last row k_{14} → K_{44} should read k_{44} → K_{44}. SEAA 4243 · Plane Truss and Frame — Part 1 17
+
+[slides-18] Slide 18: Where two elements share a node, their entries add
+Block 3 · the assembled system Where two elements share a node, their entries add (4.15) (4.16) (4.17)–(4.18) Why Node 2 is shared, so dofs 3 and 4 get entries from both elements: k^1_{33} + k^2_{11} and so on. Nodes not joined by a member give zeros. SEAA 4243 · Plane Truss and Frame — Part 1 18
+
+[slides-19] Slide 19: Colour every cell by the element that fills it
+Block 3 · Worked Example 4.1 as a map, and the supports Colour every cell by the element that fills it Pin at node 1, roller at node 3 U_1 = U_2 = 0 and U_5 = 0 (the wall stops x). Struck rows 1, 2, 5 later give B_1, B_2, B_5. Count before you solve: m + r = 2n 3 members + 3 reactions = 2 × 3 nodes: statically determinate, and the method of joints can check the answer. Fewer: a mechanism, [K] singular. SEAA 4243 · Pl
+
+[slides-20] Slide 20: Where do the entries go?
+6 MIN Activity 3 · pairs · the assembly map Where do the entries go? A triangle: node 1 (0, 0), node 2 (6, 0), node 3 (3, 4); elements 1: 1 → 2, 2: 2 → 3, 3: 1 → 3 Write the four global dofs of each element. Where do k^2_{13}, k^3_{24} and k^3_{33} land in [K]? Which element entries add up to K_{55}? Pin at node 1, roller (vertical reaction) at node 2: which dofs are struck? Is m + r = 2n? Hint Element i → j: {u_1, u
+
+[slides-21] Slide 21: 
+Break 10 minutes · back at 1:35
+
+[slides-22] Slide 22: Worked Example 4.1
+4 Block 4 · 1:35 – 2:15 Worked Example 4.1 Three members, a pin and a roller: element matrices, assembly, supports, solution and reactions. SEAA 4243 · Plane Truss and Frame — Part 1 22
+
+[slides-23] Slide 23: A right-angled truss, 10 kN at node 2
+Block 4 · the data A right-angled truss, 10 kN at node 2 (4.19)–(4.21) Watch out The text uses L_2 = 6.4 m and β_2 = 128.7°; the exact geometry gives √41 = 6.4031 m and 128.66°. We follow the text’s numbers. SEAA 4243 · Plane Truss and Frame — Part 1 23
+
+[slides-24] Slide 24: Two members need no trigonometry; element 2 fills all 16 entries
+Block 4 · element matrices in global axes Two members need no trigonometry; element 2 fills all 16 entries (4.22), (4.24) (4.23) Watch out (4.24) is printed with [k′^2]; it should read [k′^3]. The number 1.60 × 10^6 is right. SEAA 4243 · Plane Truss and Frame — Part 1 24
+
+[slides-25] Slide 25: Strike the supports, solve, find the reactions
+10 MIN Activity 4 · pairs · Worked Example 4.1 by hand Strike the supports, solve, find the reactions (4.25) Supports and load Pin at node 1: U_1 = U_2 = 0. Roller at node 3: U_5 = 0. Load: 10 kN downward at node 2. Hint Write {R}: which entry carries −10? Strike rows and columns 1, 2, 5: a 3 × 3 system in U_3, U_4, U_6. Calculator EQN mode; mind the 10^5. B_i = row i of [K] times {U}. Ten minutes. SEAA 4243 · Plane
+
+[slides-26] Slide 26: Three unknown displacements, then three reactions from the struck rows
+Activity 4 · answer Three unknown displacements, then three reactions from the struck rows (4.28) (4.29) (4.30)–(4.31) Check ΣF_x = 8.01 − 8.01 = 0, ΣF_y = 10 − 10 = 0. B_1 = 8.01, not 8, only because β_2 was rounded. SEAA 4243 · Plane Truss and Frame — Part 1 26
+
+[slides-27] Slide 27: Back to the members
+5 Block 5 · 2:15 – 3:00 Back to the members From {U} to each member’s axis: forces, stresses, and a statics check by the method of joints. SEAA 4243 · Plane Truss and Frame — Part 1 27
+
+[slides-28] Slide 28: Gather, transform, multiply: one line per member
+Block 5 · back-substitution Gather, transform, multiply: one line per member (4.32) N = b′_2, positive in tension. The text prints the pair {b′} = {b′_1, b′_2} and a state word; the two say the same thing. SEAA 4243 · Plane Truss and Frame — Part 1 28
+
+[slides-29] Slide 29: Horizontal and vertical members: one displacement each
+Block 5 · elements 1 and 3 Horizontal and vertical members: one displacement each (4.33)–(4.34) (4.37)–(4.38) {b′}^1 = {8.01, −8.01} pushes both ends inwards: N_1 = −8.01 kN (C). {b′}^3 = {10, −10}: N_3 = −10 kN (C). SEAA 4243 · Plane Truss and Frame — Part 1 29
+
+[slides-30] Slide 30: The diagonal is in tension
+Block 5 · element 2 and the stresses The diagonal is in tension (4.35) (4.36) (4.39)–(4.41) Watch out Misprints: (4.35) prints −1.51 × 10^5; it is −1.51 × 10^{−5} m. (4.40) prints 320.2; the text’s own data give 320.3. SEAA 4243 · Plane Truss and Frame — Part 1 30
+
+[slides-31] Slide 31: The truss is determinate, so equilibrium alone must agree
+Block 5 · a statics check: the method of joints The truss is determinate, so equilibrium alone must agree Exact geometry: FE = method of joints to round-off. SEAA 4243 · Plane Truss and Frame — Part 1 31
+
+[slides-32] Slide 32: Truss Explorer: Worked Example 4.1 three ways
+10 MIN QR Explorer · pairs, one phone Truss Explorer: Worked Example 4.1 three ways Scan, then do 1 Tab 3: press Worked Example 4.1. Read U_3, U_4, U_6, the reactions and the member forces. Switch the data to exact: what changes, and why? 2 Tab 2: Worked Example 4.1, press Next to the last step. Where does k^2_{31} land? What is K_{33}? What do the struck rows give? 3 Tab 4: choose joint 2. Write ΣF_x = 0 and ΣF_y =
+
+[slides-33] Slide 33: Member forces of a two-bar bracket
+6 MIN Activity 5 · individual · exit ticket Member forces of a two-bar bracket Nodes 1 (0, 0) and 2 (0, 3) pinned to a wall; node 3 (4, 0); 20 kN down at node 3 Element 1: 1 → 3, EA/L = 1.0 × 10^5. Element 2: 2 → 3, EA/L = 1.2 × 10^5 kN m^{−1}. Given U_5 = −2.667 × 10^{−4} m, U_6 = −8.185 × 10^{−4} m. Find c, s, N_1, N_2: tension or compression? Check at joint 3 by ΣF_x = ΣF_y = 0. Six minutes. Name and matric number
+
+[slides-34] Slide 34: Next week: the plane frame
+Wrap-up · what to take away and what to prepare Next week: the plane frame Today in five lines Node i carries U_{2i−1} (x), U_{2i} (y); c = Δx/L, s = Δy/L. {u′} = [T]{u}, {r} = [T]^T{r′}, [T] = [c s 0 0; 0 0 c s], (4.3)–(4.7). [k] = [T]^T[k′][T] = (EA/L)[c², cs, −c², −cs; …], (4.12)–(4.13). Assemble by dofs 2i − 1, 2i; strike the supported dofs; struck rows give B. N = (EA/L)[c(u_3 − u_1) + s(u_4 − u_2)], σ = N/A; ch
+
+[examples-y1] Example 1 · Two bars meeting at a loaded joint
+Exam type direction cosines, [k] of an inclined member, a 2 × 2 reduced system, member forces, statics check Units kN, m Source text §4.2, new data 20 marks Question Two steel bars (E = 200 × 10^6 kN m^{−2}) are pinned to a wall at node 1 (0, 0) and node 2 (0, 3) m and meet at node 3 (4, 0) m, which carries 20 kN downward. Element 1 (node 1 → 3) has A_1 = 0.002 m², element 2 (node 2 → 3) has A_2 = 0.003 m². (a) Find c, s and the global stiffness matrix of each element. (b) Assemble the equations of node 3 and solve for its displacements. (c) Find the member forces and stresses and the reactions, and check the forces by the method of joints.
+[Figure: The two-bar truss of Example 1.]
+Physical picture. The load pulls node 3 down. Element 2 runs up to the wall, so it holds node 3 up and is stretched: tension. Element 1 is horizontal and cannot carry a vertical force; it only balances the horizontal pull of element 2, so it is pushed: compression. Joint 3 alone shows how big: element 2 must carry the 20 kN through its vertical component 3/5, so N_2 = 20 × 5/3 = 33.3 kN.
+Plan. c, s, EA/L → [k]^1, [k]^2 → dof map → keep the node-3 rows (U_1 … U_4 = 0) → solve 2 × 2 → N = (EA/L)(cU_5 + sU_6) → σ, B → joint 3.
+## Step 1 (a) Geometry and element matrices [5]
+EQUATION : [equation x1_geo: source not available in the page]
+Element 1 (β = 0°) gives 10^5 at k_{11}, k_{33} and −10^5 at k_{13}, k_{31}, zero elsewhere. Element 2, from (4.13) with c² = 0.64, cs = −0.48, s² = 0.36:
+EQUATION : [equation x1_k2: source not available in the page]
+## Step 2 (b) Assembly of the free dofs [4]
+EQUATION : [equation x1_dofs: source not available in the page]
+Nodes 1 and 2 are pinned, so only U_5, U_6 remain. Both elements put their local dofs 3, 4 there:
+EQUATION : [equation x1_K: source not available in the page]
+## Step 3 (b) Solution [4]
+EQUATION : [equation x1_U: source not available in the page]
+Check. Row 6: 10^5[−0.576(−2.667) + 0.432(−8.185)] × 10^{−4} = 15.36 − 35.36 = −20 kN ✓
+## Step 4 (c) Member forces, stresses, reactions [4]
+EQUATION : [equation x1_N: source not available in the page]
+EQUATION : [equation x1_sig: source not available in the page]
+EQUATION : [equation x1_B: source not available in the page]
+Check. ΣF_x: 26.67 − 26.67 = 0 ✓; ΣF_y: 0 + 20 − 20 = 0 ✓
+## Step 5 (c) Check by the method of joints [3]
+EQUATION : [equation x1_joint: source not available in the page]
+Answer. U_5 = −0.267 mm, U_6 = −0.819 mm; N_1 = −26.67 kN (C), N_2 = +33.33 kN (T); σ^1 = −13.3 MPa, σ^2 = 11.1 MPa; B_1 = 26.67, B_2 = 0, B_3 = −26.67, B_4 = 20 kN. Interpretation The truss is determinate, so the forces follow from joint 3 alone and do not depend on A_1, A_2; the displacements do. Node 3 moves three times as far down as sideways, because the short horizontal element is stiff along x while the vertical movement must come from element 2 stretching at a slope. Element 1 is a 4 m strut in compression: its buckling capacity (Week 6), not its stress of 13 MPa, would govern its size. Marking scheme (suggested) · 20 What earns the marks Marks
+c, s, EA/L of both members 2
+[k]^1, [k]^2 in numbers 3
+Dof map and the 2 × 2 reduced system 4
+U_5, U_6 with a check 4
+N, σ and the reactions 4
+Method of joints check 3
+Total 20
+
+[examples-y2] Example 2 · A triangular truss on a pin and a roller
+Exam type three members, full 6 × 6 assembly, roller, reactions, member forces, statics check Units kN, m Source text §4.2, new data 20 marks Question The truss of the figure has a span of 6 m and a height of 4 m. Node 1 (0, 0) is pinned, node 2 (6, 0) is on a roller on a horizontal surface, and the apex, node 3 (3, 4), carries 16 kN downward. Elements: 1 (node 1 → 2), 2 (node 2 → 3), 3 (node 1 → 3); E = 200 × 10^6 kN m^{−2}, A = 0.04 m² for all. (a) Form the element global stiffness matrices and assemble [K]. (b) Impose the supports and solve. (c) Find the reactions, the member forces and stresses, and check by the method of joints.
+[Figure: The triangular truss of Example 2, and its solution.]
+Physical picture. The apex load pushes the two rafters into compression; they spread the feet apart, and the tie (element 1) holds them together in tension. The roller lets node 2 move outwards, so U_3 > 0. By symmetry each support takes 8 kN, and with no horizontal load the pin takes no horizontal force.
+Plan. c, s, EA/L → [k]^{1,2,3} → dof maps {1,2,3,4}, {3,4,5,6}, {1,2,5,6} → [K] 6 × 6 → strike U_1, U_2, U_4 → solve 3 × 3 → B → N, σ → joints.
+## Step 1 (a) Geometry [3]
+EQUATION : [equation x2_geo: source not available in the page]
+## Step 2 (a) Element matrices [3]
+[k]^1 = 1.333 × 10^6 at k_{11}, k_{33} (−1.333 × 10^6 at k_{13}, k_{31}). The rafters, from (4.13) with c² = 0.36, s² = 0.64, cs = ∓0.48:
+EQUATION : [equation x2_k23: source not available in the page]
+## Step 3 (a) Assembly [4]
+Each element is added into the rows and columns of its dofs. K_{11} = k^1_{11} + k^3_{11} = 13.33 + 5.76 = 19.09 (× 10^5) and K_{66} = k^2_{44} + k^3_{44} = 10.24 + 10.24 = 20.48:
+EQUATION : [equation x2_K: source not available in the page]
+## Step 4 (b) Supports and solution [4]
+Pin at node 1: U_1 = U_2 = 0; roller at node 2 on a horizontal surface: U_4 = 0. R_6 = −16 kN.
+EQUATION : [equation x2_red: source not available in the page]
+EQUATION : [equation x2_U: source not available in the page]
+Check. Row 3: 10^5[19.09(4.5) − 5.76(2.25) + 7.68(−9.5)] × 10^{−6} = (85.92 − 12.96 − 72.96) × 10^{−1} = 0 ✓
+## Step 5 (c) Reactions [2]
+EQUATION : [equation x2_B: source not available in the page]
+Check. ΣF_y: 8 + 8 − 16 = 0 ✓
+## Step 6 (c) Member forces and stresses [2]
+Element 2 as an example of (4.3) and (4.9):
+EQUATION : [equation x2_e2: source not available in the page]
+EQUATION : [equation x2_N: source not available in the page]
+## Step 7 (c) Method of joints [2]
+EQUATION : [equation x2_joints: source not available in the page]
+Answer. U_3 = 4.50 × 10^{−6}, U_5 = 2.25 × 10^{−6}, U_6 = −9.50 × 10^{−6} m; B_1 = 0, B_2 = B_4 = 8 kN; N_1 = +6 kN (T), N_2 = N_3 = −10 kN (C); σ = 150, −250, −250 kN m^{−2}. Interpretation The apex moves sideways by U_5 = 2.25 × 10^{−6} m although the truss and its load are symmetric: the pin holds node 1 while the roller lets node 2 slide 4.5 × 10^{−6} m, so the line of symmetry itself moves by half of that. The apex deflection, 9.50 × 10^{−6} m, equals the virtual-work value: with joint loads the two-node elements are exact. A flatter truss (a smaller height) would raise the rafter force as 1/sin α and the deflection much faster. Marking scheme (suggested) · 20 What earns the marks Marks
+Geometry and three [k] matrices 6
+[K] by dof maps 4
+Supports, reduced system, solution with a check 4
+Reactions with equilibrium 2
+N and σ of every member 2
+Method of joints check 2
+Total 20
+
+[examples-y3] Example 3 · The text’s Worked Example 4.1, solved and checked
+Exam type three members at 0°, 128.7° and 90°, assembly, roller against a wall, reactions, member forces, misprints Units kN, m Source text §4.2.3 20 marks Question The truss of the figure (E = 200 × 10^6 kN m^{−2}, A = 0.04 m² for all members) is pinned at node 1, rests on a roller against a vertical wall at node 3 and carries 10 kN downward at node 2. Use the text’s data L = 4, 6.4, 5 m and β = 0°, 128.7°, 90°. (a) Form [k′] and [k] of each element and assemble [K] and {R}. (b) Impose the supports and solve. (c) Find the reactions and the force and stress in each member, and check the forces at joint 2.
+[Figure: The truss of Example 3 (text Fig. 4.5).]
+Physical picture. The 10 kN hangs at the tip of the horizontal member. The inclined member 2 lifts node 2 and is in tension; member 1 is pushed towards the pin; the wall roller can push only along x, so member 3 carries the vertical pull of member 2 at node 3 down to the pin and is in compression. Moments about node 1 give the wall reaction: 10 × 4 / 5 = 8 kN.
+Plan. [k′] → [T] → [k] (4.22)–(4.24) → [K], {R} → strike 1, 2, 5 → U_3, U_4, U_6 → struck rows → {u′} = [T]{u}, {b′} = [k′]{u′} → σ → joint 2.
+## Step 1 (a) Element matrices [5]
+EQUATION : [equation t_we_kl: source not available in the page]
+EQUATION : [equation t_k2num: source not available in the page]
+EQUATION : [equation t_we_k13: source not available in the page]
+EQUATION : [equation t_we_k2: source not available in the page]
+## Step 2 (a) Assembly [4]
+EQUATION : [equation t_we_K: source not available in the page]
+EQUATION : [equation t_we_R: source not available in the page]
+## Step 3 (b) Supports and solution [3]
+EQUATION : [equation t_we_red: source not available in the page]
+EQUATION : [equation t_we_U: source not available in the page]
+## Step 4 (c) Reactions [2]
+EQUATION : [equation t_we_B: source not available in the page]
+Check. ΣF_x = 8.01 − 8.01 = 0, ΣF_y = 10 − 10 = 0 ✓
+## Step 5 (c) Member forces and stresses [4]
+EQUATION : [equation t_we_e1: source not available in the page]
+EQUATION : [equation t_we_e2u: source not available in the page]
+EQUATION : [equation t_we_e2b: source not available in the page]
+EQUATION : [equation t_we_e3: source not available in the page]
+EQUATION : [equation t_we_sig: source not available in the page]
+The text prints u′_1 of element 2 as −1.51 × 10^5 (read 10^{−5}) and σ^2 = 320.2 (its data give 320.3).
+## Step 6 (c) Check at joint 2 [2]
+EQUATION : [equation t_joint2: source not available in the page]
+Answer. U_3 = −4.01 × 10^{−6}, U_4 = −2.26 × 10^{−5}, U_6 = −6.25 × 10^{−6} m; B_1 = 8.01, B_2 = 10, B_5 = −8.01 kN; N = −8.01 (C), +12.81 (T), −10 (C) kN; σ = 200.3, 320.3, 250 kN m^{−2}. Interpretation All of the text’s printed values are recovered to the printed digits, apart from the misprints noted. The small differences from the method of joints (8.01 against 8 kN) come only from the rounded β_2 = 128.7°; with the exact coordinates the finite element forces are exactly −8, 2√41 = 12.806 and −10 kN, and U_4 = −2.2576 × 10^{−5} m equals the virtual-work deflection. In design, give the program coordinates, not rounded angles, and read member states from N = b′_2. Marking scheme (suggested) · 20 What earns the marks Marks
+[k′], c, s and the three [k] 5
+[K] and {R} 4
+Condensation and solution 3
+Reactions with equilibrium 2
+{u′}, {b′}, N, σ of every member 4
+Joint 2 check 2
+Total 20
+
+[exercises-b1] Exercise B1 · Direction cosines and [k] of one member
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b2] Exercise B2 · Assembly by dof numbers
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b3] Exercise B3 · Member force from the nodal displacements
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-b4] Exercise B4 · Two bars meeting at a loaded joint
+Statement: generated in the app at run time (numbers change per attempt)
+Hints and the solution are in the app; the tutor gives the next hint only.
+
+[exercises-quick] Exercises: quick concept questions
+- The bar transformation matrix [T] maps
+- A horizontal member (β = 0°) joins node 3 to node 5. In which global rows does its [k] have non-zero entries?
+- Why is the 4 × 4 element global [k] of a bar singular?
+- A roller on a horizontal floor supports node 4. Which dof is restrained?
+- A truss carries loads at its joints only. With one two-node element per member, the member forces are
+- Element 2 of Worked Example 4.1 is entered from node 3 to node 2 instead of from 2 to 3. Then
+- A student recovers the force in element 2 of Worked Example 4.1 (node 2 → node 3, β = 128.7°, EA/L = 1.25 × 10^6 kN m^{−1} ). One line contains the slip. Which one?
+
+[lab-k2] Explorer task 1 · Tab 1: Press Element 2 of Worked Example 4.1 (β = 128.7°). Read c, s and the first row of [k²]: which entries are ±(EA/L)c², ±(EA/L)cs? Then read {u′} and {b′} under the matrices.
+Ticks itself: detected in Tab 1 when element 2 of the Worked Example 4.1 truss is shown (the Element 2 button, or β = 128.7° and L = 6.4 m as your own member) · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-assem] Explorer task 2 · Tab 2: Worked Example 4.1: press Next until the last step. Where does k^2_{31} land in [K]? What is K_{33} ? Which rows are struck, and what do they give at the end?
+Ticks itself: detected in Tab 2 when the last step (reactions) is reached for the Worked Example 4.1 truss with the text’s E, A, load and roller · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-we41] Explorer task 3 · Tab 3: Press Worked Example 4.1. Read U_3 , U_4 , U_6 , the reactions and the member forces. Then switch the input data to exact: what changes, and why?
+Ticks itself: detected when the Worked Example 4.1 button is pressed · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-joints] Explorer task 4 · Tab 4: Worked Example 4.1: choose joint 2. Write ΣF_x = 0 and ΣF_y = 0 with the member forces. Does the force polygon close? Compare the method of joints with the FE forces.
+Ticks itself: detected in Tab 4 when joint 2 is chosen for the Worked Example 4.1 geometry with the roller at node 3 · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-code] Lab · Python code for assignments and projects
+Python code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_truss.py (.zip, 38 kB) ⤓ All course code (.zip, 336 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_truss.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_truss.py · 467 lines Copy """
+SEAA 4243 Finite Element Method - the plane truss: inclined bar elements, transformation and assembly
+=====================================================================================================
+Companion code for the Truss Explorer (1D elements, Part 4: plane truss).
+What it does
+Solves a plane pin-jointed truss with the two-node bar element of Chapter 2, turned into the
+global x-y axes by the bar transformation matrix [T]:
+1. direction cosines c = cos(beta), s = sin(beta) of each member, from its end coordinates or,
+as in the text, from a given length L and angle beta in degrees (4.4)
+2. local matrix [k'] = EA/L [[1, -1], [-1, 1]] (2.
+
+[lab-run] Lab · Run the code in your browser
+Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 4.1 A truss of your own Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
+
+[feedback-tab] Feedback tab
+The Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks.
+
+[glossary-plane-truss] Glossary: plane truss
+plane truss: Straight members in one plane, pinned at their ends and loaded at the joints only; every member carries an axial force.
+
+[glossary-two-force-member] Glossary: two-force member
+two-force member: A member held by forces at its two ends only; in equilibrium they act along its axis.
+
+[glossary-local-axis-x] Glossary: local axis x′
+local axis x′: The axis along a member, from its element node 1 to node 2; local quantities carry a prime.
+
+[glossary-global-axes-x-y] Glossary: global axes x, y
+global axes x, y: The common axes of the whole structure, in which the joints are added together.
+
+[glossary-local-dofs-u] Glossary: local dofs {u′}
+local dofs {u′}: The two axial displacements u′_1 , u′_2 of a member’s ends along x′.
+
+[glossary-element-global-dofs-u] Glossary: element global dofs {u}
+element global dofs {u}: u_1 … u_4 : the x and y displacements of an element’s node 1, then node 2.
+
+[glossary-global-dofs-u] Glossary: global dofs {U}
+global dofs {U}: U_{2i−1} (x) and U_{2i} (y) at node i of the truss; 2n in all for n nodes.
+
+[glossary-angle] Glossary: angle β
+angle β: From the global x axis to the member axis, anticlockwise, pointing from element node 1 to node 2.
+
+[glossary-direction-cosines-c-s] Glossary: direction cosines c, s
+direction cosines c, s: c = cos β = Δx/L, s = sin β = Δy/L, from the coordinates of the member’s ends.
+
+[glossary-transformation-matrix-t] Glossary: transformation matrix [T]
+transformation matrix [T]: [c s 0 0; 0 0 c s]: {u′} = [T]{u} for displacements, {r} = [T]^T {r′} for forces, (4.3)–(4.7).
+
+[glossary-local-stiffness-k] Glossary: local stiffness [k′]
+local stiffness [k′]: (EA/L)[1 −1; −1 1]: the bar element of Week 2 along its own axis.
+
+[glossary-element-global-stiffness-k] Glossary: element global stiffness [k]
+element global stiffness [k]: [T]^T [k′][T] = (EA/L)[c², cs, −c², −cs; …], 4 × 4, symmetric, rank 1, (4.12)–(4.13).
+
+[glossary-assembly-by-dof-numbers] Glossary: assembly by dof numbers
+assembly by dof numbers: Adding each element’s k_{ab} into [K] at the rows and columns of its global dofs {2i − 1, 2i, 2j − 1, 2j}.
+
+[glossary-correlation-assembly-map] Glossary: correlation (assembly map)
+correlation (assembly map): The list of where each element entry lands in [K], e.g. k^2_{31} → K_{53} (§4.2.2).
+
+[glossary-pin-support] Glossary: pin support
+pin support: Fixes both dofs of its node.
+
+[glossary-roller-support] Glossary: roller support
+roller support: Fixes only the dof normal to its rolling surface.
+
+[glossary-reaction-b] Glossary: reaction B
+reaction B: The support force at a restrained dof, from its struck row: B = K_{ij} U_j − R_i .
+
+[glossary-member-end-forces-b] Glossary: member end forces {b′}
+member end forces {b′}: [k′]{u′} − {q′}: the forces on the two ends of a member along +x′; {q′} = 0 for joint loads.
+
+[glossary-axial-force-n] Glossary: axial force N
+axial force N: N = b′_2 = −b′_1 = (EA/L)(u′_2 − u′_1 ), positive in tension; σ = N/A.
+
+[glossary-method-of-joints] Glossary: method of joints
+method of joints: ΣF_x = ΣF_y = 0 at each joint; gives the forces of a determinate truss without E or A.
+
+[glossary-statically-determinate] Glossary: statically determinate
+statically determinate: m + r = 2n and stable: equilibrium alone fixes every force.
+
+[glossary-mechanism] Glossary: mechanism
+mechanism: Too few members or supports (m + r < 2n, or badly placed): the reduced [K] is singular.

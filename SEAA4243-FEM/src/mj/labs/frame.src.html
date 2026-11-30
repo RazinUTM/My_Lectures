@@ -1,0 +1,894 @@
+<title>Frame Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/* Frame Explorer: four tabs share one bench. The tasks and the frame data sit on the right; each tab has its own viewer. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
+.tabs .tab:hover { border-color: var(--axis); color: var(--ink); }
+.tabs .tab[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tabs .tab[aria-selected="true"] .n { color: var(--surface); opacity: 0.75; }
+@media (max-width: 640px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .tabs .tab { border-radius: 10px; padding: 9px 12px; } }
+@media (min-width: 1000px) { .lab { grid-template-rows: auto 1fr; } }
+.viewer th { text-transform: none; letter-spacing: 0.02em; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cgroup { display: flex; flex-direction: column; gap: 14px; }
+.panel[hidden], .cgroup[hidden], .tgroup[hidden], .group[hidden], .field[hidden] { display: none !important; }
+.ptitle { display: flex; flex-direction: column; gap: 2px; }
+.ptitle h2 { font-size: 20px; }
+.ptitle p { margin: 0; font-size: 14px; color: var(--muted); }
+.tasks h3.tg { margin-top: 2px; color: var(--task-ink); }
+.tasks li .ok { display: none; margin-left: 6px; color: var(--good); font-weight: 600; }
+.tasks li.done .ok { display: inline; }
+.tasks .others { margin: 2px 0 0; font-size: 13px; color: var(--task-ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tasks .others button { font-size: 13px; padding: 4px 10px; background: transparent; color: var(--task-ink); border: 1px solid var(--task-line); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ro.good .v { color: var(--good); }
+#ro2 .ro .v { font-size: 17px; white-space: nowrap; overflow-wrap: normal; }
+details.sys summary { color: var(--accent); }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+.sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.blk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.two { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two.wide { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two.wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); } }
+/* matrices */
+table.mat { width: auto; }
+.mat td, .mat th { font-size: 13px; padding: 4px 7px; }
+.mat th[scope="row"] { text-align: left; font-family: var(--f-body); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--body); }
+.mat td.z { color: var(--muted); font-weight: 400; }
+.mat td.bar { background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.mat td.bm { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.mat td.e1 { background: color-mix(in srgb, var(--teal) 15%, transparent); }
+.mat td.e2 { background: color-mix(in srgb, var(--s2) 15%, transparent); }
+.mat td.e12 { background: color-mix(in srgb, var(--teal) 13%, color-mix(in srgb, var(--s2) 13%, transparent)); box-shadow: inset 0 0 0 1px var(--axis); }
+.mat .struck { opacity: 0.38; text-decoration: line-through; }
+.mat td.br, .mat th.br { border-left: 2px solid var(--axis); }
+.mat td.hl { box-shadow: inset 0 0 0 2px var(--task-line); background: var(--task); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--body); align-items: center; }
+.chips i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--line); }
+.chips i.bar, .chips i.e1 { background: color-mix(in srgb, var(--teal) 30%, transparent); }
+.chips i.bm { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.chips i.e2 { background: color-mix(in srgb, var(--s2) 30%, transparent); }
+.chips i.e12 { background: color-mix(in srgb, var(--teal) 22%, color-mix(in srgb, var(--s2) 22%, transparent)); }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.slider output { font: 600 15px var(--f-mono); color: var(--ink); min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+.say { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--teal); color: var(--ink); font-size: 15px; }
+.lg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--body); align-items: center; }
+.lg span { display: inline-flex; align-items: center; gap: 6px; }
+.lg svg { flex: none; }
+td.okc { color: var(--good); font-weight: 600; }
+h3 .gk { text-transform: none; }
+.ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+table.mat th.eh { text-align: left; font: 600 13px var(--f-body); color: var(--ink); text-transform: none; padding-top: 10px; }
+@media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 Finite Element Method · QR Explorer</p>
+    <h1>Frame Explorer</h1>
+    <p class="lede">The beam-column element (a bar and a beam together, three dofs per node), its 6 × 6 transformation, and a plane frame assembled, solved and drawn: the text’s Worked Example 4.2 with its end forces and moment diagrams, and classical checks. Four tabs: element, frame, diagrams, checks.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-element" aria-controls="panel-element" data-tab="element" type="button"><span class="n">1</span><span>Element</span></button>
+    <button class="tab" role="tab" id="tab-frame" aria-controls="panel-frame" data-tab="frame" type="button"><span class="n">2</span><span>Frame</span></button>
+    <button class="tab" role="tab" id="tab-diagrams" aria-controls="panel-diagrams" data-tab="diagrams" type="button"><span class="n">3</span><span>Diagrams</span></button>
+    <button class="tab" role="tab" id="tab-checks" aria-controls="panel-checks" data-tab="checks" type="button"><span class="n">4</span><span>Checks</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h">Your tasks</h2>
+      <div class="tgroup" data-for="element">
+        <h3 class="tg">Task 1 · the element and its transformation</h3>
+        <ol>
+          <li data-ms="rot90">Press <b>Element 1</b>, or turn the member to <b>β = 90°</b> with L = 5 m. Where do EA/L and 12EI/L³ sit in [k] now? Read k<sub>11</sub>, k<sub>22</sub> and k<sub>13</sub>.<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>With c = 0 and s = 1, [T] swaps the x and y directions at each node, so the axial and transverse terms change places: k<sub>11</sub> = 12EI/L³ = 2.56 × 10³ kN/m, k<sub>22</sub> = EA/L = 1600 × 10³ kN/m and k<sub>13</sub> = −6EI/L² = −6.40 × 10³ kN, as in the text’s (4.56). The rotation rows 3 and 6 do not change, because a rotation is the same in both axes. At β = 0 (press Element 2) [k] = [k′], and {r} = [T]<sup>T</sup>{q′} = {q′} = {0, −10, −6.67, 0, −10, 6.67}, the text’s (4.55).</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="frame">
+        <h3 class="tg">Task 2 · Worked Example 4.2</h3>
+        <ol start="2">
+          <li data-ms="we42">Press <b>Worked Example 4.2</b>. Which rows and columns of [K] are struck out? What are K<sub>44</sub>, D<sub>3</sub> … D<sub>6</sub> and the reactions?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Rows and columns 1, 2, 7, 8 and 9 are struck out (the pin at node 1 and the clamp at node 3). K<sub>44</sub> = 2.56 + 2000 = 2003 × 10³ kN/m, the sway stiffness of the column plus the axial stiffness of the beam. D<sub>3</sub> = 7.62 × 10<sup>−5</sup> rad, D<sub>4</sub> = 5.25 × 10<sup>−6</sup> m, D<sub>5</sub> = −5.26 × 10<sup>−6</sup> m, D<sub>6</sub> = −1.55 × 10<sup>−4</sup> rad. B<sub>1</sub> = 0.49 kN, B<sub>2</sub> = 8.42 kN, B<sub>7</sub> = −10.49 kN, B<sub>8</sub> = 11.58 kN, B<sub>9</sub> = −8.79 kN m, so B<sub>1</sub> + B<sub>7</sub> = −10 kN and B<sub>2</sub> + B<sub>8</sub> = 20 kN. Now type the caption’s I = 1 × 10<sup>−4</sup> m⁴: you get 0.50, 8.42, −10.50, 11.58 and −8.78. The ‘Software’ column of Table 4.5 prints 0.50, 8.43, −10.50, 11.58 and −8.78: all but B<sub>2</sub> agree (8.424 rounds to 8.42). The text’s matrices all use I = 1.333 × 10<sup>−4</sup> m⁴.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="diagrams">
+        <h3 class="tg">Task 3 · end forces and the moment diagram</h3>
+        <ol start="3">
+          <li data-ms="sag">Worked Example 4.2, member 2 (the beam): move the probe to the <b>largest sagging moment</b>. Where is it, what is V there, and what is M at the knee?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>At x = 1.684 m from node 2, where V = 0, so x = b′<sub>2</sub>/q = 8.42/5. There M = 4.62 kN m. At the knee both members carry M = −2.47 kN m (b′<sub>6</sub> of element 1 equals −b′<sub>3</sub> of element 2, so the joint is in moment equilibrium). At the clamp M = −8.79 kN m = B<sub>9</sub>. The dashed EI v″ of a single element is a straight line. With 2, 4 or 8 elements per member it converges to M(x) as h², and the nodal values stay the same.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="checks">
+        <h3 class="tg">Task 4 · a classical check</h3>
+        <ol start="4">
+          <li data-ms="portal">Choose the <b>fixed-base portal</b>. Compare the base and top moments and the sway with slope-deflection, first with <b>rigid</b> members (A × 10⁴) and then with the <b>real A</b>.<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Rigid: M = −13.28 kN m at the bases and 11.72 kN m at the tops, with ρ = 2.5, |M<sub>base</sub>| = (Hh/2)(1 + 3ρ)/(1 + 6ρ) and |M<sub>top</sub>| = (Hh/2)·3ρ/(1 + 6ρ). The sway is 2.320 × 10<sup>−3</sup> m and each base takes 5 kN. The agreement is to 6 digits. With the real A = 0.04 m², the base moments are −13.30 and −13.28 kN m and the sway is 2.325 × 10<sup>−3</sup> m (+0.24%). The hand method neglects axial shortening; the finite element model includes it.</p></details></li>
+        </ol>
+      </div>
+      <p class="others" id="others"></p>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" id="panel-element" role="tabpanel" aria-labelledby="tab-element">
+        <div class="ptitle"><h2>The beam-column element</h2><p>Bar dofs d′<sub>1</sub>, d′<sub>4</sub> along the member, beam dofs d′<sub>2</sub>, d′<sub>3</sub>, d′<sub>5</sub>, d′<sub>6</sub> across it (Fig. 4.8); {d′} = [T]{d} and [k] = [T]<sup>T</sup>[k′][T] (Fig. 4.9).</p></div>
+        <div class="canvas-wrap"><canvas id="cv1" aria-label="An inclined beam-column member with its global and local axes, the angle beta and its degrees of freedom"></canvas></div>
+        <p class="cv-note" id="note1"></p>
+        <div class="readouts" id="ro1"></div>
+        <div class="blk"><p class="sub">[k′], local axes (× 10³) · (4.43)</p><div class="table-wrap"><table class="mat" id="m-kl"></table></div><div class="chips"><span><i class="bar"></i>bar part (2.41a)</span><span><i class="bm"></i>beam part (3.43)</span></div></div>
+        <div class="blk"><p class="sub">[T] · (4.51)</p><div class="table-wrap"><table class="mat" id="m-T"></table></div></div>
+        <div class="blk"><p class="sub">[k] = [T]<sup>T</sup>[k′][T], global axes (× 10³) · (4.47)</p><div class="table-wrap"><table class="mat" id="m-kg"></table></div></div>
+        <div class="blk" id="ldblk"><p class="sub">Member load: {q′} in local axes, {r} = [T]<sup>T</sup>{q′} in global axes · (4.46)</p><p class="hint" id="ldnote"></p><div class="table-wrap"><table class="mat" id="m-q"></table></div></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" id="panel-frame" role="tabpanel" aria-labelledby="tab-frame" hidden>
+        <div class="ptitle"><h2>The plane frame</h2><p id="desc2"></p></div>
+        <div class="canvas-wrap"><canvas id="cv2" aria-label="The plane frame with its supports, loads, node and element numbers and global degrees of freedom, or its reactions"></canvas></div>
+        <p class="cv-note" id="note2"></p>
+        <p class="notice" id="warn2" hidden></p>
+        <div class="readouts" id="ro2"></div>
+        <div class="blk"><p class="sub">Reduced system · (4.63)</p><div class="table-wrap"><table class="mat" id="m-red"></table></div><p class="hint">× 10³ in [K]; kN and kN m in {R}; m and rad in {D}.</p></div>
+        <div class="blk"><p class="sub">Reactions B = [K]{D} − {R} · (4.65)</p><div id="rtab"></div><p class="hint" id="rhint"></p></div>
+        <div class="blk"><p class="sub">Assembled [K] (× 10³) and {R} · (4.60), (4.61)</p><div class="table-wrap"><table class="mat" id="m-K"></table></div><div class="chips"><span><i class="e1"></i>element 1 only</span><span><i class="e2"></i>element 2 only</span><span><i class="e12"></i>both (the shared node 2)</span><span>struck: restrained dofs</span></div></div>
+        <div class="blk"><p class="sub">Back to each member · (4.67)–(4.72)</p><div id="etab"></div><p class="hint" id="ehint"></p></div>
+        <details class="sys"><summary>Show the element matrices [k] with their global dof numbers</summary><div id="ekmat"></div></details>
+      </div>
+      <!-- Tab 3 -->
+      <div class="panel" id="panel-diagrams" role="tabpanel" aria-labelledby="tab-diagrams" hidden>
+        <div class="ptitle"><h2>End forces and diagrams</h2><p>N tension positive, V = dM/dx, M sagging positive and drawn on the tension side; along each member from {b′} by statics.</p></div>
+        <div class="canvas-wrap"><canvas id="cv3" aria-label="The frame with the chosen diagram drawn along its members, and the probe on the chosen member"></canvas></div>
+        <p class="cv-note" id="note3"></p>
+        <div class="group"><h3 id="probe-h">Probe on member 2</h3><div class="slider"><input type="range" id="i-xp" min="0" max="400" step="1" value="200" aria-label="Probe position along the member"><output id="o-xp" for="i-xp"></output></div></div>
+        <div class="readouts" id="ro3"></div>
+        <div class="blk"><p class="sub" id="ch3h">Along the member</p><div class="canvas-wrap"><canvas id="ch3" aria-label="The chosen quantity along the chosen member: exact by statics and the bare finite element field"></canvas></div><div class="lg" id="lg3"></div></div>
+        <p class="say" id="say3"></p>
+        <div class="blk"><p class="sub">End actions of each member</p><div id="eatab"></div></div>
+      </div>
+      <!-- Tab 4 -->
+      <div class="panel" id="panel-checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
+        <div class="ptitle"><h2>Classical checks</h2><p id="desc4"></p></div>
+        <div class="canvas-wrap"><canvas id="cv4" aria-label="The check structure with its bending moment diagram or deflected shape"></canvas></div>
+        <p class="cv-note" id="note4"></p>
+        <div class="blk"><p class="sub">Finite elements against the classical result</p><div id="ctab"></div></div>
+        <p class="say" id="say4"></p>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="cgroup" data-for="element">
+        <div class="group"><h3>Angle <span class="gk">β</span> of the member</h3><div class="slider"><input type="range" id="i-beta" min="0" max="180" step="5" value="30" aria-label="Angle beta in degrees"><output id="o-beta" for="i-beta"></output></div></div>
+        <div class="group"><h3>Show the dofs</h3><div id="c-dofv"></div></div>
+        <div class="group"><h3>Member load</h3><div id="c-ld"></div>
+          <div class="fields"><label class="field" id="f-lq"><span>q along +y′ (kN/m)</span><input id="i-lq" type="number" step="any" value="-5"></label><label class="field" id="f-lw"><span>w downwards (kN/m)</span><input id="i-lw" type="number" step="any" value="5"></label></div></div>
+        <div class="group"><h3>Member</h3>
+          <div class="fields">
+            <label class="field"><span>L (m)</span><input id="i-Le" type="number" step="any" min="0.1" value="5"></label>
+            <label class="field"><span>E (kN/m²)</span><input id="i-Ee" type="number" step="any" value="200000000"></label>
+            <label class="field"><span>A (m²)</span><input id="i-Ae" type="number" step="any" value="0.04"></label>
+            <label class="field"><span>I (m⁴)</span><input id="i-Ie" type="number" step="any" value="0.0001333"></label>
+          </div>
+        </div>
+        <div class="row"><button id="b-el1" type="button">Element 1 (β = 90°)</button><button id="b-el2" type="button">Element 2 (β = 0)</button></div>
+      </div>
+      <div class="cgroup" data-for="frame">
+        <div class="group"><h3>Canvas</h3><div id="c-view2"></div></div>
+      </div>
+      <div class="cgroup" data-for="diagrams">
+        <div class="group"><h3>Diagram on the frame</h3><div id="c-view3"></div></div>
+        <div class="group"><h3>Member</h3><div id="c-mem"></div></div>
+        <div class="group"><h3>Plot along the member</h3><div id="c-plot3"></div></div>
+        <div class="group"><h3>Elements per member</h3><div id="c-nsub"></div></div>
+      </div>
+      <div class="cgroup" data-for="frame diagrams">
+        <div class="group"><h3>Support at node 1</h3><div id="c-sup1"></div></div>
+        <div class="group"><h3>Support at node 3</h3><div id="c-sup3"></div></div>
+        <div class="group"><h3>Frame</h3>
+          <div class="fields">
+            <label class="field"><span>H at node 2 (kN, +x)</span><input id="i-H" type="number" step="any" value="10"></label>
+            <label class="field"><span>w on the beam (kN/m, down)</span><input id="i-w" type="number" step="any" value="5"></label>
+            <label class="field"><span>column h (m)</span><input id="i-h" type="number" step="any" min="0.1" value="5"></label>
+            <label class="field"><span>beam span (m)</span><input id="i-span" type="number" step="any" min="0.1" value="4"></label>
+            <label class="field"><span>E (kN/m²)</span><input id="i-E" type="number" step="any" value="200000000"></label>
+            <label class="field"><span>A (m²)</span><input id="i-A" type="number" step="any" value="0.04"></label>
+            <label class="field"><span>I (m⁴)</span><input id="i-I" type="number" step="any" value="0.0001333"></label>
+          </div>
+        </div>
+      </div>
+      <div class="cgroup" data-for="checks">
+        <div class="group"><h3>Structure</h3><div id="c-chk"></div></div>
+        <div class="group" id="g-rigid"><h3>Axial deformation</h3><div id="c-rigid"></div></div>
+        <div class="group"><h3>Canvas</h3><div id="c-view4"></div></div>
+        <div class="group"><h3>Data</h3>
+          <div class="fields">
+            <label class="field" id="f-cw"><span>w (kN/m, down)</span><input id="i-cw" type="number" step="any" value="5"></label>
+            <label class="field" id="f-cL"><span>L (m)</span><input id="i-cL" type="number" step="any" min="0.1" value="4"></label>
+            <label class="field" id="f-cH"><span>H (kN)</span><input id="i-cH" type="number" step="any" value="10"></label>
+            <label class="field" id="f-ch"><span>h (m)</span><input id="i-ch" type="number" step="any" min="0.1" value="5"></label>
+            <label class="field" id="f-cspan"><span>span (m)</span><input id="i-cspan" type="number" step="any" min="0.1" value="4"></label>
+            <label class="field" id="f-ratio"><span>I<sub>b</sub>/I<sub>c</sub></span><input id="i-ratio" type="number" step="any" min="0.01" value="2"></label>
+          </div>
+        </div>
+      </div>
+      <div class="row"><button id="b-we" type="button">Worked Example 4.2</button><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Tab 1: [k′] (4.43) is the bar (2.41a) in rows and columns 1 and 4 plus the Euler–Bernoulli beam (3.43) in 2, 3, 5 and 6; [T] (4.51) with β from the global x axis to the member, anticlockwise, from element node 1 to node 2; [k] = [T]<sup>T</sup>[k′][T] (4.47). Member loads: a uniform q across the member (3.45) and q<sub>x</sub> along it (2.42b); a downward load w per unit length of member has q = −w cos β and q<sub>x</sub> = −w sin β; {r} = [T]<sup>T</sup>{q′} (4.46). Tabs 2 and 3: Worked Example 4.2 (Fig. 4.10), with the column from node 1 to node 2 (β = 90°) and the beam from node 2 to node 3 (β = 0), E = 200 × 10⁶ kN/m², A = 0.04 m² and I = 1.333 × 10<sup>−4</sup> m⁴. This I is the value behind every printed matrix and in the MATLAB code; the caption prints 1 × 10<sup>−4</sup>. The dofs at node i are D<sub>3i−2</sub> (x), D<sub>3i−1</sub> (y) and D<sub>3i</sub> (θ, anticlockwise). The joint load goes straight into {R}; restrained rows and columns are struck out (4.63); B = [K]{D} − {R}; {d′} = [T]{d}; {b′} = [k′]{d′} − {q′}. End actions: N<sub>1</sub> = −b′<sub>1</sub>, V<sub>1</sub> = b′<sub>2</sub>, M<sub>1</sub> = −b′<sub>3</sub>, N<sub>2</sub> = b′<sub>4</sub>, V<sub>2</sub> = −b′<sub>5</sub>, M<sub>2</sub> = b′<sub>6</sub>. Sagging means tension on the −y′ face: the underside of a beam, and the right-hand face of a column going up. N(x), V(x) and M(x) follow by statics, which is exact for Euler–Bernoulli members. The deflected shape adds the clamped-member solution of the member load to the end-dof interpolation. Dashed lines show the bare finite element field (linear u, cubic v, and EI v″, EI v‴, EA u′). Refined members keep the original node and dof numbers. Tab 4: the classical results neglect axial deformation (A × 10⁴ approximates this). Propped cantilever: R<sub>A</sub> = 5wL/8, M<sub>A</sub> = −wL²/8, R<sub>B</sub> = 3wL/8, M<sub>max</sub> = 9wL²/128 at 5L/8. Pinned portal: H/2 at each base, ±Hh/span, knee moment Hh/2, sway (Hh²/12)(2h/EI<sub>c</sub> + span/EI<sub>b</sub>). Fixed portal: slope-deflection with ρ = (I<sub>b</sub>/span)/(I<sub>c</sub>/h). All checks use I<sub>c</sub> = 1.333 × 10<sup>−4</sup> m⁴ and E = 200 × 10⁶ kN/m². Every number equals that of the course code fe_frame.py.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 4, Section 4.3. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var TABS = ["element", "frame", "diagrams", "checks"], IC = 1.333e-4, BIG = 1e4, NP = 400;
+  var DEF = { beta: 30, Le: 5, Ee: 200e6, Ae: 0.04, Ie: IC, ld: "none", lq: -5, lw: 5, dofv: "global",
+              view2: "dofs", H: 10, w: 5, h: 5, span: 4, E: 200e6, A: 0.04, I: IC, sup1: "pin", sup3: "fixed",
+              view3: "M", mem: 2, plot3: "M", nsub: 1, xp: 200,
+              chk: "propped", rigid: "rigid", view4: "M", cw: 5, cL: 4, cH: 10, ch: 5, cspan: 4, ratio: 2 };
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  var S = copy(DEF), tab = "element";
+
+  /* ---- small linear algebra ------------------------------------------------------------------------------- */
+  function zeros(n, m) { var A = []; for (var i = 0; i < n; i++) A.push(new Array(m).fill(0)); return A; }
+  function tr(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+  function mm(A, B) { return A.map(function (r) { return B[0].map(function (_, j) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * B[k][j]; return s; }); }); }
+  function mv(A, x) { return A.map(function (r) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * x[k]; return s; }); }
+  function solveLin(A, b) {   /* Gaussian elimination with partial pivoting; null if singular */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k, big = 0;
+    for (i = 0; i < n; i++) big = Math.max(big, Math.abs(A[i][i]));
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var t = M[k]; M[k] = M[p]; M[p] = t;
+      if (!(Math.abs(M[k][k]) > 1e-11 * big)) return null;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+
+  /* ---- one member: (4.43), (4.51), (3.45), (2.42b) ------------------------------------------------------- */
+  function csBeta(b) { if (b % 90 === 0) { var q = ((Math.round(b / 90) % 4) + 4) % 4; return [[1, 0], [0, 1], [-1, 0], [0, -1]][q]; } var r = b * Math.PI / 180; return [Math.cos(r), Math.sin(r)]; }
+  function Tmat(c, s) { var T = zeros(6, 6); [0, 3].forEach(function (o) { T[o][o] = c; T[o][o + 1] = s; T[o + 1][o] = -s; T[o + 1][o + 1] = c; T[o + 2][o + 2] = 1; }); return T; }
+  function kLocal(E, A, I, L) {
+    var a = E * A / L, b = 12 * E * I / Math.pow(L, 3), c = 6 * E * I / Math.pow(L, 2), d = 4 * E * I / L, e = 2 * E * I / L;
+    return [[a, 0, 0, -a, 0, 0], [0, b, c, 0, -b, c], [0, c, d, 0, -c, e], [-a, 0, 0, a, 0, 0], [0, -b, -c, 0, b, -c], [0, c, e, 0, -c, d]];
+  }
+  function qUniform(L, q, qx) { return [qx * L / 2, q * L / 2, q * L * L / 12, qx * L / 2, q * L / 2, -q * L * L / 12]; }
+
+  /* ---- a frame: model {nodes, members, E, A, I (per member), fixed, loads {dof: P}, ml {element: [{q, qx}]}} ---- */
+  function solve(md) {
+    var m = md.members.length, nd = 3 * md.nodes.length, K = zeros(nd, nd), R = new Array(nd).fill(0);
+    var out = { L: [], beta: [], c: [], s: [], T: [], kl: [], kg: [], ql: [], qg: [], dofs: [], ll: [] };
+    md.members.forEach(function (mb, e) {
+      var p1 = md.nodes[mb[0] - 1], p2 = md.nodes[mb[1] - 1], dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy), c = dx / L, s = dy / L, bd = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (Math.abs(c) < 1e-14 || Math.abs(s) < 1e-14) { var cs = csBeta(Math.round(bd)); c = cs[0]; s = cs[1]; }
+      var T = Tmat(c, s), kl = kLocal(md.E[e], md.A[e], md.I[e], L), kg = mm(tr(T), mm(kl, T));
+      var ll = (md.ml[e + 1] || []).map(function (l) { return { q: l.q || 0, qx: l.qx || 0 }; });
+      var ql = [0, 0, 0, 0, 0, 0]; ll.forEach(function (l) { var u = qUniform(L, l.q, l.qx); for (var k = 0; k < 6; k++) ql[k] += u[k]; });
+      var qg = mv(tr(T), ql), i = mb[0], j = mb[1], d = [3 * i - 2, 3 * i - 1, 3 * i, 3 * j - 2, 3 * j - 1, 3 * j];
+      for (var a = 0; a < 6; a++) { R[d[a] - 1] += qg[a]; for (var b = 0; b < 6; b++) K[d[a] - 1][d[b] - 1] += kg[a][b]; }
+      out.L.push(L); out.beta.push(bd); out.c.push(c); out.s.push(s); out.T.push(T); out.kl.push(kl); out.kg.push(kg); out.ql.push(ql); out.qg.push(qg); out.dofs.push(d); out.ll.push(ll);
+    });
+    Object.keys(md.loads || {}).forEach(function (k) { R[+k - 1] += md.loads[k]; });
+    var fixed = md.fixed.slice().sort(function (a, b) { return a - b; }), free = [];
+    for (var k = 1; k <= nd; k++) if (fixed.indexOf(k) < 0) free.push(k);
+    var Kff = free.map(function (I) { return free.map(function (J) { return K[I - 1][J - 1]; }); }), Rf = free.map(function (I) { return R[I - 1]; });
+    var Df = solveLin(Kff, Rf); if (!Df) return null;
+    var D = new Array(nd).fill(0); free.forEach(function (I, k) { D[I - 1] = Df[k]; });
+    var B = {}; fixed.forEach(function (I) { var s = 0; for (var j = 0; j < nd; j++) s += K[I - 1][j] * D[j]; B[I] = s - R[I - 1]; });
+    out.dg = []; out.dl = []; out.bl = []; out.bg = [];
+    for (var e = 0; e < m; e++) {
+      var dg = out.dofs[e].map(function (x) { return D[x - 1]; }), dl = mv(out.T[e], dg), kd = mv(out.kl[e], dl), bl = kd.map(function (v, a) { return v - out.ql[e][a]; });
+      out.dg.push(dg); out.dl.push(dl); out.bl.push(bl); out.bg.push(mv(tr(out.T[e]), bl));
+    }
+    out.K = K; out.R = R; out.D = D; out.free = free; out.fixed = fixed; out.B = B; out.md = md;
+    return out;
+  }
+  /* split every member into n elements; new nodes after the old ones, so the original dofs keep their numbers */
+  function refine(md, n) {
+    var nodes = md.nodes.map(function (p) { return p.slice(); }), members = [], E = [], A = [], I = [], ml = {}, orig = [], x0 = [];
+    md.members.forEach(function (mb, e) {
+      var p1 = md.nodes[mb[0] - 1], p2 = md.nodes[mb[1] - 1], L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), chain = [mb[0]];
+      for (var k = 1; k < n; k++) { nodes.push([p1[0] + (p2[0] - p1[0]) * k / n, p1[1] + (p2[1] - p1[1]) * k / n]); chain.push(nodes.length); }
+      chain.push(mb[1]);
+      for (k = 0; k < n; k++) { members.push([chain[k], chain[k + 1]]); E.push(md.E[e]); A.push(md.A[e]); I.push(md.I[e]); orig.push(e); x0.push(k * L / n); if (md.ml[e + 1]) ml[members.length] = md.ml[e + 1]; }
+    });
+    return { nodes: nodes, members: members, E: E, A: A, I: I, fixed: md.fixed, loads: md.loads, ml: ml, orig: orig, x0: x0, n: n, base: md };
+  }
+  function per(v, m) { var a = []; for (var i = 0; i < m; i++) a.push(v); return a; }
+  /* Worked Example 4.2, generalised (Fig. 4.10) */
+  function weModel() {
+    var f1 = { pin: [1, 2], fixed: [1, 2, 3], roller: [2] }[S.sup1], f3 = { fixed: [7, 8, 9], pin: [7, 8] }[S.sup3];
+    return { nodes: [[0, 0], [0, S.h], [S.span, S.h]], members: [[1, 2], [2, 3]], E: per(S.E, 2), A: per(S.A, 2), I: per(S.I, 2),
+             fixed: f1.concat(f3), loads: { 4: S.H }, ml: { 2: [{ q: -S.w, qx: 0 }] }, sup: { 1: S.sup1, 3: S.sup3 },
+             names: ["1 · column", "2 · beam"] };
+  }
+  /* the classical checks */
+  function checkModel() {
+    var a = S.rigid === "rigid" && S.chk !== "propped" ? BIG : 1;
+    if (S.chk === "propped") return { nodes: [[0, 0], [S.cL, 0]], members: [[1, 2]], E: [200e6], A: [0.04 * a], I: [IC], fixed: [1, 2, 3, 5], loads: {}, ml: { 1: [{ q: -S.cw, qx: 0 }] }, sup: { 1: "fixed", 2: "roller" }, names: ["1 · beam"] };
+    var Ib = S.ratio * IC, md = { nodes: [[0, 0], [0, S.ch], [S.cspan, S.ch], [S.cspan, 0]], members: [[1, 2], [2, 3], [4, 3]], E: per(200e6, 3), A: per(0.04 * a, 3), I: [IC, Ib, IC], loads: { 4: S.cH }, ml: {}, names: ["1 · left column", "2 · beam", "3 · right column"] };
+    if (S.chk === "pinned") { md.fixed = [1, 2, 10, 11]; md.sup = { 1: "pin", 4: "pin" }; } else { md.fixed = [1, 2, 3, 10, 11, 12]; md.sup = { 1: "fixed", 4: "fixed" }; }
+    return md;
+  }
+
+  /* ---- inside a member ------------------------------------------------------------------------------------ */
+  function endActions(res, e) { var b = res.bl[e]; return { N1: -b[0], V1: b[1], M1: -b[2], N2: b[3], V2: -b[4], M2: b[5] }; }
+  function field(res, e, s) {   /* element e (0-based), s from its node 1 */
+    var md = res.md, L = res.L[e], d = res.dl[e], b = res.bl[e], EI = md.E[e] * md.I[e], EA = md.E[e] * md.A[e], q = 0, qx = 0;
+    res.ll[e].forEach(function (l) { q += l.q; qx += l.qx; });
+    var xi = s / L, H = [1 - 3 * xi * xi + 2 * xi * xi * xi, L * (xi - 2 * xi * xi + xi * xi * xi), 3 * xi * xi - 2 * xi * xi * xi, L * (-xi * xi + xi * xi * xi)];
+    var H2 = [(-6 + 12 * xi) / (L * L), (-4 + 6 * xi) / L, (6 - 12 * xi) / (L * L), (-2 + 6 * xi) / L], H3 = [12 / Math.pow(L, 3), 6 / (L * L), -12 / Math.pow(L, 3), 6 / (L * L)];
+    var dv = [d[1], d[2], d[4], d[5]], dot = function (a) { return a[0] * dv[0] + a[1] * dv[1] + a[2] * dv[2] + a[3] * dv[3]; };
+    var ufe = (1 - xi) * d[0] + xi * d[3], vfe = dot(H);
+    return { N: -b[0] - qx * s, V: b[1] + q * s, M: -b[2] + b[1] * s + q * s * s / 2,
+             u: ufe + qx * s * (L - s) / (2 * EA), v: vfe + q * s * s * (L - s) * (L - s) / (24 * EI),
+             ufe: ufe, vfe: vfe, Mfe: EI * dot(H2), Vfe: EI * dot(H3), Nfe: EA * (d[3] - d[0]) / L };
+  }
+  /* original member m (0-based) of a refined model: the element and local s at distance x */
+  function memberField(res, m, x) {
+    var md = res.md, best = -1;
+    md.orig.forEach(function (o, e) { if (o === m && x >= md.x0[e] - 1e-12) best = e; });
+    return field(res, best, Math.max(0, Math.min(res.L[best], x - md.x0[best])));
+  }
+  function memberLength(res, m) { var t = 0; res.md.orig.forEach(function (o, e) { if (o === m) t += res.L[e]; }); return t; }
+  function memberElems(res, m) { var a = []; res.md.orig.forEach(function (o, e) { if (o === m) a.push(e); }); return a; }
+  function sagMax(res, m) {   /* largest M in member m, exact: ends and V = 0 */
+    var L = memberLength(res, m), cand = [0, L], es = memberElems(res, m);
+    es.forEach(function (e) { var q = 0; res.ll[e].forEach(function (l) { q += l.q; }); if (q !== 0) { var xs = res.md.x0[e] - res.bl[e][1] / q; if (xs > res.md.x0[e] && xs < res.md.x0[e] + res.L[e]) cand.push(xs); } });
+    var bx = 0, bM = -Infinity, nx = 0, nM = Infinity;
+    cand.forEach(function (x) { var M = memberField(res, m, x).M; if (M > bM) { bM = M; bx = x; } if (M < nM) { nM = M; nx = x; } });
+    return { x: bx, M: bM, xmin: nx, Mmin: nM, cand: cand };
+  }
+
+  /* ---- formatting ----------------------------------------------------------------------------------------- */
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function trimz(t) { return t.indexOf("×") < 0 && t.indexOf("e") < 0 && t.indexOf(".") >= 0 ? t.replace(/0+$/, "").replace(/\.$/, "") : t; }
+  function sci(v, sig) { sig = sig || 3; if (v === 0 || !isFinite(v)) return v === 0 ? "0" : "—"; var e = Math.floor(Math.log10(Math.abs(v))); if (e >= -2 && e <= 4) return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), sig))); var m = v / Math.pow(10, e), mm2 = +m.toPrecision(sig); if (Math.abs(mm2) >= 10) { mm2 /= 10; e += 1; } return minus(mm2.toFixed(sig - 1) + "×10" + sup(e)); }
+  function f4(v) { return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), 4))); }
+  function clean(v, scale) { return Math.abs(v) < 1e-10 * (scale || 1) ? 0 : v; }
+  function fk(v) { var x = v / 1e3; return Math.abs(x) < 1e-9 ? "0" : f4(x); }       /* stiffness entries × 10³ */
+  function fF(v, scl) { var x = clean(v, scl); return x === 0 ? "0" : minus((Math.abs(x) >= 100 ? x.toFixed(1) : Math.abs(x) >= 10 ? x.toFixed(2) : x.toFixed(3))); }
+  function fd(v, scl) { return sci(clean(v, scl), 3); }
+  function roBox(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); d.appendChild(UI.el("span", { class: "s" }, s)); host.appendChild(d); }
+  function htmlTable(host, head, rows, cls) {
+    host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), t = UI.el("table", cls ? { class: cls } : null), tr0 = UI.el("tr");
+    head.forEach(function (h) { var th = UI.el("th", { scope: "col" }); th.innerHTML = h; tr0.appendChild(th); }); t.appendChild(tr0);
+    rows.forEach(function (r) { var row = UI.el("tr"); r.forEach(function (c, k) { var td = UI.el(k === 0 ? "th" : "td", k === 0 ? { scope: "row" } : null); if (typeof c === "object" && c) { td.innerHTML = c.h; if (c.c) td.className = c.c; } else td.innerHTML = c; row.appendChild(td); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap); return t;
+  }
+  /* a matrix table: rows and columns labelled, cell class from cls(i, j) */
+  function matTable(t, M, rl, cl, fmt, cls) {
+    t.innerHTML = ""; var hr = UI.el("tr"); hr.appendChild(UI.el("th"));
+    cl.forEach(function (c) { var th = UI.el("th", { scope: "col" }); th.innerHTML = c; hr.appendChild(th); }); t.appendChild(hr);
+    M.forEach(function (r, i) { var tr1 = UI.el("tr"), th = UI.el("th", { scope: "row" }); th.innerHTML = rl[i]; tr1.appendChild(th);
+      r.forEach(function (v, j) { var txt = fmt(v), c = (cls ? cls(i, j) : "") + (txt === "0" ? " z" : ""); tr1.appendChild(UI.el("td", c.trim() ? { class: c.trim() } : null, txt)); }); t.appendChild(tr1); });
+  }
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function axisScale(m) { if (!(m > 0)) return 0; var e = Math.floor(Math.log10(m)); return (e < -2 || e > 4) ? e : 0; }
+
+  /* ---- canvas helpers ------------------------------------------------------------------------------------- */
+  var FONT = "IBM Plex Sans, system-ui, sans-serif";
+  function Labels(ctx) { this.ctx = ctx; this.box = []; }
+  Labels.prototype.put = function (s, x, y, color, align, size, force) {   /* halo text, skipped if it would overlap a placed label */
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px " + FONT;
+    var w = ctx.measureText(s).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2, r = [x0 - 2, y - size / 2 - 2, x0 + w + 2, y + size / 2 + 2];
+    if (!force && this.box.some(function (b) { return r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]; })) return false;
+    this.box.push(r); UI.halo(ctx, s, x, y, color, align || "center", size, 600); return true;
+  };
+  Labels.prototype.block = function (x0, y0, x1, y1) { this.box.push([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]); };
+  /* try a label at several offsets around a point; keep it inside the canvas */
+  Labels.prototype.near = function (s, x, y, color, size, offs, W, H, force) {
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px " + FONT; var w = ctx.measureText(s).width;
+    for (var k = 0; k < offs.length; k++) { var cx = Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, x + offs[k][0])), cy = Math.max(size / 2 + 3, Math.min(H - size / 2 - 3, y + offs[k][1])); if (this.put(s, cx, cy, color, "center", size, false)) return true; }
+    if (force) { this.put(s, Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, x + offs[0][0])), y + offs[0][1], color, "center", size, true); return true; }
+    return false;
+  };
+  function arrow(ctx, x1, y1, x2, y2, color, lw, head) {
+    head = head || 8; var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * head * 0.7, y2 - uy * head * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * head - uy * head * 0.45, y2 - uy * head + ux * head * 0.45); ctx.lineTo(x2 - ux * head + uy * head * 0.45, y2 - uy * head - ux * head * 0.45); ctx.closePath(); ctx.fill();
+  }
+  /* a rotation arc, anticlockwise on the screen (= anticlockwise in the world), from world angle a0 to a1 (degrees) */
+  function arcArrow(ctx, X, Y, r, a0, a1, color, lw, cw) {
+    var c0 = -a0 * Math.PI / 180, c1 = -a1 * Math.PI / 180;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(X, Y, r, c0, c1, !cw); ctx.stroke();
+    var px = X + r * Math.cos(c1), py = Y + r * Math.sin(c1), tx = cw ? -Math.sin(c1) : Math.sin(c1), ty = cw ? Math.cos(c1) : -Math.cos(c1), h = 7;
+    ctx.beginPath(); ctx.moveTo(px + tx * h * 0.6, py + ty * h * 0.6); ctx.lineTo(px - tx * h * 0.6 - ty * h * 0.5, py - ty * h * 0.6 + tx * h * 0.5); ctx.lineTo(px - tx * h * 0.6 + ty * h * 0.5, py - ty * h * 0.6 - tx * h * 0.5); ctx.closePath(); ctx.fill();
+  }
+  function hatch(ctx, x0, y0, x1, y1, dx, dy, ink) {   /* a ground line from (x0,y0) to (x1,y1), hatching towards (dx,dy) */
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    var L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L; ctx.lineWidth = 1;
+    for (var t = 3; t < L; t += 7) { var px = x0 + ux * t, py = y0 + uy * t; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + dx * 8 - ux * 5, py + dy * 8 - uy * 5); ctx.stroke(); }
+  }
+  /* a support at screen (X, Y); away: unit screen vector from the node towards the side away from its member */
+  function support(ctx, X, Y, kind, away, ink) {
+    var surf = UI.css("--surface");
+    if (kind === "fixed") {
+      var ax = Math.abs(away[0]) > Math.abs(away[1]) ? [Math.sign(away[0]), 0] : [0, Math.sign(away[1]) || 1], px = -ax[1], py = ax[0];
+      var cx = X + ax[0] * 10, cy = Y + ax[1] * 10; ctx.strokeStyle = ink; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(cx, cy); ctx.stroke();
+      hatch(ctx, cx - px * 22, cy - py * 22, cx + px * 22, cy + py * 22, ax[0], ax[1], ink); return;
+    }
+    ctx.beginPath(); ctx.moveTo(X, Y + 4); ctx.lineTo(X - 10, Y + 19); ctx.lineTo(X + 10, Y + 19); ctx.closePath(); ctx.fillStyle = surf; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.stroke();
+    if (kind === "roller") { [-5, 5].forEach(function (o) { ctx.beginPath(); ctx.arc(X + o, Y + 23, 3.2, 0, 2 * Math.PI); ctx.fillStyle = surf; ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke(); }); hatch(ctx, X - 16, Y + 27, X + 16, Y + 27, 0, 1, ink); }
+    else hatch(ctx, X - 16, Y + 19, X + 16, Y + 19, 0, 1, ink);
+  }
+  function fitView(W, H, box, pad) {
+    var bw = Math.max(box[1] - box[0], 1e-9), bh = Math.max(box[3] - box[2], 1e-9), s = Math.min((W - pad.l - pad.r) / bw, (H - pad.t - pad.b) / bh);
+    var ox = pad.l + ((W - pad.l - pad.r) - s * bw) / 2 - s * box[0], oy = H - pad.b - ((H - pad.t - pad.b) - s * bh) / 2 + s * box[2];
+    return { s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; } };
+  }
+  function nodeDot(ctx, X, Y, label, ink) { var surf = UI.css("--surface"); ctx.beginPath(); ctx.arc(X, Y, label ? 9 : 4, 0, 2 * Math.PI); ctx.fillStyle = surf; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.stroke(); if (label) { ctx.fillStyle = ink; ctx.font = "600 11px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, X, Y + 0.5); } }
+  function elemBox(ctx, X, Y, label, ink, LB) { ctx.font = "600 11px " + FONT; var w = ctx.measureText(label).width + 9; ctx.fillStyle = UI.css("--surface"); ctx.fillRect(X - w / 2, Y - 8, w, 16); ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.strokeRect(X - w / 2, Y - 8, w, 16); ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, X, Y + 0.5); if (LB) LB.block(X - w / 2, Y - 8, X + w / 2, Y + 8); }
+  /* a uniform member load drawn as arrows on the side it comes from; q along +y' (screen normal n) */
+  function memberLoad(ctx, X1, Y1, X2, Y2, q, qx, color, LB, txt, W, H) {
+    var L = Math.hypot(X2 - X1, Y2 - Y1), ex = (X2 - X1) / L, ey = (Y2 - Y1) / L, nx = ey, ny = -ex;   /* screen: +y' is (ey, -ex) */
+    if (q === 0 && qx === 0) return;
+    var g = Math.hypot(q, qx), dirx = (ex * qx + nx * q) / g, diry = (ey * qx + ny * q) / g, side = q !== 0 ? -Math.sign(q) : 1, off = 7, len = 22;
+    var n = Math.max(3, Math.round(L / 26)), tails = [];
+    for (var k = 0; k <= n; k++) { var t = k / n, bx = X1 + ex * L * t + nx * side * off, by = Y1 + ey * L * t + ny * side * off, tx = bx - dirx * len, ty = by - diry * len; arrow(ctx, tx, ty, bx, by, color, 1.4, 6); tails.push([tx, ty]); }
+    ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(tails[0][0], tails[0][1]); ctx.lineTo(tails[n][0], tails[n][1]); ctx.stroke();
+    if (LB) { tails.forEach(function (p, k) { if (k) LB.block(tails[k - 1][0], tails[k - 1][1], p[0] + (X1 + ex * L * k / n - p[0]) * 0.7, p[1] + (Y1 + ey * L * k / n - p[1]) * 0.7); }); }
+    if (txt && LB) { var mx = (tails[0][0] + tails[n][0]) / 2, my = (tails[0][1] + tails[n][1]) / 2; LB.near(txt, mx, my, color, 13, [[-dirx * 12, -diry * 12 - 2], [0, -14], [0, 14]], W, H, true); }
+  }
+
+  /* ---- drawing a frame: supports, loads, nodes, elements; optional dofs, reactions, diagram, deformed shape --------------- */
+  function drawFrame(cv, res, opt) {
+    var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), Hc = Math.round(Math.max(opt.minH || 300, Math.min(opt.maxH || 470, w0 * (opt.aspect || 0.72))));
+    var f = UI.fitCanvas(cv, w0 / Hc, 2000), ctx = f.ctx, W = f.w, H = f.h, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), axis = UI.css("--axis");
+    ctx.clearRect(0, 0, W, H);
+    var md = res.md, base = md.base || md, LB = new Labels(ctx);
+    var xs = base.nodes.map(function (p) { return p[0]; }), ys = base.nodes.map(function (p) { return p[1]; });
+    var box = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)], span = Math.max(box[1] - box[0], box[3] - box[2]);
+    var pad = opt.pad || { l: 70, r: 70, t: 64, b: opt.reactions ? 104 : 50 };
+    if (W < 420) pad = { l: Math.round(pad.l * 0.75), r: Math.round(pad.r * 0.75), t: pad.t, b: pad.b };
+    var V = fitView(W, H, box, pad), X = function (p) { return V.X(p[0]); }, Y = function (p) { return V.Y(p[1]); };
+    var nOrig = base.members.length, orig = md.orig || base.members.map(function (_, e) { return e; });
+    /* diagram values and their scale */
+    var diag = opt.diagram, dScale = 0, samples = [];
+    if (diag && diag !== "none") {
+      for (var m = 0; m < nOrig; m++) {
+        var Lm = memberLength(res, m), pts = [], key = diag === "deformed" ? null : diag, cand = diag === "M" ? sagMax(res, m).cand : [];
+        var xsm = []; for (var k = 0; k <= 80; k++) xsm.push(k / 80 * Lm); md.x0 && md.orig.forEach(function (o, e) { if (o === m) xsm.push(md.x0[e]); }); cand.forEach(function (x) { xsm.push(x); });
+        xsm.sort(function (a, b) { return a - b; });
+        xsm.forEach(function (x) { var F = memberField(res, m, x); pts.push({ x: x, F: F }); });
+        samples.push({ L: Lm, pts: pts, e0: memberElems(res, m)[0] });
+      }
+      var vmax = 0;
+      samples.forEach(function (sm) { sm.pts.forEach(function (p) { vmax = Math.max(vmax, diag === "deformed" ? Math.max(Math.hypot(p.F.u, p.F.v), Math.hypot(p.F.ufe, p.F.vfe)) : Math.abs(p.F[diag])); }); });
+      if (diag === "deformed") { var raw = vmax > 0 ? 0.12 * span / vmax : 0, p10 = raw > 0 ? Math.pow(10, Math.floor(Math.log10(raw))) : 0, mr = raw / (p10 || 1); dScale = raw > 0 ? (mr >= 5 ? 5 : mr >= 2 ? 2 : 1) * p10 : 0; }
+      else dScale = vmax > 1e-9 ? (nOrig > 1 ? 0.16 : 0.2) * span / vmax : 0;
+      res.lastScale = dScale; res.lastVmax = vmax;
+    }
+    /* undeformed members */
+    base.members.forEach(function (mb, e) {
+      var p1 = base.nodes[mb[0] - 1], p2 = base.nodes[mb[1] - 1];
+      ctx.strokeStyle = diag === "deformed" ? axis : ink; ctx.lineWidth = diag === "deformed" ? 1.6 : (opt.hiMember === e ? 5.5 : 3.6); ctx.setLineDash(diag === "deformed" ? [5, 4] : []);
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); ctx.lineTo(X(p2), Y(p2)); ctx.stroke(); ctx.setLineDash([]);
+      LB.block(Math.min(X(p1), X(p2)) - 3, Math.min(Y(p1), Y(p2)) - 3, Math.max(X(p1), X(p2)) + 3, Math.max(Y(p1), Y(p2)) + 3);
+    });
+    /* the diagram along each original member */
+    var dcol = diag === "M" ? acc : diag === "V" ? teal : diag === "N" ? UI.css("--s2") : acc;
+    if (diag && diag !== "none" && dScale > 0) samples.forEach(function (sm, m) {
+      var mb = base.members[m], p1 = base.nodes[mb[0] - 1], p2 = base.nodes[mb[1] - 1], c = (p2[0] - p1[0]) / sm.L, s = (p2[1] - p1[1]) / sm.L;
+      if (diag === "deformed") {
+        [["exact", acc, 2.6, []], ["fe", teal, 1.8, [6, 4]]].forEach(function (st) {
+          ctx.strokeStyle = st[1]; ctx.lineWidth = st[2]; ctx.setLineDash(st[3]); ctx.beginPath();
+          sm.pts.forEach(function (p, k) { var u = st[0] === "exact" ? p.F.u : p.F.ufe, v = st[0] === "exact" ? p.F.v : p.F.vfe, wx = p1[0] + c * (p.x + dScale * u) - s * dScale * v, wy = p1[1] + s * (p.x + dScale * u) + c * dScale * v; if (k) ctx.lineTo(V.X(wx), V.Y(wy)); else ctx.moveTo(V.X(wx), V.Y(wy)); });
+          ctx.stroke(); ctx.setLineDash([]);
+        });
+        return;
+      }
+      var sg = diag === "M" ? -1 : 1, P = sm.pts.map(function (p) { var o = sg * dScale * p.F[diag]; return [V.X(p1[0] + c * p.x - s * o), V.Y(p1[1] + s * p.x + c * o)]; });
+      ctx.beginPath(); ctx.moveTo(X(p1), Y(p1)); P.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(X(p2), Y(p2)); ctx.closePath(); ctx.fillStyle = dcol; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = dcol; ctx.lineWidth = 1.8; ctx.beginPath(); P.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+    });
+    /* supports */
+    Object.keys(md.sup || base.sup || {}).forEach(function (nk) {
+      var kind = (md.sup || base.sup)[nk], p = base.nodes[nk - 1], other = null;
+      base.members.forEach(function (mb) { if (mb[0] === +nk) other = base.nodes[mb[1] - 1]; else if (mb[1] === +nk) other = base.nodes[mb[0] - 1]; });
+      var ax = other ? [-(other[0] - p[0]), (other[1] - p[1])] : [0, 1], l = Math.hypot(ax[0], ax[1]) || 1;
+      support(ctx, X(p), Y(p), kind, [ax[0] / l, ax[1] / l], ink);
+      LB.block(X(p) - (kind === "fixed" ? 24 : 17), Y(p) - (kind === "fixed" ? 24 : 0), X(p) + (kind === "fixed" ? 24 : 17), Y(p) + 28);
+    });
+    /* loads */
+    if (!opt.dofs) {
+      if (!diag || diag === "none" || diag === "deformed") base.members.forEach(function (mb, e) {
+        (base.ml[e + 1] || []).forEach(function (l) { var p1 = base.nodes[mb[0] - 1], p2 = base.nodes[mb[1] - 1]; memberLoad(ctx, X(p1), Y(p1), X(p2), Y(p2), l.q, l.qx, teal, LB, minus(f4(Math.abs(l.q))) + " kN/m", W, H); });
+      });
+      Object.keys(base.loads || {}).forEach(function (dk) {
+        var P = base.loads[dk]; if (!P) return; var n = Math.floor((dk - 1) / 3), k = (dk - 1) % 3, p = base.nodes[n], px = X(p), py = Y(p), lab = minus(f4(Math.abs(P))) + (k === 2 ? " kN m" : " kN");
+        if (k === 0) { var x1 = px - 58, x2 = px - 11; if (P > 0) arrow(ctx, x1, py, x2, py, acc, 2.6, 10); else arrow(ctx, x2, py, x1, py, acc, 2.6, 10); LB.block(x1, py - 6, x2, py + 6); LB.near(lab, (x1 + x2) / 2, py, acc, 13, [[0, -14], [0, 14]], W, H, true); }
+        else if (k === 1) { var y1 = py - 58, y2 = py - 11; if (P < 0) arrow(ctx, px, y1, px, y2, acc, 2.6, 10); else arrow(ctx, px, y2, px, y1, acc, 2.6, 10); LB.block(px - 6, y1, px + 6, y2); LB.near(lab, px, y1 - 10, acc, 13, [[0, 0], [30, 0]], W, H, true); }
+      });
+    }
+    /* element boxes and nodes */
+    base.members.forEach(function (mb, e) {
+      var p1 = base.nodes[mb[0] - 1], p2 = base.nodes[mb[1] - 1], L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), nx = -(p2[1] - p1[1]) / L, ny = (p2[0] - p1[0]) / L;
+      var side = 1;   /* the +y' side (above a beam, left of a column going up), unless the diagram is drawn there */
+      if (diag === "M" || diag === "V" || diag === "N") { var vm = memberField(res, e, L / 2)[diag] * (diag === "M" ? -1 : 1); if (vm > 1e-9 * (res.lastVmax || 1)) side = -1; }
+      var mx = (X(p1) + X(p2)) / 2 + side * nx * 19, my = (Y(p1) + Y(p2)) / 2 - side * ny * 19;
+      elemBox(ctx, mx, my, String(e + 1), muted, LB);
+    });
+    if (md.orig) md.nodes.forEach(function (p, i) { if (i >= base.nodes.length) { ctx.beginPath(); ctx.arc(X(p), Y(p), 3, 0, 2 * Math.PI); ctx.fillStyle = muted; ctx.fill(); } });
+    base.nodes.forEach(function (p, i) {
+      var px = X(p), py = Y(p);
+      if (diag === "deformed" && dScale > 0) { var D = res.D, wx = p[0] + dScale * D[3 * i], wy = p[1] + dScale * D[3 * i + 1]; ctx.beginPath(); ctx.arc(V.X(wx), V.Y(wy), 4, 0, 2 * Math.PI); ctx.fillStyle = acc; ctx.fill(); }
+      nodeDot(ctx, px, py, String(i + 1), ink); LB.block(px - 10, py - 10, px + 10, py + 10);
+    });
+    /* global dofs (Fig. 4.10b) */
+    if (opt.dofs) base.nodes.forEach(function (p, i) {
+      var px = X(p), py = Y(p), d0 = 3 * i + 1, fx = res.fixed.indexOf(d0) >= 0, fy = res.fixed.indexOf(d0 + 1) >= 0, fr = res.fixed.indexOf(d0 + 2) >= 0;
+      var cF = acc, cR = muted;
+      arrow(ctx, px + 10, py, px + 40, py, fx ? cR : cF, 1.8, 7); LB.near("D" + sub(d0), px + 44, py, fx ? cR : cF, 13, [[12, 11], [12, -11], [16, 0]], W, H, true);
+      arrow(ctx, px, py - 10, px, py - 40, fy ? cR : cF, 1.8, 7); LB.near("D" + sub(d0 + 1), px, py - 44, fy ? cR : cF, 13, [[0, -8], [-18, -2], [18, -2]], W, H, true);
+      arcArrow(ctx, px, py, 17, 15, 165, fr ? cR : cF, 1.6); LB.near("D" + sub(d0 + 2), px - 24, py - 22, fr ? cR : cF, 13, [[-6, -2], [-14, 6], [36, -20]], W, H, true);
+    });
+    /* reactions, in their actual directions */
+    if (opt.reactions) Object.keys(res.B).forEach(function (dk) {
+      var Bv = res.B[dk], n = Math.floor((dk - 1) / 3), k = (dk - 1) % 3, p = base.nodes[n]; if (!p) return;
+      var px = X(p), py = Y(p), sc = Math.abs(Bv) < 1e-9 * (1 + maxAbs(res.B)) ? 0 : Bv, col = UI.css("--good");
+      var lab = "B" + sub(dk) + ": " + minus(f4(Math.abs(sc))) + (k === 2 ? " kN m" : " kN");
+      if (sc === 0) { LB.near("B" + sub(dk) + " = 0", px, py + 46, col, 12, [[0, 0], [44, 0], [-44, 0]], W, H, false); return; }
+      if (k === 0) {
+        var right = false; base.members.forEach(function (mb) { var o = mb[0] === n + 1 ? base.nodes[mb[1] - 1] : mb[1] === n + 1 ? base.nodes[mb[0] - 1] : null; if (o && o[0] < p[0] - 1e-9) right = true; });
+        var x1 = right ? px + 64 : px - 64, x2 = right ? px + 16 : px - 16;
+        if ((sc > 0) === (x2 > x1)) arrow(ctx, x1, py + 36, x2, py + 36, col, 2.4, 9); else arrow(ctx, x2, py + 36, x1, py + 36, col, 2.4, 9);
+        LB.block(Math.min(x1, x2), py + 30, Math.max(x1, x2), py + 42); LB.near(lab, (x1 + x2) / 2, py + 36, col, 12, [[0, 13], [0, -13], [0, 26]], W, H, true);
+      } else if (k === 1) {
+        var y1 = py + 84, y2 = py + 36; if (sc > 0) arrow(ctx, px, y1, px, y2, col, 2.4, 9); else arrow(ctx, px, y2, px, y1, col, 2.4, 9);
+        LB.block(px - 5, y2, px + 5, y1); var lw = measure(ctx, lab); LB.near(lab, px, (y1 + y2) / 2 + 8, col, 12, [[10 + lw / 2, 0], [-10 - lw / 2, 0], [0, 32]], W, H, true);
+      } else { arcArrow(ctx, px, py, 27, sc > 0 ? 200 : 340, sc > 0 ? 340 : 200, col, 2, sc < 0); LB.near(lab, px, py - 40, col, 12, [[0, 0], [40, -12], [-40, -12]], W, H, true); }
+    });
+    /* diagram labels */
+    if (diag && diag !== "none" && diag !== "deformed" && dScale > 0) samples.forEach(function (sm, m) {
+      var mb = base.members[m], p1 = base.nodes[mb[0] - 1], p2 = base.nodes[mb[1] - 1], c = (p2[0] - p1[0]) / sm.L, s = (p2[1] - p1[1]) / sm.L, sg = diag === "M" ? -1 : 1, unit = diag === "M" ? " kN m" : " kN";
+      var vals = sm.pts.map(function (p) { return p.F[diag]; }), vmax2 = Math.max.apply(null, vals.map(Math.abs)) || 1, keys = [0, sm.pts.length - 1];
+      if (diag === "M") { var ex = sagMax(res, m); var got = false; sm.pts.forEach(function (p, k) { if (!got && Math.abs(p.x - ex.x) < 1e-12 && ex.x > 1e-9 && ex.x < sm.L - 1e-9) { keys.push(k); got = true; } }); }
+      var flat = Math.max.apply(null, vals) - Math.min.apply(null, vals) < 1e-6 * vmax2;
+      if (flat) keys = [Math.floor(sm.pts.length / 2)];
+      keys.forEach(function (k) {
+        var p = sm.pts[k], v = p.F[diag], o = sg * dScale * v, wx = p1[0] + c * p.x - s * o, wy = p1[1] + s * p.x + c * o, kk = sg * (v < 0 ? -1 : 1), dx = -s * kk, dy = -c * kk;
+        var lab = minus(f4(clean(v, res.lastVmax))) + unit, sx = V.X(wx), sy = V.Y(wy);
+        LB.near(lab, sx, sy, dcol, 12, [[dx * 18, dy * 18], [dx * 30, dy * 30], [dx * 18 + 26, dy * 18 - 10], [dx * 18 - 26, dy * 18 - 10], [0, -15], [0, 15], [34, 0], [-34, 0]], W, H, k === keys[0]);
+      });
+    });
+    /* the probe */
+    if (opt.probe) {
+      var m2 = opt.probe.m, mb2 = base.members[m2], q1 = base.nodes[mb2[0] - 1], q2 = base.nodes[mb2[1] - 1], L2 = memberLength(res, m2), c2 = (q2[0] - q1[0]) / L2, s2 = (q2[1] - q1[1]) / L2, xp = opt.probe.x;
+      var bx = V.X(q1[0] + c2 * xp), by = V.Y(q1[1] + s2 * xp);
+      if (diag && diag !== "deformed" && dScale > 0) { var F = memberField(res, m2, xp), o2 = (diag === "M" ? -1 : 1) * dScale * F[diag], tx = V.X(q1[0] + c2 * xp - s2 * o2), ty = V.Y(q1[1] + s2 * xp + c2 * o2);
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(tx, ty, 5, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(bx, by, 6, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = ink; ctx.stroke();
+    }
+    return { W: W, H: H, scale: dScale };
+  }
+  function measure(ctx, s) { ctx.font = "600 12px " + FONT; return ctx.measureText(s).width; }
+  function maxAbs(o) { var m = 0; Object.keys(o).forEach(function (k) { m = Math.max(m, Math.abs(o[k])); }); return m; }
+
+  /* ---- Tab 1: the element ----------------------------------------------------------------------------------- */
+  function elemLoads(c, s) {   /* local {q, qx} of the chosen member load */
+    if (S.ld === "across") return { q: S.lq, qx: 0 };
+    if (S.ld === "gravity") return { q: -c * S.lw, qx: -s * S.lw };   /* global (0, -w): q = -s wx + c wy, qx = c wx + s wy */
+    return { q: 0, qx: 0 };
+  }
+  var E1 = null;
+  function renderElement() {
+    UI.$("#o-beta").textContent = "β = " + S.beta + "°";
+    var cs = csBeta(S.beta), c = cs[0], s = cs[1], L = S.Le, kl = kLocal(S.Ee, S.Ae, S.Ie, L), T = Tmat(c, s), kg = mm(tr(T), mm(kl, T));
+    var ld = elemLoads(c, s), ql = qUniform(L, ld.q, ld.qx), rg = mv(tr(T), ql);
+    E1 = { c: c, s: s, kl: kl, T: T, kg: kg, ql: ql, r: rg, ld: ld };
+    drawElement(c, s, ld);
+    var ro = UI.$("#ro1"); ro.innerHTML = "";
+    [["EA/L", S.Ee * S.Ae / L], ["12EI/L³", 12 * S.Ee * S.Ie / Math.pow(L, 3)], ["6EI/L²", 6 * S.Ee * S.Ie / (L * L)], ["4EI/L", 4 * S.Ee * S.Ie / L], ["2EI/L", 2 * S.Ee * S.Ie / L]].forEach(function (p) { roBox(ro, p[0], fk(p[1]) + " <small>× 10³</small>", ""); });
+    var lab = ["1", "2", "3", "4", "5", "6"], dl = lab.map(function (k) { return "d′" + sub(k); }), dg = lab.map(function (k) { return "d" + sub(k); });
+    matTable(UI.$("#m-kl"), kl, dl, dl, fk, function (i, j) { var bi = i === 0 || i === 3, bj = j === 0 || j === 3; return bi && bj ? "bar" : !bi && !bj ? "bm" : ""; });
+    matTable(UI.$("#m-T"), T, dl, dg, function (v) { return Math.abs(v) < 1e-15 ? "0" : minus(trimz((+v).toFixed(4))); });
+    matTable(UI.$("#m-kg"), kg, dg, dg, fk);
+    var blk = UI.$("#ldblk"); blk.hidden = S.ld === "none";
+    if (S.ld !== "none") {
+      UI.$("#ldnote").innerHTML = (S.ld === "across" ? "A uniform load q = " + minus(f4(S.lq)) + " kN/m across the member (along +y′)" : "A downward load w = " + minus(f4(S.lw)) + " kN/m per unit length of member: in local axes q = −w cos β = " + minus(f4(clean(ld.q, S.lw))) + " kN/m and qₓ = −w sin β = " + minus(f4(clean(ld.qx, S.lw))) + " kN/m") + ". {q′} by (2.42b) and (3.45): qₓL/2, qL/2, qL²/12, qₓL/2, qL/2, −qL²/12.";
+      var t = UI.$("#m-q"); t.innerHTML = ""; var hr = UI.el("tr"); ["dof", "{q′} local", "dof", "{r} = [T]ᵀ{q′} global"].forEach(function (h) { hr.appendChild(UI.el("th", { scope: "col" }, h)); }); t.appendChild(hr);
+      for (var k = 0; k < 6; k++) { var tr1 = UI.el("tr"); tr1.appendChild(UI.el("th", { scope: "row" }, dl[k])); tr1.appendChild(UI.el("td", null, fF(ql[k], Math.abs(S.lq) + Math.abs(S.lw)))); tr1.appendChild(UI.el("th", { scope: "row", class: "br" }, dg[k])); tr1.appendChild(UI.el("td", null, fF(rg[k], Math.abs(S.lq) + Math.abs(S.lw)))); t.appendChild(tr1); }
+    }
+    var cTxt = minus(trimz(c.toFixed(4))), sTxt = minus(trimz(s.toFixed(4)));
+    UI.$("#note1").textContent = "c = cos β = " + cTxt + ", s = sin β = " + sTxt + ". " + (S.dofv === "global" ? "Global dofs d₁ … d₆ along x, y and θ at element nodes 1 and 2." : "Local dofs d′₁ … d′₆: along the member (x′), across it (y′) and θ, at element nodes 1 and 2 (Fig. 4.8).") + (S.ld !== "none" ? " Teal arrows: the member load." : "");
+  }
+  function drawElement(c, s, ld) {
+    var cv = UI.$("#cv1"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), Hc = Math.round(Math.max(270, Math.min(400, w0 * 0.58)));
+    var f = UI.fitCanvas(cv, w0 / Hc, 2000), ctx = f.ctx, W = f.w, H = f.h, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), axis = UI.css("--axis");
+    ctx.clearRect(0, 0, W, H);
+    var L = S.Le, p2 = [L * c, L * s], box = [Math.min(0, p2[0]), Math.max(0, p2[0]), Math.min(0, p2[1]), Math.max(0, p2[1])], LB = new Labels(ctx);
+    var V = fitView(W, H, box, { l: W < 420 ? 62 : 90, r: W < 420 ? 62 : 90, t: 70, b: 58 }), X1 = V.X(0), Y1 = V.Y(0), X2 = V.X(p2[0]), Y2 = V.Y(p2[1]);
+    var ex = c, ey = -s, nx = -s, ny = -c;   /* screen unit vectors: along the member, and +y' */
+    /* global axes, bottom left */
+    var gx = 18, gy = H - 16; arrow(ctx, gx, gy, gx + 42, gy, muted, 1.6, 7); arrow(ctx, gx, gy, gx, gy - 42, muted, 1.6, 7);
+    LB.put("x", gx + 50, gy, muted, "center", 13, true); LB.put("y", gx, gy - 50, muted, "center", 13, true); LB.block(gx - 4, gy - 46, gx + 46, gy + 4);
+    /* the member */
+    ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X1, Y1); ctx.lineTo(X2, Y2); ctx.stroke(); LB.block(Math.min(X1, X2) - 2, Math.min(Y1, Y2) - 2, Math.max(X1, X2) + 2, Math.max(Y1, Y2) + 2);
+    /* beta: a dashed horizontal from node 1 and the arc */
+    if (S.beta > 0) { ctx.strokeStyle = axis; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X1, Y1); ctx.lineTo(X1 + 70, Y1); ctx.stroke(); ctx.setLineDash([]); arcArrow(ctx, X1, Y1, 52, 0, S.beta, muted, 1.4); var am = S.beta / 2 * Math.PI / 180; LB.put("β", X1 + 64 * Math.cos(am), Y1 - 64 * Math.sin(am), muted, "center", 14, true); }
+    /* local axes at mid-member */
+    var mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2;
+    if (S.dofv === "local") { arrow(ctx, mx + nx * 26, my + ny * 26, mx + nx * 26 + ex * 40, my + ny * 26 + ey * 40, teal, 1.6, 7); arrow(ctx, mx + nx * 26, my + ny * 26, mx + nx * 66, my + ny * 66, teal, 1.6, 7); LB.put("x′", mx + nx * 26 + ex * 52, my + ny * 26 + ey * 52, teal, "center", 13, true); LB.put("y′", mx + nx * 78, my + ny * 78, teal, "center", 13, true); }
+    /* member load */
+    if (S.ld !== "none") {
+      if (S.ld === "across") memberLoad(ctx, X1, Y1, X2, Y2, ld.q, 0, teal, LB, minus(f4(Math.abs(S.lq))) + " kN/m", W, H);
+      else { var n = Math.max(3, Math.round(Math.hypot(X2 - X1, Y2 - Y1) / 26)), tails = []; for (var k = 0; k <= n; k++) { var bx = X1 + (X2 - X1) * k / n, by = Y1 + (Y2 - Y1) * k / n - 6; arrow(ctx, bx, by - 24, bx, by, teal, 1.4, 6); tails.push([bx, by - 24]); LB.block(bx - 3, by - 24, bx + 3, by); }
+        ctx.strokeStyle = teal; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(tails[0][0], tails[0][1]); ctx.lineTo(tails[n][0], tails[n][1]); ctx.stroke(); LB.near("w = " + minus(f4(S.lw)) + " kN/m", (tails[0][0] + tails[n][0]) / 2, (tails[0][1] + tails[n][1]) / 2, teal, 13, [[0, -13], [40, -13], [-40, -13]], W, H, true); }
+    }
+    /* dofs at both nodes */
+    [[X1, Y1, 0], [X2, Y2, 3]].forEach(function (p) {
+      var px = p[0], py = p[1], A = 36, dirs = S.dofv === "global" ? [[1, 0], [0, -1]] : [[ex, ey], [nx, ny]];
+      dirs.forEach(function (d) { for (var t = 9; t <= 9 + A; t += 6) LB.block(px + d[0] * t - 3, py + d[1] * t - 3, px + d[0] * t + 3, py + d[1] * t + 3); });
+      LB.block(px - 19, py + 2, px + 19, py + 19);
+    });
+    [[X1, Y1, 0], [X2, Y2, 3]].forEach(function (p) {
+      var px = p[0], py = p[1], o = p[2], col = acc, A = 36;
+      if (S.dofv === "global") {
+        arrow(ctx, px + 9, py, px + 9 + A, py, col, 1.8, 7); LB.near("d" + sub(o + 1), px + 9 + A + 12, py, col, 13, [[0, 0], [0, 13], [0, -13]], W, H, true);
+        arrow(ctx, px, py - 9, px, py - 9 - A, col, 1.8, 7); LB.near("d" + sub(o + 2), px, py - 9 - A - 11, col, 13, [[0, 0], [16, 0], [-16, 0]], W, H, true);
+      } else {
+        arrow(ctx, px + ex * 9, py + ey * 9, px + ex * (9 + A), py + ey * (9 + A), col, 1.8, 7); LB.near("d′" + sub(o + 1), px + ex * (A + 22), py + ey * (A + 22), col, 13, [[0, 0], [nx * 14, ny * 14], [-nx * 14, -ny * 14], [ex * 12, ey * 12], [-nx * 22, -ny * 22]], W, H, true);
+        arrow(ctx, px + nx * 9, py + ny * 9, px + nx * (9 + A), py + ny * (9 + A), col, 1.8, 7); LB.near("d′" + sub(o + 2), px + nx * (A + 21), py + ny * (A + 21), col, 13, [[0, 0], [ex * 16, ey * 16], [-ex * 16, -ey * 16], [nx * 12, ny * 12], [-ex * 26, -ey * 26]], W, H, true);
+      }
+      arcArrow(ctx, px, py, 16, 200, 330, col, 1.6); LB.near((S.dofv === "global" ? "d" : "d′") + sub(o + 3), px - 4, py + 30, col, 13, [[0, 0], [-24, -2], [24, -2], [0, 14], [-30, 18], [30, 18]], W, H, true);
+      nodeDot(ctx, px, py, o ? "2" : "1", ink);
+    });
+  }
+
+  /* ---- Tab 2: the frame ----------------------------------------------------------------------------------------- */
+  var R2 = null;
+  function isWE() { return S.H === 10 && S.w === 5 && S.h === 5 && S.span === 4 && S.E === 200e6 && S.A === 0.04 && S.I === IC && S.sup1 === "pin" && S.sup3 === "fixed"; }
+  function renderFrame() {
+    var md = refine(weModel(), 1), res = solve(md); R2 = res;
+    var warn = UI.$("#warn2"); warn.hidden = !!res;
+    UI.$("#desc2").innerHTML = "Column 1 → 2 (β = 90°, L = " + f4(S.h) + " m), beam 2 → 3 (β = 0, L = " + f4(S.span) + " m); node 1 " + { pin: "pinned", fixed: "fixed", roller: "on a roller" }[S.sup1] + ", node 3 " + { fixed: "clamped", pin: "pinned" }[S.sup3] + ". " + (isWE() ? "The data of Worked Example 4.2." : "Your data (Worked Example 4.2 changed).");
+    if (!res) { warn.textContent = "The reduced [K] is singular: the frame is a mechanism. Change a support."; return; }
+    drawFrame(UI.$("#cv2"), res, { dofs: S.view2 === "dofs", reactions: S.view2 === "reactions" });
+    UI.$("#note2").textContent = S.view2 === "dofs" ? "Global dofs as in Fig. 4.10(b): D₃ᵢ₋₂ (x), D₃ᵢ₋₁ (y) and D₃ᵢ (θ, anticlockwise) at node i; free dofs in colour, restrained dofs grey. Circles: nodes; boxes: elements." : "Reactions drawn in their actual directions with their sizes; the table gives the signed values (positive along +x, +y and anticlockwise).";
+    var capI = S.I === 1e-4;
+    if (capI) { warn.hidden = false; warn.innerHTML = "I = 1 × 10<sup>−4</sup> m⁴ is the value in the caption of Fig. 4.10. Every matrix printed in the text, and its MATLAB code, use 1.333 × 10<sup>−4</sup>. With the caption’s value the reactions round to the ‘Software’ column of Table 4.5, apart from B<sub>2</sub> (8.42 here, 8.43 in the table)."; }
+    var ro = UI.$("#ro2"); ro.innerHTML = "";
+    res.free.forEach(function (d) { roBox(ro, "D" + sub(d), fd(res.D[d - 1], 1e-30) + " <small>" + (d % 3 === 0 ? "rad" : "m") + "</small>", (d % 3 === 1 ? "x" : d % 3 === 2 ? "y" : "θ") + " at node " + Math.ceil(d / 3)); });
+    var BS = maxAbs(res.B) + Math.abs(S.H) + Math.abs(S.w * S.span);
+    htmlTable(UI.$("#rtab"), ["Reaction", "Node", "Direction", "Value"], res.fixed.map(function (d) { return ["B" + sub(d), String(Math.ceil(d / 3)), d % 3 === 1 ? "x" : d % 3 === 2 ? "y" : "θ (moment)", fF(res.B[d], BS) + (d % 3 === 0 ? " kN m" : " kN")]; }), "mat");
+    var sx = 0, sy = 0; res.fixed.forEach(function (d) { if (d % 3 === 1) sx += res.B[d]; if (d % 3 === 2) sy += res.B[d]; });
+    UI.$("#rhint").innerHTML = "Equilibrium: Σ B<sub>x</sub> = " + fF(sx, BS) + " kN = −H, Σ B<sub>y</sub> = " + fF(sy, BS) + " kN = w × span.";
+    /* reduced system */
+    var tr0 = UI.$("#m-red"); tr0.innerHTML = ""; var hr = UI.el("tr"); hr.appendChild(UI.el("th"));
+    res.free.forEach(function (d) { hr.appendChild(UI.el("th", { scope: "col" }, "D" + sub(d))); }); hr.appendChild(UI.el("th", { scope: "col", class: "br" }, "{R}")); hr.appendChild(UI.el("th", { scope: "col", class: "br" }, "{D}")); tr0.appendChild(hr);
+    res.free.forEach(function (I) { var r = UI.el("tr"); r.appendChild(UI.el("th", { scope: "row" }, "row " + I)); res.free.forEach(function (J) { var t = fk(res.K[I - 1][J - 1]); r.appendChild(UI.el("td", t === "0" ? { class: "z" } : null, t)); }); r.appendChild(UI.el("td", { class: "br" }, fF(res.R[I - 1], BS))); r.appendChild(UI.el("td", { class: "br" }, fd(res.D[I - 1], 1e-30))); tr0.appendChild(r); });
+    /* the assembled [K] */
+    var nd = res.K.length, labs = []; for (var k = 1; k <= nd; k++) labs.push("D" + sub(k));
+    var tk = UI.$("#m-K"); tk.innerHTML = ""; var h2 = UI.el("tr"); h2.appendChild(UI.el("th"));
+    labs.forEach(function (l, j) { h2.appendChild(UI.el("th", { scope: "col", class: res.fixed.indexOf(j + 1) >= 0 ? "struck" : "" }, l)); }); h2.appendChild(UI.el("th", { scope: "col", class: "br" }, "{R}")); tk.appendChild(h2);
+    var in1 = res.dofs[0], in2 = res.dofs[1];
+    for (var i = 1; i <= nd; i++) {
+      var r2 = UI.el("tr"), st = res.fixed.indexOf(i) >= 0; r2.appendChild(UI.el("th", { scope: "row", class: st ? "struck" : "" }, labs[i - 1]));
+      for (var j = 1; j <= nd; j++) { var a = in1.indexOf(i) >= 0 && in1.indexOf(j) >= 0, b = in2.indexOf(i) >= 0 && in2.indexOf(j) >= 0, t2 = fk(res.K[i - 1][j - 1]);
+        var cl = (a && b ? "e12" : a ? "e1" : b ? "e2" : "") + (t2 === "0" ? " z" : "") + (st || res.fixed.indexOf(j) >= 0 ? " struck" : "") + (i === 4 && j === 4 ? " hl" : "");
+        r2.appendChild(UI.el("td", cl.trim() ? { class: cl.trim() } : null, t2)); }
+      r2.appendChild(UI.el("td", { class: "br" }, fF(res.R[i - 1], BS) + (st ? " + B" + sub(i) : ""))); tk.appendChild(r2);
+    }
+    /* back to the members */
+    var host = UI.$("#etab"); host.innerHTML = "";
+    var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", { class: "mat" }), h0 = UI.el("tr"); h0.appendChild(UI.el("th"));
+    ["1", "2", "3", "4", "5", "6"].forEach(function (k) { h0.appendChild(UI.el("th", { scope: "col" }, k)); }); tb.appendChild(h0);
+    res.dl.forEach(function (dl, e) {
+      var dofs = res.dofs[e], hr3 = UI.el("tr"), th = UI.el("th", { colspan: "7", class: "eh" }, "Element " + (e + 1) + " · β = " + f4(res.beta[e]) + "° · global dofs " + dofs.join(", ")); hr3.appendChild(th); tb.appendChild(hr3);
+      [["{d}", res.dg[e], true], ["{d′} = [T]{d}", dl, true], ["{q′}", res.ql[e], false], ["{b′} = [k′]{d′} − {q′}", res.bl[e], false], ["[T]ᵀ{b′}", res.bg[e], false]].forEach(function (r) {
+        var tr2 = UI.el("tr"); tr2.appendChild(UI.el("th", { scope: "row" }, r[0])); r[1].forEach(function (v) { var t3 = r[2] ? fd(v, 1e-30) : fF(v, BS); tr2.appendChild(UI.el("td", t3 === "0" ? { class: "z" } : null, t3)); }); tb.appendChild(tr2); });
+    });
+    wrap.appendChild(tb); host.appendChild(wrap);
+    var b1 = res.bl[0];
+    UI.$("#ehint").innerHTML = "Units: m and rad in {d}, kN and kN m in {q′} and {b′}. At node 1, [T₁]ᵀ{b′₁} = (−b′₂, b′₁, b′₃) = (" + fF(-b1[1], BS) + ", " + fF(b1[0], BS) + ", " + fF(b1[2], BS) + "): the support reactions come back. The text’s (4.57) prints {b′₂, −b′₁, …}, which is [T]{r′}, not [T]ᵀ{r′}. Its Table 4.6 ‘Software’ b′₄ = −4.43 should be −8.43.";
+    var hk = UI.$("#ekmat"); hk.innerHTML = "";
+    res.kg.forEach(function (kg, e) { var b = UI.el("div", { class: "blk" }); b.appendChild(UI.el("p", { class: "sub" }, "[k" + sub(e + 1) + "] = [T]ᵀ[k′][T], element " + (e + 1) + " (× 10³)")); var w = UI.el("div", { class: "table-wrap" }), t = UI.el("table", { class: "mat" }); var l = res.dofs[e].map(function (d) { return "D" + sub(d); }); matTable(t, kg, l, l, fk); w.appendChild(t); b.appendChild(w); hk.appendChild(b); });
+  }
+
+  /* ---- Tab 3: diagrams ------------------------------------------------------------------------------------------- */
+  var R3 = null, lastX0 = null;
+  function renderDiagrams() {
+    var base = weModel(), md = refine(base, S.nsub), res = solve(md); R3 = res;
+    if (!res) { UI.$("#note3").textContent = "The frame is a mechanism: change a support."; return; }
+    var m = S.mem - 1, L = memberLength(res, m), xp = S.xp / NP * L, F = memberField(res, m, xp);
+    UI.$("#probe-h").textContent = "Probe on member " + S.mem + " (" + base.names[m].split(" · ")[1] + ")";
+    UI.$("#o-xp").textContent = "x = " + xp.toFixed(2) + " m";
+    drawFrame(UI.$("#cv3"), res, { diagram: S.view3, probe: { m: m, x: xp }, hiMember: m });
+    var sc = res.lastScale;
+    UI.$("#note3").textContent = (S.view3 === "deformed" ? "Deflected shape × " + UI.group(sc >= 1 ? Math.round(sc) : +sc.toPrecision(2)) + " (solid, exact inside each member) and the bare finite element field (dashed: linear u, cubic v); undeformed dashed grey. With one element per member the two differ inside the loaded beam; the text’s Fig. 4.11 draws straight lines between the nodes."
+      : (S.view3 === "M" ? "Bending moment, drawn on the tension side (sagging under a beam, on the right-hand face of a column going up)" : S.view3 === "V" ? "Shear force V = dM/dx, positive drawn on the +y′ side" : "Axial force N, tension positive, drawn on the +y′ side") + ". Ring: the probe on member " + S.mem + ".");
+    var ro = UI.$("#ro3"), FS = Math.abs(S.H) + Math.abs(S.w) * S.span + 1e-9; ro.innerHTML = "";
+    roBox(ro, "N(x)", fF(F.N, FS) + " <small>kN</small>", F.N > 1e-9 * FS ? "tension" : F.N < -1e-9 * FS ? "compression" : "");
+    roBox(ro, "V(x)", fF(F.V, FS) + " <small>kN</small>", "= dM/dx");
+    roBox(ro, "M(x)", fF(F.M, FS) + " <small>kN m</small>", F.M > 1e-9 * FS ? "sagging" : F.M < -1e-9 * FS ? "hogging" : "");
+    roBox(ro, "v(x)", fd(F.v * 1e3, 1e-30) + " <small>mm</small>", "across the member (y′)");
+    lastX0 = sagMax(res, m).x;
+    /* the chart along the member */
+    drawChart(res, m, xp);
+    /* end actions */
+    var rows = [];
+    base.names.forEach(function (nm, mm2) { var es = memberElems(res, mm2), a1 = endActions(res, es[0]), a2 = endActions(res, es[es.length - 1]); rows.push([nm, fF(a1.N1, FS), fF(a1.V1, FS), fF(a1.M1, FS), fF(a2.N2, FS), fF(a2.V2, FS), fF(a2.M2, FS)]); });
+    htmlTable(UI.$("#eatab"), ["Member", "N₁ (kN)", "V₁ (kN)", "M₁ (kN m)", "N₂ (kN)", "V₂ (kN)", "M₂ (kN m)"], rows, "mat");
+    var fr = res.free.filter(function (d) { return d <= 9; }).slice(0, 4), b9 = res.B[9];
+    UI.$("#say3").innerHTML = "With " + S.nsub + " element" + (S.nsub > 1 ? "s" : "") + " per member: " + fr.map(function (d) { return "D" + sub(d) + " = " + fd(res.D[d - 1], 1e-30); }).join(", ") + (b9 != null ? ", B₉ = " + fF(b9, FS) + " kN m" : "") + ". The nodal values are the same on every mesh, because Euler–Bernoulli elements with consistent loads give exact nodal values. Between the nodes M(x) comes from statics and is exact; the bare EI v″ (dashed) converges only as the mesh is refined.";
+  }
+  function drawChart(res, m, xp) {
+    var cv = UI.$("#ch3"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), Hc = Math.round(Math.max(220, Math.min(300, w0 * 0.42)));
+    var f = UI.fitCanvas(cv, w0 / Hc, 2000), ctx = f.ctx, W = f.w, H = f.h, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal");
+    ctx.clearRect(0, 0, W, H);
+    var key = S.plot3, L = memberLength(res, m), es = memberElems(res, m), md = res.md, xs = [], ex = [], fe = [], sq = [];
+    var exK = { M: "M", V: "V", N: "N", v: "v" }[key], feK = { M: "Mfe", V: "Vfe", N: "Nfe", v: "vfe" }[key], mult = key === "v" ? 1e3 : 1;
+    for (var k = 0; k <= 240; k++) { var x = k / 240 * L; xs.push(x); ex.push(memberField(res, m, x)[exK] * mult); }
+    var fx = [], fy = [];
+    es.forEach(function (e) { for (var j = 0; j <= 24; j++) { var s = j / 24 * res.L[e], F = field(res, e, s); fx.push(md.x0[e] + s); fy.push(F[feK] * mult); } fx.push(NaN); fy.push(NaN);
+      var b = res.bl[e], d = res.dl[e], x0 = md.x0[e], x1 = x0 + res.L[e];
+      if (key === "M") sq.push([x0, -b[2]], [x1, b[5]]); else if (key === "V") sq.push([x0, b[1]], [x1, -b[4]]); else if (key === "N") sq.push([x0, -b[0]], [x1, b[3]]); else sq.push([x0, d[1] * 1e3], [x1, d[4] * 1e3]); });
+    var all = ex.concat(fy.filter(function (v) { return v === v; }), sq.map(function (p) { return p[1]; }), [0]);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) { hi += Math.abs(hi) * 0.1 + 1e-9; lo -= Math.abs(lo) * 0.1 + 1e-9; }
+    var pd = (hi - lo) * 0.08; lo -= pd; hi += pd;
+    var dmax = Math.max(Math.abs(lo), Math.abs(hi)), e10 = axisScale(dmax), scl = Math.pow(10, e10), st = niceStep((hi - lo) / 4), ticks = [];
+    var tdec = Math.max(0, -Math.floor(Math.log10(st / scl) + 1e-9)), tf = function (t) { return minus((t / scl).toFixed(tdec)); };
+    for (var yt = Math.ceil(lo / st) * st; yt <= hi + 1e-12 * Math.abs(hi); yt += st) ticks.push(Math.abs(yt) < st * 1e-6 ? 0 : yt);
+    ctx.font = "12px " + FONT; var tw = Math.max.apply(null, ticks.map(function (t) { return ctx.measureText(tf(t)).width; }));
+    var ml = Math.max(46, Math.ceil(tw) + 30), mr = 14, top = 10, c1 = H - 38;
+    var X = function (x) { return ml + x / L * (W - ml - mr); }, Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - top); };
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ticks.forEach(function (t) { ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(t)); ctx.lineTo(W - mr, Y(t)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(tf(t), ml - 6, Y(t)); });
+    ctx.strokeStyle = UI.css("--axis"); ctx.beginPath(); ctx.moveTo(ml, Y(0)); ctx.lineTo(W - mr, Y(0)); ctx.stroke();
+    es.forEach(function (e, i) { if (i) { ctx.setLineDash([3, 4]); ctx.strokeStyle = UI.css("--axis"); ctx.beginPath(); ctx.moveTo(X(md.x0[e]), top); ctx.lineTo(X(md.x0[e]), c1); ctx.stroke(); ctx.setLineDash([]); } });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var xst = niceStep(L / 5); if ((W - ml - mr) / (L / xst) < 36) xst *= 2; var xdec = Math.max(0, -Math.floor(Math.log10(xst) + 1e-9));
+    for (var xt = 0; xt <= L + 1e-9; xt += xst) { ctx.fillStyle = muted; ctx.fillText(xt.toFixed(xdec), X(xt), c1 + 5); }
+    ctx.fillText("x along member " + S.mem + " (m), from its node " + res.md.base.members[m][0], (ml + W - mr) / 2, c1 + 20);
+    /* exact, FE, squares, probe */
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.beginPath(); xs.forEach(function (x, i) { if (i) ctx.lineTo(X(x), Y(ex[i])); else ctx.moveTo(X(x), Y(ex[i])); }); ctx.stroke();
+    ctx.strokeStyle = acc; ctx.lineWidth = 2.2; ctx.setLineDash([7, 5]); ctx.beginPath(); var pen = false; fx.forEach(function (x, i) { if (!(x === x)) { pen = false; return; } if (pen) ctx.lineTo(X(x), Y(fy[i])); else { ctx.moveTo(X(x), Y(fy[i])); pen = true; } }); ctx.stroke(); ctx.setLineDash([]);
+    sq.forEach(function (p) { ctx.beginPath(); if (key === "v") ctx.arc(X(p[0]), Y(p[1]), 4.5, 0, 2 * Math.PI); else ctx.rect(X(p[0]) - 4.5, Y(p[1]) - 4.5, 9, 9); ctx.fillStyle = teal; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = UI.css("--surface"); ctx.stroke(); });
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(xp), top); ctx.lineTo(X(xp), c1); ctx.stroke(); ctx.setLineDash([]);
+    var yv = memberField(res, m, xp)[exK] * mult; ctx.beginPath(); ctx.arc(X(xp), Y(yv), 5, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill();
+    var unit = { M: "kN m", V: "kN", N: "kN", v: "mm" }[key], name = { M: "M(x)", V: "V(x)", N: "N(x)", v: "v(x)" }[key];
+    ctx.save(); ctx.translate(13, (top + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px " + FONT; ctx.fillText(name + " (" + (e10 ? "×10" + sup(e10) + " " : "") + unit + ")", 0, 0); ctx.restore();
+    UI.$("#ch3h").textContent = name + " along member " + S.mem;
+    var feName = { M: "EI v″ of the finite element field", V: "EI v‴ of the finite element field", N: "EA u′ of the finite element field", v: "finite element v (Hermite cubic, (3.19))" }[key];
+    var sqName = { M: "end moments from {b′}: −b′₃, b′₆", V: "end shears from {b′}: b′₂, −b′₅", N: "end axial forces from {b′}: −b′₁, b′₄", v: "nodal values d′₂, d′₅" }[key];
+    var lg = UI.$("#lg3"); lg.innerHTML = "";
+    [["line", ink, key === "v" ? "exact (end dofs + clamped-member part)" : "exact, by statics"], ["dash", acc, feName], [key === "v" ? "dot" : "sq", teal, sqName]].forEach(function (p) {
+      var sp = UI.el("span"), sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("width", "26"); sv.setAttribute("height", "12"); sv.setAttribute("aria-hidden", "true");
+      sv.innerHTML = p[0] === "line" ? '<line x1="1" x2="25" y1="6" y2="6" stroke="' + p[1] + '" stroke-width="2.6"/>' : p[0] === "dash" ? '<line x1="1" x2="25" y1="6" y2="6" stroke="' + p[1] + '" stroke-width="2.2" stroke-dasharray="6 4"/>' : p[0] === "dot" ? '<circle cx="13" cy="6" r="4.5" fill="' + p[1] + '"/>' : '<rect x="8.5" y="1.5" width="9" height="9" fill="' + p[1] + '"/>';
+      sp.appendChild(sv); sp.appendChild(document.createTextNode(p[2])); lg.appendChild(sp); });
+  }
+
+  /* ---- Tab 4: classical checks ------------------------------------------------------------------------------------ */
+  var R4 = null;
+  function cdef() { return S.cH === 10 && S.ch === 5 && S.cspan === 4 && S.ratio === 2; }
+  function renderChecks() {
+    var md = refine(checkModel(), 1), res = solve(md); R4 = res;
+    ["cw", "cL"].forEach(function (k) { UI.$("#f-" + k).hidden = S.chk !== "propped"; });
+    ["cH", "ch", "cspan", "ratio"].forEach(function (k) { UI.$("#f-" + k).hidden = S.chk === "propped"; });
+    var EI = 200e6 * IC, rows = [], FS;
+    function row(name, fem, cls, unit, isD) { var d = Math.abs(cls) < 1e-300 ? (Math.abs(fem) < 1e-9 ? 0 : NaN) : 100 * (fem - cls) / cls, dt = d === 0 || Math.abs(d) < 5e-5 ? "exact" : !isFinite(d) ? "—" : (d > 0 ? "+" : "−") + Math.abs(d).toPrecision(2) + "%";
+      var fv = function (v) { return isD ? sci(v, 5) : minus(trimz(UI.fmtSig(+(+v).toPrecision(12), 6))); };
+      rows.push([name + " (" + unit + ")", fv(fem), fv(cls), { h: dt, c: dt === "exact" || Math.abs(d) < 0.01 ? "okc" : "" }]); }
+    if (S.chk === "propped") {
+      var q = S.cw, L = S.cL, ea = endActions(res, 0), sm = sagMax(res, 0), xm = L / 2, vm = memberField(res, 0, xm).v, ve = -q * xm * xm * (3 * L * L - 5 * L * xm + 2 * xm * xm) / (48 * EI);
+      row("R<sub>A</sub> = B₂", res.B[2], 5 * q * L / 8, "kN"); row("M<sub>A</sub> (end 1)", ea.M1, -q * L * L / 8, "kN m"); row("R<sub>B</sub> = B₅", res.B[5], 3 * q * L / 8, "kN");
+      row("largest sagging M", sm.M, 9 * q * L * L / 128, "kN m"); row("at x", sm.x, 5 * L / 8, "m"); row("v at L/2", vm, ve, "m", true);
+      UI.$("#desc4").innerHTML = "A beam fixed at node 1 and on a roller at node 2, with a uniform load w down: one element, one free rotation and one free x dof. E = 200 × 10⁶ kN/m², I = 1.333 × 10<sup>−4</sup> m⁴.";
+      UI.$("#say4").innerHTML = "One element gives the exact reactions, moments and deflection: consistent loads (3.45) and the clamped-member part of the deflection make the Euler–Bernoulli solution exact. Axial deformation plays no part here.";
+      UI.$("#g-rigid").hidden = true;
+    } else {
+      var H = S.cH, h = S.ch, sp = S.cspan, Ib = S.ratio * IC, e1 = endActions(res, 0), e3 = endActions(res, 2);
+      if (S.chk === "pinned") {
+        var sw = H * h * h / 12 * (2 * h / EI + sp / (200e6 * Ib));
+        row("B₁, left base shear", res.B[1], -H / 2, "kN"); row("B₁₀, right base shear", res.B[10], -H / 2, "kN"); row("B₂, left vertical", res.B[2], -H * h / sp, "kN"); row("B₁₁, right vertical", res.B[11], H * h / sp, "kN");
+        row("knee moment, M₂ of member 1", e1.M2, H * h / 2, "kN m"); row("knee moment, M₂ of member 3", e3.M2, H * h / 2, "kN m"); row("sway D₄", res.D[3], sw, "m", true);
+        UI.$("#desc4").innerHTML = "A portal frame on two pins with a sideways load H at node 2: the columns run upwards (1 → 2 and 4 → 3) and the beam runs from 2 to 3. Classical result: each base takes H/2 by antisymmetry, statics give the rest, and virtual work gives the sway.";
+      } else {
+        var rho = (Ib / sp) / (IC / h), Mb = H * h / 2 * (1 + 3 * rho) / (1 + 6 * rho), Mt = H * h / 2 * 3 * rho / (1 + 6 * rho), swf = H * h * h * h * (2 + 3 * rho) / (12 * EI * (1 + 6 * rho));
+        row("base moment, M₁ of member 1", e1.M1, -Mb, "kN m"); row("base moment, M₁ of member 3", e3.M1, -Mb, "kN m"); row("top moment, M₂ of member 1", e1.M2, Mt, "kN m"); row("top moment, M₂ of member 3", e3.M2, Mt, "kN m");
+        row("B₁, left base shear", res.B[1], -H / 2, "kN"); row("sway D₄", res.D[3], swf, "m", true);
+        UI.$("#desc4").innerHTML = "A portal frame with fixed bases and a sideways load H at node 2. Slope-deflection with ρ = (I<sub>b</sub>/span)/(I<sub>c</sub>/h) = " + f4(rho) + " and equal knee rotations by antisymmetry: |M<sub>base</sub>| = (Hh/2)(1 + 3ρ)/(1 + 6ρ), |M<sub>top</sub>| = (Hh/2)·3ρ/(1 + 6ρ).";
+      }
+      UI.$("#say4").innerHTML = S.rigid === "rigid" ? "With A × 10⁴ the members barely change length, which is the assumption of the hand method: the finite element results agree with it to about six digits. Base moments are hogging (tension on the outside faces), top moments sagging (tension inside)." : "With the real A = 0.04 m² the beam shortens a little, so the two columns no longer share H exactly equally and the sway grows slightly. The finite element model includes axial deformation; the classical result neglects it.";
+      UI.$("#g-rigid").hidden = false;
+    }
+    htmlTable(UI.$("#ctab"), ["Quantity", "Finite elements", "Classical", "Difference"], rows, "mat");
+    drawFrame(UI.$("#cv4"), res, { diagram: S.view4, aspect: S.chk === "propped" ? 0.5 : 0.7, minH: S.chk === "propped" ? 240 : 300 });
+    var sc = res.lastScale;
+    UI.$("#note4").textContent = S.view4 === "M" ? "Bending moment on the tension side, values at the member ends and at the largest sagging moment." : "Deflected shape × " + UI.group(sc >= 1 ? Math.round(sc) : +sc.toPrecision(2)) + ": solid exact, dashed the bare finite element field.";
+  }
+
+  /* ---- tasks: ticks from this browser's record ----------------------------------------------------------------------- */
+  function ticks() { var rec = {}; try { rec = JSON.parse(localStorage.getItem("seaa4243-lab-frame") || "{}") || {}; } catch (e) { rec = {}; }
+    UI.$$(".tasks li[data-ms]").forEach(function (li) { li.classList.toggle("done", !!rec[li.getAttribute("data-ms")]); }); }
+  function ms(id) { UI.milestone("frame", id); ticks(); }
+
+  /* ---- milestones (only after a user action; the worked example ticks from its own button) ------------------------------ */
+  var acted = false, seen = {};
+  ["pointerdown", "keydown", "change"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted !== false) acted = true; }, true); });
+  function milestones() {
+    if (!acted) return;
+    if (tab === "element" && S.beta === 90 && S.Le === 5 && S.Ee === DEF.Ee && S.Ae === DEF.Ae && S.Ie === DEF.Ie) ms("rot90");
+    if (tab === "diagrams" && isWE() && S.mem === 2 && lastX0 != null && Math.abs(S.xp / NP * S.span - lastX0) <= 0.02) ms("sag");
+    if (tab === "checks" && S.chk === "fixed" && cdef()) { seen[S.rigid] = 1; if (seen.rigid && seen.real) ms("portal"); }
+  }
+
+  /* ---- controls ------------------------------------------------------------------------------------------------------ */
+  function segs() {
+    UI.seg(UI.$("#c-dofv"), "dofv", [{ value: "global", label: "global d" }, { value: "local", label: "local d′" }], S.dofv, function (v) { S.dofv = v; update(); });
+    UI.seg(UI.$("#c-ld"), "ld", [{ value: "none", label: "none" }, { value: "across", label: "q across" }, { value: "gravity", label: "w downwards" }], S.ld, function (v) { S.ld = v; segs(); update(); });
+    UI.seg(UI.$("#c-view2"), "view2", [{ value: "dofs", label: "dofs (Fig. 4.10b)" }, { value: "reactions", label: "reactions" }], S.view2, function (v) { S.view2 = v; update(); });
+    UI.seg(UI.$("#c-view3"), "view3", [{ value: "M", label: "M" }, { value: "V", label: "V" }, { value: "N", label: "N" }, { value: "deformed", label: "deformed" }], S.view3, function (v) { S.view3 = v; update(); });
+    UI.seg(UI.$("#c-mem"), "mem", [{ value: 1, label: "1 · column" }, { value: 2, label: "2 · beam" }], S.mem, function (v) { S.mem = +v; update(); });
+    UI.seg(UI.$("#c-plot3"), "plot3", [{ value: "M", label: "M(x)" }, { value: "V", label: "V(x)" }, { value: "N", label: "N(x)" }, { value: "v", label: "v(x)" }], S.plot3, function (v) { S.plot3 = v; update(); });
+    UI.seg(UI.$("#c-nsub"), "nsub", [1, 2, 4, 8].map(function (n) { return { value: n, label: String(n) }; }), S.nsub, function (v) { S.nsub = +v; update(); });
+    UI.seg(UI.$("#c-sup1"), "sup1", [{ value: "pin", label: "pin" }, { value: "fixed", label: "fixed" }, { value: "roller", label: "roller" }], S.sup1, function (v) { S.sup1 = v; update(); });
+    UI.seg(UI.$("#c-sup3"), "sup3", [{ value: "fixed", label: "fixed" }, { value: "pin", label: "pin" }], S.sup3, function (v) { S.sup3 = v; update(); });
+    UI.seg(UI.$("#c-chk"), "chk", [{ value: "propped", label: "propped cantilever" }, { value: "pinned", label: "pinned portal" }, { value: "fixed", label: "fixed-base portal" }], S.chk, function (v) { S.chk = v; update(); });
+    UI.seg(UI.$("#c-rigid"), "rigid", [{ value: "rigid", label: "rigid (A × 10⁴)" }, { value: "real", label: "real A = 0.04 m²" }], S.rigid, function (v) { S.rigid = v; update(); });
+    UI.seg(UI.$("#c-view4"), "view4", [{ value: "M", label: "M" }, { value: "deformed", label: "deformed" }], S.view4, function (v) { S.view4 = v; update(); });
+    UI.$("#f-lq").hidden = S.ld !== "across"; UI.$("#f-lw").hidden = S.ld !== "gravity";
+  }
+  var FIELDS = [["#i-Le", "Le", true], ["#i-Ee", "Ee", true], ["#i-Ae", "Ae", true], ["#i-Ie", "Ie", true], ["#i-lq", "lq", false], ["#i-lw", "lw", false],
+                ["#i-H", "H", false], ["#i-w", "w", false], ["#i-h", "h", true], ["#i-span", "span", true], ["#i-E", "E", true], ["#i-A", "A", true], ["#i-I", "I", true],
+                ["#i-cw", "cw", false], ["#i-cL", "cL", true], ["#i-cH", "cH", false], ["#i-ch", "ch", true], ["#i-cspan", "cspan", true], ["#i-ratio", "ratio", true]];
+  function sync() { FIELDS.forEach(function (p) { UI.$(p[0]).value = S[p[1]]; }); UI.$("#i-beta").value = S.beta; UI.$("#i-xp").value = S.xp; segs(); }
+  var RENDER = { element: renderElement, frame: renderFrame, diagrams: renderDiagrams, checks: renderChecks };
+  function update() { RENDER[tab](); milestones(); }
+  FIELDS.forEach(function (p) {
+    UI.$(p[0]).addEventListener("change", function () { var v = parseFloat(this.value); if (isFinite(v) && (!p[2] || v > 0)) { S[p[1]] = v; update(); } else this.value = S[p[1]]; });
+  });
+  UI.$("#i-beta").addEventListener("input", function () { S.beta = +this.value; update(); });
+  UI.$("#i-xp").addEventListener("input", function () { S.xp = +this.value; update(); });
+  function frameDefaults() { ["H", "w", "h", "span", "E", "A", "I", "sup1", "sup3"].forEach(function (k) { S[k] = DEF[k]; }); }
+  UI.$("#b-el1").addEventListener("click", function () { S.beta = 90; S.Le = 5; S.Ee = DEF.Ee; S.Ae = DEF.Ae; S.Ie = DEF.Ie; S.ld = "none"; sync(); showTab("element"); });
+  UI.$("#b-el2").addEventListener("click", function () { S.beta = 0; S.Le = 4; S.Ee = DEF.Ee; S.Ae = DEF.Ae; S.Ie = DEF.Ie; S.ld = "across"; S.lq = -5; sync(); showTab("element"); });
+  UI.$("#b-we").addEventListener("click", function () { frameDefaults(); sync(); showTab(tab === "diagrams" ? "diagrams" : "frame"); if (acted) ms("we42"); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); seen = {}; sync(); update(); });
+
+  /* ---- tabs: routed by this page's own location.hash ----------------------------------------------------------------- */
+  var tabBtns = UI.$$(".tabs .tab");
+  function showTab(id) {
+    if (TABS.indexOf(id) < 0) id = "element";
+    tab = id;
+    tabBtns.forEach(function (t) { var on = t.getAttribute("data-tab") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    TABS.forEach(function (t) { UI.$("#panel-" + t).hidden = t !== id; });
+    UI.$$(".cgroup[data-for], .tgroup[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for").split(" ").indexOf(id) < 0; });
+    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode("Tasks on the other tabs:"));
+    [["element", "Tab 1 · task 1"], ["frame", "Tab 2 · task 2"], ["diagrams", "Tab 3 · task 3"], ["checks", "Tab 4 · task 4"]].forEach(function (p) {
+      if (p[0] === id) return; var b = UI.el("button", { type: "button" }, p[1]); b.addEventListener("click", function () { showTab(p[0]); }); oth.appendChild(b); });
+    if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    update();
+  }
+  tabBtns.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+    t.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = tabBtns[(i + (e.key === "ArrowRight" ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); showTab(n.getAttribute("data-tab")); });
+  });
+  window.addEventListener("hashchange", function () { showTab((location.hash || "").slice(1)); });
+  sync(); ticks(); showTab((location.hash || "").slice(1) || "element");
+  UI.onTheme(function () { RENDER[tab](); });
+  var lastW = 0, host = UI.$(".viewer"); var onResize = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; RENDER[tab](); } }, 80);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(host); else window.addEventListener("resize", onResize);
+  window.addEventListener("storage", ticks);
+  /* read-only hooks for the course's own checks */
+  window.FrameLab = { state: function () { return copy(S); }, tab: function () { return tab; }, solve: solve, refine: refine, weModel: weModel, checkModel: checkModel,
+                      endActions: endActions, field: field, memberField: memberField, sagMax: sagMax, kLocal: kLocal, Tmat: Tmat, element: function () { return E1; },
+                      last: function () { return { frame: R2, diagrams: R3, checks: R4 }; }, set: function (o) { for (var k in o) S[k] = o[k]; sync(); update(); } };
+})();
+</script>

@@ -10,7 +10,11 @@ Website: <https://razinutm.github.io/My_Lectures/SEAA4243-FEM/>
 |---|---|---|
 | 1D Bar Element, Part 1 | [`1d-01-bar-1/`](1d-01-bar-1/) | what a numerical method does; the bar ODE from equilibrium; natural and essential conditions; the exact solution; collocation; the weighted residual method (Week 1) |
 | 1D Bar Element, Part 2 | [`1d-02-bar-2/`](1d-02-bar-2/) | Galerkin; linear and quadratic shape functions; integration by parts and the boundary terms; [k] and {r}; assembly; row–column condensation; Worked Example 2.1 (Week 2) |
-| 1D Beam, Truss and Frame, Eigenproblems | (to follow) | listed on the course home as “coming”: Weeks 3–7 |
+| 1D Beam Element | [`1d-03-beam/`](1d-03-beam/) | beam ODE, Hermite shape functions, two integrations by parts, the 4 × 4 [k] and consistent loads, assembly, supports, moment and shear recovery, Worked Example 3.1 (Week 3) |
+| Plane Truss and Frame, Part 1 | [`1d-04-truss/`](1d-04-truss/) | the bar at an angle, direction cosines, [T], [k] in global axes, assembly of a plane truss, member forces, Worked Example 4.1 (Week 4) |
+| Plane Truss and Frame, Part 2 | [`1d-05-frame/`](1d-05-frame/) | the beam-column element, 6 × 6 [k′] and [T], member loads, assembly of a plane frame, N, V, M, Worked Example 4.2 (Week 5) |
+| Eigenproblems, Part 1 | [`1d-06-buckling/`](1d-06-buckling/) | buckling as an eigenproblem: the geometric stiffness [k_G], critical loads and modes against Euler, Worked Example 5.2 (Week 6) |
+| Eigenproblems, Part 2 | [`1d-07-vibration/`](1d-07-vibration/) | free vibration: consistent mass matrices of bar, beam and frame, natural frequencies and modes, Worked Examples 5.1 and 5.3 (Week 7) |
 | 2D Heat Transfer, Part 1 | [`01-heat-transfer-1/`](01-heat-transfer-1/) | PDE, boundary conditions, the four-node element, shape functions, gradient and flux |
 | 2D Heat Transfer, Part 2 | [`02-heat-transfer-2/`](02-heat-transfer-2/) | Galerkin, integration by parts, [k], assembly, essential conditions, the worked example |
 | Plane Stress, Part 1 | [`03-plane-stress-1/`](03-plane-stress-1/) | equilibrium, Hooke’s law (plane stress and plane strain), strain–displacement, boundary conditions, [N] |
@@ -101,7 +105,7 @@ Worker has `"feedback": true` for app `seaa4243`.
 
 ## Python code
 
-`code/fe_bar.py`, `code/fe_shape_functions.py`, `code/fe_heat_q4.py` and `code/fe_plane_stress.py` follow the notes
+`code/fe_bar.py`, `fe_beam.py`, `fe_truss.py`, `fe_frame.py`, `fe_buckling.py`, `fe_vibration.py`, `code/fe_shape_functions.py`, `code/fe_heat_q4.py` and `code/fe_plane_stress.py` follow the notes
 step by step in the text's notation. Each reproduces the course example when run; the README
 next to it lists the expected output. Requires Python 3.8+ and numpy (matplotlib for plots).
 

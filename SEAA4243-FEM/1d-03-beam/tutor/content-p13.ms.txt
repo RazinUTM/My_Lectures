@@ -1,0 +1,537 @@
+# 1D Beam Element
+Euler–Bernoulli beam element: beam ODE daripada equilibrium, Hermite shape function dengan satu deflection dan satu rotation pada setiap node, Galerkin dengan dua kali integration by parts, [k] 4 × 4 dan consistent load, assembly dan support, serta contoh bekerja dalam teks diselesaikan, dengan M dan V diperoleh daripada end force.
+
+[start-outcomes] Selepas bahagian ini, anda sepatutnya boleh
+1. Menerbitkan beam ODE EI d⁴w/dx⁴ = q daripada equilibrium hirisan dan hubungan moment–curvature, dan mengelaskan empat boundary condition bagi beam sebagai essential (w, θ) atau natural (V, M).
+2. Menerbitkan Hermite shape function bagi beam element dua node daripada cubic serta deflection dan slope nodal-nya, dan menerangkan mengapa beam memerlukan continuity C¹.
+3. Mengaplikasi Galerkin dengan dua kali integration by parts untuk mendapat k_{ij} d_j = q_i + b_i , dan menilai [k] serta consistent load bagi load seragam dan point load.
+4. Meng-assemble beam element, mengenakan support, menyelesaikan, dan mendapatkan reaction, end force, M dan V; menerangkan mengapa M = EI w″ daripada field kurang tepat di hujung element manakala {b} tepat.
+
+[notes-n1] Nota 1. Persamaan beam daripada equilibrium, dan boundary condition-nya
+Beam menahan load yang merentasi panjangnya melalui bending dan shear. Ambil sebatang beam lurus di sepanjang x dengan flexural stiffness EI (Young’s modulus E didarab second moment of area I), yang membawa distributed load melintang q(x), iaitu force per unit panjang. Unknown-nya ialah deflection w(x) bagi paksinya.
+Euler–Bernoulli beam Keratan satah kekal satah dan normal kepada paksi yang terubah bentuk. Maka slope dw/dx juga ialah rotation θ bagi keratan itu, dan shear deformation diabaikan. Tiada axial force juga: beam yang turut membawa axial force ialah beam-column (Minggu 5), dan beam yang shear deformation-nya penting ialah Timoshenko beam, di luar kursus ini.
+## Equilibrium bagi hirisan
+Hujahnya sama seperti bar (Minggu 1): shear V dan moment M berubah merentasi hirisan dx dengan jumlah yang tidak diketahui; Taylor series mewakili perubahan itu, dan bagi dx yang kecil hanya term peringkat pertama dV dan dM yang tinggal. Dua persamaan equilibrium diperlukan sekarang, iaitu force menegak dan moment:
+[Rajah: Hirisan dx dengan tanda kursus ini: V ke atas pada muka kiri, M sagging, q ke atas (teks Rajah 3.1c).]
+PERSAMAAN (3.4), (3.6): [equation e_equil: source not available in the page]
+PERSAMAAN (3.5), (3.7): [equation e_mom: source not available in the page]
+Ini ialah (3.4)–(3.7) dalam teks yang ditulis dengan q ke atas; teks melukis q ke bawah, jadi (3.4) dan (3.6) dalam teks membawa −q (lihat nota di bawah). Term q dx²/2 berperingkat kedua dan diabaikan. Membezakan (3.7) sekali dan menggunakan (3.6) memberi persamaan beam dalam sebutan moment:
+PERSAMAAN (3.8): [equation e_M2: source not available in the page]
+## Moment–curvature melengkapkan persamaan
+Finite element method dalam kursus ini berasaskan displacement, jadi persamaan mesti ditulis dalam w. Teori bending mengaitkan moment dengan curvature d²w/dx²:
+PERSAMAAN (3.9): [equation e_curv: source not available in the page]
+Membezakan dua kali dan menggantikan ke dalam (3.8) memberi ordinary differential equation bagi Euler–Bernoulli beam:
+PERSAMAAN (3.10): [equation e_ode: source not available in the page]
+Tanda dalam kursus ini dan dalam teks Kursus ini mengambil w, q dan point load positif ke atas, rotation dan couple positif lawan jam, M sagging positif dan V = dM/dx, seperti kod fe_beam.py dan Beam Explorer. Teks melukis w dan q ke bawah (Rajah 3.1), jadi (3.6) dan (3.9) dalam teks masing-masing membawa satu tanda negatif; kedua-dua tanda itu saling membatalkan, dan beam ODE (3.10) adalah sama. Contoh bekerja dalam teks menggunakan konvensyen ke atas: q = −2 kN m^{−1}, P = −5 kN.
+PERSAMAAN : [equation e_text_signs: source not available in the page]
+## Empat boundary quantity, empat condition
+Setiap derivative bagi w mempunyai makna fizikal, dan yang terakhir ialah load:
+PERSAMAAN : [equation e_chain: source not available in the page]
+ODE peringkat keempat memerlukan empat boundary condition, dua pada setiap hujung. Teks menulis force (natural) condition dengan end shear V_0, V_L dan end moment M_0, M_L, dan displacement (essential) condition dengan deflection dan rotation hujung:
+PERSAMAAN (3.11a–d): [equation e_natural: source not available in the page]
+PERSAMAAN (3.12a–d): [equation e_essential: source not available in the page]
+[Rajah: Apa yang diketahui oleh setiap jenis hujung (teks Rajah 3.6).]
+Pasangkan setiap kuantiti essential dengan pasangan natural-nya w berpasangan dengan V, dan θ dengan M. Pada satu hujung, satu daripada setiap pasangan diketahui, tidak pernah kedua-duanya: hujung fixed mengetahui w dan θ (reaction V dan M tidak diketahui), pin atau roller mengetahui w dan M = 0, hujung bebas mengetahui V dan M (load yang dikenakan, atau sifar). Setiap pasangan memberi satu condition, jadi setiap hujung memberi dua.
+## Penyelesaian tepat bagi contoh bekerja
+Worked Example 3.1 (teks §3.8) digunakan sepanjang minggu ini: sebuah cantilever dengan load seragam dan point load di hujung bebasnya.
+[Rajah: Worked Example 3.1 dengan mesh dua element yang digunakan dalam §5 (teks Rajah 3.7).]
+PERSAMAAN : [equation e_we_data: source not available in the page]
+Salah cetak dalam teks Rajah 3.7 dan kod MATLAB memberi E = 200 × 10^6 kN m^{−1}; modulus ialah stress, jadi baca kN m^{−2}. Empat condition-nya (3.51) ialah dua natural di hujung bebas dan dua essential di dinding. Meng-integrate (3.10) empat kali dengan q malar, setiap condition menentukan satu pemalar:
+PERSAMAAN (3.51): [equation e_cant_bcs: source not available in the page]
+PERSAMAAN : [equation e_integrate: source not available in the page]
+PERSAMAAN (3.52): [equation e_cant_exact: source not available in the page]
+PERSAMAAN : [equation e_we_MV: source not available in the page]
+PERSAMAAN : [equation e_we_wex: source not available in the page]
+[Rajah: Penyelesaian tepat (3.52): deflection, bending moment dan shear bagi cantilever.]
+Semakan yang sentiasa boleh dibuat Statik: dinding membawa keseluruhan load, B_1 = 5 + 2(4) = 13 kN, dan moment-nya, B_2 = 5(4) + 2(4)²/2 = 36 kN m. Hujung: M(4) = 0 dan V(4) = 5 kN, iaitu tip load. Logik: hujung bergerak 6.4 mm ke bawah, 1/625 daripada rentang.
+Isi penting:
+- dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q, (3.10).
+- Empat condition, dua setiap hujung: w atau V, dan θ atau M. w, θ essential; V, M natural.
+- Contoh bekerja: w(4) = −6.402 × 10^{−3} m, M = −36 + 13x − x², V = 13 − 2x; B_1 = 13 kN, B_2 = 36 kN m.
+Semakan pantas (tidak dimarkah): Sebuah propped cantilever adalah fixed pada x = 0 dan terletak di atas roller pada x = L. Empat condition manakah yang terpakai?
+Pilihan: w(0) = 0, θ(0) = 0, w(L) = 0, M(L) = 0 | w(0) = 0, θ(0) = 0, w(L) = 0, θ(L) = 0 | w(0) = 0, M(0) = 0, w(L) = 0, M(L) = 0
+Penjelasan yang dipaparkan selepas menjawab: Hujung fixed menahan w dan θ; roller menahan w tetapi membenarkan beam berputar dengan bebas, jadi moment di situ sifar. Tiga essential condition dan satu natural: empat kesemuanya.
+
+[notes-n2] Nota 2. Degree of freedom dan Hermite shape function
+Beam element mempunyai dua node, dan setiap node membawa dua degree of freedom: satu deflection dan satu rotation. Teks menulis keempat-empatnya sebagai d_i, dengan anak panah dalam Rajah 3.2 sebagai arah positif, supaya satu simbol mewakili kedua-dua jenis:
+[Rajah: Empat dof bagi beam element; anak panah ialah arah positif (teks Rajah 3.2).]
+Empat dof memerlukan guess dengan empat pemalar, iaitu cubic, dan matlamatnya ialah menulis semula guess itu dengan shape function supaya unknown-nya ialah dof:
+PERSAMAAN (3.13): [equation e_poly: source not available in the page]
+PERSAMAAN (3.14)–(3.15): [equation e_wN: source not available in the page]
+## Daripada cubic kepada shape function
+## 1 · Nilai w dan dw/dx pada kedua-dua node
+PERSAMAAN (3.16): [equation e_nodal: source not available in the page]
+Condition slope itulah yang baharu: bar hanya memerlukan nilai nodal.
+## 2 · Selesaikan a_1 … a_4
+PERSAMAAN (3.17): [equation e_coef: source not available in the page]
+## 3 · Gantikan ke dalam (3.13) dan kumpulkan d_i
+PERSAMAAN (3.18)–(3.19): [equation e_N: source not available in the page]
+[Rajah: Hermite shape function; N_2 dan N_4 dilukis bagi L = 1 (teks Rajah 3.3).]
+Inilah Hermite shape function . N_1 dan N_3 menaikkan satu node sebanyak satu unit deflection dengan slope sifar pada kedua-dua hujung; N_2 dan N_4 memutarkan satu hujung sebanyak satu unit rotation dan mengekalkan kedua-dua deflection sifar. N_2 dan N_4 membawa unit panjang, supaya N_id_i ialah panjang tidak kira jenis dof. Nilai dan slope-nya pada node:
+PERSAMAAN (3.29)–(3.30): [equation e_Nnodes: source not available in the page]
+Jadual ini ialah Kronecker delta bagi beam: setiap dof dipilih oleh satu fungsi, pada satu node, dari segi nilai atau slope. Dalam §3 jadual ini menentukan boundary term mana yang sampai ke persamaan mana.
+## Mengapa rotation mesti menjadi dof
+Dua element yang bertemu di node 2 berkongsi kedua-dua dof-nya, D_3 dan D_4. Jadi bukan sahaja deflection tetapi juga slope adalah selanjar merentasi node: field ini C¹.
+PERSAMAAN : [equation e_C1: source not available in the page]
+Mengapa tidak menggunakan linear element, seperti bar? Weak form dalam §3 mengandungi d²w/dx², iaitu curvature. w linear mempunyai curvature sifar di dalam setiap element dan bengkokan tajam di setiap node, jadi bending energy yang membina [k] hanya melihat bengkokan tajam itu: linear element tidak boleh digunakan untuk beam.
+PERSAMAAN : [equation e_linfail: source not available in the page]
+[Rajah: Dua element pada contoh bekerja: interpolation Hermite berbanding linear bagi nilai nodal yang sama.]
+Pada contoh bekerja dengan dua element, field Hermite terletak pada lengkung tepat: di antara node ia hanya tersasar bahagian kuartik w tepat, sebanyak 3.13 × 10^{−6} m berbanding tip deflection 6.40 × 10^{−3} m. Garis lurus melalui nilai nodal yang sama tersasar 4.56 × 10^{−4} m, dan slope-nya melompat di node 2 daripada −1.050 × 10^{−3} kepada −2.151 × 10^{−3}, sedangkan kedua-dua element Hermite berkongsi θ_2 = −1.825 × 10^{−3}.
+PERSAMAAN : [equation e_interp_err: source not available in the page]
+Isi penting:
+- Dua dof setiap node: d_1 = w_1, d_2 = θ_1, d_3 = w_2, d_4 = θ_2.
+- Hermite cubic (3.19): setiap dof dipilih oleh satu fungsi pada satu node, dari segi nilai atau slope (3.29)–(3.30).
+- w dan θ dikongsi pada node: continuity C¹, yang diperlukan oleh curvature dalam weak form; linear element tidak memilikinya.
+Semakan pantas (tidak dimarkah): Berapakah N_2 bagi beam element sepanjang L di tengah panjang, x = L/2?
+Pilihan: L/8 | L/4 | 1/2
+Penjelasan yang dipaparkan selepas menjawab: N_2 = L/2 − 2(L/2)²/L + (L/2)³/L² = L/2 − L/2 + L/8 = L/8. Di tengah panjang N_1 = N_3 = 1/2 dan N_4 = −L/8.
+
+[notes-n3] Nota 3. Galerkin dengan dua kali integration by parts
+Langkahnya sama seperti bar (Minggu 2), dengan integration by parts dilakukan dua kali sedangkan bar hanya memerlukannya sekali. Masukkan guess w = N_jd_j ke dalam ODE. Ia bukan penyelesaian, jadi residual kekal:
+PERSAMAAN (3.20)–(3.21): [equation e_resid: source not available in the page]
+Darabkan residual itu dengan setiap shape function secara bergilir (Bubnov–Galerkin) dan integrate di sepanjang element: empat persamaan, satu bagi setiap dof:
+PERSAMAAN (3.22)–(3.24): [equation e_weight: source not available in the page]
+Integration by parts digunakan atas dua sebab yang sama seperti bar: untuk merendahkan derivative ke atas w, yang melonggarkan continuity yang diperlukan oleh guess, dan untuk mengeluarkan natural boundary condition sebagai boundary term.
+## Integration by parts pertama: end shear
+Memindahkan satu derivative daripada w⁗ kepada N_i, dengan dof d_j dikeluarkan daripada integral sebagai pemalar:
+PERSAMAAN (3.25): [equation e_ibp1: source not available in the page]
+Boundary term mengandungi EI w‴ pada kedua-dua hujung, yang diberi oleh (3.11a, b) sebagai EI w‴(0) = V_0 dan EI w‴(L) = −V_L:
+PERSAMAAN (3.26): [equation e_ibp1b: source not available in the page]
+## Integration by parts kedua: end moment
+Derivative masih tidak seimbang, peringkat pertama pada N_i dan peringkat ketiga pada N_j. Integration by parts kedua menyeimbangkannya pada peringkat kedua masing-masing, paling rendah yang boleh dibawa oleh cubic, dan mengeluarkan EI w″ pada hujung, iaitu end moment dalam (3.11c, d): EI w″(0) = M_0 dan EI w″(L) = −M_L.
+PERSAMAAN (3.27), corrected: [equation e_ibp2: source not available in the page]
+PERSAMAAN (3.28), corrected: [equation e_weak: source not available in the page]
+Dua kesilapan tanda dalam teks, dibetulkan di sini Dengan (3.11), boundary term mesti dibaca +N_i|_LV_L + N_i|_0V_0 − N_i′|_LM_L − N_i′|_0M_0. (3.26) betul. (3.27) tertinggal tanda negatif di dalam kurungan dan mencetak −(N_i|_LV_L − N_i|_0V_0), jadi term V_L-nya bertanda salah. (3.28) mengekalkan kesilapan itu dan juga mencetak +N_i′|_LM_L sedangkan −N_i′|_LM_L yang betul; term −N_i′|_0M_0-nya betul. (3.31) mempunyai kedua-dua term moment yang betul, dan bagi i = 4 kesilapan V_L tidak memberi kesan kerana N_4|_L = 0, jadi (3.32), (3.33) dan contoh bekerja adalah betul. Semak: dalam Worked Example 3.1, b_3 bagi element 2 ialah −5 kN, iaitu V_L dalam (3.51a). Selain itu, selepas (3.30) teks menyebut “the right side of Eq. (3.30)”: maksudnya (3.28).
+## Nilai nodal memilih boundary term
+Sekarang biarkan jadual (3.29)–(3.30) menentukan apa yang kekal. Bagi i = 4 hanya dN_4/dx pada x = L yang bukan sifar:
+PERSAMAAN (3.31)–(3.33): [equation e_i4: source not available in the page]
+Perkara yang sama bagi i = 1, 2, 3 meninggalkan tepat satu kuantiti hujung dalam setiap persamaan, b_i, dan weak form bagi beam yang telah di-discretise:
+PERSAMAAN : [equation e_bvec: source not available in the page]
+PERSAMAAN (3.34): [equation e_weak34: source not available in the page]
+Maksud b_i b_1 dan b_3 ialah force yang dikenakan pada element di hujungnya (ke atas +), b_2 dan b_4 ialah couple (lawan jam +): arah dof. Pada hujung bebas ia ialah load yang dikenakan, pada support ia ialah reaction, dan pada node yang dikongsi dua element, b bagi kedua-dua element saling membatalkan semasa assembly (teks menulisnya sebagai 0 dari awal). Dengan M (sagging +) dan V dalaman kursus ini, b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L).
+Isi penting:
+- Galerkin: darab residual dengan N_i, integrate, integration by parts dua kali.
+- IBP pertama mengeluarkan end shear, yang kedua end moment; kedua-dua derivative menjadi peringkat kedua.
+- Weak form (3.34): ∫ N_i″ EI N_j″ dx d_j = ∫ qN_i dx + b_i; b_1 = V_0, b_2 = −M_0, b_3 = V_L, b_4 = −M_L (tanda (3.27)–(3.28) dibetulkan).
+Semakan pantas (tidak dimarkah): Dalam (3.34), kuantiti hujung manakah yang sampai ke persamaan i = 2?
+Pilihan: −M_0, couple pada x = 0 | V_0, shear pada x = 0 | −M_L, couple pada x = L
+Penjelasan yang dipaparkan selepas menjawab: N_2 sifar pada kedua-dua node dan slope-nya 1 pada x = 0 dan 0 pada x = L, jadi daripada empat boundary term hanya −N_2′|_0M_0 = −M_0 yang kekal: b_2 = −M_0.
+
+[notes-n4] Nota 4. Element stiffness matrix dan load vector
+Ditulis bagi satu element, weak form (3.34) ialah persamaan equilibrium tempatan bagi element itu, [k]{d} = {r} (3.39), dengan
+PERSAMAAN : [equation e_kq: source not available in the page]
+## Stiffness matrix
+Setiap k_{ij} meng-integrate hasil darab dua second derivative, dan kedua-duanya linear dalam x:
+PERSAMAAN : [equation e_d2N: source not available in the page]
+Dua entri secara tangan, seperti dalam teks:
+PERSAMAAN (3.41): [equation e_k12: source not available in the page]
+PERSAMAAN (3.42): [equation e_k34: source not available in the page]
+Salah cetak dalam (3.41) dan (3.42) Teks mencetak d²N_2/dx² sebagai 6x/L² + 4/L dan d²N_4/dx² sebagai 6x/L² + 2/L; kedua-dua pemalar itu negatif, seperti di atas. Keputusan 6EI/L² dan −6EI/L² tetap betul, kerana ∫ N_1″ dx = ∫ N_3″ dx = 0 menghapuskan bahagian pemalar. Teks juga memanggil (3.36) persamaan bagi “one particular bar element”: baca beam element. Kesemua enam belas entri, di-integrate dengan cara yang sama:
+PERSAMAAN (3.43): [equation e_k: source not available in the page]
+Semakan ke atas [k] [k] adalah simetri, seperti yang sentiasa diberi oleh Bubnov–Galerkin. Dan rigid-body motion tidak memerlukan force: menaikkan seluruh element (d = 1, 0, 1, 0) atau memutarkannya di sekitar node 1 (d = 0, 1, L, 1) mesti memberi nodal force sifar. Anda pernah bertemu entri ini dalam analisis struktur: 4EI/L dan 2EI/L ialah moment hujung dekat dan hujung jauh dalam slope-deflection method bagi satu unit rotation (maka carry-over factor ialah 1/2), 12EI/L³ dan 6EI/L² ialah term sway.
+PERSAMAAN : [equation e_rigid: source not available in the page]
+## Equivalent nodal load
+q_i = ∫ qN_i dx ialah nodal force dan couple yang melenturkan element seperti distributed load (Rajah 3.4). Bagi q seragam:
+PERSAMAAN (3.45): [equation e_quni: source not available in the page]
+[Rajah: Equivalent nodal load bagi load seragam dan point load di tengah panjang, dilukis bagi load ke bawah (teks Rajah 3.4).]
+Couple qL²/12 mempunyai magnitud fixed-end moment dalam analisis struktur, tetapi tandanya bertentangan: clamp yang memegang member dengan load seragam mengenakan couple yang menghalang hujungnya daripada berputar, manakala {q} ialah load yang dipindahkan oleh rentang kepada node, sama besar dan bertentangan arah dengan couple clamp itu. Kedua-dua couple bertentangan tanda pada kedua-dua hujung. Point load P pada x = a di dalam element bertindak pada satu titik, jadi integral itu hanya mengambil nilai shape function di situ:
+PERSAMAAN : [equation e_qpoint: source not available in the page]
+Semak setiap load vector Oleh kerana shape function menghasilkan semula sebarang garis lurus dengan tepat, nodal force berjumlah kepada jumlah load dan, bersama couple, menghasilkan semula moment-nya tentang node 1:
+PERSAMAAN : [equation e_qcheck: source not available in the page]
+Isi penting:
+- [k] = (EI/L³)[12 6L −12 6L; 6L 4L² −6L 2L²; −12 −6L 12 −6L; 6L 2L² −6L 4L²], (3.43).
+- q seragam: {qL/2, qL²/12, qL/2, −qL²/12}; point load: q_i = P N_i(a), {P/2, PL/8, P/2, −PL/8} di tengah panjang.
+- Semakan: simetri, rigid-body motion, jumlah load dan moment-nya.
+Semakan pantas (tidak dimarkah): Satu element sepanjang 3 m membawa load seragam q = −10 kN m^{−1} (ke bawah). Berapakah q_4?
+Pilihan: +7.5 kN m | −7.5 kN m | +15 kN m
+Penjelasan yang dipaparkan selepas menjawab: q_4 = −qL²/12 = −(−10)(9)/12 = +7.5 kN m, lawan jam di node 2, manakala q_2 = −7.5 kN m ikut jam di node 1. Clamp di bawah load ke bawah yang sama akan mengenakan couple yang bertentangan (lawan jam di hujung kiri): {q} ialah fixed-end moment dengan tanda diterbalikkan.
+
+[notes-n5] Nota 5. Assembly, support dan Worked Example 3.1
+Beam dengan beberapa element di-assemble seperti bar, kini dengan dua dof setiap node. Nomborkan node bermula 1, dari kiri ke kanan; node n membawa D_{2n−1} = w_n dan D_{2n} = θ_n, dan superscript menamakan element:
+[Rajah: Penomboran tempatan dan global bagi dua beam element (teks Rajah 3.5).]
+PERSAMAAN (3.49): [equation e_KDR: source not available in the page]
+Element 1 memiliki D_1 … D_4 dan element 2 memiliki D_3 … D_6, jadi blok 2 × 2 bagi node yang dikongsi menerima kedua-duanya:
+PERSAMAAN (3.48): [equation e_assem: source not available in the page]
+Salah cetak dalam (3.48) Baris 2, lajur 4 dicetak k^2_{24}; sepatutnya k^1_{24}, kerana baris dan lajur 1–2 milik element 1 sahaja (baris 4, lajur 2 mempunyai k^1_{42}, seperti yang dikehendaki oleh simetri). Sebelah kanan adalah betul. Teks juga menyebut “two bar elements” di awal §3.6: baca beam element.
+## Support
+Support menetapkan dof (Rajah 3.6, (3.50)): hujung fixed D_{2n−1} = D_{2n} = 0, pin atau roller D_{2n−1} = 0 sahaja. Seperti bar, dof yang diketahui dikenakan dengan membuang baris dan lajurnya (lajurnya didarab nilai itu berpindah ke kanan dahulu jika nilainya bukan sifar). Selepas penyelesaian, baris yang dibuang memberi reaction B, iaitu force pada deflection yang ditahan dan couple pada rotation yang ditahan.
+## Worked Example 3.1 dengan dua element
+## Element matrix dan load
+PERSAMAAN (3.53): [equation e_we_k: source not available in the page]
+12EI/L_e³ = 6EI/L_e² = 39 990 dan 4EI/L_e = 53 320, yang dibundarkan oleh teks kepada 4.00 dan 5.33 × 10^4.
+PERSAMAAN (3.54)–(3.55): [equation e_we_r: source not available in the page]
+Tip load P = −5 kN bertindak di node 3, iaitu node tempatan 2 bagi element 2: ia masuk ke r^2_3. b di node 2 saling membatalkan dan ditulis 0.
+## Assemble
+PERSAMAAN (3.56)–(3.58): [equation e_we_K: source not available in the page]
+Di node 2, K_{33} = k^1_{33} + k^2_{11} = 8.00 × 10^4, K_{44} = 10.66 × 10^4 (teks membundarkannya kepada 10.7) dan K_{34} = −4.00 + 4.00 = 0.
+## Buang D_1 = D_2 = 0 dan selesaikan
+PERSAMAAN (3.59): [equation e_we_red: source not available in the page]
+PERSAMAAN (3.60): [equation e_we_D: source not available in the page]
+## Reaction daripada baris yang dibuang
+PERSAMAAN (3.61)–(3.62): [equation e_we_B: source not available in the page]
+Nilai nodal adalah tepat D_3 … D_6 sama dengan (3.52) tepat pada x = 2 dan 4 m, dan B_1, B_2 sama dengan statik dalam §1. Ini bukan kebetulan: bagi beam dengan EI malar, element Hermite dengan consistent load memberi deflection dan rotation nodal yang tepat, apa jua load-nya. Teks hanya menunjukkan nilai FE pada node (Rajah 3.8) dan menyatakan keputusan itu kurang baik; field FE itu sendiri ialah cubic dalam §2, dalam lingkungan 3.13 μm daripada lengkung tepat.
+[Rajah: Worked Example 3.1: deflection dengan 2 dan 4 element berbanding (3.52) tepat, dan ralat field FE (teks Rajah 3.8 dan 3.9).]
+Kod MATLAB dalam teks (§3.9) R(3:6) = R(3:6) + r1 sepatutnya menambah r2 (tiada kesan di sini, kerana r1 = r2), dan “% Bar length” bermaksud panjang beam. fe_beam.py kursus ini (tab Explorer) melakukan langkah yang sama bagi sebarang bilangan element, support dan load; gunakannya untuk menyemak setiap matrix dalam penyelesaian tangan.
+Isi penting:
+- Node n: D_{2n−1} = w_n, D_{2n} = θ_n; element e menambah [k] 4 × 4-nya ke dalam baris dan lajur 2e−1 … 2e+2.
+- Support: buang dof yang ditahan; reaction daripada baris yang dibuang, B = K D − R.
+- Worked Example 3.1: D_5 = −6.402 × 10^{−3} m, D_6 = −2.301 × 10^{−3} rad, tepat; B_1 = 13 kN, B_2 = 36 kN m.
+Semakan pantas (tidak dimarkah): Dalam [K] yang di-assemble bagi Worked Example 3.1, mengapa K_{34} = 0?
+Pilihan: k^1_{34} = −6EI/L_e² dan k^2_{12} = +6EI/L_e² saling membatalkan | Node 1 adalah fixed | Load adalah seragam
+Penjelasan yang dipaparkan selepas menjawab: Node 2 ialah hujung kanan element 1 dan hujung kiri element 2: K_{34} = k^1_{34} + k^2_{12}. Dengan panjang yang sama, kedua-dua term sway sama besar dan bertentangan. Dengan element yang tidak sama panjang, K_{34} tidak akan menjadi sifar.
+
+[notes-n6] Nota 6. End force dan recovery bagi M dan V
+Apabila {D} diketahui, setiap element membaca dof-nya sendiri {d}^e daripadanya ((3.63)–(3.64)) dan end force-nya diperoleh daripada persamaannya sendiri, (3.39) yang disusun semula:
+PERSAMAAN : [equation e_endf: source not available in the page]
+PERSAMAAN : [equation e_we_b: source not available in the page]
+Bacanya dengan maksud b_i daripada §3: force dan couple pada hujung element. Dalam M sagging dan V = dM/dx, ia ialah bending moment dan shear pada x = 0, 2 dan 4 m:
+PERSAMAAN : [equation e_we_bMV: source not available in the page]
+[Rajah: Worked Example 3.1, dua element: EI w″ dan EI w‴ daripada field FE berbanding end force {b} dan rajah tepat.]
+## Mengapa tidak M = EI w″ daripada field?
+Field FE juga memberi moment dan shear, daripada second dan third derivative bagi cubic:
+PERSAMAAN : [equation e_feMV: source not available in the page]
+PERSAMAAN : [equation e_we_feMV: source not available in the page]
+w tepat bagi load seragam ialah kuartik dan w element ialah cubic, jadi moment field ialah garis lurus sedangkan moment tepat ialah parabola: betul secara purata, salah di hujung element, iaitu tempat yang diperlukan untuk reka bentuk. Ralat di dinding tepat sama dengan fixed-end moment bagi load element itu:
+PERSAMAAN : [equation e_Merr: source not available in the page]
+End force adalah tepat kerana ia datang daripada equilibrium setiap element dengan consistent load-nya, bukan daripada membezakan w. Di antara node, statik element dari node 1-nya memberi M dan V yang tepat di mana-mana:
+PERSAMAAN : [equation e_recover: source not available in the page]
+## Memperhalusi mesh
+EI w_h″ menumpu mengikut kuasa dua saiz element, EI w_h‴ hanya mengikut saiz, manakala −b_2 tidak memerlukan mesh yang lebih halus:
+PERSAMAAN : [equation e_mesh: source not available in the page]
+[Rajah: Ralat di dinding berbanding bilangan element: slope 2 dan 1 pada plot log–log.]
+Laporkan M dan V daripada end force Ambil reaction, moment dan shear di hujung member daripada {b} = [k]{d} − {q} (3.65), dan moment di dalam element daripada statik dengan {b}; gunakan EI w″ hanya untuk melihat bentuk, atau pada mesh yang halus. Minggu 2 mendapati perkara yang sama bagi bar: EA du/dx ialah purata element, {b} tepat. Program frame (Minggu 5) melaporkan member-end force dengan cara inilah.
+Isi penting:
+- {b}^e = [k]^e{d}^e − {q}^e: b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L), tepat.
+- EI w″ linear dan EI w‴ malar dalam element: −35.33 dan 11 di dinding berbanding −36 kN m dan 13 kN.
+- Ralat EI w″ di hujung element ialah sebesar fixed-end moment qL_e²/12; ia berkurang mengikut L_e².
+Semakan pantas (tidak dimarkah): Dengan dua element, EI w″ bagi element 1 di dinding contoh bekerja ialah −35.33 kN m. Moment manakah yang anda laporkan di situ?
+Pilihan: −36 kN m, daripada −b^1_2 | −35.33 kN m | Puratanya, −35.67 kN m
+Penjelasan yang dipaparkan selepas menjawab: End force b^1_2 = 36 kN m datang daripada equilibrium element 1 dan tepat pada sebarang mesh; EI w″ tersasar 0.67 kN m = |q|L_e²/12.
+
+[slides-1] Slide 1: 1D Beam Element
+SEAA 4243 Finite Element Method · Week 3 · 2L + 1T 1D Beam Element The Euler–Bernoulli beam: the ODE from equilibrium, Hermite shape functions, two integrations by parts, [k] and {q}, assembly and the worked example Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab) , MSNM 2018 — Chapter 3
+
+[slides-2] Slide 2: The bar element in one slide, and what changes today
+Recap · Bar Weeks 1–2 The bar element in one slide, and what changes today Bar (Weeks 1–2) Beam (today) Domain equation EA u″ = −q · second order EI w⁗ = q · fourth order Conditions per end one: u or F two: w or V, and θ or M Dofs per node one: u two: w and θ = dw/dx Shape functions linear, C^0 Hermite cubics, C^1 Integration by parts once; [k] is 2 × 2 twice; [k] is 4 × 4 Why Same pipeline: guess with shape functions, weight the residual with N_i, integrate by parts, assemble, strike the supports, solve, recover {b}. C
+
+[slides-3] Slide 3: Week 3 closes CLO1: the last element formulated from its ODE
+Course map · the first half Week 3 closes CLO1: the last element formulated from its ODE 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · assembly 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software. Today: the beam. CLO2 · Weeks 4–7 Truss, frame, buckling and vibration. The frame element is today’s be
+
+[slides-4] Slide 4: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Derive EI w⁗ = q from the equilibrium of a slice and M = EI w″, and classify the four boundary conditions as essential (w, θ) or natural (V, M). 2 Derive the Hermite shape functions from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity. 3 Apply Galerkin with two integrations by parts to obtain [k]{d} = {q} + {b}; evaluate [k] and the consistent loads. 4 Assemble, impose supports, solve, and recover reacti
+
+[slides-5] Slide 5: Five blocks, five short activities, one break
+Session map · 180 minutes Five blocks, five short activities, one break 0:00 The beam ODE 30 min A1 · 6 min 0:30 Hermite shape functions 30 min A2 · 6 min 1:00 Two integrations by parts 25 min no activity 1:25 Break 10 min no activity 1:35 [k] and {q} 25 min A3 · 6 min 2:00 Assembly · Example 3.1 35 min A4 · 8 min 2:35 Recovery of M, V 25 min QR + exit How the activities work Amber slide = your turn. Pairs, on paper, 6–8 minutes. The hint is on the slide; the answer is discussed after. Activities 3 and 4 are the pattern
+
+[slides-6] Slide 6: The beam equation from equilibrium
+1 Block 1 · 0:00 – 0:30 The beam equation from equilibrium A slice dx, two equilibrium equations and the moment–curvature law: a fourth-order ODE with two conditions at each end. SEAA 4243 · 1D Beam Element — Week 3 6
+
+[slides-7] Slide 7: Force and moment equilibrium of a slice dx
+Block 1 · the differential element Force and moment equilibrium of a slice dx (3.4), (3.6) (3.5), (3.7) (3.9) (3.10) Watch out Here w, q up and M sagging. The text takes w, q down: −q in (3.4), (3.6), (3.8), EI w″ = −M in (3.9), the same (3.10). SEAA 4243 · 1D Beam Element — Week 3 7
+
+[slides-8] Slide 8: Two conditions at each end, one from each pair
+Block 1 · four boundary quantities Two conditions at each end, one from each pair natural (3.11) essential (3.12) (3.51) SEAA 4243 · 1D Beam Element — Week 3 8
+
+[slides-9] Slide 9: Integrate four times; the four conditions fix the four constants
+Block 1 · the exact cantilever solution Integrate four times; the four conditions fix the four constants (3.52) Check The yardstick: the FE nodal values of Worked Example 3.1 must reproduce these numbers. SEAA 4243 · 1D Beam Element — Week 3 9
+
+[slides-10] Slide 10: Which conditions are known at each end?
+6 MIN Activity 1 · pairs · classify the ends Which conditions are known at each end? For each end, write the two known conditions and say which kind each is (a) A clamped end that can slide up and down but cannot rotate (a guided end). (b) The right-hand end (x = L), free, carrying an anticlockwise couple of 10 kN m and no force. (c) A beam with a roller at both ends: how many conditions in all, and how many reactions? (d) A beam with two free ends and no support: what goes wrong? Hint The figure shows the three ends of
+
+[slides-11] Slide 11: Degrees of freedom and Hermite shape functions
+2 Block 2 · 0:30 – 1:00 Degrees of freedom and Hermite shape functions Four constants in a cubic, four nodal dofs: a deflection and a slope at each end. SEAA 4243 · 1D Beam Element — Week 3 11
+
+[slides-12] Slide 12: Evaluate w and dw/dx at both nodes, solve for the constants
+Block 2 · four dofs, a cubic Evaluate w and dw/dx at both nodes, solve for the constants (3.13) d_1 = w_1, d_2 = θ_1, d_3 = w_2, d_4 = θ_2; arrows are the positive directions: up, anticlockwise. (3.16) (3.17) SEAA 4243 · 1D Beam Element — Week 3 12
+
+[slides-13] Slide 13: Collect the coefficient of each dof
+Block 2 · the Hermite shape functions Collect the coefficient of each dof (3.19) Why N_2 and N_4 carry a length (m): they multiply rotations. Their value is zero at both nodes; their slope is 1 at their own node. (3.18) SEAA 4243 · 1D Beam Element — Week 3 13
+
+[slides-14] Slide 14: Both w and θ continuous between elements
+Block 2 · why C¹ Both w and θ continuous between elements Check Shared node, shared w and θ: the slope cannot jump. That is C¹ continuity. SEAA 4243 · 1D Beam Element — Week 3 14
+
+[slides-15] Slide 15: Deflection between the nodes
+6 MIN Activity 2 · pairs · evaluate the shape functions Deflection between the nodes Element 2 of Worked Example 3.1: L = 2 m, from x = 2 m to x = 4 m Nodal dofs (×10^{−3}): d_1 = −2.101 m, d_2 = −1.825 rad, d_3 = −6.402 m, d_4 = −2.301 rad. (a) Evaluate N_1 … N_4 at the element midpoint (local x = 1 m). (b) Find w at x = 3 m with the Hermite functions. (c) Find it again by linear interpolation of the two deflections. The exact value is −4.135 × 10^{−3} m: which is closer? Hint Put x/L = 1/2 in (3.19). N_2 and N_4 come
+
+[slides-16] Slide 16: Galerkin and two integrations by parts
+3 Block 3 · 1:00 – 1:25 Galerkin and two integrations by parts Weight the residual with each N_i; integrate by parts twice. The end shears come out first, then the end moments. SEAA 4243 · 1D Beam Element — Week 3 16
+
+[slides-17] Slide 17: One equation per dof; the first integration brings out the shears
+Block 3 · weight the residual One equation per dof; the first integration brings out the shears (3.20) (3.22) (3.25) Why integrate by parts w⁗ would need C³ shape functions. Each integration moves one derivative from w onto N_i, until both carry two. What comes out A boundary term [N_i EI d³w/dx³] at the two ends: EI d³w/dx³ is the shear force, a natural quantity of (3.11). SEAA 4243 · 1D Beam Element — Week 3 17
+
+[slides-18] Slide 18: The end moments come out; correct two sign slips of the text
+Block 3 · the second integration by parts The end moments come out; correct two sign slips of the text (3.26) (3.27) corrected Watch out The text’s (3.27) drops the inner minus of (3.26), so its V_L term has the wrong sign, and (3.28) prints +N_i′|_LM_L. The lines here are the corrected ones; the text’s final (3.32)–(3.34) and Worked Example 3.1 are right. SEAA 4243 · 1D Beam Element — Week 3 18
+
+[slides-19] Slide 19: Stiffness, loads and boundary terms
+Block 3 · the weak form Stiffness, loads and boundary terms (3.28) corrected (3.34) Check Put N_i(0), N_i(L), N_i′(0), N_i′(L) from the table: each b_i is one end force or couple. For i = 4 only −M_L survives, (3.31). SEAA 4243 · 1D Beam Element — Week 3 19
+
+[slides-20] Slide 20: 
+Break 10 minutes · back at 1:35
+
+[slides-21] Slide 21: The element matrix and the consistent loads
+4 Block 4 · 1:35 – 2:00 The element matrix and the consistent loads Second derivatives of the Hermite functions give [k]; the shape functions share the load to forces and couples. SEAA 4243 · 1D Beam Element — Week 3 21
+
+[slides-22] Slide 22: Second derivatives are linear: each k ij is a polynomial integral
+Block 4 · the stiffness matrix Second derivatives are linear: each k_{ij} is a polynomial integral (3.43) (3.41) Watch out The text prints +4/L and +2/L in N_2″ and N_4″ in (3.41)–(3.42): read −4/L and −2/L. Its [k] is right. SEAA 4243 · 1D Beam Element — Week 3 22
+
+[slides-23] Slide 23: Forces and couples that bend the element as the load does
+Block 4 · consistent nodal loads Forces and couples that bend the element as the load does (3.45) Point load P at x = a: q_i = P N_i(a) At a = L/2: P/2, PL/8, P/2, −PL/8. SEAA 4243 · 1D Beam Element — Week 3 23
+
+[slides-24] Slide 24: Consistent loads and [k] of one element
+6 MIN Activity 3 · pairs · one element Consistent loads and [k] of one element An element of length L = 3 m, EI = 30 000 kN m² (a) A point load P = −12 kN (down) acts at a = 1 m. Find q_1 … q_4. (b) Check them two ways. (c) Add a uniform load q = −6 kN m^{−1} over the element. What is the total {q}? (d) Evaluate k_{11}, k_{12} and k_{22}. Hint q_i = P N_i(a) with a/L = 1/3 in (3.19); N_2, N_4 in metres. Checks: q_1 + q_3 = P, and q_2 + q_4 + L q_3 = P a. Uniform: qL/2, qL²/12, qL/2, −qL²/12. Six minutes. SEAA 4243 · 1D
+
+[slides-25] Slide 25: Assembly, supports and Worked Example 3.1
+5 Block 5 · 2:00 – 3:00 Assembly, supports and Worked Example 3.1 Two dofs per shared node add; strike the supported dofs; solve; then recover the reactions, end forces, M and V. SEAA 4243 · 1D Beam Element — Week 3 25
+
+[slides-26] Slide 26: Shared node, shared w and θ: two rows and two columns overlap
+Block 5 · assembly Shared node, shared w and θ: two rows and two columns overlap Watch out The text’s (3.48) prints k^2_{24} in row 2, column 4: read k^1_{24}. Rows and columns 1–2 belong to element 1 only. (3.48) SEAA 4243 · 1D Beam Element — Week 3 26
+
+[slides-27] Slide 27: Two elements of 2 m; uniform load on both, tip load at node 3
+Block 5 · Worked Example 3.1 · the elements Two elements of 2 m; uniform load on both, tip load at node 3 E = 200 × 10^6 kN m^{−2}, I = 1.333 × 10^{−4} m^4, EI = 26 660 kN m²; q = −2 kN m^{−1}, P = −5 kN (down). The text prints E in kN m^{−1}: read kN m^{−2}. (3.54) (3.53) SEAA 4243 · 1D Beam Element — Week 3 27
+
+[slides-28] Slide 28: Strike rows and columns 1 and 2; solve the 4 × 4
+Block 5 · Worked Example 3.1 · assemble, strike, solve Strike rows and columns 1 and 2; solve the 4 × 4 (3.59) (3.60) Check Equal to (3.52) at the nodes. SEAA 4243 · 1D Beam Element — Week 3 28
+
+[slides-29] Slide 29: Reactions, end forces, M and V
+8 MIN Activity 4 · pairs · finish the example Reactions, end forces, M and V With {D} from (3.60) (a) Evaluate the struck rows 1 and 2 for B_1 and B_2. (b) Compute {b}^2 = [k]{d}^2 − {q}^2 for element 2. (c) Read M and V at x = 2 m and x = 4 m from {b}. Compare with M = −36 + 13x − x², V = 13 − 2x. Hint Row 1: K_{13} = −4.00, K_{14} = 4.00 (×10^4), R_1 = −2 + B_1. {d}^2 = {D_3, D_4, D_5, D_6}. b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L) of the element. Eight minutes. SEAA 4243 · 1D Beam Element — Week 3 29
+
+[slides-30] Slide 30: Reactions from the struck rows; exact end forces from {b}
+Activity 4 · answer Reactions from the struck rows; exact end forces from {b} (3.61)–(3.62) (3.65)–(3.66) Check B_1 = 13 kN = 2(4) + 5 and B_2 = 36 kN m = 2(4)(2) + 5(4): statics of the whole cantilever agrees. SEAA 4243 · 1D Beam Element — Week 3 30
+
+[slides-31] Slide 31: EI w″ is poor at the element ends; {b} is exact on every mesh
+Block 5 · recovery of M and V EI w″ is poor at the element ends; {b} is exact on every mesh Why Report reactions and member-end forces from {b} = [k]{d} − {q}; inside an element, by statics from {b} and the load. EI w″ converges, slowly. SEAA 4243 · 1D Beam Element — Week 3 31
+
+[slides-32] Slide 32: Beam Explorer: what Hermite elements get right
+8 MIN QR Explorer · pairs, one phone Beam Explorer: what Hermite elements get right Scan, then do 1 Tab 1: 2 elements, switch between Linear and Hermite. What happens to the slope at node 2? How large is the error in w between the nodes? 2 Tab 2: press Worked Example 3.1. Read D_3 … D_6, B_1, B_2 and {b} of both elements; check them against your Activity 4. 3 Tab 2: plot M(x). Compare EI w″ at the wall with −36 kN m and with {b}. How many elements until EI w″ is within 1%? Beam Explorer razinutm.github.io/ My_Lectures/S
+
+[slides-33] Slide 33: A simply supported beam, one element
+5 MIN Activity 5 · individual · exit ticket A simply supported beam, one element L = 6 m, EI = 26 660 kN m², uniform q = −10 kN m^{−1}; pin at node 1, roller at node 2 (a) Which dofs are struck? Write the 2 × 2 system left. (b) Solve for θ_1 and θ_2. (c) Find w at midspan from the Hermite functions and compare with the exact 5qL⁴/384EI. Exact or not? Why? Reminder [k] (3.43) and {q} (3.45) of one element; strike rows and columns 1 and 3. Name and matric number on the sheet: for feedback, not marks. Five minutes. SEAA 42
+
+[slides-34] Slide 34: Next week: the plane truss
+Wrap-up · what to take away and what to prepare Next week: the plane truss Today in five lines dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q; two conditions per end: w or V, θ or M. Hermite cubics: w and θ at each node, C¹ between elements; nodal values exact. Two integrations by parts: k_{ij} = ∫ EI N_i″N_j″ dx; b_i are the end forces and couples. Uniform q → qL/2, ±qL²/12; point load → P N_i(a). Assemble, strike, solve; M and V from {b} = [k]{d} − {q}, not from EI w″. Before Week 4 Exercises on this week’s page (new num
+
+[examples-y1] Contoh 1 · Point load di dalam satu element: consistent load, penyelesaian dan recovery
+Jenis soalan N_i(a), {q} = P{N(a)}, one element, reactions, w and M under the load Unit kN, m Sumber text §3.3–§3.7, new data 20 markah Soalan A simply supported beam 6 m long (EI = 26 660 kN m²) carries a point load of 20 kN downward at 2 m from the left support. It is modelled with one beam element. (a) Evaluate the shape functions at the load and the consistent load vector, and check it. (b) Assemble, impose the supports and solve for the end rotations. (c) Find the reactions. (d) Find the deflection and the bending moment under the load, from the FE field and from the end forces, and compare with the exact values.
+[Rajah: Beam bagi Contoh 1.]
+Gambaran fizikal. Load terletak pada L/3, jadi support kiri mengambil dua pertiga daripadanya, 13.33 kN, dan support kanan 6.67 kN; moment di bawah load ialah Pab/L = 26.67 kN m. Dengan hanya rotation hujung sebagai unknown, cubic satu element tidak dapat menghasilkan semula bengkokan bentuk terubah di bawah point load: jangkakan rotation hujung yang tepat tetapi deflection di bawah load yang kurang tepat, melainkan ia diperoleh semula melalui statik.
+Plan. N_i(a) → {q} = P{N(a)} with checks → [k] → strike w_1, w_2 → θ_1, θ_2 → struck rows for B_1, B_3 → w_h(a), EI w_h″(a) against statics from {b}.
+## Step 1 (a) Shape function di tempat load [4]
+PERSAMAAN : [equation y1_data: source not available in the page]
+PERSAMAAN (3.19): [equation e_N: source not available in the page]
+PERSAMAAN : [equation y1_N: source not available in the page]
+Check. N_1(a) + N_3(a) = 0.741 + 0.259 = 1 (a rigid lift); N_2(a) + N_4(a) + L N_3(a) = 0.889 − 0.444 + 1.556 = 2 m = a (a rigid rotation).
+## Step 2 (a) Consistent load [4]
+Point load mengambil nilai shape function pada kedudukannya, q_i = P N_i(a):
+PERSAMAAN : [equation y1_q: source not available in the page]
+## Step 3 (b) Stiffness, support, penyelesaian [5]
+PERSAMAAN : [equation y1_k: source not available in the page]
+Pin pada kedua-dua hujung menahan d_1 = w_1 dan d_3 = w_2: buang baris dan lajur 1 dan 3.
+PERSAMAAN : [equation y1_red: source not available in the page]
+## Step 4 (c) Reaction [3]
+PERSAMAAN : [equation y1_B: source not available in the page]
+Check. B_1 + B_3 = 20 kN = |P|; B_3(6) = 40 kN m = |P|a ✓
+## Step 5 (d) Deflection dan moment di bawah load [4]
+PERSAMAAN : [equation y1_w: source not available in the page]
+PERSAMAAN : [equation y1_exact: source not available in the page]
+PERSAMAAN : [equation y1_M: source not available in the page]
+[Rajah: Contoh 1: field FE satu element berbanding deflection tepat yang diperoleh semula daripada end force.]
+Answer. θ_1 = −1.667 × 10^{−3} rad, θ_2 = 1.334 × 10^{−3} rad (exact); B_1 = 13.33 kN, B_3 = 6.67 kN; under the load w = −2.667 mm and M = 26.67 kN m by statics from {b}; the FE field gives −2.075 mm (22% low) and 14.81 kN m. Tafsiran Nilai nodal adalah tepat walaupun terdapat load di dalam element, kerana consistent load P N_i(a) melakukan kerja yang sama dengan point load dalam sebarang gerakan Hermite element itu. Di antara node, element hanya mempunyai cubic, yang tidak dapat membengkok dengan tajam di bawah load; sebab itulah w_h dan EI w_h″ kurang tepat di situ. Dua penyelesaian: letakkan node di bawah setiap point load (dua element kemudian memberi jawapan tepat di tempat load), atau kekalkan nilai nodal dan peroleh semula w dan M melalui statik daripada {b}, seperti yang dilakukan oleh fe_beam.recover. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+N_i(a) dengan kedua-dua semakan 4
+{q} = P{N(a)} dan semakan jumlah load 4
+[k], condensation dan θ_1, θ_2 5
+B_1, B_3 daripada baris yang dibuang dengan semakan 3
+w dan M di bawah load, field berbanding statik 4
+Jumlah 20
+
+[examples-y2] Contoh 2 · Propped beam dengan overhang
+Jenis soalan two elements, assembly, three supported dofs, reactions, end forces, moment diagram Unit kN, m Sumber text §3.6–§3.8, in the style of Exercise 3.2, new data 20 markah Soalan The steel beam of the figure (E = 200 × 10^6 kN m^{−2}, I = 2 × 10^{−4} m⁴) is fixed at its left end, rests on a roller at 5 m and overhangs 2 m. The span carries 12 kN m^{−1} and the free end 10 kN, both downward. Using two beam elements (nodes at 0, 5 and 7 m), (a) form the element matrices and loads, (b) assemble [K]{D} = {R}, (c) impose the supports and solve, (d) find the reactions and the end forces, and sketch the bending moment diagram with its largest sagging value.
+[Rajah: Beam bagi Contoh 2.]
+Gambaran fizikal. Load overhang mengangkat rentang: ia menyebabkan hogging pada beam di atas roller, M = −10(2) = −20 kN m, apa pun yang berlaku pada bahagian lain. Rentang itu fixed pada satu hujung dan selanjar di atas roller, jadi ia hogging pada kedua-dua hujung dan sagging di antaranya. Jumlah load 60 + 10 = 70 kN; roller mengambil lebih daripada separuh kerana load overhang terletak di luarnya.
+Plan. [k]^1, [k]^2, {q}^1 → [K] 6 × 6, {R} with P in R_5 → strike D_1, D_2, D_3 → solve 3 × 3 → B from rows 1–3 → {b} → M(x) by statics.
+## Step 1 (a) Element matrix dan load [4]
+PERSAMAAN : [equation y2_data: source not available in the page]
+PERSAMAAN : [equation y2_k: source not available in the page]
+PERSAMAAN : [equation y2_q: source not available in the page]
+## Step 2 (b) Assembly [5]
+Element 1 menyambung D_1 … D_4, element 2 D_3 … D_6; blok node 2 menambah kedua-duanya, contohnya K_{34} = −9600 + 60 000 = 50 400.
+PERSAMAAN : [equation y2_K: source not available in the page]
+## Step 3 (c) Support dan penyelesaian [4]
+Dinding menahan D_1 = w_1 dan D_2 = θ_1; roller menahan D_3 = w_2. Buang baris dan lajur 1–3:
+PERSAMAAN : [equation y2_red: source not available in the page]
+PERSAMAAN : [equation y2_D: source not available in the page]
+Check. Row 6: 40 000(1.5625 × 10^{−4}) − 60 000(−3.5417 × 10^{−4}) + 80 000(−3.4375 × 10^{−4}) = 6.25 + 21.25 − 27.50 = 0 = R_6 ✓
+## Step 4 (d) Reaction [4]
+PERSAMAAN : [equation y2_B: source not available in the page]
+PERSAMAAN : [equation y2_check: source not available in the page]
+## Step 5 (d) End force dan rajah moment [3]
+PERSAMAAN : [equation y2_b: source not available in the page]
+PERSAMAAN : [equation y2_M: source not available in the page]
+[Rajah: Contoh 2: bending moment melalui statik daripada {b}, berbanding EI w″ daripada field FE.]
+Answer. θ_2 = 1.5625 × 10^{−4} rad, w_3 = −0.354 mm, θ_3 = −3.4375 × 10^{−4} rad; B_1 = 31.5 kN, B_2 = 27.5 kN m (anticlockwise), B_3 = 38.5 kN; M = −27.5 kN m at the wall, −20 kN m over the roller, 13.84 kN m sagging at 2.625 m. Tafsiran θ_2 positif: load rentang memutarkan keratan di roller lawan jam (+7.81 × 10^{−4} rad dengan sendirinya); load overhang memutarkannya kembali ikut jam (−6.25 × 10^{−4} rad dengan sendirinya), tetapi kurang. Satu element setiap rentang memberi nilai nodal dan end force yang tepat, tetapi field-nya sendiri kurang tepat di dalam rentang yang dibebani: EI w″ ialah garis lurus dari −2.5 hingga 5.0 kN m, jauh daripada parabola, dan w_h di tengah rentang ialah −0.098 mm berbanding −0.586 mm yang tepat. Dalam overhang tanpa load, field adalah tepat, kerana di situ w tepat itu sendiri ialah cubic. Laporkan rajah moment daripada {b}; semak dengan statik: overhang sahaja memberi −20 kN m di roller. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+[k]^1, [k]^2 dan {q}^1 4
+[K] dengan blok node 2, {R} dengan P pada R_5 5
+Condensation dan D_4, D_5, D_6 dengan semakan 4
+B_1, B_2, B_3 dengan semakan equilibrium 4
+{b} dan rajah moment dengan M_{max} 3
+Jumlah 20
+
+[examples-y3] Contoh 3 · Worked Example 3.1 dalam teks: cantilever dengan dua element, disemak
+Jenis soalan element matrices, assembly, supports, D, reactions, end forces, comparison with the exact solution Unit kN, m Sumber text §3.8 20 markah Soalan The cantilever of the figure (E = 200 × 10^6 kN m^{−2}, I = 1.333 × 10^{−4} m⁴, L = 4 m) carries 2 kN m^{−1} along its length and 5 kN at its free end, both downward. It is modelled with two equal beam elements. (a) Form [k] and {r} of each element. (b) Assemble, impose the support and solve. (c) Find the reactions and the end forces of both elements, and state the bending moment and shear at x = 0, 2 and 4 m. (d) Compare with the exact solution (3.52) and comment on M = EI w″.
+[Rajah: Cantilever bagi Contoh 3 (teks Rajah 3.7).]
+Gambaran fizikal. Dinding membawa keseluruhan load, 5 + 2(4) = 13 kN, dan moment-nya, 5(4) + 8(2) = 36 kN m; beam mengalami hogging di sepanjangnya, dari −36 kN m di dinding hingga 0 di hujung. Tip deflection tepat ialah −6.402 mm. Jangkakan dua element menghasilkan semula nilai nodal dengan tepat; persoalannya ialah apa yang diberinya di antara node dan bagi M.
+Plan. [k], {q} with the b’s → [K], {R} with P in R_5 → strike D_1, D_2 → D → B_1, B_2 from rows 1, 2 → {b} = [k]{d} − {q} → M, V → compare.
+## Step 1 (a) Element matrix dan load [4]
+PERSAMAAN : [equation e_we_data: source not available in the page]
+PERSAMAAN (3.53): [equation e_we_k: source not available in the page]
+PERSAMAAN (3.54)–(3.55): [equation e_we_r: source not available in the page]
+## Step 2 (b) Assembly [4]
+PERSAMAAN (3.56)–(3.58): [equation e_we_K: source not available in the page]
+## Step 3 (b) Support dan penyelesaian [4]
+PERSAMAAN (3.59): [equation e_we_red: source not available in the page]
+PERSAMAAN (3.60): [equation e_we_D: source not available in the page]
+Check. Row 6 of (3.59): 10^4[4.00(−2.101) + 2.67(−1.825) − 4.00(−6.402) + 5.33(−2.301)] × 10^{−3} = 0.67 ✓
+## Step 4 (c) Reaction dan end force [4]
+PERSAMAAN (3.61)–(3.62): [equation e_we_B: source not available in the page]
+PERSAMAAN (3.65)–(3.66): [equation e_we_b: source not available in the page]
+PERSAMAAN : [equation e_we_bMV: source not available in the page]
+Answer. D_3 … D_6 = −2.101 × 10^{−3} m, −1.825 × 10^{−3} rad, −6.402 × 10^{−3} m, −2.301 × 10^{−3} rad; B_1 = 13 kN, B_2 = 36 kN m; M = −36, −14, 0 kN m and V = 13, 9, 5 kN at x = 0, 2, 4 m.
+## Step 5 (d) Perbandingan dengan penyelesaian tepat [4]
+PERSAMAAN : [equation e_we_wex: source not available in the page]
+PERSAMAAN : [equation e_we_MV: source not available in the page]
+PERSAMAAN : [equation e_we_feMV: source not available in the page]
+[Rajah: Contoh 3: M dan V daripada field FE dan daripada {b} berbanding rajah tepat.]
+D, reaction dan end force sama dengan nilai tepat. EI w″ daripada field ialah −35.33 kN m di dinding, tersasar 0.67 kN m = |q|L_e²/12; EI w‴ ialah 11 dan 7 kN, malar dalam setiap element.
+Tafsiran Dua element bukanlah model yang kurang baik, walaupun teks, yang hanya menunjukkan nilai FE pada node (Rajah 3.8), menyatakan sedemikian: nilai nodal adalah tepat dan field cubic berada dalam lingkungan 3.13 μm daripada deflection tepat. Yang kurang tepat ialah derivative-nya: EI w″ ialah garis lurus dalam setiap element sedangkan moment tepat ialah parabola, dan EI w‴ malar sedangkan shear berubah. End force {b} membawa equilibrium element dengan consistent load-nya dan tepat pada sebarang mesh. Laporkan moment dinding sebagai 36 kN m (hogging), daripada b^1_2, bukan 35.33 kN m. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+[k] dan {r} kedua-dua element, dengan P dan b 4
+[K] dan {R} 4
+Condensation dan D dengan semakan 4
+B_1, B_2, {b} kedua-dua element, M dan V pada node 4
+Perbandingan dengan (3.52) dan ulasan tentang EI w″ 4
+Jumlah 20
+
+[exercises-b1] Latihan B1 · Consistent load bagi point load
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b2] Latihan B2 · Entri [k] beam
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b3] Latihan B3 · Cantilever dengan satu element
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b4] Latihan B4 · Propped cantilever: reaction dan recovery
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-quick] Latihan: soalan konsep pantas
+- Berapa banyak boundary condition yang diperlukan oleh beam ODE (3.10), dan daripada jenis apa?
+- Mengapa beam element membawa rotation sebagai dof pada setiap node?
+- Entri k_{22} bagi beam element stiffness matrix ialah
+- Point load P bertindak di tengah panjang element sepanjang L. Consistent couple q_2 di node 1 ialah
+- Bagaimanakah deflection nodal dua element dalam Worked Example 3.1 berbanding dengan penyelesaian tepat (3.52)?
+- Dengan dua element, EI w″ di dinding contoh bekerja ialah −35.33 kN m berbanding −36 kN m yang tepat. Pernyataan manakah yang betul?
+- Seorang pelajar memodelkan cantilever (fixed pada x = 0, L = 4 m, EI = 26 660 kN m², q seragam = −2 kN m^{−1} , tiada tip load) dengan satu beam element. Satu baris mengandungi kesilapan. Yang mana?
+
+[lab-c1] Tugasan Explorer 1 · Tab 1: Ambil 2 element dan tukar antara Linear (w sahaja) dan Hermite (w dan θ). Apakah yang berlaku kepada slope di node 2, dan berapa besar ralat w di antara node?
+Ditanda sendiri: dikesan apabila cantilever contoh bekerja telah di-interpolate sebagai Linear dan sebagai Hermite dengan 2 element · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-we] Tugasan Explorer 2 · Tab 2: Tekan Worked Example 3.1 (cantilever, dua element). Baca D_3 … D_6 , reaction B_1 , B_2 dan end force {b} bagi kedua-dua element.
+Ditanda sendiri: dikesan apabila butang Worked Example 3.1 ditekan · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-recover] Tugasan Explorer 3 · Tab 2: Kekal pada contoh bekerja dan plot M(x). Bandingkan EI w″ di dinding dengan −36 kN m yang tepat dan dengan end moment daripada {b}. Kemudian perhalusi: berapa element sehingga EI w″ di dinding berada dalam lingkungan 1%?
+Ditanda sendiri: dikesan apabila M(x) diplot bagi contoh bekerja dan EI w″ di dinding berada dalam lingkungan 1% daripada moment tepat · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-assem] Tugasan Explorer 4 · Tab 3: Dua element, contoh bekerja: tekan Next sehingga langkah solve. Sel yang mana ditambah oleh element 2? Berapakah K_{33} , K_{34} , K_{44} , dan apakah yang diberi oleh baris 1 dan 2 yang dibuang?
+Ditanda sendiri: dikesan apabila langkah solve dicapai dengan Next bagi dua element dan data contoh bekerja · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-code] Lab · Kod Python untuk assignment dan projek
+Kod Python untuk assignment dan projek Langkah dan notasi yang sama seperti nota, ditulis dalam Python biasa. Guna untuk menyemak setiap matrix dan nombor dalam pengiraan tangan, dan untuk menjalankan apa yang tidak praktikal dibuat dengan tangan: kajian mesh, contour plot, geometri dan beban anda sendiri. ⤓ Muat turun fe_beam.py (.zip, 42 kB) ⤓ Semua kod kursus (.zip, 336 kB) Unzip, kemudian pasang Python 3.8 atau lebih baharu dan jalankan pip install numpy matplotlib (matplotlib hanya untuk plot). Jalankan python fe_beam.py . Ia menghasilkan semula contoh kursus; README.txt menyenaraikan output yang sepatutnya keluar. Baca docstring di bahagian atas fail untuk notasi, penomboran dan unit, dan cara memanggilnya untuk masalah anda sendiri. Pengiraan tangan tetap pengiraan tangan: dalam ujian atau assignment yang meminta langkah, tunjukkan sendiri. Tunjuk kod · fe_beam.py · 554 baris Salin """
+SEAA 4243 Finite Element Method - the Euler-Bernoulli beam element
+===================================================================
+Companion code for the Beam Explorer (1D Beam Element, Week 3).
+What it does
+Solves the beam equation EI w'''' = q(x) (3.10) with two-node Hermite beam elements:
+shape functions, the 4 x 4 element stiffness matrix, consistent load vectors (uniform,
+partial uniform, any q(x), point loads and couples anywhere), assembly of any number of
+elements, supports by row-column condensation (w and/or theta held, also settlements),
+reactions from the struck rows, element end forces {b} = [k]{d} - {q}, and the deflection,
+slope, bending moment and shear along the beam. Closed-form solutions of the cantilever
+(the text's (3.52)), the simply supported, the fixed-fixed and the two-span beam are used
+to check it, with a mesh study.
+Notation (text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of
+Plane Structures
+
+[lab-run] Lab · Jalankan kod dalam browser
+Jalankan kod dalam browser percubaan Ubah skrip pendek dan jalankan di sini, tanpa pemasangan. Python berjalan pada peranti anda sendiri; tiada apa yang dihantar ke mana-mana. Larian pertama memuat turun Python, lebih kurang 9 MB (lebih kurang 20 MB apabila skrip membuat plot), dan mengambil 10–30 s; larian seterusnya sesaat dua. Worked Example 3.1 M daripada EI w″ atau {b} Contoh kursus ▶ Jalankan ■ Henti Set semula skrip Ctrl+Enter (⌘+Enter) menjalankan skrip. Suntingan anda disimpan dalam browser ini; Set semula skrip memulihkan yang asal. Untuk assignment atau projek, muat turun kod di atas dan jalankan di komputer anda.
+
+[feedback-tab] Tab Maklum balas
+Tab Maklum balas, tab terakhir halaman ini: Nilai bahagian ini dari 1 hingga 5 dan nyatakan apa yang paling membantu, tulis Perkara paling mengelirukan (apa yang masih kurang jelas), Lapor kesilapan dalam sesuatu section (typo, tanda yang salah, butang yang tidak berfungsi), Suka halaman ini, dan baca Apa yang baharu. Ia tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini; ia tidak digunakan untuk markah.
+
+[glossary-euler-bernoulli-beam] Glosari: Euler–Bernoulli beam
+Euler–Bernoulli beam: Beam yang keratan satahnya kekal satah dan normal kepada paksi: slope = rotation, tiada shear deformation, tiada axial force.
+
+[glossary-deflection-w-x] Glosari: deflection w(x)
+deflection w(x): Displacement melintang paksi beam; positif ke atas dalam kursus ini.
+
+[glossary-rotation] Glosari: rotation θ
+rotation θ: θ = dw/dx, slope paksi dan rotation keratan; positif lawan jam.
+
+[glossary-bending-moment-m] Glosari: bending moment M
+bending moment M: M = EI d²w/dx², sagging positif; dM/dx = V.
+
+[glossary-shear-force-v] Glosari: shear force V
+shear force V: V = dM/dx = EI d³w/dx³; dV/dx = q.
+
+[glossary-flexural-stiffness-ei] Glosari: flexural stiffness EI
+flexural stiffness EI: Young’s modulus didarab second moment of area keratan (kN m²).
+
+[glossary-beam-ode] Glosari: beam ODE
+beam ODE: EI d⁴w/dx⁴ = q, (3.10): peringkat keempat, jadi empat boundary condition.
+
+[glossary-essential-boundary-condition] Glosari: essential boundary condition
+essential boundary condition: w atau θ yang ditetapkan pada satu hujung: support; dikenakan dengan membuang baris dan lajur.
+
+[glossary-natural-boundary-condition] Glosari: natural boundary condition
+natural boundary condition: V atau M yang ditetapkan pada satu hujung; ia masuk melalui boundary term b_i .
+
+[glossary-hermite-shape-functions] Glosari: Hermite shape functions
+Hermite shape functions: Cubic N_1 … N_4 (3.19) yang meng-interpolate deflection dan slope nodal bagi beam element.
+
+[glossary-c-continuity] Glosari: C¹ continuity
+C¹ continuity: Deflection dan slope kedua-duanya selanjar di antara element, seperti yang diperlukan oleh beam kerana weak form-nya mengandungi w″.
+
+[glossary-integration-by-parts-twice] Glosari: integration by parts (twice)
+integration by parts (twice): Memindahkan derivative daripada w⁗ kepada N_i sehingga kedua-duanya membawa second derivative; mengeluarkan end shear, kemudian end moment.
+
+[glossary-boundary-terms-b-i] Glosari: boundary terms b_i
+boundary terms b_i: End force (b_1 , b_3 ) dan couple (b_2 , b_4 ) pada element: load, reaction, atau internal force yang terbatal semasa assembly.
+
+[glossary-beam-stiffness-matrix-k] Glosari: beam stiffness matrix [k]
+beam stiffness matrix [k]: k_{ij} = ∫ EI N_i ″N_j ″ dx, (EI/L³)[12 6L −12 6L; …], (3.43).
+
+[glossary-consistent-equivalent-nodal-loads] Glosari: consistent (equivalent) nodal loads
+consistent (equivalent) nodal loads: q_i = ∫ qN_i dx: force dan couple pada node yang melenturkan element seperti load; q seragam memberi qL/2 dan ±qL²/12.
+
+[glossary-fixed-end-moment] Glosari: fixed-end moment
+fixed-end moment: Couple yang diperlukan oleh member yang diapit pada setiap hujung di bawah load-nya: qL²/12 bagi load seragam, PL/8 bagi point load di tengah.
+
+[glossary-global-dof-numbering] Glosari: global dof numbering
+global dof numbering: Node n membawa D_{2n−1} = w_n dan D_{2n} = θ_n .
+
+[glossary-reactions-b] Glosari: reactions B
+reactions B: Force pada deflection yang ditahan, couple pada rotation yang ditahan, daripada baris yang dibuang: B = K D − R.
+
+[glossary-element-end-forces-b] Glosari: element end forces {b}
+element end forces {b}: {b} = [k]{d} − {q} (3.65): b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L); tepat.
+
+[glossary-recovery-of-m-and-v] Glosari: recovery of M and V
+recovery of M and V: Moment dan shear di dalam element melalui statik daripada {b}-nya; tepat, tidak seperti EI w″ dan EI w‴ daripada field.
+
+[glossary-nodal-exactness] Glosari: nodal exactness
+nodal exactness: Bagi EI malar, element Hermite dengan consistent load memberi deflection dan rotation nodal yang tepat bagi sebarang load.

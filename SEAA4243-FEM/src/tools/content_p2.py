@@ -299,7 +299,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="2" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student interpolates T at (0.8, 0.2) m in the text’s solved 2 × 2 mesh (a = b = 0.5 m; T<sub>2</sub> = 0.482, T<sub>3</sub> = 0.621, T<sub>5</sub> = 0.386, T<sub>6</sub> = 0.482 °C). One line contains the slip. Which one?",
         "Seorang pelajar interpolate T pada (0.8, 0.2) m dalam mesh 2 × 2 teks yang telah diselesaikan (a = b = 0.5 m; T<sub>2</sub> = 0.482, T<sub>3</sub> = 0.621, T<sub>5</sub> = 0.386, T<sub>6</sub> = 0.482 °C). Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>0.5 ≤ x ≤ 1, 0 ≤ y ≤ 0.5: the point is in element 2, nodes [2 3 6 5].</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>Local coordinates: x<sub>loc</sub> = 0.8, y<sub>loc</sub> = 0.2 (element 2 has the same a and b as element 1).</span></button>'

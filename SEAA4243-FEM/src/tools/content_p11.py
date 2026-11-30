@@ -328,7 +328,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="3" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student solves EA u″ = −q for a cantilever bar fixed at x = 0 with an end load P at x = L. One line contains the slip. Which one?",
         "Seorang pelajar menyelesaikan EA u″ = −q bagi cantilever bar yang tetap pada x = 0 dengan end load P pada x = L. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>Integrate once: EA du/dx = −qx + C<sub>1</sub>.</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>Integrate again: EA u = −qx²/2 + C<sub>1</sub>x + C<sub>2</sub>.</span></button>'

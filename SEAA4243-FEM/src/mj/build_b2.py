@@ -10,7 +10,7 @@ decklocal.prepare(ROOT)
 eq_rep = {x["name"]: x for x in json.loads((HERE / "eqs_bar" / "_report.json").read_text())}
 D = Deck(ROOT, "FEM — 1D Bar Element (Part 2)", "SEAA 4243 · 1D Bar Element — Part 2", HERE / "eqs_bar", HERE / "figs_bar", eq_rep)
 LABS["bar"] = (PAGES + "bar.html", "Bar Explorer")
-TEXT = "Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 — §2.3–§2.10"
+TEXT = "Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 — §2.3–§2.11"
 
 D.add("cover",
       f'<div style="display:flex;flex-direction:column;gap:28px;flex:1;justify-content:center">'
@@ -32,6 +32,17 @@ D.content("recap", "Recap · Bar Part 1", "Last week in one slide",
                   D.card(D.h3("Three things still missing") + D.ul(["One polynomial for the whole bar", "Constants a<sub>i</sub> with no meaning", "Boundary conditions satisfied by hand"], 30, gap=10))
                   + callout("Today’s Galerkin element fixes all three.", "why"), lw=820),
           notes="Two minutes. Ask a student to state the pipeline in words.")
+weeks = [("1", "Bar 1", "ODE · collocation · WRM", False), ("2", "Bar 2", "Galerkin · [k] · Asg 1", True), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
+         ("4", "Truss", "transformation · Asg 2", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · Asg 3", False), ("7", "Vibration", "[m] · frequencies · Test", False)]
+cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border:1px solid {HAIR};border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:8px">'
+                f'<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:{MAROON}">{w}</p><p style="font-size:28px;font-weight:600;line-height:1.2;color:{DARK}">{t}</p>'
+                f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
+D.content("map", "Course map · the first half", "Week 2: the finite element method itself, on the bar of Week 1",
+          f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("Today: the Galerkin bar element.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24), extra="flex:1"),
+                D.card(D.h3("Assessment on this block") + D.p("<b>Assignment 1 (released today)</b> · Assignment 2 (Week 4) · Assignment 3 (Week 6) · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
+          notes="One minute on the map. Assignment 1 is released today.")
 outs = ["Derive linear and quadratic shape functions and check the Kronecker delta and partition of unity.",
         "Apply Galerkin and integration by parts to obtain k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, and read the boundary terms as the natural conditions.",
         "Evaluate [k] and the equivalent nodal loads of linear and quadratic bar elements.",
@@ -41,8 +52,8 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
           + callout("Assignment 1 (released today) is a hand calculation along exactly these steps.", "ok"),
           notes="Read the outcomes.")
 blocks = [("0:00", "Galerkin", 15, "", False), ("0:15", "Shape functions", 25, "A1 · 5 min", False), ("0:40", "Integration by parts", 30, "A2 · 6 min", False), ("1:10", "[k] and {r}", 15, "", False),
-          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {r} (cont.)", 15, "A3 · 6 min", False), ("1:50", "Assembly, support", 25, "", False), ("2:15", "Worked Example 2.1", 45, "A4 + QR + exit", False)]
-D.content("session", "Session map · 180 minutes", "Eight blocks, five short activities, one break", session_map(blocks)
+          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {r} (cont.)", 15, "A3", False), ("1:50", "Assembly, support", 25, "", False), ("2:15", "Worked Example 2.1", 45, "A4 + QR + exit", False)]
+D.content("session", "Session map · 180 minutes", "Six blocks, five short activities, one break", session_map(blocks)
           + row(D.card(D.h3("Bring") + D.ul(["Calculator, pen, the text open at §2.4.", "A phone for the QR Explorer.", "Your notes from Part 1."], 28), extra="flex:1"),
                 D.card(D.h3("After class") + D.ul(["Exercises on this part’s page.", "Assignment 1.", "Python or MATLAB check of your hand solution."], 28), extra="flex:1"), align="stretch"))
 
@@ -66,8 +77,8 @@ D.content("lin", "Block 2 · the linear element", "Evaluate at the nodes, solve 
                   figbox(D.fig("fig_shape_lin", width=700)), lw=900),
           notes="Do the derivation on the board; it is the exam pattern.")
 D.content("quad", "Block 2 · the quadratic element", "Three nodes, three constants",
-          D.eqpanel("g_quad_nodes", "(2.17)", maxw=1500, maxh=70) + D.eqpanel("g_quad_coef", "(2.18)", maxw=1300, maxh=80)
-          + row(D.eqpanel("g_quad_N", "(2.20)", maxw=760, maxh=90), figbox(D.fig("fig_shape_quad", width=560)), gap=24),
+          D.eqpanel("g_quad_nodes", "(2.17)", maxw=1500, maxh=62) + D.eqpanel("g_quad_coef", "(2.18)", maxw=1300, maxh=72)
+          + D.eqpanel("g_quad_N", "(2.20)", maxw=1336, maxh=86) + figbox(D.fig("fig_shape_quad_s", width=1000)),
           notes="The end functions dip below zero between the nodes; the mid-node function peaks at 1.")
 D.content("props", "Block 2 · two checks", "Kronecker delta and partition of unity",
           D.eqpanel("g_kron", maxw=1300)
@@ -102,10 +113,6 @@ D.activity("act2", 2, 6, "pairs · the boundary terms", "Which equation gets whi
            "Six minutes.",
            notes="b11 = B1 (reaction, unknown); b12 and b21 internal, equal and opposite, cancel; b22 = P. Quadratic: N2(0) = N2(L) = 0 so b2 = 0.")
 
-D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
-               f'<p style="font-family:{SERIF};font-size:140px;font-weight:600;color:{LIGHT_ON_DARK}">Break</p>'
-               f'<p style="font-size:40px;color:{SOFT_ON_DARK}">10 minutes · back at 1:35</p></div>', bg=DARK, color=LIGHT_ON_DARK, transition="push")
-
 # ---- block 4 -------------------------------------------------------------------------------
 D.divider("d4", "4", "The element matrix and the load vector", "Evaluate the integrals: the stiffness you know from structural analysis, and loads shared to the nodes.",
           "Block 4 · 1:10 – 1:50", section="Block 4: [k] of the linear and quadratic elements, equivalent nodal loads")
@@ -118,6 +125,10 @@ D.content("kquad", "Block 4 · the quadratic element", "Linear derivatives, quad
           D.eqpanel("g_dNq", maxw=1400, maxh=80) + D.eqpanel("g_k12q", "(2.40b)", maxw=1300, maxh=90)
           + D.panel(D.eq("g_kquad", maxw=700), "(2.41b)", bg=AMBER_PALE, border=AMBER),
           notes="Do k12 on the board; the rest by the same pattern. Check the row sums: 7 − 8 + 1 = 0.")
+D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
+               f'<p style="font-family:{SERIF};font-size:140px;font-weight:600;color:{LIGHT_ON_DARK}">Break</p>'
+               f'<p style="font-size:40px;color:{SOFT_ON_DARK}">10 minutes · back at 1:35</p></div>', bg=DARK, color=LIGHT_ON_DARK, transition="push")
+
 D.content("loads", "Block 4 · equivalent nodal loads", "The distributed load shared to the nodes",
           two_col(row(D.eqpanel("g_qlin", "(2.42b)", maxw=360, maxh=200), D.eqpanel("g_qquad", "(2.43b)", maxw=400, maxh=260), gap=20),
                   figbox(D.fig("fig_eqload", width=640))
@@ -157,18 +168,21 @@ D.activity("act4", 4, 8, "pairs · finish the example", "Reaction, end forces an
            "Eight minutes.", notes="Answer on the next slide.")
 D.content("we-b", "Activity 4 · answer", "Exact nodal values and end forces; element forces exact at midpoints",
           D.eqpanel("g_we_B", "(2.64)", maxw=1300, maxh=70) + D.eqpanel("g_we_b", "(2.67)–(2.68)", maxw=1500, maxh=120)
-          + row(D.eqpanel("g_we_sig", maxw=760, maxh=70), figbox(D.fig("fig_we21", width=600)), gap=20),
+          + D.eqpanel("g_we_sig", maxw=1500, maxh=80),
           notes="Key point: recover reactions and member-end forces from {b}, not from EA du/dx.")
+D.content("we-c", "Activity 4 · answer", "Two linear elements against the exact solution",
+          figbox(D.fig("fig_we21", width=1300)),
+          notes="Left: the nodal displacements lie on the exact curve. Right: EA du/dx is constant in each element, 17.5 and 12.5 kN, exact only at the midpoints; the end forces 20, 15 and 10 kN from {b} lie on the exact line.")
 D.content("we-q", "Block 6 · two quadratic elements", "Exact everywhere: the exact u is a quadratic",
           D.eqpanel("g_we_q", "(2.71)–(2.72)", maxw=1500) + D.eqpanel("g_we_qU", maxw=1500, bg=WHITE)
           + row(D.card(D.h3("Linear elements") + D.p("Nodal u exact for constant EA, any load; u straight between nodes; force constant per element.", 28), extra="flex:1"),
                 D.card(D.h3("Quadratic elements") + D.p("Strain varies linearly: exact here, and far more accurate per dof when the load varies.", 28), extra="flex:1"), align="stretch"),
           notes="Run the Python file to show the five nodal values.")
 qr_lab(D, "qr", 10, "Bar Explorer: what the elements get right",
-       ["Press Worked Example 2.1. Read U<sub>2</sub>, U<sub>3</sub> and B<sub>1</sub>.",
-        "Sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes.",
-        "Plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force."],
-       [LABS["bar"]], "Pairs, one phone.", notes="Expected: nodal values exact; eight elements for 1%.")
+       ["Tab 2: press Worked Example 2.1. Read U<sub>2</sub>, U<sub>3</sub> and B<sub>1</sub>.",
+        "Tab 2: sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes.",
+        "Tab 2: plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force."],
+       [LABS["bar"]], "Pairs, one phone.", notes="Expected: nodal values exact; six elements for 1% (−0.9%). Tabs 3 and 4 (convergence, assembly step by step) are for home.")
 D.content("conv", "Block 6 · refining the mesh", "EA du/dx converges; the end force from {b} is exact on every mesh",
           two_col(figbox(D.fig("fig_conv", width=760)),
                   D.card(D.h3("Practice for reports") + D.ul(["Put a node at every change of section and every point load.", "Report reactions and member-end forces from the element equations.", "For stresses inside an element, refine the mesh until the value stops changing."], 28, gap=10)), lw=800),
@@ -181,7 +195,7 @@ D.activity("exit", 5, 6, "individual · exit ticket", "A stepped bar",
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Euler–Bernoulli beam element",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["u = N<sub>i</sub>u<sub>i</sub>; N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub>, ΣN<sub>i</sub> = 1.", "Galerkin + integration by parts: k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>; b<sub>i</sub> are the end forces.",
                                                               "[k] = (EA/L)[1 −1; −1 1]; uniform q: qL/2 per node.", "Assemble, strike the support, solve; reaction from the struck row; {b} = [k]{u} − {q}."], 28, gap=10)),
-                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 5–8.", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
+                  col(D.card(D.h3("Before Week 3") + D.ul(["Assignment 1.", "Exercises and Bar Explorer tasks 1–6 of Part 2 (Tabs 2–4).", "Read text §3.1–§3.3 (beam ODE, Hermite shape functions)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)), lw=940),
           notes="The beam adds a rotation dof at each node; everything else follows today’s pipeline.")
 

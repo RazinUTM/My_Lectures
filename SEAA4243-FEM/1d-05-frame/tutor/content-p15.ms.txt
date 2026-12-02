@@ -1,0 +1,538 @@
+# Plane Truss and Frame — Part 2
+Beam-column element: bar dan beam dalam satu matrix 6 × 6, dipusingkan ke sebarang sudut oleh [T] 6 × 6, di-assemble menjadi plane frame, diselesaikan, dan dibawa kembali kepada member sebagai N, V dan M, dengan Worked Example 4.2 sepenuhnya dan dua semakan klasik.
+
+[start-outcomes] Selepas bahagian ini, anda sepatutnya boleh
+1. Membentuk local stiffness matrix [k′] 6 × 6 bagi beam-column element daripada bar dan beam element, dan equivalent nodal load {q′} bagi load pada member.
+2. Menerbitkan transformation 6 × 6 {d′} = [T]{d}, dan menilai [k] = [T]^T [k′][T] serta {r} = [T]^T {r′} bagi member pada sebarang sudut.
+3. Meng-assemble plane frame mengikut nombor dof, mengenakan support pin, roller dan fixed, menyelesaikan displacement dan mendapatkan reaction.
+4. Mendapatkan member end force dalam paksi local, menukarnya kepada N, V dan M, melukis rajah moment di sepanjang member, dan menyemak frame dengan penyelesaian klasik.
+
+[notes-n1] Nota 1. Frame dan beam-column element
+Member truss di-pin pada kedua-dua hujung dan dibebani pada hujungnya sahaja, jadi ia membawa axial force dan tiada yang lain. Frame berbeza (teks §4.3, Rajah 4.7): joint-nya rigid, jadi ia memindahkan moment dari satu member ke member seterusnya, dan load bertindak di mana-mana di sepanjang member. Setiap member kemudian melentur, mengalami shear dan memanjang pada masa yang sama.
+[Rajah: Plane frame dengan rigid joint (segi empat berisi), satu member condong, support fixed, roller dan pin, distributed load q(x) dan load sisi P_1, P_2 (berdasarkan teks Rajah 4.7).]
+Plane frame Member lurus dalam satu satah, disambung oleh rigid joint yang mengekalkan sudut di antara member, dengan load pada joint dan di sepanjang member. Setiap member membawa axial force N, shear force V dan bending moment M.
+## Bar ditambah beam: beam-column element
+Tiada apa yang baharu perlu diterbitkan. Bar element dalam Bab 2 mempunyai satu dof axial setiap node; Euler–Bernoulli beam element dalam Bab 3 mempunyai satu transverse displacement dan satu rotation setiap node. Apabila diletakkan bersebelahan dalam satu member, kedua-duanya memberi beam-column element dengan tiga dof setiap node (teks §4.3.1, Rajah 4.8):
+[Rajah: Bar element dan beam element membentuk beam-column element (teks Rajah 4.8).]
+PERSAMAAN : [equation f_parts: source not available in the page]
+PERSAMAAN (4.42): [equation f_dofvec: source not available in the page]
+Teks menomborkan dof local node demi node, u, v, θ pada node 1 dan kemudian pada node 2, supaya kedua-dua node kelihatan serupa; v ialah transverse displacement yang dipanggil w dalam Minggu 3, dan v_h ialah medan finite element baginya. Tanda prime menunjukkan kuantiti local, diukur di sepanjang member (x′) dan merentasinya (y′).
+Mengapa bahagian bar dan bahagian beam tidak bercampur Bagi member lurus dengan displacement kecil, meregangkannya tidak melenturkannya dan melenturkannya tidak meregangkannya: dalam paksi local, dof axial dan dof bending tidak bersandar antara satu sama lain. Kedua-duanya hanya bertemu dalam paksi global, melalui [T], dan pada joint. Apabila axial force cukup besar untuk mengubah bending stiffness, kedua-duanya berinteraksi; itulah buckling, pada Minggu 6.
+## Tiga dof global setiap node
+Dalam paksi global, setiap node frame bergerak dalam arah x dan y serta berputar. Rotation ialah kuantiti yang sama dalam kedua-dua paksi, kerana ia berputar terhadap paksi yang normal kepada satah. Mengikut Rajah 4.10(b):
+PERSAMAAN : [equation f_gdofs: source not available in the page]
+PERSAMAAN : [equation f_edofs: source not available in the page]
+Isi penting:
+- Member frame = bar + beam: beam-column element, 3 dof setiap node, 6 setiap element.
+- Dof local (4.42): d′_1, d′_4 axial; d′_2, d′_5 transverse; d′_3, d′_6 rotation.
+- Node i: D_{3i−2} (x), D_{3i−1} (y), D_{3i} (θ); n node memberi [K] 3n × 3n.
+Semakan pantas (tidak dimarkah): Sebuah plane frame mempunyai 4 node. Berapakah saiz [K] yang di-assemble, dan dof yang manakah milik node 3?
+Pilihan: 12 × 12; D_7, D_8, D_9 | 8 × 8; D_5, D_6 | 12 × 12; D_9, D_{10}, D_{11}
+Penjelasan yang dipaparkan selepas menjawab: Tiga dof setiap node: 3 × 4 = 12. Node 3 membawa D_{3(3)−2} = D_7, D_8 dan D_9. Dua dof setiap node (8 × 8) ialah truss Minggu 4.
+
+[notes-n2] Nota 2. Local stiffness matrix [k′] dan load pada member
+Dengan dof disusun seperti dalam (4.42), matrix bar (2.41a) dimasukkan ke dalam baris dan lajur 1 dan 4, dan matrix beam (3.43) ke dalam baris dan lajur 2, 3, 5 dan 6. Selebihnya sifar:
+PERSAMAAN (4.43): [equation f_kloc: source not available in the page]
+PERSAMAAN : [equation f_kmap: source not available in the page]
+Baca satu lajur sebagai ujian: lajur j mengandungi end force yang mengekalkan d′_j = 1 dengan setiap dof lain ditahan pada sifar. Lajur 3, iaitu rotation unit pada hujung 1, memerlukan moment 4EI/L pada hujung 1 dan 2EI/L pada hujung 2, serta shear ±6EI/L², sama seperti beam Minggu 3; tiada axial force muncul.
+Semakan ke atas [k′] [k′] adalah simetri. Ia singular, dengan rank 3: member yang bebas dalam satah boleh mengalami translation dalam arah x′, translation dalam arah y′ dan berputar sebagai rigid body tanpa sebarang force, dan hasil darab [k′] dengan setiap satu daripada tiga gerakan ini ialah sifar. Support mesti menghapuskannya.
+## Load pada member: {r′} = {q′} + {b′}
+Sebelah kanan dipecahkan seperti dalam Bab 2 dan 3: {q′}, equivalent nodal load bagi apa sahaja yang bertindak di sepanjang member, dan {b′}, force yang dikenakan oleh joint pada hujungnya.
+PERSAMAAN (4.44): [equation f_rloc: source not available in the page]
+Baris 1 dan 4 mengambil load bar (2.42b), baris 2, 3, 5, 6 load beam (3.45). Bagi uniform load q yang merentasi member dan q_x di sepanjangnya, serta bagi point load P yang merentasi (P_x di sepanjang) pada jarak a dari node 1:
+PERSAMAAN (2.42b), (3.45): [equation f_quni: source not available in the page]
+PERSAMAAN : [equation f_qpt: source not available in the page]
+Tanda bagi load pada member q positif dalam arah +y′, iaitu paksi melintang member itu sendiri. Pada member dengan β = 0, y′ menghala ke atas, jadi load ke bawah adalah negatif: kod MATLAB dalam teks menulis q = −5. Load yang dikenakan pada joint bukan load pada member; ia terus dimasukkan ke dalam {R} global selepas assembly (teks, di bawah Rajah 4.10).
+## Worked Example 4.2: element matrix
+Frame dalam §4.3.3 teks berbentuk L: tiang 5 m di-pin pada node 1, beam 4 m di-clamp pada node 3, 10 kN ke sisi pada knee dan 5 kN m^{−1} ke bawah pada beam; E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 1.333 × 10^{−4} m⁴ bagi kedua-dua member.
+[Rajah: Worked Example 4.2 (teks Rajah 4.10): frame, serta node, element dan dof-nya.]
+Salah cetak dalam kapsyen Rajah 4.10 Kapsyen memberi I = 1 × 10^{−4} m⁴, tetapi setiap matrix yang dicetak dan kod MATLAB dalam §4.4.2 menggunakan I = 1.333 × 10^{−4} m⁴: 12EI/L³ bagi tiang 5 m ialah 2.56 × 10³, manakala 1 × 10^{−4} akan memberi 1.92 × 10³. Gunakan 1.333 × 10^{−4}.
+PERSAMAAN : [equation f_we_coef: source not available in the page]
+PERSAMAAN (4.52): [equation f_we_k1L: source not available in the page]
+PERSAMAAN (4.54): [equation f_we_k2L: source not available in the page]
+Hanya element 2 membawa load pada member. Dengan q = −5 dan L = 4:
+PERSAMAAN : [equation f_we_q: source not available in the page]
+PERSAMAAN : [equation f_we_r: source not available in the page]
+b′^1_1, b′^1_2 (pada pin) dan b′^2_4, b′^2_5, b′^2_6 (pada clamp) ialah end force yang tidak diketahui pada support; end force pada knee saling membatalkan di antara dua member apabila di-assemble, seperti pada setiap joint tanpa load.
+Isi penting:
+- [k′] (4.43): term bar EA/L dalam baris/lajur 1, 4; term beam 12EI/L³, 6EI/L², 4EI/L, 2EI/L dalam 2, 3, 5, 6.
+- {r′} = {q′} + {b′}; q seragam merentasi: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}.
+- q positif dalam arah +y′; joint load terus ke dalam {R}.
+- Worked Example 4.2 menggunakan I = 1.333 × 10^{−4} m⁴ (10^{−4} dalam kapsyen ialah salah cetak).
+Semakan pantas (tidak dimarkah): Satu member 6 m dengan β = 0 membawa 8 kN m^{−1} ke bawah. Berapakah q′_2 dan q′_3?
+Pilihan: −24 kN dan −24 kN m | 24 kN dan 24 kN m | −24 kN dan −48 kN m
+Penjelasan yang dipaparkan selepas menjawab: q = −8 (ke bawah pada member β = 0): qL/2 = −8(6)/2 = −24 kN dan qL²/12 = −8(36)/12 = −24 kN m. Pada node 2, q′_6 = −qL²/12 = +24 kN m.
+
+[notes-n3] Nota 3. Transformation 6 × 6
+Member frame menghala ke arah yang berbeza, jadi, seperti dalam truss, dof local-nya mesti ditukar kepada dof global sebelum boleh dicampurkan pada satu joint (teks §4.3.2, Rajah 4.9). Pada setiap node, dua translation diunjurkan sama seperti bar condong, dan rotation tidak berubah: ia berputar terhadap paksi yang normal kepada satah, yang sama dalam kedua-dua set paksi.
+[Rajah: Beam-column condong: dof global d_1 … d_6, dof local d′_1 … d′_6, dan unjuran yang memberi d′_1 (teks Rajah 4.9).]
+PERSAMAAN (4.48): [equation f_proj: source not available in the page]
+Dalam bentuk matrix, dengan c = cos β dan s = sin β, β diukur lawan arah jam dari paksi global x ke member, menghala dari node 1 ke node 2-nya:
+PERSAMAAN (4.51): [equation f_T: source not available in the page]
+PERSAMAAN (4.45)–(4.47): [equation f_trans: source not available in the page]
+Penerbitannya sama seperti truss, perkataan demi perkataan: force ditransformasikan seperti displacement, dan [T]^{−1} = [T]^T kerana [T] hanya memutar.
+PERSAMAAN : [equation f_derive: source not available in the page]
+[T] adalah orthogonal Setiap blok 3 × 3 dalam [T] ialah rotation, jadi [T]^T[T] = [I]. Dua kegunaan: {d} = [T]^T{d′} menukar displacement local kembali kepada global, dan [k] mengekalkan simetri serta tiga gerakan rigid body bagi [k′].
+## Rupa [k]
+Mendarab (4.47) mencampurkan term bar dan beam dalam baris translation. Blok node 1 bagi [k] ialah
+PERSAMAAN : [equation f_kblock: source not available in the page]
+dan blok-blok lain mengikut corak yang sama dengan tanda [k′]. Pada β = 0, [k] = [k′]. Pada β = 90°, c = 0 dan s = 1, dan term axial EA/L berpindah dari baris x ke baris y:
+PERSAMAAN : [equation f_T90: source not available in the page]
+PERSAMAAN (4.56): [equation f_we_kg1L: source not available in the page]
+Itulah element 1 dalam Worked Example 4.2, iaitu tiang: 2.56 × 10³ = 12EI/L³ pada k_{11} (bending sisi tiang), 1600 × 10³ = EA/L pada k_{22} (axial stiffness-nya, kini menegak), dan −6.40 × 10³ pada k_{13}. Element 2 mempunyai β = 0, jadi [k]^2 = [k′]^2, (4.58).
+## Load juga: {r} = [T]^T{r′}
+End force tiang pada pin, ditulis dalam paksi global, ialah reaction support di situ:
+PERSAMAAN : [equation f_r57: source not available in the page]
+Salah cetak dalam (4.57) Vektor tengah dalam teks, {b′^1_2, −b′^1_1, 0, …}, ialah [T]{r′}, bukan [T]^T{r′}. Dengan [T]^T ia menjadi {−b′^1_2, b′^1_1, 0, …}, jadi B_1 = −b′^1_2 = 0.49 kN dan B_2 = b′^1_1 = 8.42 kN, iaitu nilai yang dicetak oleh teks kemudian dalam (4.66) dan (4.70).
+## Load yang diberi dalam arah global
+Berat sendiri pada rafter condong, atau salji pada bumbung, bertindak menegak, bukan merentasi member. Leraikan ia kepada komponen local dahulu, kemudian bentuk {q′}:
+PERSAMAAN : [equation f_gload: source not available in the page]
+PERSAMAAN : [equation f_gload_r: source not available in the page]
+Nodal force global ternyata hanya separuh daripada jumlah load pada setiap hujung; hanya moment, qL²/12, menggunakan komponen yang merentasi member. Contoh 3 menggunakannya pada member pada 36.87°.
+Isi penting:
+- [T] (4.51): rotation 2 × 2 bar pada translation setiap node, 1 pada setiap rotation.
+- {d′} = [T]{d}, {r} = [T]^T{r′}, [k] = [T]^T[k′][T]; [T]^{−1} = [T]^T.
+- β = 90°: EA/L dan 12EI/L³ bertukar baris; Worked Example 4.2: k_{11} = 2.56, k_{22} = 1600, k_{13} = −6.40 (× 10³).
+- (4.57) mencetak [T]{r′}; [T]^T{r′} yang betul memberi B_1 = −b′_2, B_2 = b′_1.
+Semakan pantas (tidak dimarkah): Satu tiang (β = 90°) mempunyai EA/L = 1600 × 10³ kN m^{−1} dan 12EI/L³ = 2.56 × 10³ kN m^{−1}. Entri [k] global yang manakah sama dengan EA/L?
+Pilihan: k_{11} | k_{22} | k_{33}
+Penjelasan yang dipaparkan selepas menjawab: k_{22} = (EA/L)s² + (12EI/L³)c² = EA/L pada s = 1: axial stiffness tiang kini bertindak dalam arah global y. k_{11} = 12EI/L³ dan k_{33} = 4EI/L.
+
+[notes-n4] Nota 4. Assembly, support, penyelesaian dan reaction
+Mulai sini frame ialah truss dengan tiga dof setiap node (teks: “mengikut prosedur yang sama seperti yang digariskan untuk sistem truss”). Enam dof setiap element dipetakan kepada nombor dof global dan [k]-nya ditambah ke dalam [K]:
+PERSAMAAN : [equation f_we_map: source not available in the page]
+[Rajah: [K] yang di-assemble bagi Worked Example 4.2 (× 10³), diwarnakan mengikut element; support membuang baris dan lajur 1, 2, 7, 8, 9.]
+PERSAMAAN (4.60): [equation f_we_K: source not available in the page]
+PERSAMAAN : [equation f_K44: source not available in the page]
+Hanya node 2 dikongsi, jadi hanya baris dan lajur 4, 5, 6 menerima dua sumbangan. K_{44} menambah bending stiffness sisi tiang, 2.56, kepada axial stiffness beam, 2000: beam, yang ditahan oleh clamp, menahan knee daripada sway.
+## Load vector
+Load pada member masuk sebagai [T]^T{q′} pada dof element-nya, joint load terus dimasukkan, dan reaction B yang tidak diketahui berada pada dof yang ditahan:
+PERSAMAAN (4.61): [equation f_we_R: source not available in the page]
+## Support
+PERSAMAAN : [equation f_supp: source not available in the page]
+Node 1 di-pin: D_1 = D_2 = 0, tetapi tiang boleh berputar di situ, jadi D_3 ialah unknown. Node 3 di-clamp: D_7 = D_8 = D_9 = 0. Tinggal empat unknown, D_3 … D_6. Buang baris dan lajur 1, 2, 7, 8, 9:
+PERSAMAAN (4.63): [equation f_we_red: source not available in the page]
+PERSAMAAN (4.64): [equation f_we_D: source not available in the page]
+Pin ialah rotation bebas, bukan rotation sifar Membiarkan D_3 bebas itulah yang menjadikan moment pada pin sifar: baris D_3 menyatakan jumlah moment di situ sifar. Menetapkan D_3 juga akan menukar pin kepada clamp dan mengubah setiap jawapan.
+## Reaction
+Baris yang dibuang tidak digunakan untuk menyelesaikan, jadi ia masih boleh digunakan: masukkan {D} ke dalamnya dan tolak load yang diketahui.
+PERSAMAAN (4.65)–(4.66): [equation f_we_B: source not available in the page]
+PERSAMAAN : [equation f_we_B1: source not available in the page]
+Salah cetak dalam (4.65) Sebelah kirinya sepatutnya mengandungi reaction sahaja, {B_1, B_2, 0, 0, 0, 0, B_7, B_8, B_9}, dan vektor yang ditolak mengandungi semua load yang diketahui, termasuk 10 kN pada D_4. Hanya baris 1, 2, 7, 8, 9 digunakan, dan baris itu betul, jadi (4.66) adalah betul. Equilibrium keseluruhan frame Tiga persamaan, dan reaction mesti memenuhi ketiga-tiganya:
+PERSAMAAN : [equation f_we_eq: source not available in the page]
+Isi penting:
+- Assemble mengikut nombor dof {3i−2, 3i−1, 3i, 3j−2, 3j−1, 3j}; node yang dikongsi dicampurkan.
+- Pin: D_{3i−2} = D_{3i−1} = 0 (rotation bebas); fixed: ketiga-tiganya sifar; roller pada permukaan rata: D_{3i−1} = 0.
+- Worked Example 4.2: K_{44} = 2003 × 10³; D_3 = 7.62 × 10^{−5}, D_4 = 5.25 × 10^{−6}, D_5 = −5.26 × 10^{−6}, D_6 = −1.55 × 10^{−4}.
+- Reaction B = [K]{D} − {R}: 0.49, 8.42, −10.49, 11.58 kN, −8.79 kN m; semak ΣF_x, ΣF_y, ΣM.
+Semakan pantas (tidak dimarkah): Dalam Worked Example 4.2, mengapa D_3 dikekalkan sebagai unknown?
+Pilihan: Pin menahan translation tetapi membenarkan member berputar | D_3 ialah joint load | Node 1 di-clamp
+Penjelasan yang dipaparkan selepas menjawab: Pin hanya memberi D_1 = D_2 = 0. Rotation D_3 = 7.62 × 10^{−5} rad diperoleh daripada penyelesaian, dan bersamanya moment sifar pada pin, b′^1_3 = 0.
+
+[notes-n5] Nota 5. Kembali kepada member: N, V, M dan rajah moment
+{D} global hanyalah separuh daripada jawapan: pereka bentuk memerlukan force di dalam setiap member. Pilih dof setiap element daripada {D}, tukarkannya ke paksi local, dan persamaan element memberi end force (teks, selepas (4.68)):
+PERSAMAAN : [equation f_back: source not available in the page]
+PERSAMAAN (4.69): [equation f_we_d1: source not available in the page]
+PERSAMAAN (4.70): [equation f_we_b1: source not available in the page]
+PERSAMAAN (4.71): [equation f_we_d2: source not available in the page]
+PERSAMAAN (4.72): [equation f_we_b2: source not available in the page]
+PERSAMAAN : [equation f_we_b2row: source not available in the page]
+Dua kesilapan dalam teks sekitar (4.69)–(4.72) Ayat sebelum (4.70) dan (4.72) menyatakan force local diperoleh daripada Eq. (4.45); sebenarnya ia diperoleh daripada Eq. (4.8), [k′]{d′} = {r′} dengan {r′} = {q′} + {b′} (2.37), yang disusun semula sebagai {b′} = [k′]{d′} − {q′}. Dan Jadual 4.4 bertajuk “local dofs” tetapi menyenaraikan D_1 … D_9 global, dengan label yang bercampur aduk; dof local element 1 pada node 2 ialah d′_4 = D_5 = −5.26 × 10^{−6} dan d′_5 = −D_4 = −5.25 × 10^{−6}.
+## Daripada {b′} kepada N, V dan M
+{b′} ialah force yang dikenakan oleh joint pada member, dalam arah local positif pada kedua-dua hujung. Pereka bentuk pula mahukan force dalaman dengan tanda biasa: tension positif, V = dM/dx, sagging positif. Teks berhenti pada {b′}; langkah di bawah ditambah di sini dan digunakan oleh kod kursus serta Frame Explorer:
+[Rajah: End force {b′} dalam paksi local, dan N, V, M dengan tanda struktur.]
+PERSAMAAN : [equation f_endact: source not available in the page]
+Di antara hujung, statik bahagian member dari node 1 hingga x memberi tindakan di mana-mana, dengan tepat, bagi uniform load q yang merentasi dan q_x di sepanjang member:
+PERSAMAAN : [equation f_along: source not available in the page]
+Muka manakah “sagging” pada tiang? Sagging bermaksud tension pada muka −y′. Bagi member dengan β = 0 itu ialah bahagian bawah; bagi tiang yang menghala ke atas (β = 90°) ia ialah muka sebelah kanan. Lukis rajah moment pada sisi tension dan tanda akan menjadi betul dengan sendirinya.
+## Worked Example 4.2: N, V, M
+PERSAMAAN : [equation f_we_col: source not available in the page]
+PERSAMAAN : [equation f_we_beam: source not available in the page]
+[Rajah: Worked Example 4.2: bending moment pada sisi tension, shear dan axial force.]
+PERSAMAAN : [equation f_joint: source not available in the page]
+Kedua-dua member dalam compression: tiang membawa 8.42 kN yang diserahkan oleh beam pada knee, dan beam ditolak oleh load sisi 10 kN ditambah 0.49 kN yang dikenakan oleh pin pada kaki tiang dalam arah yang sama (B_1 = +0.49). Moment pada knee kecil, −2.47 kN m, kerana tiang yang di-pin kurang kaku dari segi lenturan berbanding beam yang di-clamp.
+[Rajah: Worked Example 4.2 selepas berubah bentuk (bentuk tepat di dalam setiap member; bandingkan teks Rajah 4.11).]
+## Mengapa M diperoleh daripada statik, bukan daripada EI v″
+Kelengkungan element itu sendiri, EI v_h″ daripada Hermite cubic, ialah garis lurus dalam setiap element: satu element setiap member tidak dapat mengikut parabola M di bawah uniform load. Statik daripada {b′} tepat pada sebarang mesh, kerana nilai nodal adalah tepat (Euler–Bernoulli element dengan consistent load). EI v_h″ hanya menumpu kepada M apabila member dibahagi kepada lebih banyak element, dengan ralatnya jatuh mengikut h².
+[Rajah: Di sepanjang beam Worked Example 4.2: M(x) daripada {b′}, EI v_h″ dengan 1, 2, 4 element, dan V(x).]
+Jadual 4.4–4.6: lajur “Software” Reaction “Software” (0.50, 8.43, −10.50, 11.58, −8.78) sepadan dengan pengiraan menggunakan I = 1 × 10^{−4} m⁴ dalam kapsyen, kecuali B_2:
+PERSAMAAN : [equation f_soft: source not available in the page]
+Dalam Jadual 4.6, b′^1_4 “Software” = −4.43 sepatutnya −8.43: tiang tanpa load mempunyai axial force yang malar, jadi b′_4 = −b′_1. D_4, D_5 “Software” dalam Jadual 4.4 (±5.00 × 10^{−6}) tidak dapat dihasilkan semula dengan mana-mana I.
+Isi penting:
+- {d}^e daripada {D} → {d′} = [T]{d} → {b′} = [k′]{d′} − {q′}, daripada (4.8) dengan {r′} = {q′} + {b′}.
+- N_1 = −b′_1, V_1 = b′_2, M_1 = −b′_3; N_2 = b′_4, V_2 = −b′_5, M_2 = b′_6; M(x) = −b′_3 + b′_2x + qx²/2.
+- Worked Example 4.2: M = 0 (pin), −2.47 (knee, kedua-dua member), 4.62 pada 1.684 m, −8.79 kN m (clamp).
+- Sagging moment terbesar berlaku pada titik V = 0; M daripada statik adalah tepat, EI v_h″ tidak.
+Semakan pantas (tidak dimarkah): Member 2 dalam Worked Example 4.2 mempunyai b′_2 = 8.42 kN dan q = −5 kN m^{−1}. Di manakah sagging moment terbesarnya?
+Pilihan: Di tengah rentang, x = 2 m | Pada x = 1.684 m, iaitu tempat V = 0 | Pada clamp
+Penjelasan yang dipaparkan selepas menjawab: V(x) = b′_2 + qx = 8.42 − 5x = 0 pada x = 1.684 m, dan M di situ ialah 4.62 kN m. Clamp membawa moment terbesar dari segi magnitud, −8.79 kN m, tetapi ia hogging.
+
+[notes-n6] Nota 6. Semakan klasik: propped cantilever dan portal frame
+Program frame hanya dipercayai selepas ia menghasilkan semula keputusan yang diketahui melalui cara lain. Dua masalah klasik sudah cukup untuk menguji setiap bahagian element: propped cantilever (bending, load pada member, roller) dan portal frame di bawah load sisi (transformation, rigid joint, sway).
+## Propped cantilever
+Ambil beam Worked Example 4.2 sahaja: 4 m, di-clamp pada satu hujung, di atas roller pada hujung yang lain, 5 kN m^{−1} ke bawah. Formula buku teks memberi
+PERSAMAAN : [equation f_prop: source not available in the page]
+PERSAMAAN : [equation f_prop_fe: source not available in the page]
+Satu element menghasilkan semula setiap nombor hingga enam tempat perpuluhan, dan bentuk pesongan tepat (dof hujung ditambah bahagian member ter-clamp) sepadan dengan q x²(3L² − 5Lx + 2x²)/(48EI) hingga round-off.
+## Portal frame
+Portal setinggi 5 m dan selebar 4 m, dengan beam dua kali lebih kaku daripada tiang (I_b = 2I_c), membawa H = 10 kN ke sisi pada puncak tiang kiri. Dengan tapak fixed, slope-deflection memberi
+PERSAMAAN : [equation f_portal: source not available in the page]
+PERSAMAAN : [equation f_portal_fe: source not available in the page]
+[Rajah: Dua semakan: propped cantilever dengan satu element, dan portal bertapak fixed (moment pada sisi tension).]
+Slope-deflection, seperti kebanyakan kaedah tangan, mengabaikan pemendekan axial. Menjadikan A sepuluh ribu kali lebih besar melakukan perkara yang sama dalam model finite element, dan kedua-duanya sepadan hingga enam digit. Dengan A sebenar = 0.04 m², tiang memendek sedikit dan sway bertambah sebanyak 0.24 %; dua moment tapak, 13.30 dan 13.28 kN m, tidak lagi benar-benar sama. Dengan tapak pin:
+PERSAMAAN : [equation f_pinned: source not available in the page]
+## Lebih banyak element setiap member?
+PERSAMAAN : [equation f_mesh: source not available in the page]
+Teks menamatkan §4.3.3 dengan menyatakan bahawa mesh yang lebih padat diperlukan untuk ketepatan jauh dari node. Bagi displacement dan kelengkungan EI v_h″ di antara node, itu benar; bagi nilai nodal dan M daripada statik, ia tidak benar, seperti yang ditunjukkan oleh jadual. Latihan 4 dalam §4.5 bertanya tentang perkara ini: ya, member boleh dibahagi kepada lebih banyak element, dan jawapan nodal tidak berubah.
+## Bahagian perisian
+Kod MATLAB dalam teks (§4.4.2) membina [T], [k′], [K] dan {F} dan berhenti pada {D}; komennya memberi E dalam kN m^{−1}, yang sepatutnya kN m^{−2}. Kod kursus fe_frame.py (tab Explorer) mengikut langkah yang sama dan meneruskan kepada reaction, {b′}, N, V, M, rajah moment dan semakan di atas; Frame Explorer melakukan semuanya secara langsung.
+## Minggu hadapan
+Minggu hadapan (Minggu 6): buckling, eigenproblem yang pertama. Sebelum kelas, baca teks §5.1–§5.2 dan §5.5. Siapkan Assignment 2; Assignment 3 dikeluarkan pada Minggu 6.
+Isi penting:
+- Propped cantilever, satu element: R_A = 5qL/8, M_A = −qL²/8, M_{max} = 9qL²/128 pada 5L/8, tepat.
+- Portal bertapak fixed (ρ = 2.5): tapak 13.28, puncak 11.72 kN m, sway 2.320 × 10^{−3} m, sama seperti slope-deflection, dengan A × 10⁴.
+- Kaedah tangan mengabaikan pemendekan axial; dengan A sebenar sway 0.24 % lebih besar.
+- Lebih banyak element setiap member tidak mengubah nilai nodal; hanya EI v_h″ di antara node bertambah baik.
+Semakan pantas (tidak dimarkah): Mengapa portal finite element sepadan dengan slope-deflection hingga enam digit hanya apabila A dijadikan sangat besar?
+Pilihan: Slope-deflection mengabaikan pemendekan axial member | Beam-column element salah bagi A yang kecil | [T] memerlukan A yang besar untuk menjadi orthogonal
+Penjelasan yang dipaparkan selepas menjawab: Kaedah tangan menganggap member rigid di sepanjang paksinya. A × 10⁴ menjadikan member finite element hampir begitu; dengan A sebenar, strain axial menambah 0.24 % kepada sway, satu kesan sebenar yang ditinggalkan oleh kaedah tangan.
+
+[slides-1] Slide 1: Plane Truss and Frame Part 2 of 2 · Frame
+SEAA 4243 Finite Element Method · Week 5 · 2L + 1T Plane Truss and Frame Part 2 of 2 · Frame The beam-column element: bar and beam in one 6 × 6 matrix, the 6 × 6 transformation, a plane frame solved, and N, V, M back in the members Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab) , MSNM 2018 — §4.3
+
+[slides-2] Slide 2: The beam bent; the truss member turned. Today a member does both
+Recap · Weeks 3 and 4 The beam bent; the truss member turned. Today a member does both Beam (Week 3) Truss member (Week 4) Frame member (today) Carries V and M N only N, V and M Dofs per node two: w, θ two: U_x, U_y three: D_x, D_y, θ Element matrix (EI/L³)[12 6L …], 4 × 4 [T]^T[k′][T], 4 × 4 [T]^T[k′][T], 6 × 6 Loads q(x) along it, nodal P and M at the joints only along the members and at the joints Why Same pipeline as Week 4: element matrices, [T], assemble, strike the supports, solve, back to the members. Check New
+
+[slides-3] Slide 3: Week 5: the bar and the beam become one element, turned to any angle
+Course map · the first half Week 5: the bar and the beam become one element, turned to any angle 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software. The bar and the beam from their ODEs; today both are reused unchanged. CLO2 · Weeks 4–7 Apply 1D f
+
+[slides-4] Slide 4: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Form the 6 × 6 [k′] of the beam-column element from the bar and beam elements, and the equivalent nodal loads {q′} of a member load. 2 Write the 6 × 6 [T] and evaluate [k] = [T]^T[k′][T] and {r} = [T]^T{r′} for a member at any angle. 3 Assemble a plane frame by dof numbers (3i − 2, 3i − 1, 3i), impose pin, roller and fixed supports, solve, and find the reactions. 4 Recover {b′} and N, V, M in each member, draw the moment diagram, and check a fr
+
+[slides-5] Slide 5: Four blocks, five short activities, one break
+Session map · 180 minutes Four blocks, five short activities, one break 0:00 Frame, [k′], loads 35 min A1 · 6 min 0:35 6 × 6 [T] and [k] 30 min A2 · 6 min 1:05 Assembly, supports 20 min no activity 1:25 Break 10 min no activity 1:35 Example 4.2: solve 30 min A3 · 10 min 2:05 N, V, M, diagrams 35 min A4 · 8 min 2:40 Checks, Explorer 20 min QR + A5 exit How the activities work Amber slide = your turn. Pairs, on paper, 6–10 minutes. Hints on the slide; we go through the answers together. Activities 3 and 4 are the steps of
+
+[slides-6] Slide 6: Bar plus beam: the beam-column element
+1 Block 1 · 0:00 – 0:35 Bar plus beam: the beam-column element Three dofs per node and a 6 × 6 [k′] in which the bar and the beam sit side by side; loads along the member go into {q′}. SEAA 4243 · Plane Truss and Frame — Part 2 6
+
+[slides-7] Slide 7: Rigid joints, loads along the members: N, V and M in every member
+Block 1 · plane frames Rigid joints, loads along the members: N, V and M in every member Plane frame Straight members in one plane, joined by rigid joints that keep the angle between them. Loads at the joints and along the members. Text Fig. 4.7 (left) and Fig. 4.8 (right). Why Small displacements of a straight member: stretching does not bend it, bending does not stretch it. The bar and beam dofs stay independent in local axes. Check They meet only through [T] and at the joints. When N changes the bending stiffness, th
+
+[slides-8] Slide 8: Local u, v, θ at each node; globally D 3i−2 , D 3i−1 , D 3i
+Block 1 · the dofs Local u, v, θ at each node; globally D_{3i−2}, D_{3i−1}, D_{3i} (4.42) The rotation θ turns about the axis normal to the plane: it is the same quantity in local and global axes. SEAA 4243 · Plane Truss and Frame — Part 2 8
+
+[slides-9] Slide 9: Bar in rows 1 and 4, beam in rows 2, 3, 5, 6, zeros elsewhere
+Block 1 · the local stiffness matrix Bar in rows 1 and 4, beam in rows 2, 3, 5, 6, zeros elsewhere (4.43) Read a column as a test Column 3: hold every dof at zero except d′_3 = 1. The ends need 4EI/L and 2EI/L and the shears ±6EI/L² — the beam of Week 3. No axial force. Symmetric, rank 3 Three rigid-body motions cost no force: slide along x′, slide along y′, rotate. Supports must remove them. SEAA 4243 · Plane Truss and Frame — Part 2 9
+
+[slides-10] Slide 10: {r′} = {q′} + {b′}: equivalent nodal loads plus the forces the joints apply
+Block 1 · member loads {r′} = {q′} + {b′}: equivalent nodal loads plus the forces the joints apply (4.44) (2.42b), (3.45) Watch out q is positive along +y′. On a member with β = 0 a downward load is negative: the text’s MATLAB code writes q = −5. A load at a joint is not a member load; it goes straight into {R}. SEAA 4243 · Plane Truss and Frame — Part 2 10
+
+[slides-11] Slide 11: Write [k′] and {q′} for a beam member
+6 MIN Activity 1 · pairs · [k′] and {q′} of one member Write [k′] and {q′} for a beam member β = 0, L = 6 m, E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 2 × 10^{−4} m⁴ Load: 12 kN m^{−1} downward along the whole member. Find EA/L, 12EI/L³, 6EI/L², 4EI/L and 2EI/L. Write column 3 of [k′] in numbers. What does it describe? Write {q′} for the load. [k′] is singular. Name the three motions that need no force. Your answers (× 10³) EA/L 12EI/L³ 6EI/L² 4EI/L 2EI/L Hint Bar terms in rows and columns 1, 4; beam terms in 2, 3, 5,
+
+[slides-12] Slide 12: An L-frame: a pinned column and a clamped beam
+Block 1 · Worked Example 4.2 An L-frame: a pinned column and a clamped beam Watch out The caption of Fig. 4.10 gives I = 1 × 10^{−4} m⁴. Every printed matrix and the MATLAB code use I = 1.333 × 10^{−4} m⁴ (12EI/L³ = 2.56 × 10³ for L = 5). Use 1.333 × 10^{−4}. b′ at the pin and the clamp are unknown support forces; at the knee they cancel on assembly. SEAA 4243 · Plane Truss and Frame — Part 2 12
+
+[slides-13] Slide 13: The 6 × 6 transformation
+2 Block 2 · 0:35 – 1:05 The 6 × 6 transformation The truss rotation on the two translations of each node, and 1 on the rotation: [k] = [T]^T[k′][T] and {r} = [T]^T{r′}. SEAA 4243 · Plane Truss and Frame — Part 2 13
+
+[slides-14] Slide 14: Translations project as in the truss; the rotation does not change
+Block 2 · the projection Translations project as in the truss; the rotation does not change Why β is measured anticlockwise from global x to the member axis x′, pointing from element node 1 to node 2. Check The rotation turns about the axis normal to the plane, the same in both sets of axes: d′_3 = d_3, d′_6 = d_6. (4.48) SEAA 4243 · Plane Truss and Frame — Part 2 14
+
+[slides-15] Slide 15: Three lines, word for word the truss derivation
+Block 2 · [T] and the element matrix in global axes Three lines, word for word the truss derivation (4.51) [T] is orthogonal Each 3 × 3 block is a rotation, so [T]^T[T] = [I] and [T]^{−1} = [T]^T. Forces transform like displacements. c = cos β = Δx/L, s = sin β = Δy/L, from the coordinates. (4.45)–(4.47) SEAA 4243 · Plane Truss and Frame — Part 2 15
+
+[slides-16] Slide 16: Translation rows mix bar and beam terms; rotation rows do not
+Block 2 · what [k] looks like Translation rows mix bar and beam terms; rotation rows do not β = 0 c = 1, s = 0: [k] = [k′]. The beam of Worked Example 4.2 needs no transformation. Rotation rows k_{33} = 4EI/L at every angle: a rotation is a rotation. Why A column (β = 90°): EA/L moves from the x row to the y row, and 12EI/L³ from y to x. Sideways, a column resists by bending. SEAA 4243 · Plane Truss and Frame — Part 2 16
+
+[slides-17] Slide 17: Turn the column, then a rafter
+6 MIN Activity 2 · pairs · [T] and [k] Turn the column, then a rafter (a) The column of Worked Example 4.2: β = 90°, L = 5 m; EA/L = 1600, 12EI/L³ = 2.56, 6EI/L² = 6.40, 4EI/L = 21.3 (× 10³) Write the node-1 block of [T]; then d′_1, d′_2, d′_3 in terms of d_1, d_2, d_3. Find k_{11}, k_{22}, k_{13} and k_{33} of [k]^1. (b) A rafter from (0, 0) to (4, 3) m; EA/L = 4 × 10^5 kN m^{−1}, EI = 20 000 kN m² Find L, c and s, then k_{11}, k_{12} and k_{13}. Your answers (a) k_{11} k_{22} k_{13} k_{33} (b) k_{11} k_{12} k_{13} Hin
+
+[slides-18] Slide 18: The column in global axes, and the end forces at the pin become reactions
+Activity 2 · answer, and the loads through [T]^T The column in global axes, and the end forces at the pin become reactions (4.56) Check 2.56 = 12EI/L³ at k_{11}, 1600 = EA/L at k_{22}, −6.40 = −6EI/L² at k_{13}. Element 2 has β = 0, so [k]^2 = [k′]^2, (4.58). (4.57) Watch out Misprint in (4.57): the text’s middle vector {b′_2, −b′_1, 0, …} is [T]{r′}. With [T]^T: B_1 = −b′^1_2 = 0.49 kN, B_2 = b′^1_1 = 8.42 kN, as (4.66) and (4.70) print later. SEAA 4243 · Plane Truss and Frame — Part 2 18
+
+[slides-19] Slide 19: Assembly, supports and Worked Example 4.2
+3 Block 3 · 1:05 – 2:05 Assembly, supports and Worked Example 4.2 Each element adds its 36 entries into the rows and columns of its six global dofs; supports strike rows; the struck rows give the reactions. SEAA 4243 · Plane Truss and Frame — Part 2 19
+
+[slides-20] Slide 20: Node 2 is shared: only rows and columns 4, 5, 6 get two parts
+Block 3 · assembly by dof numbers Node 2 is shared: only rows and columns 4, 5, 6 get two parts Why K_{44} = 2.56 + 2000: the column’s sideways bending adds to the beam’s axial stiffness. The beam, braced by the clamp, holds the knee against sway. SEAA 4243 · Plane Truss and Frame — Part 2 20
+
+[slides-21] Slide 21: Loads into {R}, and the supports that strike rows
+Block 3 · the load vector and the supports Loads into {R}, and the supports that strike rows (4.61) A pin is a free rotation, not a zero one Node 1: D_1 = D_2 = 0, D_3 unknown. Its row then says ΣM = 0 at the pin. Fixing D_3 too would turn the pin into a clamp. Node 3 is clamped D_7 = D_8 = D_9 = 0. Strike rows and columns 1, 2, 7, 8, 9: four unknowns D_3 … D_6. SEAA 4243 · Plane Truss and Frame — Part 2 21
+
+[slides-22] Slide 22: 
+Break 10 minutes · back at 1:35
+
+[slides-23] Slide 23: Solve the reduced system, then find the reactions
+10 MIN Activity 3 · pairs · Worked Example 4.2 by hand Solve the reduced system, then find the reactions (4.63) Then the struck rows Row 2 of [K]: K_{25} = −1600 × 10³. Row 9: K_{95} = 10.0, K_{96} = 13.3 (× 10³), and R_9 = 6.67 + B_9. Find B_2 and B_9. Hint Calculator EQN mode, four unknowns; mind the 10³. Row 3 (D_5) is almost on its own: a check. B_i = row i of [K] times {D}, minus the known load in row i. Units: D_3, D_6 in rad; D_4, D_5 in m. Your answers D_3 D_4 D_5 D_6 B_2 B_9 Ten minutes. SEAA 4243 · Plane Truss
+
+[slides-24] Slide 24: Four unknowns, then five reactions from the struck rows
+Activity 3 · answer Four unknowns, then five reactions from the struck rows (4.64) (4.66) Watch out Misprint in (4.65): its left side should hold the reactions alone and the subtracted vector all the known loads, the 10 kN at D_4 included. Rows 1, 2, 7, 8, 9 are right, so (4.66) is correct. SEAA 4243 · Plane Truss and Frame — Part 2 24
+
+[slides-25] Slide 25: Back to the members, and two checks
+4 Block 4 · 2:05 – 3:00 Back to the members, and two checks From {D} to each member’s {b′}, then N, V, M with the structural signs, the moment diagram, and a propped cantilever and a portal frame by hand. SEAA 4243 · Plane Truss and Frame — Part 2 25
+
+[slides-26] Slide 26: Pick, rotate, multiply: the element equation gives the end forces
+Block 4 · back-substitution Pick, rotate, multiply: the element equation gives the end forces (4.69) (4.70) Watch out The text says the local forces follow from Eq. (4.45); they follow from Eq. (4.8), [k′]{d′} = {r′} with {r′} = {q′} + {b′}: {b′} = [k′]{d′} − {q′}. Table 4.4 is titled “local dofs” but lists the global D_1 … D_9. SEAA 4243 · Plane Truss and Frame — Part 2 26
+
+[slides-27] Slide 27: From {b′} to the designer’s signs: tension +, V = dM/dx, sagging +
+Block 4 · from {b′} to N, V, M From {b′} to the designer’s signs: tension +, V = dM/dx, sagging + Why Sagging = tension on the −y′ face: the underside of a β = 0 member, the right-hand face of a column going up. The text stops at {b′}; this step is the course’s. SEAA 4243 · Plane Truss and Frame — Part 2 27
+
+[slides-28] Slide 28: Element 2 of Worked Example 4.2: {b′}, then N, V, M
+8 MIN Activity 4 · pairs · end forces of the beam Element 2 of Worked Example 4.2: {b′}, then N, V, M D_4 = 5.247 × 10^{−6} m, D_5 = −5.262 × 10^{−6} m, D_6 = −1.554 × 10^{−4} rad; node 3 clamped; q = −5 kN m^{−1}, L = 4 m Write {d′}^2 (β = 0) and {q′}^2. From rows 1, 2, 3 of {b′} = [k′]{d′} − {q′}, find b′_1, b′_2, b′_3 (EA/L = 2000, 12EI/L³ = 5.00, 6EI/L² = 10.0, 4EI/L = 26.7, × 10³). N, V and M at the knee (end 1). Where is V = 0 along the beam, and what is M there? Your answers b′_1 (kN) b′_2 (kN) b′_3 (kN m) x at V
+
+[slides-29] Slide 29: Both members in compression; the clamp moment governs
+Activity 4 · answer, and the diagrams Both members in compression; the clamp moment governs (4.72) Check Rigid knee: b′^1_6 + b′^2_3 = −2.47 + 2.47 = 0, so both members carry M = −2.47 kN m there. Column: N = −8.42 kN, M from 0 at the pin. SEAA 4243 · Plane Truss and Frame — Part 2 29
+
+[slides-30] Slide 30: Nodal values are exact; the element’s curvature is a straight line
+Block 4 · why M comes from statics, not from EI v″ Nodal values are exact; the element’s curvature is a straight line Watch out Tables 4.4–4.6, “Software” column: the reactions 0.50, −10.50, 11.58, −8.78 match a run with the caption’s I = 1 × 10^{−4}. Table 4.6’s −4.43 should read −8.43. SEAA 4243 · Plane Truss and Frame — Part 2 30
+
+[slides-31] Slide 31: A propped cantilever and a portal frame, by hand and by FE
+Block 4 · two classical checks A propped cantilever and a portal frame, by hand and by FE One element, D_4 and D_6 free (D_4 carries no load): every number to six decimals. Why Slope-deflection neglects axial shortening. A × 10⁴ does the same in FE: six digits. With the real A the sway grows by 0.24 %. SEAA 4243 · Plane Truss and Frame — Part 2 31
+
+[slides-32] Slide 32: Frame Explorer: Worked Example 4.2 and a portal
+8 MIN QR Explorer · pairs, one phone Frame Explorer: Worked Example 4.2 and a portal Scan, then do 1 Tab 2: press Worked Example 4.2. Which rows and columns of [K] are struck? Read K_{44}, D_3 … D_6 and the reactions. 2 Tab 3: member 2 (the beam). Move the probe to the largest sagging moment. Where is it, what is V there, and what is M at the knee? 3 Tab 4: the fixed-base portal. Compare the base and top moments and the sway with slope-deflection, first with A × 10⁴, then with the real A. Frame Explorer razinutm.github.
+
+[slides-33] Slide 33: A moment diagram and a portal check
+6 MIN Activity 5 · individual · exit ticket A moment diagram and a portal check (a) A beam member, β = 0, L = 5 m, q = −10 kN m^{−1}; from a frame solution b′_2 = 22.09 kN, b′_3 = 11.27 kN m M at node 1. Where is V = 0, and what is the largest sagging moment? M at node 2. Sketch the diagram on the tension side. (b) A portal on two pins, h = 4 m, span 6 m, H = 12 kN sideways at the top of the left column Base shears and the two knee moments (rigid members). Your answers M at node 1 x at V = 0 M_{max} M at node 2 base she
+
+[slides-34] Slide 34: Next week: buckling
+Wrap-up · what to take away and what to prepare Next week: buckling Today in five lines [k′] (4.43): bar in rows 1, 4, beam in rows 2, 3, 5, 6; {r′} = {q′} + {b′}. [T] (4.51): [c s 0; −s c 0; 0 0 1] on each node; [k] = [T]^T[k′][T], {r} = [T]^T{r′}. Assemble by dofs 3i − 2, 3i − 1, 3i; a pin leaves the rotation free; struck rows give B. {b′} = [k′][T]{d} − {q′}; N_1 = −b′_1, V_1 = b′_2, M_1 = −b′_3; M_{max} where V = 0. Check against hand results: propped cantilever, portal frames. Before Week 6 Finish Assignment 2 (the
+
+[examples-y1] Contoh 1 · Worked Example 4.2 dalam teks, diselesaikan dan disemak
+Jenis soalan two members at 90° and 0°, a member load, a pin and a clamp, reactions, end forces, moment diagram Unit kN, m Sumber text §4.3.3 20 markah Soalan The frame of the figure has a 5 m column pinned at node 1 and a 4 m beam clamped at node 3; E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 1.333 × 10^{−4} m⁴ for both members. It carries 10 kN along +x at node 2 and 5 kN m^{−1} downward on the beam. (a) Form [k′] and {q′} of each element and [k] of the column. (b) Assemble [K] and {R}, impose the supports and solve. (c) Find the reactions and check equilibrium. (d) Find the end forces of both members and draw the bending moment diagram, with the largest sagging moment.
+[Rajah: Frame bagi Contoh 1 (teks Rajah 4.10).]
+Gambaran fizikal. 10 kN ke sisi menolak knee ke arah clamp; beam, yang ditahan oleh clamp, membawanya ke situ sebagai compression, 10.49 kN, sedikit lebih daripada load kerana pin juga menolak kaki tiang ke arah clamp. 20 kN pada beam pergi sebahagiannya ke clamp dan sebahagiannya turun melalui tiang ke pin. Pin tidak boleh menahan moment, jadi tiang hanya melentur melalui knee, dan clamp, yang boleh menahannya, mengambil hogging moment terbesar dalam frame.
+Plan. [k′]^{1,2}, {q′}^2 → [T]^1 (β = 90°) → [k]^1 → dof maps → [K], {R} → strike 1, 2, 7, 8, 9 → D_3 … D_6 → B → {d′}, {b′} → N, V, M.
+## Step 1 (a) Matrix local dan load pada member [4]
+PERSAMAAN : [equation f_we_coef: source not available in the page]
+PERSAMAAN (4.52): [equation f_we_k1L: source not available in the page]
+PERSAMAAN (4.54): [equation f_we_k2L: source not available in the page]
+PERSAMAAN : [equation f_we_q: source not available in the page]
+PERSAMAAN : [equation f_we_r: source not available in the page]
+## Step 2 (a) Tiang dalam paksi global [3]
+PERSAMAAN : [equation f_T90: source not available in the page]
+PERSAMAAN (4.56): [equation f_we_kg1L: source not available in the page]
+Element 2 mempunyai β = 0, jadi [k]^2 = [k′]^2 dan {r}^2 = {r′}^2.
+## Step 3 (b) Assembly [3]
+PERSAMAAN : [equation f_we_map: source not available in the page]
+Element 1 mengisi baris dan lajur 1–6 bagi [K] 9 × 9, element 2 mengisi 4–9 (Nota §4); pada node 2 kedua-duanya dicampurkan:
+PERSAMAAN : [equation f_K44: source not available in the page]
+PERSAMAAN (4.61): [equation f_we_R: source not available in the page]
+## Step 4 (b) Support dan penyelesaian [3]
+Pin di node 1: D_1 = D_2 = 0, D_3 bebas; clamp di node 3: D_7 = D_8 = D_9 = 0.
+PERSAMAAN (4.63): [equation f_we_red: source not available in the page]
+PERSAMAAN (4.64): [equation f_we_D: source not available in the page]
+Check. Baris 4: 10³[6.40(7.615 × 10^{−5}) + 2002.6(5.247 × 10^{−6}) + 6.40(−1.554 × 10^{−4})] = 0.487 + 10.508 − 0.995 = 10.0 kN ✓
+## Step 5 (c) Reaction dan equilibrium [2]
+PERSAMAAN (4.66): [equation f_we_B: source not available in the page]
+PERSAMAAN : [equation f_we_eq: source not available in the page]
+## Step 6 (d) End force [3]
+PERSAMAAN (4.69): [equation f_we_d1: source not available in the page]
+PERSAMAAN (4.70): [equation f_we_b1: source not available in the page]
+PERSAMAAN (4.72): [equation f_we_b2: source not available in the page]
+Check. Pada pin b′^1_3 = 0 ✓; pada knee b′^1_6 + b′^2_3 = −2.47 + 2.47 = 0 ✓; pada clamp b′^2_6 = B_9 ✓
+## Step 7 (d) N, V, M dan rajah moment [2]
+PERSAMAAN : [equation f_we_col: source not available in the page]
+PERSAMAAN : [equation f_we_beam: source not available in the page]
+[Rajah: Contoh 1: M pada sisi tension, V dan N.]
+Answer. D_3 = 7.62 × 10^{−5} rad, D_4 = 5.25 × 10^{−6} m, D_5 = −5.26 × 10^{−6} m, D_6 = −1.55 × 10^{−4} rad; B_1 = 0.49, B_2 = 8.42, B_7 = −10.49, B_8 = 11.58 kN, B_9 = −8.79 kN m; column N = −8.42 kN, M from 0 to −2.47 kN m; beam N = −10.49 kN, M = −2.47 (knee), 4.62 at x = 1.684 m, −8.79 kN m (clamp). Tafsiran Setiap nombor yang dicetak dalam contoh ini dihasilkan semula, dengan I = 1.333 × 10^{−4} m⁴, iaitu nilai dalam matrix yang dicetak dan kod MATLAB; 10^{−4} dalam kapsyen ialah salah cetak, dan itulah yang nampaknya digunakan oleh lajur “Software” dalam teks. Knee hanya bergerak 5 μm: beam, yang ditahan oleh clamp, 780 kali lebih kaku secara axial berbanding sway tiang (K_{44} = 2.56 + 2000). Pin memaksa moment tiang menjadi sifar di kakinya, jadi tiang dibebani ringan dari segi lenturan; menjadikan node 1 sebagai clamp akan menarik moment ke dalamnya dan meringankan beam. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+[k′] bagi kedua-dua element dan {q′}^2 4
+[T] pada β = 90° dan [k]^1 3
+[K] dan {R} melalui dof map 3
+Support, reduced system, penyelesaian dengan semakan 3
+Reaction dan equilibrium 2
+{d′}, {b′} bagi kedua-dua member 3
+N, V, M dan rajah moment 2
+Jumlah 20
+
+[examples-y2] Contoh 2 · L-frame yang di-clamp pada kedua-dua hujung: satu joint bebas
+Jenis soalan the 3 × 3 system of a free joint, end forces, reactions, moment diagram Unit kN, m Sumber text §4.3, new data 20 markah Soalan The frame of the figure has a 4 m column (element 1, node 1 → node 2) and a 6 m beam (element 2, node 2 → node 3), both fixed at their far ends. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 2 × 10^{−4} m⁴ for both. The knee carries 15 kN along +x and the beam 12 kN m^{−1} downward. (a) Set up the reduced equations of the free joint and solve them. (b) Find the end forces of both members and the reactions, and check equilibrium. (c) Draw the bending moment diagram and give the largest sagging moment.
+[Rajah: L-frame bagi Contoh 2, dan rajah bending moment-nya.]
+Gambaran fizikal. Hanya node 2 boleh bergerak, jadi terdapat tiga unknown: D_4, D_5, D_6. Load graviti pada beam cuba memutar knee mengikut arah jam (D_6 < 0) dan tiang menahannya; load sisi 15 kN ditahan terutamanya oleh beam yang bertindak sebagai strut ke clamp, jadi sway akan sangat kecil. Jika knee tidak boleh berputar, kedua-dua hujung beam akan membawa fixed-end moment qL²/12 = 36 kN m; rotation joint memindahkan moment dari knee ke clamp yang jauh.
+Plan. coefficients → node-2 blocks of [k]^1 (β = 90°) and [k]^2 → rows 4–6 of [K], R_4 … R_6 → solve 3 × 3 → {d′}, {b′} → B, ΣF → M(x).
+## Step 1 (a) Pekali element [3]
+PERSAMAAN : [equation x2_coef: source not available in the page]
+## Step 2 (a) Blok node 2 [4]
+Node 2 ialah node hujung bagi tiang, diputar sebanyak β = 90° (baris x-nya mengambil 12EI/L³, baris y-nya EA/L, dan k_{46} = +6EI/L², daripada (4.47)), dan node permulaan bagi beam, dengan β = 0:
+PERSAMAAN : [equation x2_blocks: source not available in the page]
+## Step 3 (a) Load dan reduced system [3]
+PERSAMAAN : [equation x2_R: source not available in the page]
+PERSAMAAN : [equation x2_red: source not available in the page]
+## Step 4 (a) Penyelesaian [3]
+PERSAMAAN : [equation x2_D: source not available in the page]
+Check. Baris 6: 10³[15(6.817 × 10^{−5}) + 6.667(−6.440 × 10^{−5}) + 66.67(−5.489 × 10^{−4})] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓
+## Step 5 (b) End force dan reaction [4]
+PERSAMAAN : [equation x2_d: source not available in the page]
+PERSAMAAN : [equation x2_b: source not available in the page]
+PERSAMAAN : [equation x2_B: source not available in the page]
+PERSAMAAN : [equation x2_eq: source not available in the page]
+## Step 6 (c) Rajah bending moment [3]
+PERSAMAAN : [equation x2_M: source not available in the page]
+Answer. D_4 = 6.82 × 10^{−5} m, D_5 = −6.44 × 10^{−5} m, D_6 = −5.49 × 10^{−4} rad; B_1 = 7.72, B_2 = 32.20 kN, B_3 = −9.96 kN m, B_7 = −22.72, B_8 = 39.80 kN, B_9 = −43.75 kN m; M = 9.96 (base), −20.93 (knee), 22.26 at x = 2.683 m, −43.75 kN m (clamp). Tafsiran Rotation knee mengurangkan hogging moment di situ daripada 36 kepada 20.93 kN m dan menaikkannya di clamp yang jauh kepada 43.75 kN m: clamp memperoleh kira-kira separuh daripada apa yang dilepaskan oleh knee, iaitu carry-over dalam moment distribution method. Tapak tiang menolak dalam arah +x (B_1 = +7.72 kN), sama arah dengan 15 kN yang dikenakan: tiang dilenturkan terutamanya oleh rotation knee, bukan oleh sway, jadi clamp di node 3 mengambil 15 + 7.72 = 22.72 kN. Sway, 0.068 mm, adalah kecil kerana axial stiffness beam, 333 × 10³ kN m^{−1}, ialah 44 kali sway stiffness tiang, 7.5 × 10³ kN m^{−1}. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+Pekali kedua-dua member 3
+Blok node 2, tiang melalui [T] 4
+R_4 … R_6 dan reduced system 3
+Penyelesaian dengan semakan 3
+{b′}, reaction dan equilibrium 4
+Rajah moment dan M_{max} 3
+Jumlah 20
+
+[examples-y3] Contoh 3 · Member condong di bawah load menegak, disemak sebagai propped cantilever
+Jenis soalan a load in global directions, [T] at 36.87°, one unknown, reactions in global axes, classical check Unit kN, m Sumber text §4.3, new data 20 markah Soalan A sloping member runs from node 1 (0, 0), where it is fixed, to node 2 (4, 3) m, where it is pinned. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 1 × 10^{−4} m⁴. It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {q} = [T]^T{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.
+[Rajah: Member bagi Contoh 3, dan rajah bending moment-nya.]
+Gambaran fizikal. Load menegak mempunyai komponen yang merentasi member, yang melenturkannya, dan komponen di sepanjangnya, yang dikongsi oleh kedua-dua support sebagai axial force. Pin menahan kedua-dua translation node 2, jadi hanya rotation-nya D_6 yang bebas. Dari segi lenturan, member ini ialah propped cantilever di bawah komponen merentasi; di sepanjangnya, bar yang ditahan pada kedua-dua hujung.
+Plan. c, s → q, q_x → {q′}, {q} → strike D_1 … D_5 → k_{66}D_6 = R_6 → {d′}, {b′} → B = [T]^T{b′} → N, V, M → propped cantilever.
+## Step 1 (a) Geometri dan load dalam paksi local [4]
+PERSAMAAN : [equation x3_geo: source not available in the page]
+PERSAMAAN : [equation f_gload: source not available in the page]
+PERSAMAAN : [equation x3_load: source not available in the page]
+## Step 2 (a) {q′} dan {q} [3]
+PERSAMAAN : [equation x3_q: source not available in the page]
+Check. q_2 + q_5 = −15 − 15 = −30 kN = −6 × 5, seluruh load; q_1 = q_4 = 0, seperti bagi load menegak ✓
+## Step 3 (b) Support dan penyelesaian [3]
+Fixed di node 1: D_1 = D_2 = D_3 = 0; pin di node 2: D_4 = D_5 = 0. Rotation tidak diubah oleh [T], jadi k_{66} = k′_{66} = 4EI/L:
+PERSAMAAN : [equation x3_solve: source not available in the page]
+## Step 4 (c) End force dan reaction [4]
+PERSAMAAN : [equation x3_b: source not available in the page]
+PERSAMAAN : [equation x3_B: source not available in the page]
+Check. ΣF_x = −1.8 + 1.8 = 0; ΣF_y = 17.4 + 12.6 − 30 = 0; b′_6 = 0 pada pin ✓
+## Step 5 (d) N, V, M dan semakan klasik [6]
+PERSAMAAN : [equation x3_M: source not available in the page]
+PERSAMAAN : [equation x3_classic: source not available in the page]
+Answer. q = −4.8, q_x = −3.6 kN m^{−1}; D_6 = 6.25 × 10^{−4} rad; {b′} = {9, 15, 15, 9, 9, 0}; B_1 = −1.8, B_2 = 17.4 kN, B_3 = 15 kN m, B_4 = 1.8, B_5 = 12.6 kN; N from −9 to +9 kN, M = −15 kN m at the clamp and 8.44 kN m at x = 3.125 m. Tafsiran Jawapan lenturan ialah jawapan propped cantilever di bawah 4.8 kN m^{−1}, iaitu load yang merentasi member, bukan di bawah 6: hanya komponen merentasi yang melenturkannya. Komponen di sepanjang member menjadikan separuh bawah dalam compression dan separuh atas dalam tension, N dari −9 hingga +9 kN, kerana kedua-dua support menahan member di sepanjang paksinya; itulah juga sebab reaction mendatar, ±1.8 kN, tidak sifar walaupun load menegak. Load yang diberi setiap meter rentang mendatar (salji pada pelan bumbung) perlu didarab dahulu dengan c = 0.8 untuk memberi load setiap meter member. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+c, s dan komponen local q, q_x 4
+{q′} dan {q} dengan semakan 3
+Support dan D_6 3
+{b′} dan reaction global dengan equilibrium 4
+N, V, M, M_{max} dan semakan propped cantilever 6
+Jumlah 20
+
+[exercises-b1] Latihan B1 · Entri [k] bagi member condong
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b2] Latihan B2 · Load menegak pada member condong
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b3] Latihan B3 · Joint bebas sebuah L-frame
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b4] Latihan B4 · End force dan moment dalam member beam
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-quick] Latihan: soalan konsep pantas
+- Berapakah bilangan dof bagi beam-column element dua node, dan apakah dof itu pada setiap node?
+- Dalam [k′] local (4.43), entri yang menggandingkan dof axial d′_1 dengan dof transverse d′_2 ialah
+- Di bawah transformation (4.48), dof local yang manakah sama dengan dof global-nya bagi sebarang β?
+- Node 5 sebuah frame terletak di atas pin. Dof global yang manakah ditetapkan sifar?
+- Setiap member dalam Worked Example 4.2 dibahagi kepada empat element. Rotation D_6 pada knee
+- Pada rigid joint tempat dua member bertemu dan tiada couple dikenakan, bending moment pada kedua-dua hujung member
+- Seorang pelajar mencari reaction pada pin dalam Worked Example 4.2 daripada end force tiang (element 1, β = 90°). Satu baris mengandungi kesilapan. Yang mana?
+
+[lab-rot90] Tugasan Explorer 1 · Tab 1: Tekan Element 1, atau pusingkan member ke β = 90° dengan L = 5 m. Di manakah EA/L dan 12EI/L³ berada dalam [k] sekarang? Baca k_{11} , k_{22} dan k_{13} .
+Ditanda sendiri: dikesan dalam Tab 1 apabila member berada pada β = 90° dengan L = 5 m serta E, A dan I seperti dalam teks (butang Element 1, atau slider β) · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-we42] Tugasan Explorer 2 · Tab 2: Tekan Worked Example 4.2. Baris dan lajur [K] yang manakah dibuang? Berapakah K_{44} , D_3 … D_6 dan reaction?
+Ditanda sendiri: dikesan apabila butang Worked Example 4.2 ditekan · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-sag] Tugasan Explorer 3 · Tab 3: Worked Example 4.2, member 2 (beam): gerakkan probe ke sagging moment terbesar. Di manakah ia, berapakah V di situ, dan berapakah M pada knee?
+Ditanda sendiri: dikesan dalam Tab 3 apabila probe pada member 2 bagi frame Worked Example 4.2 berada dalam lingkungan 0.02 m dari titik tempat V = 0, dengan sebarang bilangan element setiap member · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-portal] Tugasan Explorer 4 · Tab 4: Pilih portal bertapak fixed. Bandingkan moment tapak dan puncak serta sway dengan slope-deflection, mula-mula dengan member rigid (A × 10⁴) dan kemudian dengan A sebenar.
+Ditanda sendiri: dikesan dalam Tab 4 apabila portal bertapak fixed dengan data asal telah dipaparkan dengan kedua-dua tetapan axial, rigid dan real A · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-code] Lab · Kod Python untuk assignment dan projek
+Kod Python untuk assignment dan projek Langkah dan notasi yang sama seperti nota, ditulis dalam Python biasa. Guna untuk menyemak setiap matrix dan nombor dalam pengiraan tangan, dan untuk menjalankan apa yang tidak praktikal dibuat dengan tangan: kajian mesh, contour plot, geometri dan beban anda sendiri. ⤓ Muat turun fe_frame.py (.zip, 67 kB) ⤓ Semua kod kursus (.zip, 336 kB) Unzip, kemudian pasang Python 3.8 atau lebih baharu dan jalankan pip install numpy matplotlib (matplotlib hanya untuk plot). Jalankan python fe_frame.py . Ia menghasilkan semula contoh kursus; README.txt menyenaraikan output yang sepatutnya keluar. Baca docstring di bahagian atas fail untuk notasi, penomboran dan unit, dan cara memanggilnya untuk masalah anda sendiri. Pengiraan tangan tetap pengiraan tangan: dalam ujian atau assignment yang meminta langkah, tunjukkan sendiri. Tunjuk kod · fe_frame.py · 857 baris Salin """
+SEAA 4243 Finite Element Method - the plane frame: beam-column elements, transformation and assembly
+====================================================================================================
+Companion code for the Frame Explorer (1D elements, Part 5: plane frame).
+What it does
+Solves a plane rigid-jointed frame with the two-node beam-column element of the text: the bar
+element of Chapter 2 and the Euler-Bernoulli beam element of Chapter 3 put together, three
+dofs per node (u, v, theta), turned into the global x-y axes by a 6 x 6 transformation matrix:
+1. local matrix [k'] (6 x 6) = bar (EA/L) + beam (12EI/L^3, 6EI/L^2, 4EI/L, 2EI/L) (4.43)
+2. member loads {q'} = equivalent nodal loads of a uniform load perpendicular to the
+member (qL/2, qL^2/12, qL/2, -qL^2/12), an axial uniform load (qL/2,
+qL/2) and point loads on the member (3.45), (2.42b)
+3. transformation {d'} = [T]{d}, [T] from beta (4.51); [k] = [T]^T[k'][T],
+{r} = [T]^T{r'} (4.45)-(4.
+
+[lab-run] Lab · Jalankan kod dalam browser
+Jalankan kod dalam browser percubaan Ubah skrip pendek dan jalankan di sini, tanpa pemasangan. Python berjalan pada peranti anda sendiri; tiada apa yang dihantar ke mana-mana. Larian pertama memuat turun Python, lebih kurang 9 MB (lebih kurang 20 MB apabila skrip membuat plot), dan mengambil 10–30 s; larian seterusnya sesaat dua. Worked Example 4.2 Frame anda sendiri Contoh kursus ▶ Jalankan ■ Henti Set semula skrip Ctrl+Enter (⌘+Enter) menjalankan skrip. Suntingan anda disimpan dalam browser ini; Set semula skrip memulihkan yang asal. Untuk assignment atau projek, muat turun kod di atas dan jalankan di komputer anda.
+
+[feedback-tab] Tab Maklum balas
+Tab Maklum balas, tab terakhir halaman ini: Nilai bahagian ini dari 1 hingga 5 dan nyatakan apa yang paling membantu, tulis Perkara paling mengelirukan (apa yang masih kurang jelas), Lapor kesilapan dalam sesuatu section (typo, tanda yang salah, butang yang tidak berfungsi), Suka halaman ini, dan baca Apa yang baharu. Ia tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini; ia tidak digunakan untuk markah.
+
+[glossary-plane-frame] Glosari: plane frame
+plane frame: Member lurus dalam satu satah yang disambung oleh rigid joint, dibebani pada joint dan di sepanjang member; setiap member membawa N, V dan M.
+
+[glossary-rigid-joint] Glosari: rigid joint
+rigid joint: Joint yang mengekalkan sudut di antara member-nya: semua hujung member padanya berkongsi satu rotation, dan moment berpindah dari satu member ke member seterusnya.
+
+[glossary-beam-column-element] Glosari: beam-column element
+beam-column element: Bar element dan Euler–Bernoulli beam element dalam satu member: tiga dof setiap node (u′, v′, θ), enam setiap element.
+
+[glossary-local-dofs-d] Glosari: local dofs {d′}
+local dofs {d′}: d′_1 , d′_4 di sepanjang member, d′_2 , d′_5 merentasinya, d′_3 , d′_6 rotation, (4.42).
+
+[glossary-global-dofs-d] Glosari: global dofs D
+global dofs D: D_{3i−2} (x), D_{3i−1} (y) dan D_{3i} (θ) pada node i; 3n kesemuanya bagi n node.
+
+[glossary-k-of-the-beam-column] Glosari: [k′] of the beam-column
+[k′] of the beam-column: Local stiffness 6 × 6 (4.43): EA/L dalam baris/lajur 1, 4, term beam dalam 2, 3, 5, 6, tiada gandingan.
+
+[glossary-transformation-matrix-t] Glosari: transformation matrix [T]
+transformation matrix [T]: Matrix 6 × 6 dalam (4.51): rotation 2 × 2 [c s; −s c] pada translation setiap node dan 1 pada setiap rotation; {d′} = [T]{d}.
+
+[glossary-orthogonal-matrix] Glosari: orthogonal matrix
+orthogonal matrix: Matrix yang inverse-nya ialah transpose-nya, [T]^{−1} = [T]^T ; rotation semata-mata.
+
+[glossary-element-global-stiffness-k] Glosari: element global stiffness [k]
+element global stiffness [k]: [k] = [T]^T [k′][T] (4.47): stiffness member dalam x, y, θ global, sedia untuk di-assemble.
+
+[glossary-equivalent-nodal-loads-q] Glosari: equivalent nodal loads {q′}
+equivalent nodal loads {q′}: Nodal force dan moment yang setara dengan load pada member: qL/2, qL²/12, qL/2, −qL²/12 bagi q seragam merentasi, (3.45); q_x L/2 di sepanjang, (2.42b).
+
+[glossary-end-forces-b] Glosari: end forces {b′}
+end forces {b′}: Force dan moment yang dikenakan oleh joint pada hujung member, dalam arah local: {b′} = [k′]{d′} − {q′}, daripada (4.8) dengan {r′} = {q′} + {b′}.
+
+[glossary-joint-load] Glosari: joint load
+joint load: Force atau couple yang dikenakan pada node; ia terus dimasukkan ke dalam {R} global.
+
+[glossary-load-in-global-directions] Glosari: load in global directions
+load in global directions: Load setiap meter member yang diberi dalam arah x dan y (berat sendiri, salji); dileraikan kepada q = −s w_x + c w_y dan q_x = c w_x + s w_y .
+
+[glossary-pin-support-frame] Glosari: pin support (frame)
+pin support (frame): Menahan kedua-dua translation node dan membiarkan rotation-nya bebas: D_{3i−2} = D_{3i−1} = 0, moment sifar di situ.
+
+[glossary-fixed-support-clamp] Glosari: fixed support (clamp)
+fixed support (clamp): Menahan kedua-dua translation dan rotation node: D_{3i−2} = D_{3i−1} = D_{3i} = 0.
+
+[glossary-roller-frame] Glosari: roller (frame)
+roller (frame): Menahan translation yang normal kepada permukaannya sahaja; pada permukaan rata D_{3i−1} = 0.
+
+[glossary-reactions-b] Glosari: reactions B
+reactions B: B = [K]{D} − {R} dalam baris yang dibuang; force dan moment yang dikenakan oleh support, dalam arah global.
+
+[glossary-end-actions-n-v-m] Glosari: end actions N, V, M
+end actions N, V, M: Force dalaman dengan tanda struktur: N tension +, V = dM/dx, M sagging +; N_1 = −b′_1 , V_1 = b′_2 , M_1 = −b′_3 .
+
+[glossary-sagging-hogging] Glosari: sagging · hogging
+sagging · hogging: Sagging: tension pada muka −y′ (bahagian bawah member mendatar); hogging: tension pada muka +y′.
+
+[glossary-bending-moment-diagram] Glosari: bending moment diagram
+bending moment diagram: M(x) di sepanjang setiap member, dilukis pada sisi tension-nya; daripada statik, M(x) = −b′_3 + b′_2 x + qx²/2.
+
+[glossary-portal-frame-sway] Glosari: portal frame · sway
+portal frame · sway: Dua tiang dan satu beam dengan rigid knee; di bawah load sisi, bahagian atas bergerak ke sisi (sway).
+
+[glossary-slope-deflection] Glosari: slope-deflection
+slope-deflection: Kaedah tangan klasik untuk frame, dalam sebutan rotation hujung dan sway, yang mengabaikan pemendekan axial.

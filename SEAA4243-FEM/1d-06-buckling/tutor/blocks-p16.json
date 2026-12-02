@@ -1,0 +1,314 @@
+{
+ "part": "p16",
+ "title": "Eigenproblems — Part 1",
+ "blocks": [
+  {
+   "id": "start-outcomes",
+   "text": "[start-outcomes] After this part you should be able to\n1. Explain what “ungoverned by the loads” means, write the eigenproblem statement ([A] − λ[B]){d} = 0, and say why its non-trivial solution needs a zero determinant.\n2. Derive the beam ODE with a constant axial load, EI w⁗ + P w″ = q, from the equilibrium of a deflected slice, and solve its homogeneous form for a pinned column (Euler).\n3. Apply Galerkin to obtain ([k] − P[k_G ]){d} = 0, evaluate entries of the stress (geometric) stiffness matrix [k_G ], and explain the sign of the P term.\n4. Assemble [K] and [K_G ], impose the supports, find the critical loads and buckling modes, and compare them with Euler’s P_{cr} = π²EI/(KL)² and the effective length."
+  },
+  {
+   "id": "notes-n1",
+   "text": "[notes-n1] Notes 1. “Ungoverned by the loads”: what an eigenproblem is\nIn every problem so far the structure carried loads in the directions of its degrees of freedom: point loads along the translations, couples along the rotations, distributed loads turned into consistent nodal loads. The load vector {R} decided the displacements {D}: double the load, and the displacements double. This week we meet deformation that is ungoverned by the loads .\n[Figure: Governed and ungoverned: (a) a loaded beam has one deflected shape; (b) a column at its critical load can stay straight or bend by any amount.]\nA straight column under a compressive P carries no lateral load, so the obvious answer is w = 0: it shortens a little and stays straight. Yet at certain values of P a bent shape is also in equilibrium, and its size is not fixed by anything. The load vector is zero; the structure deforms because of what it is, not because of what pushes it sideways:\nEQUATION : [equation k_static: source not available in the page]\nEigenproblem “Eigen” is German for “own”, “inherent” or “characteristic”. The buckling loads and the natural frequencies are properties of the structure, set by E, A, I, the lengths and the supports, not by any applied load. Mathematically we solve only the homogeneous part of the differential equation: {r} = {0}. Every such problem can be written in one standard form, with square matrices [A] and [B] of known coefficients and an unknown constant λ:\nEQUATION (5.1): [equation k_eig: source not available in the page]\nFree vibration (next week) and buckling (this week) are the two eigenproblems of this course; Table 5.1 of the text groups them:\nEQUATION Table 5.1: [equation k_table: source not available in the page]\nA sign to watch in the text The text writes the general statement (5.1) and the buckling column of Table 5.1 as ([A] + λ[B]){d} = 0 and ([K] + P[K_G]){d} = 0. With P taken positive in compression, the derivation in §3 gives a minus sign, as the vibration column of the same table already has. The text’s numbers are right, because its MATLAB command eig([K],[K_G]) solves [K]{d} = P[K_G]{d}, the minus form. These notes use the minus sign throughout.\n## Trivial and non-trivial solutions\nA homogeneous system always has the solution {d} = {0}: no deformation, of no interest. A second, non-trivial solution exists only if the coefficient matrix is singular, that is, if its determinant is zero:\nEQUATION (5.2): [equation k_trivial: source not available in the page]\nExpanding the determinant of an n × n problem gives a polynomial of degree n in λ, the characteristic polynomial; its n roots are the eigenvalues, here the buckling loads:\nEQUATION (5.3), (5.4): [equation k_poly: source not available in the page]\nPutting one root back into (5.1) gives its eigenvector, the buckling mode. But one equation is always missing: n equations and n + 1 unknowns. The amplitude of a buckling mode is genuinely undetermined, so we fix it ourselves; the text’s option (ii), used in this course, is to set one dof to 1:\nEQUATION : [equation k_short: source not available in the page]\nKey points:\n- Ungoverned by the loads: {R} = {0}; only the homogeneous ODE is discretised.\n- Eigenproblem ([A] − λ[B]){d} = 0; buckling: [A] = [K], [B] = [K_G], λ = P, {d} = buckling mode.\n- Non-trivial {d} only when |[A] − λ[B]| = 0: n roots of the characteristic polynomial; the mode amplitude is free, so set one dof to 1.\nQuick check (not graded): A column is at its critical load. You double the amplitude of its buckling mode {d}. What happens to the equilibrium equations ([K] − P[K_G]){d} = 0?\nOptions: They are still satisfied: any multiple of a mode is a mode | They fail: the load must double too | They give a new, higher critical load\nExplanation shown after answering: The system is homogeneous: if {d} satisfies it, so does 2{d} or any c{d}. That is why the amplitude is undetermined and one dof is set to 1. Only the shape and the load P belong to the structure."
+  },
+  {
+   "id": "notes-n2",
+   "text": "[notes-n2] Notes 2. The beam equation with a constant axial load\nBuckling needs the beam of Week 3 with one addition: a constant axial compression P. Two things change in the slice. The axial load is the same on both faces, so unlike the bar of Week 1 it is not expanded by a Taylor series; and the slice is drawn deflected, because a compressive force acting on a bent member produces a moment. Over dx the right face rises by dw, so about the point n on that face the left-hand P has a lever arm dw and a moment P dw.\n[Figure: The deflected slice with a constant axial compression P on both faces (text Fig. 5.5), in the signs of Week 3.]\n## Equilibrium of the deflected slice\nThe vertical forces are those of Week 3, since P is horizontal. The moment equation gains the term P dw:\nEQUATION (5.64), (5.66): [equation k_equil_v: source not available in the page]\nEQUATION (5.65), (5.67): [equation k_equil_m: source not available in the page]\nThe term q dx²/2 is of second order and is dropped, as in Week 3. Differentiating (5.67) once and using (5.66):\nEQUATION (5.68): [equation k_M2: source not available in the page]\nThe moment–curvature relation of Week 3 writes M in terms of w, and the equation becomes the ODE of a beam with a constant axial load:\nEQUATION (5.69): [equation k_curv: source not available in the page]\nEQUATION (5.70): [equation k_ode: source not available in the page]\nSigns in this course and in the text These notes keep the signs of Week 3 (w and q up, M sagging positive, V = dM/dx) and take P positive in compression. The text draws w and q downward, so three of its equations carry a different sign; the signs cancel and (5.70) is the same.\nEQUATION : [equation k_text_signs: source not available in the page]\n## The buckling statement\n(5.70) is still a bending problem: with q ≠ 0 the deflection is governed by q, amplified by P (§4 shows how much). The buckling statement is its homogeneous part, with P now the unknown:\nEQUATION (5.71): [equation k_ode0: source not available in the page]\nBeing an eigenproblem, (5.71) asks for no force (natural) conditions; the essential conditions of the supports, w and θ held where they are held, are all the finite element formulation needs.\n## Euler, from the ODE\nBefore discretising, solve (5.71) exactly for a column pinned at both ends, the yardstick of this week. With k² = P/EI it has constant coefficients:\nEQUATION : [equation k_gen: source not available in the page]\nA pinned end holds w and has no moment, so w = 0 and w″ = 0 there. Four conditions, four constants:\nEQUATION : [equation k_pp: source not available in the page]\nEQUATION : [equation k_euler_n: source not available in the page]\nThe eigenproblem in miniature Either a_1 = 0, the trivial straight column, or sin kL = 0, which happens only at the loads P_n. At those loads the amplitude a_1 is free. The lowest, P_1 = π²EI/L², is Euler’s critical load; the higher ones need the column to be held at the inflection points of the lower modes. The finite element method will produce the same picture as a matrix.\nKey points:\n- Moments about n on the deflected slice add P dw: dM/dx + P dw/dx = V, (5.67).\n- EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), with P unknown and only essential conditions.\n- Pinned column: sin kL = 0 → P_n = n²π²EI/L², mode sin(nπx/L) of any amplitude.\nQuick check (not graded): In the slice of Fig. 5.5, why is the axial load on the right face P, and not P + dP as for the bar in Week 1?\nOptions: Because P is a constant axial load: no axial load acts along the member to change it | Because dP is of second order | Because the slice is in tension\nExplanation shown after answering: The column carries only end loads along its axis, so the axial force is the same P at every section. In the bar of Week 1 a distributed axial load q changed the force along the member; here q acts across it."
+  },
+  {
+   "id": "notes-n3",
+   "text": "[notes-n3] Notes 3. Galerkin: the stiffness [k] and the stress stiffness [k_G ]\nThe discretisation follows Week 3 step by step. The guess is the Hermite interpolation of one beam element, with the dofs d_1 = w_1, d_2 = θ_1, d_3 = w_2, d_4 = θ_2:\nEQUATION (5.72): [equation k_interp: source not available in the page]\nEQUATION (3.19): [equation k_N: source not available in the page]\n## 1 · Residual\nSubstituted into (5.71), the guess leaves a residual:\nEQUATION (5.73): [equation k_resid: source not available in the page]\n## 2 · Weight with the shape functions\nEQUATION (5.74): [equation k_weight: source not available in the page]\n## 3 · Integrate by parts: twice, then once\nThe fourth-derivative term is integrated by parts twice, exactly as in Week 3:\nEQUATION : [equation k_ibp4: source not available in the page]\nThe new term, P times the second derivative, is integrated by parts once. Watch the sign it produces:\nEQUATION : [equation k_ibpP: source not available in the page]\nCollecting the integrals on the left and the boundary terms on the right:\nEQUATION (5.75): [equation k_weak: source not available in the page]\nThe boundary terms hold the end transverse force EI w‴ + P w′ and the end moment EI w″. In an eigenproblem no force or couple is applied: at a free end they vanish, and at a support they are reactions on held dofs, which are struck out. As the text puts it, the integrations by parts here serve to lower the continuity required of N_i, not to bring in force conditions. What remains is the element eigenproblem:\nEQUATION (5.76): [equation k_eig_el: source not available in the page]\nA misprint in the text: the sign of P The text’s (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) and Exercise 5.1 have “+P”. Integration by parts gives −P, as shown above, so the statement for a compressive P is ([k] − P[k_G]){d} = 0. With the plus sign every buckling load would come out negative, a tension. The printed loads are positive because the MATLAB call eig([K],[K_G]) in §5.7.2 solves [K]{d} = P[K_G]{d}, which is the minus form. Exercise 5.1 also prints its ODE as ∂⁴w/∂x⁴ + P ∂²w/∂x² = 0, without the EI that its own next line defines: read EI ∂⁴w/∂x⁴ + P ∂²w/∂x² = 0, (5.71), or the two terms do not even have the same units.\n## The two element matrices\nThe first integral is the beam stiffness matrix of Week 3; the second, which does not contain EI, is the stress stiffness matrix , also called the geometric stiffness matrix:\nEQUATION (5.77), (3.43): [equation k_kdef: source not available in the page]\nEQUATION (5.78): [equation k_kGdef: source not available in the page]\nEach entry is an integral of a product of two slopes. The text works out k_{G13}:\nEQUATION (5.79)–(5.81): [equation k_kG13: source not available in the page]\nThe other entries follow in the same way, giving the complete stress stiffness matrix of the beam element:\nEQUATION (5.82): [equation k_kG: source not available in the page]\nChecks you can make on [k_G] It is symmetric. A rigid translation gives zero, [k_G]{1, 0, 1, 0} = {0}: columns 1 and 3 cancel in every row (36 − 36 in rows 1 and 3, 3L − 3L in rows 2 and 4), because a column that moves sideways without bending does not rotate its axial load. And its units: the entries of [k_G] are in 1/length (36/(30L)), dimensionless (3L/(30L)) or in length (4L²/(30L)), while the matching entries of [k] carry EI over two more powers of length, so P[k_G] has the units of [k], entry by entry, as it must to be subtracted from it:\nEQUATION : [equation k_units: source not available in the page]\nFor the elements of Worked Example 5.2 (L_e = 2 m, EI = 26 666.7 kN m²) the two matrices are, with three figures as the text prints them:\nEQUATION (5.55): [equation k_we_k: source not available in the page]\nEQUATION (5.85): [equation k_we_kG: source not available in the page]\nRead [k] − P[k_G] as the stiffness of the element under P: compression subtracts stiffness. As P grows, the bending stiffness of the structure is used up, until at the critical load none is left against the buckling mode.\nKey points:\n- Galerkin on (5.71): IBP twice on EI w⁗, once on P w″; the second gives −P∫N_i′N_j′ dx.\n- ([k] − P[k_G]){d} = 0; [k] as Week 3; [k_G] = ∫N_i′N_j′ dx = (1/30L)[36 3L −36 3L; …], (5.82).\n- The text’s “+P” is a misprint; eig([K],[K_G]) solves the minus form, so its positive P are compressive.\nQuick check (not graded): Which entry of the stress stiffness matrix (5.82) is right for an element of length L = 3 m?\nOptions: k_{G22} = 4L/30 = 0.4 m | k_{G22} = 4EI/L | k_{G24} = +L/30 = 0.1 m\nExplanation shown after answering: k_{G22} = 4L²/(30L) = 4L/30 = 0.4 m. [k_G] has no EI, and k_{G24} = −L²/(30L) = −0.1 m: the negative sign is easily lost (Exercise 5.2 of the text prints it wrongly)."
+  },
+  {
+   "id": "notes-n4",
+   "text": "[notes-n4] Notes 4. The eigenproblem: critical loads and buckling modes\nThe element matrices are assembled exactly as in Weeks 2 and 3, node n carrying D_{2n−1} = w_n and D_{2n} = θ_n, and the supports are imposed by striking the rows and columns of the held dofs. The assembled eigenproblem, with capital letters, is\nEQUATION (5.83), (5.84): [equation k_eigK: source not available in the page]\nIts roots, in increasing order, are the buckling loads P_1 < P_2 < …; the lowest is the critical load P_{cr}, the one that matters in design. Each P_i put back into (5.76) gives its buckling mode {D}_i, with one dof set to 1.\n## One element by hand\nTake a pinned–pinned column of length L as a single element. The pins hold w_1 and w_2; striking rows and columns 1 and 3 of (5.77) and (5.82) leaves the two end rotations:\nEQUATION : [equation k_one: source not available in the page]\nEQUATION : [equation k_one_det: source not available in the page]\nEQUATION : [equation k_one_P: source not available in the page]\n[Figure: The two modes of one pinned–pinned element against the exact ones.]\nTwo dofs give two loads and two modes. The first mode, end rotations opposite, is a single bow, close to the exact half sine wave; its load is 21.6% too high. The second, rotations equal, is an S shape for the full sine wave, 52.0% too high. One element is too stiff, as an assumed shape always is: §6 shows the error vanishing quickly as elements are added.\n## Why a non-trivial solution with no load: a small lateral load shows it\nPut back a small lateral load q, so that (5.70) is solved instead of (5.71): ([K] − P[K_G]){D} = {R}. With P = 0 the column deflects w_0; as P rises the same q produces more and more deflection, because the stiffness [K] − P[K_G] is being used up:\nEQUATION : [equation k_amp: source not available in the page]\nEQUATION : [equation k_amp_n: source not available in the page]\n[Figure: The pinned column of Worked Example 5.2 under a small uniform lateral load: deflection amplified by P (left); the determinant falls to zero at P_1 (right).]\nThe deflection doubles at half the critical load and grows twenty-fold at 0.95 P_{cr}, whatever the size of q. At P_{cr} the determinant is zero, the matrix cannot be inverted, and the deflection per unit q is unbounded: an infinitesimal q gives a finite w. That finite shape with {R} = {0} is the buckling mode. Real columns are never perfectly straight, so they follow the left curve and fail before P_{cr}; the eigenvalue is the load they approach.\nKey points:\n- |[K] − P[K_G]| = 0 after striking the held dofs; P_1 = P_{cr}; modes with one dof = 1.\n- One pinned–pinned element: P = 12EI/L² and 60EI/L² against π² and 4π² EI/L² (+21.6%, +52.0%).\n- With a lateral load, w/w_0 ≈ 1/(1 − P/P_{cr}): at P_{cr} the matrix is singular and {D} ≠ 0 with {R} = 0.\nQuick check (not graded): A pinned column with a small lateral load is loaded to P = 0.8 P_{cr}. Roughly how much larger is its deflection than with P = 0?\nOptions: 1.25 times | 5 times | the same: P is axial\nExplanation shown after answering: w/w_0 ≈ 1/(1 − 0.8) = 5 (the exact value for a uniform q is 5.015). The axial load does not push sideways, but it removes bending stiffness, so the same lateral load bends the column more."
+  },
+  {
+   "id": "notes-n5",
+   "text": "[notes-n5] Notes 5. Worked Example 5.2: a pinned column of two elements\nWorked Example 5.2 of the text puts the whole procedure together on a column 4 m long, pinned at both ends, with the material and section of Worked Example 5.1: a 0.2 m square steel section.\n[Figure: Worked Example 5.2: the column and its two elements, node 1 at the top (text Fig. 5.6).]\nEQUATION : [equation k_we_data: source not available in the page]\nWhich I? A slip in the MATLAB listing A 0.2 m square has I = 0.2⁴/12 = 1.3333 × 10^{−4} m⁴, and this value reproduces every printed load. The MATLAB listing of §5.7.2 types I = 1.333e-4, which gives P_3 = 2.1448 × 10^5 = 2.14 × 10^5 kN, not the printed 2.15 × 10^5. The same listing labels the stress stiffness matrices kg1 and kg2 “Consistent Mass Matrix”, a comment copied from the vibration code.\n## Element and global matrices\nBoth elements are 2 m long, so they share [k] and [k_G], (5.55) and (5.85) in §3. Assembly, K(1:4,1:4) += k^1 and K(3:6,3:6) += k^2 as in the MATLAB code, gives (5.57) and (5.86):\nEQUATION (5.57): [equation k_we_K: source not available in the page]\nEQUATION (5.86): [equation k_we_KG: source not available in the page]\nNode 2 collects from both elements: K_{33} = 4.00 + 4.00, K_{44} = 5.33 + 5.33 (× 10⁴), K_{G33} = 0.600 + 0.600 and K_{G44} = 0.267 + 0.267, while K_{G34} = −0.100 + 0.100 = 0.\n## Supports, the reduced eigenproblem and its roots\nThe pins hold the deflections at nodes 1 and 3, D_1 = D_5 = 0; the free dofs are D_2, D_3, D_4, D_6 (the MATLAB fv = [2 3 4 6]). Striking rows and columns 1 and 5 leaves (5.88), written here with the correct sign:\nEQUATION (5.88): [equation k_we_red: source not available in the page]\nIts determinant is a quartic in P, (5.3), whose four roots are the buckling loads (5.89):\nEQUATION (5.3): [equation k_we_poly: source not available in the page]\nEQUATION (5.89): [equation k_we_P: source not available in the page]\nEach load put back into (5.88), with D_2 = 1, gives its mode:\nEQUATION : [equation k_we_modes: source not available in the page]\nTwo loads you can check by hand Modes 2 and 4 have D_3 = w_2 = 0: the column bends antisymmetrically and node 2 does not move. Each half then buckles as one pinned–pinned element of 2 m, and §4 gave its loads, 12EI/L_e² and 60EI/L_e²:\nEQUATION : [equation k_we_anti: source not available in the page]\n## Validation against the exact solution\nEQUATION : [equation k_we_euler: source not available in the page]\nTwo elements already give the critical load within 0.75%. Table 5.3 of the text repeats the analysis with 4 and 8 elements:\nEQUATION Table 5.3: [equation k_t53: source not available in the page]\nTwo slips in Table 5.3 The heading says “P (N)”: with E in kN m^{−2} and lengths in m, the loads are in kN. And mode 1 by 8 elements (16 449.9 kN) and exact (16 449.3 kN) are both 1.64 × 10^4 to three figures; the printed 1.65 × 10^4 is 1.645 × 10^4 rounded a second time. Every other entry rounds correctly.\n[Figure: The first four buckling modes, two and eight elements, against the exact sine waves (text Fig. 5.7).]\nThe modes are the half-waves of sin(nπx/L): one, two, three and four. Two elements can only place a cubic in each half, so modes 3 and 4 are rough and their loads 45% and 52% too high; eight elements put all four on the exact shapes.\nKey points:\n- Worked Example 5.2: EI = 26 666.7 kN m², L = 4 m, two elements; free dofs D_2, D_3, D_4, D_6.\n- P = 16 573.1, 80 000, 214 538, 400 000 kN; P_1 is 0.75% above π²EI/L² = 16 449.3 kN.\n- Antisymmetric modes (w_2 = 0): P_2 = 12EI/L_e², P_4 = 60EI/L_e², exactly.\nQuick check (not graded): In Worked Example 5.2, why are D_1 and D_5 struck out, and not D_2 and D_6?\nOptions: A pin holds the deflection but lets the column rotate | D_2 and D_6 are always zero in buckling | The axial load acts along D_1 and D_5\nExplanation shown after answering: D_1 and D_5 are the lateral deflections at the pins, held at zero; D_2 and D_6 are the end rotations, which a pin leaves free. In every mode the end rotations are non-zero."
+  },
+  {
+   "id": "notes-n6",
+   "text": "[notes-n6] Notes 6. Euler, the effective length and convergence\nEuler’s formula of Mechanics of Materials covers other end conditions through the effective length L_{eff} = KL, the length of the pinned column with the same critical load (L_e stays the element length):\nEQUATION : [equation k_euler: source not available in the page]\nSolving (5.71) with the conditions of each pair of ends (fixed: w = w′ = 0; pinned: w = w″ = 0; free: w″ = 0 and EI w‴ + P w′ = 0) gives a characteristic equation in z = kL = L√(P/EI); its first root sets K. With the EI and L of Worked Example 5.2 and eight elements:\nEnds (node 1, last node) Characteristic equation z_1 = k_1L K = π/z_1 P_1 exact (kN) P_1 FE, 8 el. (kN)\npinned–pinned sin z = 0 3.1416 1 16 449.3 16 449.9\nfixed–free cos z = 0 1.5708 2 4112.34 4112.34\nfixed–pinned tan z = z 4.4934 0.6992 33 651.2 33 655.8\nfixed–fixed 2(1 − cos z) − z sin z = 0 6.2832 0.5 65 797.4 65 831.1\n[Figure: First buckling modes of the four classical columns, node 1 at the bottom: eight elements (lines) and exact (dots).]\nReading the effective length off the mode L_{eff} is the distance between the inflection points of the mode, where M = EI w″ = 0. The fixed–free column is half of a pinned column of length 2L (K = 2); the fixed–fixed mode has inflection points at L/4 and 3L/4 (K = 0.5). Since P is proportional to 1/K², the fixed–fixed column carries 16 times the load of the fixed–free one. For fixed–pinned, tan z = z has no neat root, z_1 = 4.4934, so K = 0.6992; design tables round it to 0.7 (33 570.1 kN, 0.24% lower).\n## Convergence: from above, with h⁴\nHalving the element length divides the error of the first buckling load by about 16, the signature of an error proportional to h⁴; pinned–pinned:\nEQUATION : [equation k_conv: source not available in the page]\nEQUATION : [equation k_h4: source not available in the page]\n[Figure: Convergence of the buckling loads: every line tends to slope 4 on log-log axes (left); higher modes need more elements (right).]\nEvery finite element load lies above the exact one. The Hermite cubics restrict the shapes the column may take, which makes the model stiffer than the real column, so the loads converge from above: the finite element P_1 is an upper bound. Higher modes have more half-waves to fit, so they need more elements: the fourth pinned–pinned load is 52.0%, 21.6% and 0.75% high with 2, 4 and 8 elements. A rule of thumb from these numbers: two elements per half-wave give a load within about 1%.\nWhat linear buckling does not tell you The eigenvalue is the elastic critical load of a perfectly straight column. A stocky column yields first: the column of Worked Example 5.2 would need σ = P_{cr}/A = 16 449/0.04 = 411 MPa to buckle, above the yield stress of ordinary structural steel, so it would squash before it buckled. Real columns also have initial crookedness, so they follow the amplification of §4. Design codes combine both effects; P_{cr} from this analysis is one input to them.\n## Next week, and the assignment\nFree vibration is the same eigenproblem with the mass matrix in place of the stress stiffness matrix, and ω² in place of P. Assignment 3, released this week, uses the code and the Explorer of this part.\nEQUATION : [equation k_next: source not available in the page]\nThe code fe_buckling.py (Explorer tab) assembles any number of elements for the four columns and prints Worked Example 5.2, Table 5.3 and the mesh study; the Buckling Explorer shows the same numbers live.\nKey points:\n- P_{cr} = π²EI/(KL)²; K = 1, 2, 0.699, 0.5 for pinned–pinned, fixed–free, fixed–pinned, fixed–fixed.\n- Hermite FE loads converge from above with error ∝ h⁴ (÷16 per halving); higher modes need more elements.\n- P_{cr} is the elastic load of a perfect column; yielding and imperfections lower the real strength.\nQuick check (not graded): A 6 m column is fixed at its base and free at its top. Its effective length is\nOptions: 3 m | 6 m | 12 m\nExplanation shown after answering: K = 2: the fixed–free column buckles as half of a pinned column of twice its length, so L_{eff} = 12 m and P_{cr} = π²EI/144, a quarter of the pinned value."
+  },
+  {
+   "id": "slides-1",
+   "text": "[slides-1] Slide 1: Eigenproblems Part 1 of 2 · Buckling\nSEAA 4243 Finite Element Method · Week 6 · 2L + 1T Eigenproblems Part 1 of 2 · Buckling Ungoverned by the loads: the beam with a constant axial load, the stress stiffness matrix, and critical loads as eigenvalues of ([K] − P[K_G]){D} = 0 Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations fo"
+  },
+  {
+   "id": "slides-2",
+   "text": "[slides-2] Slide 2: The beam element, and the frame where axial force and bending stayed apart\nRecap · Weeks 3 and 5 The beam element, and the frame where axial force and bending stayed apart (5.77), (3.43) Week 3 · the beam Hermite cubics N_1…N_4 on w_1, θ_1, w_2, θ_2; EI w⁗ = q; Galerkin with two integrations by parts gives the 4 × 4 [k] above. Week 5 · the frame The beam-column element put the bar and the beam side by side in one 6 × 6 matrix. The axial force N did not change the bending stiffness: the two"
+  },
+  {
+   "id": "slides-3",
+   "text": "[slides-3] Slide 3: Week 6 opens the eigenproblems: buckling now, vibration next week\nCourse map · the first half Week 6 opens the eigenproblems: buckling now, vibration next week 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer softwa"
+  },
+  {
+   "id": "slides-4",
+   "text": "[slides-4] Slide 4: By the end of this session you should be able to\nLearning outcomes · today By the end of this session you should be able to 1 Explain “ungoverned by the loads” and why a non-trivial solution of ([A] − λ[B]){d} = 0 needs a zero determinant. 2 Derive EI w⁗ + P w″ = q from a deflected slice, and Euler’s load of a pinned column from its homogeneous form. 3 Derive ([k] − P[k_G]){d} = 0 by Galerkin with the right sign, and evaluate entries of [k_G]. 4 Assemble and solve"
+  },
+  {
+   "id": "slides-5",
+   "text": "[slides-5] Slide 5: Five blocks, five short activities, one break\nSession map · 180 minutes Five blocks, five short activities, one break 0:00 Eigen­problems 20 min A1 · 5 min 0:20 ODE from a slice 30 min A2 · 8 min 0:50 Galerkin, [k_G] 35 min A3 · 6 min 1:25 Break 10 min no activity 1:35 Critical loads 25 min A4 · 8 min 2:00 Worked Example 5.2 30 min QR · 10 min 2:30 Euler, convergence 30 min A5 exit How the activities work Amber slide = your turn. Pairs, on paper, 5–8 minutes. Hi"
+  },
+  {
+   "id": "slides-6",
+   "text": "[slides-6] Slide 6: Ungoverned by the loads\n1 Block 1 · 0:00 – 0:20 Ungoverned by the loads A straight column with no lateral load can still bend: deformation that no load vector decides. SEAA 4243 · Eigenproblems — Part 1 6"
+  },
+  {
+   "id": "slides-7",
+   "text": "[slides-7] Slide 7: The load decides the deflection — except when it does not\nBlock 1 · two kinds of problem The load decides the deflection — except when it does not Governed and ungoverned Statics: {R} decides {D}. Double the load, double the deflection. Buckling: no lateral load, {R} = {0}. Yet at certain P a bent shape is in equilibrium too, of any size. “Eigen” = own: the loads and shapes belong to the structure (E, I, L, supports). SEAA 4243 · Eigenproblems — Part 1 7"
+  },
+  {
+   "id": "slides-8",
+   "text": "[slides-8] Slide 8: One standard form for both eigenproblems of the course\nBlock 1 · the statement One standard form for both eigenproblems of the course (5.1) Table 5.1 Watch out The text prints ([A] + λ[B]){d} = 0 in (5.1) and ([K] + P[K_G]){d} = 0 in Table 5.1. With P positive in compression the derivation gives a minus sign, as the vibration column already has. These slides use the minus sign throughout. SEAA 4243 · Eigenproblems — Part 1 8"
+  },
+  {
+   "id": "slides-9",
+   "text": "[slides-9] Slide 9: {d} = {0} always works; anything else needs a zero determinant\nBlock 1 · trivial and non-trivial solutions {d} = {0} always works; anything else needs a zero determinant (5.2) (5.3), (5.4) Why An n × n problem has n roots, the eigenvalues: here the buckling loads P_1 < P_2 < …; the lowest is the critical load. Check The amplitude of a mode is genuinely undetermined. The text’s option (ii), used in this course: set one dof to 1. SEAA 4243 · Eigenproblems — Part 1 9"
+  },
+  {
+   "id": "slides-10",
+   "text": "[slides-10] Slide 10: A column with no lateral load\n5 MIN Activity 1 · pairs · think and compute A column with no lateral load Discuss, then compute A straight pinned column carries an axial P and no lateral load. What is {R}? Which {D} always satisfies the equations? For ([A] − λ[B]){d} = {0} with [A] = [2 −1; −1 2] and [B] = [I], find the two λ that allow {d} ≠ {0}. For each λ, find {d} with d_1 = 1. Now double {d}: are the equations still satisfied? What does that"
+  },
+  {
+   "id": "slides-11",
+   "text": "[slides-11] Slide 11: The beam equation with an axial load\n2 Block 2 · 0:20 – 0:50 The beam equation with an axial load Draw the slice deflected: the compressive P gains a lever arm dw, and the beam of Week 3 gains a term P w″. SEAA 4243 · Eigenproblems — Part 1 11"
+  },
+  {
+   "id": "slides-12",
+   "text": "[slides-12] Slide 12: Moments on a deflected slice\n8 MIN Activity 2 · pairs · derive Moments on a deflected slice The slice of text Fig. 5.5, in the signs of Week 3 P is the same on both faces: no axial load acts along the member. Over dx the right face rises dw. Vertical equilibrium is that of Week 3: (a) Take ΣM_n = 0 about point n on the right face. Which term is new? (b) Divide by dx, differentiate once, and use dV/dx = q. (c) Put M = EI w″. Write the ODE, and it"
+  },
+  {
+   "id": "slides-13",
+   "text": "[slides-13] Slide 13: EI w⁗ + P w″ = q: the beam with a constant axial load\nActivity 2 · answer EI w⁗ + P w″ = q: the beam with a constant axial load (5.65), (5.67) (5.68) (5.69) (5.70) (5.71) Watch out The text draws w and q down, so its (5.66), (5.67) and (5.69) carry other signs; they cancel and (5.70) is the same. SEAA 4243 · Eigenproblems — Part 1 13"
+  },
+  {
+   "id": "slides-14",
+   "text": "[slides-14] Slide 14: Solve (5.71) for a pinned column: the eigenproblem in miniature\nBlock 2 · Euler from the ODE Solve (5.71) for a pinned column: the eigenproblem in miniature Why A pin holds w and carries no moment: w = 0 and w″ = 0 at both ends. Four conditions, four constants. Check Either a_1 = 0, the straight column, or sin kL = 0 — only at the loads P_n, and then a_1 is free. P_1 = π²EI/L² is Euler’s load; FE gives the same picture as a matrix. SEAA 4243 · Eigenproblems — Part 1 14"
+  },
+  {
+   "id": "slides-15",
+   "text": "[slides-15] Slide 15: Galerkin: [k] and the stress stiffness [k G ]\n3 Block 3 · 0:50 – 1:25 Galerkin: [k] and the stress stiffness [k_G] The Hermite cubics of Week 3, one more integration by parts, and a minus sign the text loses. SEAA 4243 · Eigenproblems — Part 1 15"
+  },
+  {
+   "id": "slides-16",
+   "text": "[slides-16] Slide 16: One beam element: Hermite cubics on w 1 , θ 1 , w 2 , θ 2\nBlock 3 · the guess, the residual, the weights One beam element: Hermite cubics on w_1, θ_1, w_2, θ_2 (5.72) (5.73) (3.19) Why The same N_i as Week 3: each is 1 at its own dof and 0 at the other three. (5.74) SEAA 4243 · Eigenproblems — Part 1 16"
+  },
+  {
+   "id": "slides-17",
+   "text": "[slides-17] Slide 17: Twice on EI w⁗, as in Week 3 — once on P w″, and watch the sign\nBlock 3 · integration by parts Twice on EI w⁗, as in Week 3 — once on P w″, and watch the sign Watch out The text’s (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) and Exercise 5.1 print “+P”. Integration by parts gives −P, so for a compressive P the statement is ([k] − P[k_G]){d} = 0. Check With “+P” every buckling load would come out negative, a tension. eig([K],[K_G]) solves [K]{d} = P[K_G]{d}, the minus form. SEAA"
+  },
+  {
+   "id": "slides-18",
+   "text": "[slides-18] Slide 18: Collect the integrals: [k] of Week 3 and the new [k G ]\nBlock 3 · the element eigenproblem Collect the integrals: [k] of Week 3 and the new [k_G] (5.75) (5.76) Why No force or couple is applied: the boundary terms vanish at a free end and are reactions on struck dofs at a support. (5.78) (5.82) SEAA 4243 · Eigenproblems — Part 1 18"
+  },
+  {
+   "id": "slides-19",
+   "text": "[slides-19] Slide 19: Two entries of [k G ] by integration\n6 MIN Activity 3 · pairs · integrate Two entries of [k_G] by integration The Hermite shape functions (3.19) (a) Differentiate N_1 and N_3. How are N_1′ and N_3′ related? (b) Evaluate k_{G13} = ∫_0^L N_1′N_3′ dx and compare with (5.82). (c) Evaluate k_{G22} = ∫_0^L (N_2′)² dx; then both entries for L = 2 m. Hint N_3 = 1 − N_1, so N_3′ = −N_1′. With u = x/L, dx = L du and ∫_0^1 u²(1 − u)² du = 1/30. Six minutes. SEAA 4"
+  },
+  {
+   "id": "slides-20",
+   "text": "[slides-20] Slide 20: \nBreak 10 minutes · back at 1:35"
+  },
+  {
+   "id": "slides-21",
+   "text": "[slides-21] Slide 21: Critical loads and modes\n4 Block 4 · 1:35 – 2:30 Critical loads and modes Set the determinant to zero: one element by hand, the lateral load that shows why, then Worked Example 5.2 assembled, solved and checked. SEAA 4243 · Eigenproblems — Part 1 21"
+  },
+  {
+   "id": "slides-22",
+   "text": "[slides-22] Slide 22: A pinned–pinned column as one element\n8 MIN Activity 4 · pairs · one element by hand A pinned–pinned column as one element L = 4 m, EI = 26 666.7 kN m², pinned at both ends Assemble, strike the held dofs, then set the determinant to zero, (5.83)–(5.84): Striking rows and columns 1 and 3 of (5.77) and (5.82) leaves (a) Why are w_1 and w_2 struck, and not θ_1, θ_2? (b) Find both P in terms of EI/L², then in kN. (c) Find each mode {θ_1, θ_2} with θ_1 = 1 an"
+  },
+  {
+   "id": "slides-23",
+   "text": "[slides-23] Slide 23: Two dofs, two loads, two modes — and one element is too stiff\nActivity 4 · answer Two dofs, two loads, two modes — and one element is too stiff SEAA 4243 · Eigenproblems — Part 1 23"
+  },
+  {
+   "id": "slides-24",
+   "text": "[slides-24] Slide 24: A small lateral load shows why: P amplifies the deflection\nBlock 4 · why the load is critical A small lateral load shows why: P amplifies the deflection Check The deflection doubles at 0.5 P_{cr} and grows twenty-fold at 0.95 P_{cr}, whatever q is. At P_{cr} the matrix is singular: {D} ≠ {0} with {R} = {0}, the buckling mode. Real, crooked columns follow the left curve and fail before P_{cr}. SEAA 4243 · Eigenproblems — Part 1 24"
+  },
+  {
+   "id": "slides-25",
+   "text": "[slides-25] Slide 25: Two elements of 2 m; node 2 collects from both\nBlock 4 · Worked Example 5.2 · data and assembly Two elements of 2 m; node 2 collects from both Data E = 200 × 10^6 kN m^{−2}, I = 0.2⁴/12 = 1.3333 × 10^{−4} m⁴, EI = 26 666.7 kN m², L = 4 m, L_e = 2 m. K(1:4,1:4) += k^1; K(3:6,3:6) += k^2. (5.57) (5.86) SEAA 4243 · Eigenproblems — Part 1 25"
+  },
+  {
+   "id": "slides-26",
+   "text": "[slides-26] Slide 26: Strike D 1 and D 5 ; four free dofs give four buckling loads\nBlock 4 · Worked Example 5.2 · supports and roots Strike D_1 and D_5; four free dofs give four buckling loads (5.88) (5.89) SEAA 4243 · Eigenproblems — Part 1 26"
+  },
+  {
+   "id": "slides-27",
+   "text": "[slides-27] Slide 27: Each load put back with D 2 = 1 gives its mode\nBlock 4 · Worked Example 5.2 · the modes Each load put back with D_2 = 1 gives its mode Why Modes 1 and 3 are symmetric (D_4 = θ_2 = 0); modes 2 and 4 antisymmetric (D_3 = w_2 = 0). Two elements fit one cubic per half, so modes 3 and 4 are rough; eight elements put all four on the sine waves. SEAA 4243 · Eigenproblems — Part 1 27"
+  },
+  {
+   "id": "slides-28",
+   "text": "[slides-28] Slide 28: Two elements give the critical load within 0.75%\nBlock 4 · Worked Example 5.2 · validation Two elements give the critical load within 0.75% Table 5.3 Watch out Table 5.3 heads its column “P (N)”: with E in kN m^{−2} and m, P is in kN. Mode 1 by 8 elements and exact are both 1.64 × 10^4 to three figures; the printed 1.65 × 10^4 is a double rounding. Check Higher modes need more elements: mode 4 is 52.0%, 21.6% and 0.75% high with 2, 4 and 8 elements. SEAA 4243 · Eig"
+  },
+  {
+   "id": "slides-29",
+   "text": "[slides-29] Slide 29: Buckling Explorer: the eigenproblem live\n10 MIN QR Explorer · pairs, one phone Buckling Explorer: the eigenproblem live Scan, then do 1 Tab 1: press Worked Example 5.2 . Read the four buckling loads and {d} of mode 1. Which two modes have D_3 = 0? 2 Tab 2: put a small lateral load on the column and raise P to 0.95 P_{cr}. How many times the P = 0 deflection? What does det([K] − P[K_G]) do? 3 Tab 1: take 8 elements and go through the four supports. Which eff"
+  },
+  {
+   "id": "slides-30",
+   "text": "[slides-30] Slide 30: Euler, the effective length and convergence\n5 Block 5 · 2:30 – 3:00 Euler, the effective length and convergence Four classical columns against π²EI/(KL)², loads that converge from above, and what linear buckling does not tell you. SEAA 4243 · Eigenproblems — Part 1 30"
+  },
+  {
+   "id": "slides-31",
+   "text": "[slides-31] Slide 31: L eff = KL: the length of the equivalent pinned column\nBlock 5 · the effective length L_{eff} = KL: the length of the equivalent pinned column Why L_{eff} is the distance between the inflection points of the mode, where M = EI w″ = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load. Ends (node 1, last node) Characteristic equation K = π/z_1 P_1 exact (kN) P_1 FE, 8 el. (kN) pinned–pinned sin z = 0 1 16 449.3 16 449.9 fixed–free cos z = 0 2 4112.34 4112.34 fixe"
+  },
+  {
+   "id": "slides-32",
+   "text": "[slides-32] Slide 32: Halve the elements and the error falls towards 1/16 — always from above\nBlock 5 · convergence · table: pinned–pinned Halve the elements and the error falls towards 1/16 — always from above Watch out Linear buckling gives the elastic load of a perfectly straight column. Stocky columns yield first (411 MPa here); real columns are crooked. Design codes use P_{cr} as one input. SEAA 4243 · Eigenproblems — Part 1 32"
+  },
+  {
+   "id": "slides-33",
+   "text": "[slides-33] Slide 33: Effective lengths\n5 MIN Activity 5 · individual · exit ticket Effective lengths Four columns, each EI = 20 000 kN m² and L = 3 m (a) Give K and L_{eff} for pinned–pinned, fixed–free, fixed–pinned and fixed–fixed. (b) Find P_{cr} of the fixed–free column. How many times larger is the fixed–fixed one? (c) Two elements give 16 573 kN for a column whose Euler load is 16 449 kN. Can a finer mesh give less than 16 449 kN? Why? Hint L_{eff}"
+  },
+  {
+   "id": "slides-34",
+   "text": "[slides-34] Slide 34: Next week: free vibration, the other eigenproblem\nWrap-up · what to take away and what to prepare Next week: free vibration, the other eigenproblem Today in four lines {R} = {0}: |[K] − P[K_G]| = 0 for a non-trivial {D}; one dof of each mode set to 1. EI w⁗ + P w″ = q (5.70); buckling: EI w⁗ + P w″ = 0 (5.71). [k_G] = ∫N_i′N_j′ dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip. Worked Example 5.2: P_1 = 16 573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699,"
+  },
+  {
+   "id": "examples-y1",
+   "text": "[examples-y1] Example 1 · Worked Example 5.2: a pinned column of two elements\nExam type assemble [K_G], reduce, interpret the eigenvalues, compare with Euler Units kN, m Source text §5.5.4, Worked Example 5.2 20 marks Question A steel column 4 m long with a 0.2 m square section (E = 200 × 10^6 kN m^{−2}) is pinned at both ends and modelled with two beam elements of 2 m (Fig. 5.6), node 1 at the top. (a) Write the element stress stiffness matrix and assemble the global [K_G]. (b) Impose the supports and write the reduced eigenproblem. (c) A computer gives P = 16 573.1, 80 000, 214 538 and 400 000 kN; verify P_2 by hand and explain why it is exact for this mesh. (d) Compare P_1 with Euler and comment on the column.\n[Figure: The column of Example 1 (text Fig. 5.6).]\nPhysical picture. Pinned ends hold the deflections at nodes 1 and 3 but let the column rotate, so four dofs remain: the two end rotations, and the deflection and rotation at mid-height. Four dofs give four buckling loads. The lowest should be close to Euler’s π²EI/L² and a little above it, since an assumed shape is stiffer than the real one.\nPlan. I = 0.2⁴/12 → [k], [k_G] with L_e = 2 → assemble (dofs 1–4, 3–6) → strike D_1, D_5 → (5.88) → check P_2 with mode {1, 0, −1, 1} → Euler.\n## Step 1 (a) Data and element matrices [4]\nEQUATION : [equation k_we_data: source not available in the page]\nEQUATION (5.82): [equation k_kG: source not available in the page]\nEQUATION (5.85): [equation k_we_kG: source not available in the page]\n[k] is the beam matrix of Week 3, (5.55) = 10⁴ × [4 4 −4 4; 4 5.33 −4 2.67; …].\n## Step 2 (a) Assembly [4]\nElement 1 occupies D_1–D_4, element 2 D_3–D_6; the 2 × 2 block of node 2 receives both:\nEQUATION (5.86): [equation k_we_KG: source not available in the page]\nCheck. [K_G] times the rigid translation {1, 0, 1, 0, 1, 0} is zero, row by row: row 3 gives −0.600 + 1.200 − 0.600 = 0.\n## Step 3 (b) Supports and the reduced eigenproblem [4]\nD_1 = D_5 = 0: strike rows and columns 1 and 5 of [K] and [K_G]:\nEQUATION (5.88): [equation k_we_red: source not available in the page]\nThe sign is minus: the text’s (5.87)–(5.88) print a plus, a slip that would make every load a tension.\n## Step 4 (c) P_2 by hand [4]\nMode 2 is antisymmetric: θ_1 = θ_3, θ_2 = −θ_1 and w_2 = 0, i.e. {D_2, D_3, D_4, D_6} = {1, 0, −1, 1}. Row 1 of (5.88) then gives\nEQUATION : [equation x1_row1: source not available in the page]\nEQUATION : [equation k_we_anti: source not available in the page]\nCheck. rows 2 to 4 are satisfied by the same P and mode; the computer’s P_2 = 80 000.0 kN agrees.\n## Step 5 (d) Euler and the column [4]\nEQUATION : [equation k_we_euler: source not available in the page]\nEQUATION : [equation x1_check: source not available in the page]\nAnswer. P_{cr} = 16 573.1 kN by two elements, 0.75% above Euler’s 16 449.3 kN; mode 1 {D_2, D_3, D_4, D_6} = {1, 1.2757, 0, −1}, a single symmetric bow. Interpretation Two elements already approach the critical load closely from above, as they must. P_2 = 12EI/L_e² is exact for this mesh, so it can be found without a computer, but it is not the exact second load: against 65 797 kN it is 21.6% high, and P_3, P_4 are worse (Table 5.3). The column itself is stocky: L/r = 4/√(I/A) = 69 and P_{cr}/A = 411 MPa, above the yield stress of ordinary structural steel. It would squash, not buckle; the elastic critical load is an upper limit that design codes then reduce. Marking scheme (suggested) · 20 What earns the marks Marks\nI, [k_G] of one element with numbers 4\n[K_G] assembled with the node-2 sums 4\nHeld dofs, reduced (5.88) with the right sign 4\nP_2 from the antisymmetric mode 4\nEuler, error and comment 4\nTotal 20"
+  },
+  {
+   "id": "examples-y2",
+   "text": "[examples-y2] Example 2 · A fixed–free column: a 2 × 2 eigenproblem by hand\nExam type one element, determinant, quadratic, mode, Euler, convergence Units kN, m Source text §5.5, in the style of Exercise 5.2, new data 20 marks Question A steel column 5 m long carries a roof load at its free top and is fixed at its base (node 1). E = 200 × 10^6 kN m^{−2} and I = 8.0 × 10^{−5} m⁴ about the weaker axis. Using ONE beam element, (a) state the held and free dofs and write the reduced [K] and [K_G]; (b) find both buckling loads; (c) find the first buckling mode; (d) compare with the exact solution and comment, given that 2 and 4 elements give P_1 = 1579.9 and 1579.2 kN. Physical picture. A column fixed at the base and free at the top is a flagpole: it buckles as a quarter of a sine wave, half of a pinned column of length 2L, so K = 2 and P_{cr} = π²EI/(4L²). Only two dofs survive the fixed base, so the problem is a 2 × 2 determinant, a quadratic in P that can be solved by hand.\nPlan. Strike d_1, d_2 → 2 × 2 [K], [K_G] → |[K] − P[K_G]| = 0 → quadratic → P_1, P_2 → mode with w_2 = 1 → Euler, K = 2 → mesh study.\n## Step 1 (a) Dofs and reduced matrices [5]\nEQUATION : [equation x2_data: source not available in the page]\nEQUATION : [equation x2_held: source not available in the page]\nEQUATION : [equation x2_red: source not available in the page]\nRows and columns 3 and 4 of (5.77) and (5.82): EI/L³ = 128, so 12EI/L³ = 1536 kN m^{−1}, 6EI/L² = 3840 kN and 4EI/L = 12 800 kN m; 36/(30L) = 0.240 m^{−1}, 3L/(30L) = 0.100 and 4L/30 = 0.667 m.\n## Step 2 (b) The determinant and its roots [5]\nEQUATION : [equation x2_det: source not available in the page]\nEQUATION : [equation x2_P: source not available in the page]\nCheck. product of the roots = 1591.0 × 20 595.7 = 3.2768 × 10^7 and their sum = 22 186.7, the coefficients of the quadratic.\n## Step 3 (c) The first mode [4]\nEQUATION : [equation x2_mode: source not available in the page]\nThe top moves 1 and rotates 0.3136 rad per metre of sway, the shape of a bow bending one way along the whole height; step 4 compares it with the exact flagpole shape w = 1 − cos(πx/2L).\n## Step 4 (d) Exact solution and convergence [6]\nEQUATION : [equation x2_exact: source not available in the page]\nEQUATION : [equation x2_mesh: source not available in the page]\nAnswer. One element: P_1 = 1591.0 kN (0.75% above π²EI/(2L)² = 1579.1 kN), P_2 = 20 595.7 kN; mode {w_2, θ_2} = {1, 0.3136 m^{−1}}. Interpretation A single cubic is an excellent guess for the quarter sine wave of a flagpole, which is why one element is within 0.75% and its top rotation within 0.2% of exact. The second load is a different matter: 20 596 kN against 14 212 kN, 45% high, because the second mode has an inflection point inside the column that one cubic cannot place. The mesh study shows both converging from above. In design, the fixed–free column is the weakest of the four: with K = 2 it carries a quarter of the load of the same column pinned at both ends. Marking scheme (suggested) · 20 What earns the marks Marks\nHeld and free dofs; reduced [K] and [K_G] with numbers 5\nDeterminant expanded, quadratic solved, check 5\nMode with one dof set to 1 4\nEuler with K = 2, errors, the mesh comment 6\nTotal 20"
+  },
+  {
+   "id": "examples-y3",
+   "text": "[examples-y3] Example 3 · A fixed–fixed column of two elements, and the misprints of Exercise 5.2\nExam type check given matrices, assemble, diagonal eigenproblem, symmetry and effective length Units kN, m Source text Exercise 5.2 (Fig. 5.10), with numbers 20 marks Question A column 6 m long, fixed at both ends, has EI = 10 000 kN m² (E = 200 × 10^6 kN m^{−2}, I = 5.0 × 10^{−5} m⁴) and is modelled with two equal elements, as in Exercise 5.2. (a) Exercise 5.2 prints [k] and [k_G] for L = 1, EI = 1; find what is wrong with them. (b) Write the element matrices for L_e = 3 m, assemble the entries of node 2 and reduce. (c) Find the buckling loads and modes. (d) Compare with the exact loads, and explain why the second load is so poor. Physical picture. Both ends fixed leave only the middle node free: a deflection w_2 and a rotation θ_2. By symmetry, w_2 belongs to the symmetric mode and θ_2 to the antisymmetric one, so the two cannot couple: the reduced matrices must come out diagonal. The exact critical load has K = 0.5, four times the pinned value.\nPlan. Check symmetry and the factor of the given matrices → [k], [k_G] for L_e = 3 → node-2 sums → diagonal 2 × 2 → P = K_{ii}/K_{Gii} → exact, K = 0.5 → symmetry argument for P_2.\n## Step 1 (a) The printed matrices [4]\nA stiffness matrix is symmetric, so k_{24} must equal k_{42} = 2 = 2EI/L; and (5.82) has k_{G24} = k_{G42} = −L²/(30L). The printed [k_G] is (5.82) multiplied by 30L:\nEQUATION : [equation x3_slips: source not available in the page]\nLoads computed with the printed [k_G] must therefore be multiplied by 30L: the 1/3 and 1 they give become 10 and 30 EI/L_e².\n## Step 2 (b) Element matrices [4]\nEQUATION : [equation x3_data: source not available in the page]\nEQUATION : [equation x3_k: source not available in the page]\nEQUATION : [equation x3_kG: source not available in the page]\n## Step 3 (b) Node 2 and the reduced problem [4]\nD_1 = D_2 = D_5 = D_6 = 0 leave D_3 = w_2 and D_4 = θ_2, which collect from both elements:\nEQUATION : [equation x3_red: source not available in the page]\nCheck. the off-diagonal terms cancel, as the symmetry argument predicted.\n## Step 4 (c) Loads and modes [4]\nEQUATION : [equation x3_P: source not available in the page]\n## Step 5 (d) Exact loads and the second mode [4]\nEQUATION : [equation x3_exact: source not available in the page]\nEQUATION : [equation x3_mesh: source not available in the page]\nAnswer. P_1 = 10EI/L_e² = 11 111.1 kN (symmetric, w_2 only), 1.32% above 4π²EI/L² = 10 966.2 kN; P_2 = 30EI/L_e² = 33 333.3 kN (antisymmetric, θ_2 only), 48.6% above 22 434.1 kN. Interpretation In the antisymmetric mode the mid-height point does not move, so each half is a column fixed at one end and pinned at the other, modelled here by a single element with one free dof. One element of a fixed–pinned column gives 30EI/L_e², 48.6% above the exact 20.19EI/L_e², and that is exactly the error of P_2. With four elements each half has two, and P_2 drops to 2.6% high. The lesson for an exam answer: a poor higher load is not a mistake, it is a mode with too few elements per half-wave. Marking scheme (suggested) · 20 What earns the marks Marks\nThe three misprints and the missing factor 4\n[k] and [k_G] for L_e = 3 m 4\nNode-2 sums and the diagonal reduced problem 4\nBoth loads and modes 4\nExact loads, errors, the half-column argument 4\nTotal 20"
+  },
+  {
+   "id": "exercises-b1",
+   "text": "[exercises-b1] Exercise B1 · Euler’s critical load and the effective length\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b2",
+   "text": "[exercises-b2] Exercise B2 · A fixed–free column of one element, by hand\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b3",
+   "text": "[exercises-b3] Exercise B3 · A fixed–fixed column of two elements\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b4",
+   "text": "[exercises-b4] Exercise B4 · Assembling [K] and [K_G ] at a node\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-quick",
+   "text": "[exercises-quick] Exercises: quick concept questions\n- Why does the text call buckling “ungoverned by the loads”?\n- Which statement about the stress stiffness matrix [k_G ] of (5.82) is true?\n- In Worked Example 5.2, P_2 = 12EI/L_e ² exactly. Why?\n- Which column has the largest critical load, for the same EI and L?\n- A student’s finite element P_1 for a pinned column is 1% below π²EI/L². What should they suspect?\n- At P = P_1 , what happens to the matrix [K] − P[K_G ] of the supported column?\n- A student derives the buckling statement of a beam element and applies it to Worked Example 5.2. One line contains the slip. Which one?"
+  },
+  {
+   "id": "lab-we52",
+   "text": "[lab-we52] Explorer task 1 · Tab 1: Press Worked Example 5.2 (pinned–pinned, two elements of 2 m). Read the reduced [K] and [K_G ], the four buckling loads and the vector {d} of mode 1.\nTicks itself: detected when the Worked Example 5.2 button is pressed · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-euler",
+   "text": "[lab-euler] Explorer task 2 · Tab 1: Take 8 elements and go through the four supports. Compare P_1 with Euler’s π²EI/(KL)²: which effective length factor K does each case give?\nTicks itself: detected when all four support cases have been shown with 8 elements and the worked example’s E, I and L · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-amplify",
+   "text": "[lab-amplify] Explorer task 3 · Tab 2: Put a small lateral load q on the column and raise P from 0 towards P_{cr} . When has the deflection doubled? Push P to 0.95 P_{cr} or more: what happens to w and to det([K] − P[K_G ])?\nTicks itself: detected when P/P_{cr} is set to at least 0.95 and below 1 · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-conv",
+   "text": "[lab-conv] Explorer task 4 · Tab 3: Read the slope of the error of P_1 for the four columns. Is the FE load ever below the exact one? Then choose mode 4: how many elements does the pinned–pinned column need to be within 1%?\nTicks itself: detected when mode 4 is chosen · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-code",
+   "text": "[lab-code] Lab · Python code for assignments and projects\nPython code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_buckling.py (.zip, 38 kB) ⤓ All course code (.zip, 336 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_buckling.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_buckling.py · 515 lines Copy \"\"\"\nSEAA 4243 Finite Element Method - buckling of beams and columns with Hermite beam elements\n===========================================================================================\nCompanion code for the Buckling Explorer (1D Beam Element, Week 6).\nWhat it does\nFinds the buckling (critical) loads P and the buckling modes {d} of a straight column of\nflexural stiffness EI and length L under a constant axial compression P (text Sec. 5.5):\n* the element stiffness matrix [k] (the beam's, (3.43) = (5.77)) and the stress (geometric)\nstiffness matrix [kG] (5.82), both also integrated numerically from (5.77) and (5.78);\n* assembly of any numbe"
+  },
+  {
+   "id": "lab-run",
+   "text": "[lab-run] Lab · Run the code in your browser\nRun the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 5.2 Four columns and Euler Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer."
+  },
+  {
+   "id": "feedback-tab",
+   "text": "[feedback-tab] Feedback tab\nThe Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks."
+  },
+  {
+   "id": "glossary-eigenproblem",
+   "text": "[glossary-eigenproblem] Glossary: eigenproblem\neigenproblem: A homogeneous problem ([A] − λ[B]){d} = 0 whose non-trivial solutions exist only for special values λ; buckling and free vibration are the two of this course."
+  },
+  {
+   "id": "glossary-eigenvalue-eigenvector",
+   "text": "[glossary-eigenvalue-eigenvector] Glossary: eigenvalue · eigenvector\neigenvalue · eigenvector: The special value λ (here the buckling load P) and the matching vector {d} (here the buckling mode)."
+  },
+  {
+   "id": "glossary-ungoverned-by-the-loads",
+   "text": "[glossary-ungoverned-by-the-loads] Glossary: “ungoverned by the loads”\n“ungoverned by the loads”: The text’s phrase for deformation that exists with {R} = {0}: its size is not set by any load."
+  },
+  {
+   "id": "glossary-trivial-solution",
+   "text": "[glossary-trivial-solution] Glossary: trivial solution\ntrivial solution: {d} = {0}: no deformation; always a solution of a homogeneous system."
+  },
+  {
+   "id": "glossary-non-trivial-solution",
+   "text": "[glossary-non-trivial-solution] Glossary: non-trivial solution\nnon-trivial solution: {d} ≠ {0}; exists only when |[A] − λ[B]| = 0."
+  },
+  {
+   "id": "glossary-characteristic-polynomial",
+   "text": "[glossary-characteristic-polynomial] Glossary: characteristic polynomial\ncharacteristic polynomial: The polynomial in λ from expanding |[A] − λ[B]|, (5.3)–(5.4); its n roots are the eigenvalues."
+  },
+  {
+   "id": "glossary-buckling",
+   "text": "[glossary-buckling] Glossary: buckling\nbuckling: Sudden sideways deformation of a member under compression, away from the plane in which the load acts."
+  },
+  {
+   "id": "glossary-buckling-critical-load-p-cr",
+   "text": "[glossary-buckling-critical-load-p-cr] Glossary: buckling (critical) load P_{cr}\nbuckling (critical) load P_{cr}: The lowest compressive load at which a bent equilibrium shape exists; the smallest root of |[K] − P[K_G ]| = 0."
+  },
+  {
+   "id": "glossary-buckling-mode",
+   "text": "[glossary-buckling-mode] Glossary: buckling mode\nbuckling mode: The shape {D} that goes with a buckling load, defined up to a factor; one dof is set to 1."
+  },
+  {
+   "id": "glossary-beam-column",
+   "text": "[glossary-beam-column] Glossary: beam-column\nbeam-column: A member carrying bending and axial load together; its ODE is EI w⁗ + P w″ = q, (5.70)."
+  },
+  {
+   "id": "glossary-stress-geometric-stiffness-matrix-k-g",
+   "text": "[glossary-stress-geometric-stiffness-matrix-k-g] Glossary: stress (geometric) stiffness matrix [k_G ]\nstress (geometric) stiffness matrix [k_G ]: ∫ N_i ′N_j ′ dx = (1/30L)[36 3L −36 3L; …], (5.82); it carries no EI, and P[k_G ] is subtracted from [k]."
+  },
+  {
+   "id": "glossary-k-p-k-g-d-0",
+   "text": "[glossary-k-p-k-g-d-0] Glossary: ([K] − P[K_G ]){D} = 0\n([K] − P[K_G ]){D} = 0: The buckling eigenproblem of the assembled, supported structure; the text prints a plus sign, a slip."
+  },
+  {
+   "id": "glossary-euler-load",
+   "text": "[glossary-euler-load] Glossary: Euler load\nEuler load: π²EI/L² for a pinned column; in general π²EI/(KL)²."
+  },
+  {
+   "id": "glossary-effective-length-l-eff-kl",
+   "text": "[glossary-effective-length-l-eff-kl] Glossary: effective length L_{eff} = KL\neffective length L_{eff} = KL: The length of the pinned column with the same critical load; the distance between inflection points of the mode."
+  },
+  {
+   "id": "glossary-effective-length-factor-k",
+   "text": "[glossary-effective-length-factor-k] Glossary: effective length factor K\neffective length factor K: 1 pinned–pinned, 2 fixed–free, 0.699 fixed–pinned (0.7 in design), 0.5 fixed–fixed."
+  },
+  {
+   "id": "glossary-inflection-point",
+   "text": "[glossary-inflection-point] Glossary: inflection point\ninflection point: A point of zero curvature, M = EI w″ = 0; a buckled shape can be cut there and pinned without change."
+  },
+  {
+   "id": "glossary-antisymmetric-mode",
+   "text": "[glossary-antisymmetric-mode] Glossary: antisymmetric mode\nantisymmetric mode: A mode odd about mid-height, so the mid-height deflection is zero (modes 2 and 4 of Worked Example 5.2)."
+  },
+  {
+   "id": "glossary-upper-bound",
+   "text": "[glossary-upper-bound] Glossary: upper bound\nupper bound: The finite element buckling loads are never below the exact ones: an assumed shape makes the model stiffer."
+  },
+  {
+   "id": "glossary-amplification-factor-1-1-p-p-cr",
+   "text": "[glossary-amplification-factor-1-1-p-p-cr] Glossary: amplification factor 1/(1 − P/P_{cr} )\namplification factor 1/(1 − P/P_{cr} ): How much an axial compression magnifies the lateral deflection of a column carrying a small lateral load."
+  },
+  {
+   "id": "glossary-slenderness",
+   "text": "[glossary-slenderness] Glossary: slenderness\nslenderness: L_{eff} /r with r = √(I/A); slender columns buckle elastically, stocky ones yield first."
+  },
+  {
+   "id": "glossary-eig-k-k-g",
+   "text": "[glossary-eig-k-k-g] Glossary: eig([K],[K_G ])\neig([K],[K_G ]): MATLAB call that solves [K]{d} = P[K_G ]{d}; the course code uses numpy for the same."
+  }
+ ]
+}

@@ -1,0 +1,541 @@
+# Eigenproblems — Part 2
+Free vibration sebagai eigenproblem: equation of motion bagi bar dan beam dengan inertia force d’Alembert, consistent mass matrix, natural frequency dan mode shape daripada ([K] − ω²[M]){D} = 0, cantilever dan frame dalam teks, convergence, dan ulang kaji Minggu 1–7 untuk Test.
+
+[start-outcomes] Selepas bahagian ini, anda sepatutnya boleh
+1. Menerangkan free vibration sebagai eigenproblem, menulis ([K] − ω²[M]){D} = 0 daripada gerakan harmonik, dan menukar eigenvalue kepada natural frequency dalam rad/s dan Hz.
+2. Menerbitkan equation of motion bagi bar dan beam daripada hirisan dengan inertia force d’Alembert, dan menyelesaikan persamaan bar secara tepat untuk natural frequency-nya.
+3. Menerbitkan consistent mass matrix bagi bar dan beam melalui Galerkin, menilai entrinya melalui integration, dan menyemaknya (simetri, jumlah jisim).
+4. Meng-assemble [K] dan [M] bagi beam dan plane frame, mengenakan support, mencari natural frequency dan mode shape, dan menilainya berbanding nilai tepat dan convergence.
+
+[notes-n1] Nota 1. Free vibration: eigenproblem kedua
+Tarik sebatang cantilever ke tepi dan lepaskannya: ia berayun ke depan dan ke belakang pada kadarnya sendiri, tanpa mengira saiz tarikan itu. Tali gitar, jejantas yang dilalui pejalan kaki, dan lantai yang membawa pam semuanya berkelakuan sama. Tiada load yang menentukan gerakan ini; hanya stiffness dan jisim struktur yang menentukannya. Inilah yang menjadikan free vibration eigenproblem kedua dalam kursus ini, di samping buckling dalam Minggu 6.
+[Rajah: Free vibration dalam satu mode: (a) cantilever dalam Worked Example 5.1 mengekalkan satu bentuk, hanya saiznya berubah; (b) hujung bergerak sebagai gelombang sine dengan tempoh T = 2π/ω.]
+Natural frequency dan mode shape Struktur yang dibiarkan bergerak bebas, tanpa load dan tanpa damping, bergetar dalam gabungan beberapa corak khas. Dalam setiap corak, iaitu mode shape , setiap titik bergerak serentak, sebagai d̂ sin ωt, pada satu natural frequency ω. Struktur dengan n dof mempunyai n daripadanya. Ia penting kerana resonance : load yang berubah pada kadar hampir dengan natural frequency, walaupun kecil, menghasilkan deformation yang besar.
+## Satu spring dan satu jisim
+Keseluruhan idea ini muat dalam satu dof: jisim m pada spring k. Tanpa load, hukum Newton (atau inertia force −m ü d’Alembert dalam equilibrium) memberi m ü + k u = 0. Cuba gerakan harmonik:
+PERSAMAAN : [equation v_sdof: source not available in the page]
+Amplitud û terbatal: sebarang saiz ayunan dibenarkan, tetapi hanya pada ω = √(k/m). Spring yang lebih kaku bergetar lebih cepat, jisim yang lebih berat lebih perlahan. Dengan banyak dof, k menjadi [K], m menjadi mass matrix [M], dan persamaan statik Minggu 1–5 mendapat term inertia dan kehilangan load-nya:
+PERSAMAAN : [equation v_static: source not available in the page]
+## Eigenproblem, seperti dalam Jadual 5.1
+Teks mengumpulkan dua eigenproblem itu dalam Jadual 5.1. Bagi vibration, eigenvalue ialah kuasa dua natural frequency dan eigenvector ialah vector amplitud mode shape {d̂}:
+PERSAMAAN Table 5.1, adapted: [equation v_table: source not available in the page]
+Tanda dalam Jadual 5.1 Jadual 5.1 dalam teks menyenaraikan [B] = [M] dan [B] = [K_G] di bawah pernyataan umum (5.1), ([A] + λ[B]){d} = 0, tetapi mencetak pernyataan vibration sebagai ([K] − λ[M]){d} = 0 dan pernyataan buckling sebagai ([K] + P[K_G]){d} = 0. Jadual di atas telah diadaptasi: kedua-dua lajur dalam bentuk negatif, jadi [B] ialah −[M] dan −[K_G], dan eigenvalue bagi vibration ditulis ω². Dengan λ = ω² positif, bentuk negatif itulah yang diberi oleh penerbitan dalam §4 dan yang diselesaikan oleh eig([K],[M]) dalam MATLAB. Minggu 6 telah menunjukkan bahawa + P dalam lajur buckling teks ialah salah cetak atas sebab yang sama. Tiga cara untuk menyatakan frequency yang sama, dan unit yang menjadikan λ keluar dalam s^{−2}:
+PERSAMAAN : [equation v_units: source not available in the page]
+PERSAMAAN : [equation v_kmunits: source not available in the page]
+Isi penting:
+- Free vibration: tiada load, tetapi ada inertia; [K]{D} + [M]{D̈} = {0}, ditentukan oleh stiffness dan jisim sahaja.
+- Eigenproblem ([K] − λ[M]){d̂} = 0 dengan λ = ω²; eigenvector = mode shape (Jadual 5.1).
+- ω = √λ dalam rad/s, f = ω/2π dalam Hz, T = 1/f dalam s; resonance apabila load berubah pada kadar hampir dengan natural frequency.
+Semakan pantas (tidak dimarkah): Komputer memberi λ_1 = 400 s^{−2} bagi sebuah struktur. Natural frequency asasnya ialah
+Pilihan: ω = 400 rad/s, f = 63.7 Hz | ω = 20 rad/s, f = 3.18 Hz | f = 400/2π = 63.7 Hz
+Penjelasan yang dipaparkan selepas menjawab: λ = ω², jadi ω = √400 = 20 rad/s dan f = 20/2π = 3.18 Hz; tempohnya 0.314 s. Membaca λ sebagai ω ialah kesilapan paling biasa, dan unit menunjukkannya: λ dalam s^{−2}.
+
+[notes-n2] Nota 2. Equation of motion bagi bar dan beam
+Equation of motion diperoleh daripada hirisan dalam Minggu 1 dan 3 dengan satu perubahan, seperti yang dinyatakan dalam teks: load kini berubah dengan masa dan menggerakkan member, dan mengikut prinsip d’Alembert gerakan itu ditentang oleh inertia force, iaitu ρA didarab pecutan per unit panjang, yang bertindak bertentangan dengan arah positif pecutan. ρA ialah jisim per unit panjang. Anggap inertia force sebagai satu lagi load pada hirisan, dan equilibrium melakukan selebihnya.
+[Rajah: Hirisan dengan inertia force: (a) bar (teks Rajah 5.1c); (b) beam (teks Rajah 5.2b), dalam tanda Minggu 3.]
+## Bar
+Equilibrium axial bagi hirisan, dengan F = EA ∂u/∂x seperti Minggu 1:
+PERSAMAAN (5.5)–(5.7): [equation v_bar_eq: source not available in the page]
+PERSAMAAN (5.10): [equation v_bar_pde: source not available in the page]
+Ini ialah partial differential equation dalam x dan t. Free vibration hanya menyelesaikan bahagian homogennya, q = 0; seperti buckling, tiada force (natural) condition diperlukan, hanya essential condition daripada support:
+PERSAMAAN (5.11)–(5.12): [equation v_bar_free: source not available in the page]
+## Beam
+Force menegak mendapat inertia ρA ẅ dx; moment terhadap muka kanan sama seperti Minggu 3, kerana term tambahan berperingkat dx²:
+PERSAMAAN (5.30), (5.32): [equation v_beam_v: source not available in the page]
+PERSAMAAN (5.31), (5.33): [equation v_beam_m: source not available in the page]
+PERSAMAAN (5.35)–(5.36): [equation v_beam_pde: source not available in the page]
+PERSAMAAN (5.37)–(5.38): [equation v_beam_free: source not available in the page]
+Dua kesilapan dan satu konvensyen tanda dalam penerbitan teks Teks melukis w dan q ke bawah (EI w″ = −M), jadi (5.30)–(5.35) dalam teks berbeza tanda daripada persamaan di atas; itu konvensyen, bukan kesilapan: tanda-tanda itu saling membatalkan dan (5.36) adalah sama. Tetapi (5.31) kehilangan moment −V dx daripada shear force: seperti yang dicetak ia memberi ∂M/∂x = 0, bukan (5.33). Dan (5.6) menulis inertia force tanpa dx; bahagikan dengan dx hanya selepas memasukkannya semula. Kedua-dua kesilapan itu tidak mengubah sebarang nombor.
+PERSAMAAN : [equation v_text_signs: source not available in the page]
+## Kayu ukur: frequency tepat
+Sebelum discretisation, selesaikan bar secara tepat, fixed pada x = 0 dan bebas pada x = L. Pisahkan pemboleh ubah, u = U(x) sin ωt:
+PERSAMAAN : [equation v_bar_sep: source not available in the page]
+Hujung fixed memberi U(0) = 0; pada hujung bebas tiada force bertindak, EA U′(L) = 0. Condition kedua boleh dipenuhi dengan a ≠ 0 hanya pada nilai ω yang khusus, sekali lagi eigenproblem dalam bentuk kecil:
+PERSAMAAN : [equation v_bar_exact: source not available in the page]
+c ialah kelajuan gelombang axial di sepanjang bar. Dengan bahan dalam Worked Example 5.1 dan L = 4 m:
+PERSAMAAN : [equation v_bar_exact_n: source not available in the page]
+Beam mempunyai persamaan peringkat keempat dan characteristic equation transcendental bagi setiap pasangan support; punca β_nL memberi frequency klasik yang digunakan dalam §5 untuk menyemak keputusan finite element:
+PERSAMAAN : [equation v_beam_exact: source not available in the page]
+Isi penting:
+- D’Alembert: inertia force ρA ü (atau ρA ẅ) per panjang bertindak bertentangan dengan pecutan; tambahkannya pada hirisan sebagai load.
+- Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration mengambil q = 0 dan essential condition sahaja.
+- Tepat: bar fixed–free ω_n = (2n − 1)πc/2L, c = √(E/ρ); beam ω_n = (β_nL)²√(EI/ρAL⁴).
+Semakan pantas (tidak dimarkah): Dalam hirisan bar yang bergetar, ke arah manakah inertia force ρA ü dx bertindak?
+Pilihan: Searah dengan pecutan, seperti load q | Ia tidak bertindak pada hirisan, hanya pada node | Bertentangan dengan arah positif pecutan ü
+Penjelasan yang dipaparkan selepas menjawab: Prinsip d’Alembert menulis hukum Newton sebagai equilibrium: q dx + dF − ρA ü dx = 0. Term −ρA ü dx ialah force yang menentang pecutan, sebab itulah ia membawa tanda yang bertentangan dengan q dalam (5.10).
+
+[notes-n3] Nota 3. Galerkin: consistent mass matrix
+Galerkin mengikut Minggu 2 dan 3 langkah demi langkah. Satu-satunya ciri baharu ialah derivative masa, dan hujah teks untuknya ringkas: shape function bergantung pada x sahaja, jadi apa sahaja yang berubah dengan masa mesti dibawa oleh nodal dof.
+## 1 · Guess dan weight (bar)
+PERSAMAAN (5.13): [equation v_bar_interp: source not available in the page]
+PERSAMAAN (5.14)–(5.15): [equation v_bar_weight: source not available in the page]
+## 2 · Integration by parts, dan keluarkan N_j daripada derivative masa
+Derivative ruang di-integrate by parts sekali, seperti Minggu 2; derivative masa tidak, kerana ia bukan derivative x:
+PERSAMAAN : [equation v_bar_ibp: source not available in the page]
+Boundary term mengandungi force hujung. Dalam free vibration tiada force dikenakan: pada hujung bebas ia hilang, dan pada support ia ialah reaction pada dof yang ditahan, yang dibuang kemudian. Seperti kata teks, integration by parts di sini hanya melonggarkan continuity yang diperlukan oleh N_j.
+## 3 · Dua matrix
+Menukar tanda seluruh persamaan:
+PERSAMAAN (5.16)–(5.19): [equation v_bar_kmu: source not available in the page]
+Matrix pertama ialah stiffness bar dalam Minggu 2. Yang kedua ialah consistent mass matrix ; teks memanggilnya “equivalent”, kerana ia diperoleh daripada shape function dengan cara yang sama seperti equivalent nodal load dalam Minggu 2. Teks mengira m_{12}:
+PERSAMAAN (5.20)–(5.22): [equation v_m12: source not available in the page]
+PERSAMAAN (5.18), (5.23): [equation v_mbar: source not available in the page]
+## Beam
+Dengan fungsi Hermite dalam Minggu 3, w = N_jd_j (5.39), derivative keempat di-integrate by parts dua kali dan derivative masa tidak langsung:
+PERSAMAAN (5.42)–(5.45): [equation v_beam_gal: source not available in the page]
+Teks menunjukkan m_{13}; dengan ξ = x/L setiap entri ialah integral polynomial dari 0 hingga 1:
+PERSAMAAN (5.46)–(5.48): [equation v_m13: source not available in the page]
+[Rajah: Dua entri sebagai luas: N_1N_3 positif, jadi m_{13} > 0; N_2N_4 negatif di sepanjang element, jadi m_{24} < 0.]
+Entri m_{24} perlu diberi baris tersendiri, kerana teks mencetaknya dengan salah. N_2 dan N_4 boleh difaktorkan dengan kemas:
+PERSAMAAN : [equation v_m24: source not available in the page]
+PERSAMAAN (5.49): [equation v_mbeam: source not available in the page]
+Salah cetak dalam teks: m_{24} dalam (5.49) (5.49) mencetak −13L² pada baris 2, lajur 4, dan −3L² pada baris 4, lajur 2. Mass matrix mesti simetri, kerana m_{ij} = ρA∫N_iN_j dx = m_{ji}, dan integral di atas memberi −3L². Matrix frame (5.90), kedua-dua senarai MATLAB dan setiap nombor dalam Worked Example 5.1 menggunakan −3L²; begitu juga nota ini. Semakan yang boleh dibuat pada sebarang [m] Ia simetri, dan pepenjurunya positif. Dan ia membawa jisim yang betul: gerakkan element secara rigid sebanyak satu unit, dan hasil darab tenaga kinetik {d}^T[m]{d} mesti sama dengan jisim element ρAL. Bagi beam, baris dan lajur w dijumlahkan menjadi 420/420:
+PERSAMAAN : [equation v_msum: source not available in the page]
+Teks menyebut, lalu mengetepikan, lumped mass matrix yang lebih mudah, yang meletakkan separuh jisim pada setiap node. Kod kursus mengiranya hanya untuk perbandingan (§5):
+PERSAMAAN : [equation v_lumped: source not available in the page]
+Bagi element 2 m dalam Worked Example 5.1, [m] beam ialah, dengan tiga tempat perpuluhan seperti dicetak dalam teks:
+PERSAMAAN (5.56): [equation v_we_mm: source not available in the page]
+Isi penting:
+- [k]{d} + [m]{d̈} = {0}; m_{ij} = ρA∫N_iN_j dx dengan N_i yang sama seperti [k] (consistent, “equivalent” dalam teks).
+- Bar: (ρAL/6)[2 1; 1 2] (5.23). Beam: (ρAL/420)[156 22L 54 −13L; …] (5.49), dengan m_{24} = −3L²ρAL/420, bukan −13L².
+- Semakan: simetri; translation rigid memberi {d}^T[m]{d} = ρAL.
+Semakan pantas (tidak dimarkah): Sebuah bar element mempunyai jumlah jisim ρAL = 6 t. Berapakah m_{11} dan m_{12} bagi consistent mass matrix-nya?
+Pilihan: 2 t dan 1 t | 3 t dan 0 | 6 t dan 6 t
+Penjelasan yang dipaparkan selepas menjawab: (ρAL/6)[2 1; 1 2] = [2 1; 1 2] t, dan empat entri itu dijumlahkan menjadi 6 t, iaitu jisim element. 3 t dan 0 ialah lumped mass matrix, yang tidak digunakan dalam teks.
+
+[notes-n4] Nota 4. Eigenproblem: natural frequency dan mode shape
+[k]{d} + [m]{d̈} = {0} masih mengandungi masa. Teks menghapuskannya melalui pemisahan pemboleh ubah: dalam free vibration setiap dof bergerak secara harmonik, dengan amplitud d̂_j dan satu frequency ω yang sama bagi semua:
+PERSAMAAN (5.24), (5.50): [equation v_harm: source not available in the page]
+Menggantikan dan membahagi dengan sin ωt, yang bukan sifar pada kebanyakan ketika, memberi eigenproblem element:
+PERSAMAAN (5.25)–(5.26), (5.51)–(5.52): [equation v_eig: source not available in the page]
+Selepas di-assemble dan dof yang ditahan dibuang, seperti Minggu 2–5, {D} non-trivial memerlukan determinant sifar. Pengembangannya ialah characteristic polynomial dalam Minggu 6, kini dalam λ = ω²:
+PERSAMAAN (5.27)–(5.28), (5.53)–(5.54): [equation v_det: source not available in the page]
+Setiap λ_i memberi ω_i = √λ_i, iaitu natural frequency ke-i; yang terendah, ω_1, ialah fundamental frequency . Setiap λ_i yang dimasukkan semula ke dalam persamaan memberi mode shape {D}_i, dengan satu persamaan kurang, seperti Minggu 6, jadi saiznya terpulang kepada kita:
+PERSAMAAN : [equation v_norm: source not available in the page]
+Dua penskalaan, satu bentuk eig([K],[M]) dalam MATLAB, dan kod kursus, memulangkan mode yang mass-normalised; pilihan (ii) dalam teks menetapkan satu dof kepada 1. Kedua-duanya berbeza hanya dengan satu faktor. Mode juga orthogonal melalui [M] dan [K]; analisis dinamik di bawah load yang berubah dengan masa, iaitu topik bab seterusnya dalam teks, dibina atas sifat ini.
+## Satu bar element secara tangan
+Bar fixed–free dalam §2 sebagai satu element: u_1 ditahan, jadi baris dan lajur 1 dibuang, dan eigenproblem 1 × 1 yang tinggal:
+PERSAMAAN : [equation v_bar1: source not available in the page]
+## Dua bar element secara tangan
+Dua element dengan L_e = L/2: node 2 mengumpul daripada kedua-duanya, node 3 daripada satu. μ tanpa dimensi memastikan aritmetik kemas:
+PERSAMAAN : [equation v_bar2: source not available in the page]
+PERSAMAAN : [equation v_bar2_om: source not available in the page]
+PERSAMAAN : [equation v_bar2_modes: source not available in the page]
+[Rajah: Bar fixed–free dengan 1, 2 dan 8 linear element berbanding gelombang sine suku dan tiga suku yang tepat (ω dalam rad/s).]
+Setiap frequency berada di atas nilai tepat, dan mode yang lebih tinggi lebih teruk: 2.59% dan 19.5% dengan dua element. Bentuk displacement andaian lebih kaku daripada bentuk sebenar; dengan consistent mass, hal ini meletakkan frequency finite element di atas nilai tepat, seperti buckling load dalam Minggu 6. Satu beam element menunjukkan perkara yang sama, dengan mode pertama yang jauh lebih baik, kerana cubic mengikut lenturan cantilever dengan baik:
+PERSAMAAN : [equation v_beam1: source not available in the page]
+Isi penting:
+- {d} = {d̂} sin ωt menukar [k]{d} + [m]{d̈} = 0 kepada ([k] − λ[m]){d̂} = 0, λ = ω² (5.26), (5.52).
+- |[K] − λ[M]| = 0 selepas membuang dof yang ditahan; mode mass-normalised (eig) atau dengan satu dof = 1.
+- Bar fixed–free: 1 element √3 c/L (+10.3%); 2 element 7μ² − 10μ + 1 = 0 (+2.59%, +19.5%): dari atas.
+Semakan pantas (tidak dimarkah): eig([K],[M]) memulangkan mode 1 bagi cantilever sebagai {0.1949, 0.1669, 0.5741, 0.1976}; rakan sekelas menulis {0.3395, 0.2908, 1, 0.3441}. Siapa yang betul?
+Pilihan: Hanya eig: vector-nya ialah amplitud sebenar | Kedua-duanya: yang kedua ialah yang pertama dibahagi 0.5741, jadi hujung = 1 | Kedua-duanya salah: mode mesti mempunyai panjang unit
+Penjelasan yang dipaparkan selepas menjawab: Mode mempunyai bentuk tetapi tiada saiz tetap: persamaannya homogen, satu sentiasa kurang. eig menskalakan supaya {D}^T[M]{D} = 1; pilihan (ii) dalam teks menetapkan satu dof, di sini hujung, kepada 1. Amplitud getaran sebenar bergantung pada cara ia dimulakan.
+
+[notes-n5] Nota 5. Worked Example 5.1: cantilever dua element
+Worked Example 5.1 dalam teks menggabungkan keseluruhan prosedur pada cantilever dalam Worked Example 3.1: panjang 4 m, keratan keluli segi empat sama 0.2 m, dua element.
+[Rajah: Worked Example 5.1: cantilever, dua element-nya dan dof D_1 … D_6 (teks Rajah 5.3).]
+PERSAMAAN : [equation v_we_data: source not available in the page]
+I yang mana, dan unit apa bagi ρ? Rajah 5.3 memberi I = 1.33 × 10^{−4} dan senarai kod 1.333e-4; lajur FEM yang dicetak dalam Jadual 5.2 memerlukan nilai tepat 0.2⁴/12 = 1.3333 × 10^{−4} m⁴ (dengan 1.333e-4 mode ke-2 akan menjadi 130.06, 129.12, 128.98). Dan ρ = 76 dilabel kg m^{−3}, tetapi dengan E dalam kN m^{−2} ketumpatan yang konsisten adalah dalam t m^{−3}; 76 lebih kurang unit weight keluli dalam kN m^{−3}. Nombor dalam teks menggunakan 76, dan begitu juga nota ini; dengan 7.85 t m^{−3} bagi keluli setiap ω akan menjadi √(76/7.85) = 3.11 kali lebih tinggi.
+## Matrix element dan global
+Kedua-dua element sepanjang 2 m, jadi kedua-duanya berkongsi [k] (5.55), iaitu matrix Minggu 3, dan [m] (5.56) dalam §3. Assembly mengikut D_{2n−1} = w_n, D_{2n} = θ_n memberi (5.57) dan (5.58); teks memperkenalkan (5.57) sebagai “the assembled global mass matrix”, tetapi ia ialah [K]:
+PERSAMAAN (5.55): [equation v_we_k: source not available in the page]
+PERSAMAAN (5.57): [equation v_we_K: source not available in the page]
+PERSAMAAN (5.58): [equation v_we_M: source not available in the page]
+Node 2 mengumpul daripada kedua-dua element: M_{33} = 2.258 + 2.258 = 4.517 dan M_{44} = 0.232 + 0.232 = 0.463, manakala M_{34} = −0.637 + 0.637 = 0. Entri w dalam [M] dijumlahkan menjadi 12.16 t = ρAL, iaitu jisim cantilever.
+## Clamp, reduced eigenproblem dan punca-puncanya
+Clamp menahan D_1 = D_2 = 0; senarai kod mengekalkan K(3:end,3:end) dan M(3:end,3:end), iaitu empat dof bagi node 2 dan 3:
+PERSAMAAN (5.60): [equation v_we_redK: source not available in the page]
+PERSAMAAN : [equation v_we_redM: source not available in the page]
+Determinant-nya ialah kuartik dalam λ; eig([K],[M]) memulangkan punca-puncanya, (5.61), dan punca kuasa duanya, (5.62):
+PERSAMAAN (5.3): [equation v_we_poly: source not available in the page]
+PERSAMAAN (5.61)–(5.62): [equation v_we_lam: source not available in the page]
+Mode-mode itu, dengan tip deflection D_5 ditetapkan kepada 1, dan mode 1 seperti yang dipulangkan oleh eig:
+PERSAMAAN : [equation v_we_modes: source not available in the page]
+PERSAMAAN : [equation v_we_mn: source not available in the page]
+## Pengesahan dengan penyelesaian tepat
+PERSAMAAN : [equation v_we_exact: source not available in the page]
+PERSAMAAN : [equation v_we_err: source not available in the page]
+[Rajah: Empat mode dalam Worked Example 5.1, mass-normalised: dua element (kiri) dan lapan (kanan) berbanding mode tepat (teks Rajah 5.4).]
+Dua element memberi ω_1 dalam lingkungan 0.05% dan ω_2 dalam lingkungan 0.9%; mode 3 dan 4 adalah 22% dan 80% terlalu tinggi, kerana empat dof tidak dapat mengikut dua dan tiga lintasan paksi yang dibuat oleh mode itu. Jadual 5.2 dalam teks memperhalusi mesh:
+PERSAMAAN Table 5.2: [equation v_t52: source not available in the page]
+Salah cetak dalam Jadual 5.2 Mode ke-2 yang tepat ialah 128.98 rad/s (β_2L = 4.694091 dan I = 0.2⁴/12), bukan 128.96 yang dicetak, yang datang daripada I = 1.333e-4 dengan β_2L dipotong kepada 4.694. Perbezaannya kecil tetapi penting apabila ralat dibandingkan: nilai 8 element 128.99 adalah 0.008% di atas 128.98, bukan 0.02% di atas 128.96. Rajah 5.4 dalam teks melukis mode yang mass-normalised. Bagi cantilever setiap mode sedemikian berakhir pada ketinggian yang sama, yang menunjukkan bahawa Rajah 5.4 dilukis dengan mesh yang lebih halus daripada dua element:
+PERSAMAAN : [equation v_tip: source not available in the page]
+## Convergence: dari atas, dengan h⁴ bagi beam dan h² bagi bar
+PERSAMAAN : [equation v_conv: source not available in the page]
+PERSAMAAN : [equation v_h: source not available in the page]
+[Rajah: Convergence: ralat beam jatuh dengan cerun 4 dan ralat bar dengan cerun 2 pada paksi log-log (kiri); frequency kedua cantilever menghampiri 128.98 rad/s dari atas (kanan).]
+Membahagi dua panjang element membahagi ralat frequency beam dengan lebih kurang 16 dan ralat bar dengan 4: Hermite element kubik berbanding element linear, seperti buckling load dalam Minggu 6. Dengan consistent mass kedua-duanya menghampiri dari atas. Lumped mass, yang tidak digunakan dalam teks, menghampiri dari bawah bagi bar (620.79 rad/s dengan dua element berbanding 637.04), jadi ia boleh menjadikan model kasar kelihatan lebih baik daripada sebenarnya.
+Isi penting:
+- Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, dua element; dof bebas D_3 … D_6.
+- ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); tepat 20.58, 128.98, 361.15, 707.72.
+- Ralat ÷16 setiap kali dibahagi dua (beam), ÷4 (bar); consistent mass dari atas; nilai tepat 128.96 dalam Jadual 5.2 sepatutnya 128.98.
+Semakan pantas (tidak dimarkah): Dengan dua element, ω_4 bagi cantilever adalah 80% terlalu tinggi. Apa yang membetulkannya?
+Pilihan: Lumped mass matrix | Tiada apa: mode yang lebih tinggi tidak boleh dikira | Lebih banyak element: lapan membawanya ke dalam lingkungan 0.3%
+Penjelasan yang dipaparkan selepas menjawab: Mode 4 melintasi paksi tiga kali; empat dof tidak dapat mengikutinya. Dengan lapan element ω_4 = 709.30 rad/s berbanding 707.72 yang tepat (+0.22%). Lumped mass akan merendahkan frequency, tetapi atas sebab yang salah.
+
+[notes-n6] Nota 6. Plane frame, Worked Example 5.3, dan Minggu 1–7
+Plane frame tidak memerlukan mekanik baharu. Sebagaimana stiffness beam-column dalam Minggu 5 menggabungkan bar dan beam, begitu juga mass matrix-nya: (5.23) bagi bar, diskalakan kepada penyebut 420, dalam dof axial 1 dan 4, dan (5.49) bagi beam dalam dof transverse 2, 3, 5 dan 6:
+PERSAMAAN (5.90): [equation v_mframe: source not available in the page]
+PERSAMAAN : [equation v_mframe_why: source not available in the page]
+Matrix local diputarkan kepada paksi global dengan [T] 6 × 6 daripada Minggu 5 (4.51), di-assemble mengikut nombor dof global, dan eigenproblem yang disokong diselesaikan seperti sebelum ini:
+PERSAMAAN (5.91)–(5.94), (4.51): [equation v_transform: source not available in the page]
+Mengapa [m′] boleh diputarkan sama sekali Entri axial (140, 70) dan entri transverse (156, 54) kedua-duanya dijumlahkan menjadi 420/420: element membawa jisim yang sama ke mana-mana arah ia bergerak. Gerakan rigid sepanjang paksi x global oleh itu memberi ρAL pada sebarang sudut β, dan [m] yang diputarkan kekal sebagai mass matrix yang sah. [m′] yang lumped atau tidak konsisten, dengan jumlah yang tidak sama, tidak akan kekal begitu.
+PERSAMAAN : [equation v_mrigid: source not available in the page]
+## Worked Example 5.3
+Frame dalam teks ialah satu tiang dan satu beam, masing-masing dua element, di atas pin dan roller. Datanya diambil daripada senarai MATLAB dalam §5.7.3:
+[Rajah: Worked Example 5.3: tiang 3 m (element 1, 2), beam 2 m (element 3, 4), pin pada node 1, roller pada node 5 (teks Rajah 5.8b, dengan dimensi matrix-nya).]
+PERSAMAAN : [equation v_f_data: source not available in the page]
+Unit dan dimensi dalam Worked Example 5.3 Rajah 5.8 melabel frame itu setinggi 5 m dan selebar 4 m, tetapi setiap matrix dalam contoh itu ialah bagi tiang 3 m dan beam 2 m, iaitu panjang dalam senarai kod. Contoh itu menggunakan N, kg dan m (E = 200 × 10^9 N m^{−2}, ρ = 7860 kg m^{−3}), jadi ω tetap keluar dalam rad/s. Element tiang, β = 90°: [m′] local (5.96) dan, selepas [T], [m] global (5.100). Memutarkan member menegak menukar tempat blok axial dan transverse, dan rotation berganding dengan x global:
+PERSAMAAN (5.96): [equation v_f_m1: source not available in the page]
+PERSAMAAN (5.100): [equation v_f_mg: source not available in the page]
+Element beam, β = 0, tidak memerlukan transformation. Stiffness-nya (5.97) mempunyai salah cetak, ditunjukkan di sini selepas dibetulkan dengan I daripada senarai kod:
+PERSAMAAN (5.97): [equation v_f_k3: source not available in the page]
+Dua kesilapan sekitar (5.97) dan Jadual 5.4 Entri (4,4) dalam (5.97) dicetak 200; nilainya EA/L = 2000 × 10^6, seperti yang dicetak dalam (5.101). Dan teks menggunakan dua nilai I: (5.95), (5.103) dan (5.104)–(5.106) menggunakan 8.33 × 10^{−6} daripada senarai kod, manakala (5.97), (5.101) dan baris FEM dalam Jadual 5.4 menggunakan 0.1⁴/12 = 8.3333 × 10^{−6} m⁴. Perbezaannya hanya kelihatan pada angka bererti keempat mode 3–5 (71.76 berbanding 71.78 Hz, 139.69 berbanding 139.72, 260.85 berbanding 260.90). Selepas di-assemble menjadi matrix 15 × 15 (5.103), dengan D_1 = D_2 = D_{14} = 0 dibuang (fv = [3:13 15] dalam senarai kod), dua belas dof bebas memberi (5.104)–(5.106):
+PERSAMAAN (5.104)–(5.106): [equation v_f_res: source not available in the page]
+[Rajah: Empat mode pertama frame: empat element (garis penuh) dan 32 element (garis putus) (teks Rajah 5.9).]
+Mode 1, pada 3.31 Hz, ialah ayunan ke tepi: pin dan roller tidak menghalang frame daripada condong, dan hanya lenturan tiang yang menentangnya. Mode 2 melenturkan tiang, mode 3 kebanyakannya beam. Jadual 5.4 membandingkan lima frequency dengan Cook et al.; kod menambah mesh yang lebih halus, dengan I yang digunakan dalam jadual itu:
+PERSAMAAN Table 5.4: [equation v_t54: source not available in the page]
+Jadual itu bertajuk “50 beam elements”, tetapi baris FEM-nya ialah model empat element dengan I = 0.1⁴/12. Mode 1 dan 2 sudah converge; mode 4 dan 5 jatuh sebanyak lebih kurang 12% apabila setiap member dipotong kepada lapan, hingga dalam lingkungan lebih kurang 1% daripada nilai Cook. Jurang 14% pada mode 4 dalam jadual ialah kesan mesh yang kasar, bukan formulasi yang berbeza.
+## Minggu 1–7 dalam satu halaman, untuk Test
+Test diadakan minggu ini. Setiap topik dalam separuh pertama mengikut pipeline yang sama: differential equation daripada hirisan, Galerkin dengan shape function, matrix element, transformation apabila member condong, assembly, support, dan penyelesaian, sama ada [K]{D} = {R} atau eigenproblem:
+Minggu Element dan persamaan Matrix element Sistem dan keputusan
+1–2 Bar: EA u″ = −q (2.8); collocation, WRM, Galerkin [k] = (EA/L)[1 −1; −1 1], {r} consistent load [K]{U} = {R}; reaction daripada baris yang dibuang; stress EΔu/L
+3 Beam: EI w⁗ = q; Hermite, 4 dof [k] (3.43), consistent load bagi q [K]{D} = {R}; M = EI w″, V = dM/dx
+4 Truss: bar pada sudut β [k] = [T]^T[k′][T], 4 × 4 member force N = b′_2 daripada {u′} local
+5 Frame: beam-column, 6 dof [k′] (4.43), [T] (4.51) N, V, M bagi setiap element
+6 Buckling: EI w⁗ + P w″ = 0 [k], [k_G] (5.82) ([K] − P[K_G]){D} = 0; P_{cr} = π²EI/(KL)²
+7 Vibration: EI w⁗ + ρA ẅ = 0, EA u″ − ρA ü = 0 [k], [m] (5.23), (5.49), (5.90) ([K] − ω²[M]){D} = 0; ω = √λ, f = ω/2π
+Gunakan Explorer dan kod setiap minggu untuk menyemak pengiraan tangan, dan soalan cari kesilapan untuk berlatih semakan: unit, simetri, equilibrium, dan eigenvalue di atas nilai tepat. Selepas cuti, Minggu 9 membawa pipeline yang sama ke dua dimensi dengan heat transfer dalam plat.
+Isi penting:
+- Frame: [m′] (5.90) = jisim bar dalam dof 1, 4 + jisim beam dalam dof 2, 3, 5, 6; [m] = [T]^T[m′][T], seperti [k].
+- Worked Example 5.3: f = 3.31, 35.25, 71.76, 139.69, 260.85 Hz dengan 4 element; 32 element: 3.31, 35.07, 70.96, 123.52, 228.39 Hz.
+- Kesilapan: (5.97) k′_{44} = 2000, bukan 200 (× 10⁶); dua nilai I; baris FEM dalam Jadual 5.4 ialah 4 element, bukan 50.
+Semakan pantas (tidak dimarkah): Dalam Worked Example 5.3, dof manakah yang ditahan oleh roller pada node 5?
+Pilihan: D_{13}, translation mendatar | D_{14}, translation menegak (y) bagi node 5 | D_{15}, rotation
+Penjelasan yang dipaparkan selepas menjawab: Node n membawa D_{3n−2} = x, D_{3n−1} = y dan D_{3n} = θ, jadi node 5 mempunyai D_{13}, D_{14}, D_{15}. Roller hanya menahan y: sebab itulah frame boleh berayun ke tepi dalam mode 1.
+
+[slides-1] Slide 1: Eigenproblems Part 2 of 2 · Vibration
+SEAA 4243 Finite Element Method · Week 7 · 2L + 1T Eigenproblems Part 2 of 2 · Vibration Free vibration: the equations of motion, the consistent mass matrix, and natural frequencies and mode shapes from ([K] − ω²[M]){D} = 0 Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab) , MSNM 2018 — §5.1–§5.4 and §5.6
+
+[slides-2] Slide 2: Buckling was ([K] − P[K G ]){D} = 0; today one matrix changes
+Recap · Week 6 Buckling was ([K] − P[K_G]){D} = 0; today one matrix changes Week 6 · buckling {R} = {0}, yet a bent shape exists at P_1, P_2, …: the roots of |[K] − P[K_G]| = 0. Worked Example 5.2: P_1 = 16 573.1 kN, 0.75% above Euler, from above. Weeks 3 and 5 · reused The Hermite cubics and the beam [k] of Week 3; the beam-column [k′] and the rotation [T] of Weeks 4–5. Nothing in them changes today. Today · mass instead of [K_G] No load, no axial force: the structure moves, and inertia resists it. [K_G] becomes the ma
+
+[slides-3] Slide 3: Week 7 closes the 1D half: vibration, then the Test
+Course map · the first half Week 7 closes the 1D half: vibration, then the Test 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software. Today the bar and beam ODEs of Weeks 1 and 3 gain an inertia term and become equations of motion. CLO2 · Weeks 4–7
+
+[slides-4] Slide 4: By the end of this session you should be able to
+Learning outcomes · today By the end of this session you should be able to 1 Explain free vibration as an eigenproblem, write ([K] − ω²[M]){D} = 0 from harmonic motion, and turn λ into ω (rad/s), f (Hz) and T. 2 Derive the equations of motion of the bar and the beam from a slice with d’Alembert’s inertia force, and the exact bar frequencies. 3 Derive the consistent mass matrices by Galerkin, evaluate entries by integration, and check them (symmetry, total mass, the m_{24} misprint). 4 Assemble [K] and [M] of beams and f
+
+[slides-5] Slide 5: Five blocks, five short activities, one break
+Session map · 180 minutes Five blocks, five short activities, one break 0:00 Free vibration 20 min A1 · 5 min 0:20 Equations of motion 30 min A2 · 8 min 0:50 Galerkin, [m] 35 min A3 · 6 min 1:25 Break 10 min no activity 1:35 Eigen­problem, WE 5.1 45 min A4 + QR 2:20 Conver­gence, frame 25 min no activity 2:45 Weeks 1–7 15 min A5 exit How the activities work Amber slide = your turn. Pairs, on paper, 5–8 minutes. Hints on the slide; we go through the answers together. Activities 3 and 4 are the hand steps of this part’s e
+
+[slides-6] Slide 6: Free vibration: the second eigenproblem
+1 Block 1 · 0:00 – 0:20 Free vibration: the second eigenproblem Pulled aside and let go, a structure moves with no load at all: at its own frequencies, in its own shapes. SEAA 4243 · Eigenproblems — Part 2 6
+
+[slides-7] Slide 7: One shape that keeps its form, a size that changes as sin ωt
+Block 1 · natural frequency and mode shape One shape that keeps its form, a size that changes as sin ωt Free vibration No load and no damping: the structure moves in special patterns, the mode shapes . In each, every point moves in step as d̂ sin ωt at one natural frequency ω. n dofs give n of them. A load varying near one drives large motion: resonance . Why The amplitude û cancels: any size is allowed, but only at ω = √(k/m). Stiffer → faster; heavier → slower. SEAA 4243 · Eigenproblems — Part 2 7
+
+[slides-8] Slide 8: Inertia replaces the load; Table 5.1 puts both eigenproblems side by side
+Block 1 · the statement Inertia replaces the load; Table 5.1 puts both eigenproblems side by side Table 5.1, adapted Watch out The text lists [B] = [M], [K_G] under ([A] + λ[B]){d} = 0, yet prints ([K] − λ[M]){d} = 0 and ([K] + P[K_G]){d} = 0. Adapted here: both in the minus form that eig solves. Check λ = ω² is in s^{−2}: kN m^{−1} over t, or N m^{−1} over kg. SEAA 4243 · Eigenproblems — Part 2 8
+
+[slides-9] Slide 9: Resonance: why ω matters
+5 MIN Activity 1 · pairs · compute and judge Resonance: why ω matters A pump on a floor, as one mass on one spring (a) m = 12 t, k = 2.0 × 10^5 kN m^{−1}. Find λ, ω, f and T. (b) The pump runs at 1200 rpm. Compare its frequency with f. What happens when it starts? (c) Name two changes that move f away from the pump, and say which way each moves it. Hint λ = k/m: kN m^{−1} over t gives s^{−2}. 1200 rpm is 1200/60 revolutions per second, in Hz. f ∝ √(k/m). Five minutes. Two pairs report. SEAA 4243 · Eigenproblems — Part 2
+
+[slides-10] Slide 10: The equations of motion
+2 Block 2 · 0:20 – 0:50 The equations of motion The slices of Weeks 1 and 3 with one more force: d’Alembert’s inertia, ρA times the acceleration, against the motion. SEAA 4243 · Eigenproblems — Part 2 10
+
+[slides-11] Slide 11: Newton on a slice, written as equilibrium
+8 MIN Activity 2 · pairs · derive Newton on a slice, written as equilibrium Text Figs. 5.1c and 5.2b, in the signs of Weeks 1 and 3 ρA is the mass per unit length. By d’Alembert, an inertia force ρA ü dx (bar) or ρA ẅ dx (beam) resists the motion, acting against the positive acceleration. (a) Bar: write ΣF_x = 0 with F, F + dF, q dx and the inertia force. Divide by dx. (b) Put F = EA ∂u/∂x. Write the PDE, and its form for free vibration (q = 0). (c) Beam: add ρA ẅ dx to the vertical forces of Week 3; the moments are as
+
+[slides-12] Slide 12: EA u″ − ρA ü = −q and EI w⁗ + ρA ẅ = q
+Activity 2 · answer EA u″ − ρA ü = −q and EI w⁗ + ρA ẅ = q Bar · (5.5)–(5.10) (5.10) Beam · (5.30)–(5.36) (5.36) Why Free vibration: q = 0, and only the essential conditions of the supports, as for buckling. Watch out The text draws w and q down; the signs cancel and (5.36) is the same. But (5.31) misses −V dx, and (5.6) writes the inertia force without its dx. SEAA 4243 · Eigenproblems — Part 2 12
+
+[slides-13] Slide 13: Exact frequencies: the eigenproblem in miniature
+Block 2 · the yardsticks Exact frequencies: the eigenproblem in miniature Why c = √(E/ρ) is the speed of an axial wave. U(x) is the mode shape, ω the natural frequency. Check Every finite element frequency today is checked against one of these. Fixed–free bar: a quarter sine, then three quarters… SEAA 4243 · Eigenproblems — Part 2 13
+
+[slides-14] Slide 14: Galerkin: the consistent mass matrix
+3 Block 3 · 0:50 – 1:25 Galerkin: the consistent mass matrix The shape functions of Weeks 2 and 3 carry x; the nodal dofs carry t. One new integral: ρA∫N_iN_j dx. SEAA 4243 · Eigenproblems — Part 2 14
+
+[slides-15] Slide 15: Weight, integrate by parts in x only, and two matrices appear
+Block 3 · the bar, step by step Weight, integrate by parts in x only, and two matrices appear (5.14)–(5.15) (5.18), (5.23) (5.16)–(5.19). The text works m_{12} = ρA∫_0^L N_1N_2 dx = ρAL/6 (5.20)–(5.22). SEAA 4243 · Eigenproblems — Part 2 15
+
+[slides-16] Slide 16: The Hermite cubics again: twice by parts for [k], not at all for [m]
+Block 3 · the beam The Hermite cubics again: twice by parts for [k], not at all for [m] (5.42)–(5.45) Why EI w⁗ twice by parts, as in Week 3: [k] (3.43). The inertia term not at all. Check (5.46)–(5.48): with ξ = x/L every entry is a polynomial integral from 0 to 1. Read entries as areas: N_2N_4 ≤ 0 all along, so m_{24} < 0. SEAA 4243 · Eigenproblems — Part 2 16
+
+[slides-17] Slide 17: m 24 by integration — and a misprint
+6 MIN Activity 3 · pairs · integrate m_{24} by integration — and a misprint Two Hermite shape functions of Week 3 (a) Factor N_2N_4 and show that it is never positive on 0 ≤ x ≤ L. (b) Evaluate m_{24} with ξ = x/L. Compare with (5.49), which prints −13L² in row 2 but −3L² in row 4. (c) For the 2 m elements of Worked Example 5.1 (ρA = 3.04): m_{24} = ? Which value does (5.56) print? Hint N_2N_4 = −(x³/L)(1 − x/L)³. With x = Lξ, dx = L dξ and ∫_0^1 ξ³(1 − ξ)³ dξ = 1/140. A mass matrix must be symmetric: m_{ij} = m_{ji}. S
+
+[slides-18] Slide 18: m 24 = −3L² · ρAL/420: (5.49) misprints −13L²
+Activity 3 · answer m_{24} = −3L² · ρAL/420: (5.49) misprints −13L² (5.49) Watch out Corrected entry in maroon. (5.90), both MATLAB listings and every number of Worked Example 5.1 use −3L². Check Checks on any [m]: symmetric, positive diagonal, and a rigid move carries the whole mass: 156 + 54 + 54 + 156 = 420. SEAA 4243 · Eigenproblems — Part 2 18
+
+[slides-19] Slide 19: 
+Break 10 minutes · back at 1:35
+
+[slides-20] Slide 20: Natural frequencies and modes
+4 Block 4 · 1:35 – 2:20 Natural frequencies and modes Harmonic motion removes time; a zero determinant gives λ = ω². A bar by hand, then the text’s cantilever, Worked Example 5.1. SEAA 4243 · Eigenproblems — Part 2 20
+
+[slides-21] Slide 21: {d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = {0} into ([k] − λ[m]){d̂} = {0}
+Block 4 · the eigenproblem {d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = {0} into ([k] − λ[m]){d̂} = {0} (5.26), (5.52) (5.28), (5.54) Why ω_1 = √λ_1, the lowest, is the fundamental frequency . Each λ_i put back gives its mode {D}_i, with one equation missing. Check Two scalings, one shape: eig returns {D}^T[M]{D} = 1; the text’s option (ii) sets one dof to 1. SEAA 4243 · Eigenproblems — Part 2 21
+
+[slides-22] Slide 22: A fixed–free bar as two elements
+8 MIN Activity 4 · pairs · two elements by hand A fixed–free bar as two elements L = 4 m, E = 200 × 10^6 kN m^{−2}, ρ = 76, fixed at node 1 Two elements of L_e = L/2; u_1 = 0 is struck out: (a) Where do the 2 and the 4 on the diagonal come from? (b) Divide by EA/L_e, write the determinant in μ and solve for both μ. (c) ω = √(6μ) c/L_e with c = 1622.21 m s^{−1}: find ω_1, ω_2, the % errors against 637.04 and 1911.13, and each mode with û_3 = 1. Warm-up: one element u_1 = 0 leaves (EA/L − λ·2ρAL/6) û_2 = 0, so λ = 3E/(ρL²
+
+[slides-23] Slide 23: Two roots, two modes — both above the exact values
+Activity 4 · answer Two roots, two modes — both above the exact values Check An assumed shape is stiffer than the real one: with the consistent mass every ω is above the exact, and the higher mode is worse. SEAA 4243 · Eigenproblems — Part 2 23
+
+[slides-24] Slide 24: The cantilever of Worked Example 3.1, two elements of 2 m
+Block 4 · Worked Example 5.1 · data and assembly The cantilever of Worked Example 3.1, two elements of 2 m Data E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 0.2⁴/12 = 1.3333 × 10^{−4} m⁴, EI = 26 666.7 kN m², ρ = 76, ρA = 3.04, L = 4 m. Node n carries D_{2n−1} = w_n, D_{2n} = θ_n. K(1:4,1:4) += k^1; K(3:6,3:6) += k^2. (5.57) (5.58) SEAA 4243 · Eigenproblems — Part 2 24
+
+[slides-25] Slide 25: Strike D 1 and D 2 ; four free dofs give four frequencies
+Block 4 · Worked Example 5.1 · the clamp and the roots Strike D_1 and D_2; four free dofs give four frequencies (5.60) (5.61)–(5.62) Check λ is in s^{−2}; ω = √λ in rad s^{−1}; f = ω/2π in Hz. The fundamental period is 1/3.277 = 0.31 s. (5.3) Why Hand check of mode 1 on the tip row: [K]_r{D} / [M]_r{D} = 1024/2.414 = 424. SEAA 4243 · Eigenproblems — Part 2 25
+
+[slides-26] Slide 26: Two elements: ω 1 within 0.05%, ω 4 80% high
+Block 4 · Worked Example 5.1 · modes and validation Two elements: ω_1 within 0.05%, ω_4 80% high SEAA 4243 · Eigenproblems — Part 2 26
+
+[slides-27] Slide 27: Vibration Explorer: [m] and Worked Example 5.1 live
+10 MIN QR Explorer · pairs, one phone Vibration Explorer: [m] and Worked Example 5.1 live Scan, then do 1 Tab 1: press m_{24} . What is ρA∫N_2N_4 dx for L = 2 m, ρA = 3.04? Choose ‘as printed (5.49)’: what goes wrong? 2 Tab 2: press Worked Example 5.1 . Read λ_1 … λ_4 and ω_1 … ω_4. How close are ω_1, ω_2 to exact? Why are modes 3 and 4 so far off? 3 Tab 4: press Worked Example 5.3 , read f_1 … f_5, then cut each member into 8 elements. Which frequencies change? Compare with Cook et al. (Table 5.4). Vibration Explorer r
+
+[slides-28] Slide 28: Convergence, the frame, and Weeks 1–7
+5 Block 5 · 2:20 – 3:00 Convergence, the frame, and Weeks 1–7 Refine the cantilever, turn [m′] with [T] for a frame, Worked Example 5.3 — and the whole first half on one page for the Test. SEAA 4243 · Eigenproblems — Part 2 28
+
+[slides-29] Slide 29: Halve h: error ÷16 for the beam, ÷4 for the bar — from above
+Block 5 · convergence Halve h: error ÷16 for the beam, ÷4 for the bar — from above Table 5.2 Watch out Table 5.2 prints the exact 2nd mode as 128.96; it is 128.98 for I = 0.2⁴/12. The 8-element 128.99 is 0.008% high. SEAA 4243 · Eigenproblems — Part 2 29
+
+[slides-30] Slide 30: The frame mass: bar plus beam, turned with the 6 × 6 [T] of Week 5
+Block 5 · the plane frame The frame mass: bar plus beam, turned with the 6 × 6 [T] of Week 5 (5.90) (5.91)–(5.94) Check Bar (5.23) × 420/6 in the axial dofs 1, 4; beam (5.49) in dofs 2, 3, 5, 6. Both sets add up to 420/420: a rigid move carries ρAL at any angle β, so [T]^T[m′][T] stays a proper mass matrix. Worked Example 5.3 Column 3 m, beam 2 m, two elements each; 0.1 m square; E = 200 × 10^9 N m^{−2}, ρ = 7860 kg m^{−3}; D_1 = D_2 = D_{14} = 0. SEAA 4243 · Eigenproblems — Part 2 30
+
+[slides-31] Slide 31: Twelve free dofs; the frame sways first, at 3.31 Hz
+Block 5 · Worked Example 5.3 · results Twelve free dofs; the frame sways first, at 3.31 Hz (5.104)–(5.106) Table 5.4 Watch out (5.97) prints k′_{44} = 200: it is EA/L = 2000 (× 10^6). Table 5.4’s FEM row is the 4-element model, not “50 elements”; eight per member bring modes 4 and 5 within about 1% of Cook et al. SEAA 4243 · Eigenproblems — Part 2 31
+
+[slides-32] Slide 32: One pipeline for the whole first half — and for the Test
+Block 5 · Weeks 1–7 on one page One pipeline for the whole first half — and for the Test Week Element and equation Element matrices System and results 1–2 Bar: EA u″ = −q (2.8); WRM, Galerkin [k] = (EA/L)[1 −1; −1 1]; consistent {r} [K]{U} = {R}; reactions; σ = EΔu/L 3 Beam: EI w⁗ = q; Hermite, 4 dofs [k] (3.43); consistent loads of q [K]{D} = {R}; M = EI w″, V = dM/dx 4 Truss: the bar at an angle β [k] = [T]^T[k′][T], 4 × 4 member force N = b′_2 from the local {u′} 5 Frame: beam-column, 6 dofs [k′] (4.43), [T] (4.51) N
+
+[slides-33] Slide 33: Weeks 1–7 in four questions
+5 MIN Activity 5 · individual · exit ticket Weeks 1–7 in four questions A bar element, L = 2 m, EA = 4 × 10^5 kN, ρA = 3 t m^{−1} (a) Write its [k] and its consistent [m] with numbers. (b) Fixed at node 1, free at node 2: find λ, ω and f. (c) Which matrix of which week turns a frame element’s [m′] into the global [m]? (d) Buckling loads and frequencies from Hermite elements: above or below the exact values? Why? Hint [k] = (EA/L)[1 −1; −1 1], [m] = (ρAL/6)[2 1; 1 2]. Strike row and column 1: λ = k_{22}/m_{22}. Name and
+
+[slides-34] Slide 34: After the break: two-dimensional heat transfer
+Wrap-up · what to take away and what to prepare After the break: two-dimensional heat transfer Today in four lines {R} = 0, inertia instead: ([K] − ω²[M]){D} = 0, λ = ω², f = ω/2π. EA u″ − ρA ü = −q (5.10); EI w⁗ + ρA ẅ = q (5.36). m_{ij} = ρA∫N_iN_j dx; beam m_{24} = −3L²ρAL/420, not −13L² (5.49). Worked Example 5.1: ω = 20.59, 130.08 rad/s against 20.58, 128.98; error ÷16 per halving. Before the Test, and Week 9 Revise Weeks 1–7 with the one-page table (§6 of this part). Exercises on this part’s page (new numbers each
+
+[examples-y1] Contoh 1 · Worked Example 5.1: natural frequency bagi cantilever
+Jenis soalan element matrices, assembly, reduced problem, frequencies, comparison with exact Unit kN, m, t Sumber text §5.4.4, Worked Example 5.1 20 markah Soalan A steel cantilever 4 m long with a 0.2 m square section (E = 200 × 10^6 kN m^{−2}, A = 0.04 m², ρ = 76 as in the text) is modelled with two beam elements of 2 m (Fig. 5.3). (a) Evaluate the element stiffness and consistent mass matrices and assemble [K] and [M]. (b) Impose the clamp and write the reduced eigenproblem. (c) A computer gives λ = 424.01, 16 920.0, 193 551 and 1 630 489 s^{−2}, and mode 1 with the tip = 1 as {0.3395, 0.2908, 1, 0.3441}; find ω and f, and check λ_1 with one row. (d) Compare with the exact frequencies and comment.
+[Rajah: Cantilever bagi Contoh 1 (teks Rajah 5.3).]
+Gambaran fizikal. Clamp menahan deflection dan rotation pada node 1, jadi empat dof tinggal: w dan θ di tengah panjang dan di hujung. Empat dof memberi empat natural frequency dan empat mode. Yang pertama, satu lengkungan, sepatutnya sangat hampir dengan (1.8751)²√(EI/ρAL⁴) yang tepat dan sedikit di atasnya; yang lebih tinggi memerlukan lebih banyak element.
+Plan. I = 0.2⁴/12, ρA = 3.04 → [k], [m] with L_e = 2 → assemble (dofs 1–4, 3–6) → strike D_1, D_2 → ω = √λ, f = ω/2π → row check → exact (β_nL)² → errors.
+## Step 1 (a) Data dan matrix element [4]
+PERSAMAAN : [equation v_we_data: source not available in the page]
+PERSAMAAN : [equation x1_k: source not available in the page]
+PERSAMAAN (5.55): [equation v_we_k: source not available in the page]
+PERSAMAAN : [equation x1_m: source not available in the page]
+PERSAMAAN (5.56): [equation x1_mm: source not available in the page]
+## Step 2 (a) Assembly [4]
+Element 1 menduduki D_1–D_4, element 2 D_3–D_6; node 2 menerima kedua-duanya:
+PERSAMAAN (5.57): [equation v_we_K: source not available in the page]
+PERSAMAAN (5.58): [equation v_we_M: source not available in the page]
+Check. [M] adalah symmetric, dan entry w-nya (baris dan lajur 1, 3, 5) berjumlah 12.16 t = ρAL = 3.04 × 4.
+## Step 3 (b) Clamp dan reduced eigenproblem [3]
+D_1 = D_2 = 0: buang baris dan lajur 1 dan 2 daripada [K] dan [M]:
+PERSAMAAN (5.60): [equation v_we_redK: source not available in the page]
+PERSAMAAN : [equation v_we_redM: source not available in the page]
+## Step 4 (c) Frequency, dan semakan satu baris [5]
+PERSAMAAN (5.61)–(5.62): [equation v_we_lam: source not available in the page]
+PERSAMAAN : [equation x1_row: source not available in the page]
+Check. baris lain memberi λ yang sama hingga pembundaran matrix yang dicetak; dan setiap ω ialah punca kuasa dua λ, bukan λ itu sendiri.
+## Step 5 (d) Frequency tepat dan ralatnya [4]
+PERSAMAAN : [equation v_we_exact: source not available in the page]
+PERSAMAAN : [equation v_we_err: source not available in the page]
+Answer. ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); against the exact 20.58, 128.98, 361.15, 707.72 rad/s: +0.048%, +0.85%, +21.8%, +80.4%. Tafsiran Dua element cukup untuk dua mode pertama dan tidak berguna untuk dua yang terakhir, dan setiap nilai berada di atas nilai tepat, seperti yang mesti diberi oleh bentuk andaian. Tempoh asasnya T = 1/3.277 = 0.305 s. Jurutera reka bentuk akan menyemak fundamental frequency berbanding frequency load yang akan dibawa oleh cantilever; untuk tujuan itu dua element sudah memadai, manakala kajian mode yang lebih tinggi memerlukan lapan element atau lebih (Jadual 5.2: mode ke-2 ialah 128.99 rad/s dengan lapan). Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+I, ρA dan [k], [m] satu element dengan nombor 4
+[K] dan [M] di-assemble, dengan jumlah node 2 dan semakan jisim 4
+Dof yang ditahan dan reduced problem 3
+ω = √λ, f = ω/2π, semakan baris 5
+Nilai tepat, ralat dan ulasan 4
+Jumlah 20
+
+[examples-y2] Contoh 2 · Floor beam di bawah pam: dua element secara tangan dan semakan resonance
+Jenis soalan reduce by hand, diagonal eigenproblem, exact values, resonance, mesh Unit kN, m, t Sumber text §5.4, in the style of Exercise 5.2(iii), new data 20 markah Soalan A steel floor beam 8 m long is built into stiff walls at both ends. E = 200 × 10^6 kN m^{−2} and I = 3.0 × 10^{−4} m⁴; with its share of the slab it has a mass of 0.6 t per metre. A pump at mid-span runs at 1000 rpm. Using TWO beam elements, (a) state the free dofs and form the reduced [K] and [M]; (b) find the two natural frequencies and their modes; (c) compare with the exact frequencies; (d) comment on resonance, given that 4 and 8 elements give f_1 = 17.62 and 17.60 Hz.
+[Rajah: Floor beam bagi Contoh 2 dan dua mode-nya dengan dua element, dengan mode tepat sebagai titik.]
+Gambaran fizikal. Kedua-dua hujung fixed, jadi hanya node tengah yang bergerak: deflection w_2 dan rotation θ_2. Dengan simetri, yang pertama tergolong dalam mode simetri dan yang kedua dalam mode antisimetri, jadi kedua-duanya tidak boleh berganding dan kedua-dua matrix mesti pepenjuru. Pam menggerakkan beam pada 1000/60 = 16.7 Hz; jika f_1 hampir dengan nilai itu, lantai akan bergegar.
+Plan. Strike D_1, D_2, D_5, D_6 → node-2 sums of [k] and [m] → diagonal 2 × 2 → λ = K_{ii}/M_{ii} → ω, f → exact (β_nL)² → f_{machine}/f_1 → mesh.
+## Step 1 (a) Data dan dof [3]
+PERSAMAAN : [equation x2_data: source not available in the page]
+Node 1 menahan D_1, D_2, node 3 menahan D_5, D_6; dof bebas ialah D_3 = w_2 dan D_4 = θ_2, iaitu dua yang terakhir bagi element 1 dan dua yang pertama bagi element 2.
+## Step 2 (a) Reduced matrix [5]
+PERSAMAAN : [equation x2_red: source not available in the page]
+Check. term off-diagonal saling membatalkan, seperti yang diramalkan oleh hujah symmetry: −6EI/L_e² dan −22L_e daripada element 1 bertemu +6EI/L_e² dan +22L_e daripada element 2.
+## Step 3 (b) Frequency dan mode [4]
+PERSAMAAN : [equation x2_lam: source not available in the page]
+PERSAMAAN : [equation x2_closed: source not available in the page]
+## Step 4 (c) Frequency tepat [4]
+PERSAMAAN : [equation x2_exact: source not available in the page]
+## Step 5 (d) Resonance dan mesh [4]
+PERSAMAAN : [equation x2_res: source not available in the page]
+PERSAMAAN : [equation x2_mesh: source not available in the page]
+Answer. f_1 = 17.88 Hz by two elements (exact 17.59 Hz, +1.62%), symmetric; f_2 = 64.47 Hz (exact 48.50 Hz, +32.9%), antisymmetric. The pump at 16.67 Hz runs at 0.95 f_1: too close. Tafsiran Fundamental frequency diramal dengan baik oleh dua element, kerana satu cubic bagi setiap separuh rentang mengikut lengkungan simetri dengan rapat; mode kedua memerlukan cubic melentur dua kali dalam setiap separuh, jadi ia 33% terlalu tinggi dan memerlukan empat element. Kelajuan pam berada dalam lingkungan 5% daripada f_1, jadi beam akan digerakkan hampir dengan resonance dan lantai akan bergegar. Oleh kerana f ∝ √(EI/ρA), penyelesaiannya ialah menjauhkan f_1: keratan yang lebih kaku menaikkannya (menggandakan I menaikkan f_1 sebanyak √2 kepada 24.9 Hz), atau pam boleh dipasang pada isolator lembut supaya sedikit sahaja force-nya sampai kepada beam. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+Dof yang ditahan dan bebas 3
+K_{33}, K_{44}, M_{33}, M_{44} dengan term yang terbatal 5
+λ, ω, f dan dua mode 4
+Nilai tepat dan ralat 4
+Nisbah resonance, ulasan mesh, satu penyelesaian 4
+Jumlah 20
+
+[examples-y3] Contoh 3 · L-frame fixed pada kedua-dua hujung: [K] dan [M] pada joint, dan apa yang diberitahu oleh frequency
+Jenis soalan transform and assemble at a joint, interpret computer output, a one-dof check, mesh Unit kN, m, t Sumber text §5.6, in the style of Exercise 5.3, new data 20 markah Soalan A steel column AB (4 m, base A) and a beam BC (6 m) meet rigidly at B; A and C are fixed. Both have A = 0.01 m², I = 2.0 × 10^{−4} m⁴, E = 200 × 10^6 kN m^{−2} and ρ = 7.85 t m^{−3}. With ONE element per member, (a) write the global stiffness and mass matrices of each member at B; (b) assemble the 3 × 3 [K] and [M] of the free dofs; (c) a computer gives the frequencies and modes in the table of Step 5: describe the modes and check ω_1 with a one-dof estimate; (d) with 2, 4, 8 and 16 elements per member f_1 becomes 58.15, 57.52, 57.47 and 57.47 Hz: comment.
+[Rajah: L-frame bagi Contoh 3 dan mode pertamanya dengan satu dan dengan enam belas element bagi setiap member.]
+Gambaran fizikal. Kedua-dua hujung fixed, jadi hanya joint B yang bergerak: dua translation dan satu rotation. Beam, yang sangat kaku secara axial, menghalang B daripada bergerak ke tepi, dan tiang, yang kaku secara axial, menghalangnya bergerak ke bawah; rotation B, yang ditentang hanya oleh lenturan, sepatutnya dof yang paling lembut, dan oleh itu mode pertama. Dengan satu element bagi setiap member, member itu sendiri tidak dapat melentur dalam mode-nya sendiri, jadi jangkakan frequency jauh di atas nilai yang telah converge.
+Plan. Column β = 90°: local axial → global y → [k], [m] at its node j = B; beam β = 0: no transformation, node i = B → add → 3 × 3 → read the modes → ω ≈ √(K_{66}/M_{66}) → mesh and member bounds.
+## Step 1 (a) Data dan dof [2]
+PERSAMAAN : [equation x3_data: source not available in the page]
+## Step 2 (a) Tiang pada B [5]
+Dengan c = 0, s = 1 blok node bagi [T] menghantar arah transverse local ke −x dan arah axial ke y. Entri [T]^T[k′][T] dan [T]^T[m′][T] pada node atas tiang ialah
+PERSAMAAN : [equation x3_colk: source not available in the page]
+PERSAMAAN : [equation x3_colm: source not available in the page]
+Gandingan k_{xθ} = +6EI/L² dan m_{xθ} = +22L·ρAL/420 bertukar tanda daripada −6EI/L² dan −22L local: v′ local ialah −x di sini, seperti dalam (5.99) dan (5.100).
+## Step 3 (a) Beam pada B [3]
+PERSAMAAN : [equation x3_beamk: source not available in the page]
+PERSAMAAN : [equation x3_beamm: source not available in the page]
+## Step 4 (b) Assembly pada B [3]
+PERSAMAAN : [equation x3_KM: source not available in the page]
+PERSAMAAN : [equation x3_M: source not available in the page]
+Check. M_{44} = 0.27363 = (156 × 4 + 140 × 6) × 0.0785/420 dan M_{55} = 0.27961: translational mass di B membawa bahagian kedua-dua member, kerana [T] mengekalkan jumlah mass.
+## Step 5 (c) Mode daripada komputer, dan semakan satu dof [4]
+PERSAMAAN : [equation x3_res: source not available in the page]
+Mode 1 hampir rotation tulen bagi B (θ_B = 1 berbanding translation 0.02 dan 0.09); mode 2 kebanyakannya translation ke tepi, ditentang oleh axial stiffness beam; mode 3 kebanyakannya translation menegak, ditentang oleh axial stiffness tiang. Model satu dof bagi θ_B sahaja memberi
+PERSAMAAN : [equation x3_ray: source not available in the page]
+## Step 6 (d) Mesh [3]
+PERSAMAAN : [equation x3_mesh: source not available in the page]
+PERSAMAAN : [equation x3_bounds: source not available in the page]
+Answer. One element per member: f = 87.40, 180.48, 289.24 Hz, mode 1 a rotation of B (ω_1 = 549.14 rad/s, one-dof estimate 564.3). Converged: f_1 = 57.47 Hz, so one element per member is 52% high. Tafsiran Model 3 × 3 di-assemble dengan betul tetapi terlalu kasar: dengan satu element bagi setiap member, satu-satunya dof berada pada B, jadi member tidak dapat bergetar dalam bending mode-nya sendiri. Selepas diperhalusi, mode 1 menjadi beam BC melentur dalam satu lengkungan antara C dan B yang ditahan secara elastik: ω_1 = 361.1 rad/s berada antara beam 6 m fixed–pinned (305.7) dan fixed–fixed (443.6), dengan tiang menahan sebahagian rotation B. Semakan satu dof mengesahkan ω_1 komputer bagi model yang diberi, dan sifat bound menunjukkan ia ialah upper bound; ia tidak dapat mendedahkan bahawa model itu sendiri terlalu kasar. Hanya kajian mesh yang dapat mendedahkannya. Skema pemarkahan (cadangan) · 20 Apa yang diberi markah Markah
+Dof pada B 2
+Tiang pada B melalui [T], dengan tanda gandingan 5
+Beam pada B 3
+[K] dan [M] 3 × 3 di-assemble 3
+Mode diterangkan, anggaran satu dof 4
+Ulasan mesh dan bound member 3
+Jumlah 20
+
+[exercises-b1] Latihan B1 · Entri mass matrix beam
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b2] Latihan B2 · Bar fixed–free dua element, secara tangan
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b3] Latihan B3 · Floor beam fixed–fixed dan sebuah mesin
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-b4] Latihan B4 · Meng-assemble [M] pada joint frame
+Soalan: dijana dalam halaman ini semasa digunakan (nombor berubah bagi setiap cubaan)
+Petunjuk dan penyelesaian ada dalam halaman ini; tutor hanya memberi petunjuk seterusnya.
+
+[exercises-quick] Latihan: soalan konsep pantas
+- Mengapa teks memanggil mass matrix ρA∫N_i N_j dx “equivalent” (consistent)?
+- (5.49) mencetak m_{24} = −13L²·ρAL/420 dan m_{42} = −3L²·ρAL/420. Yang manakah betul, dan mengapa?
+- Entri w (baris dan lajur 1 dan 3) dalam [m] bagi beam element dijumlahkan menjadi
+- ω_1 finite element seorang pelajar bagi cantilever, dengan consistent mass, adalah 2% di bawah nilai tepat. Apa yang patut disyaki?
+- Menggandakan bilangan Hermite beam element mengurangkan ralat ω_1 lebih kurang
+- Bagaimanakah mass matrix bagi member frame pada sudut β diperoleh?
+- Seorang pelajar mencari fundamental frequency bagi bar keluli sepanjang 4 m (E = 200 × 10^6 kN m^{−2} , ρ = 7.85 t m^{−3} ), fixed pada x = 0 dan bebas pada x = L, dengan satu linear element. Satu baris mengandungi kesilapan. Yang mana?
+
+[lab-m24] Tugasan Explorer 1 · Tab 1: Tekan m_{24} , atau klik entri pada baris 2, lajur 4 dalam [m] beam. Berapakah ρA∫N_2 N_4 dx bagi L = 2 m dan ρA = 3.04? Kemudian pilih ‘as printed (5.49)’: apa yang tidak kena?
+Ditanda sendiri: dikesan apabila entri m_{24} (atau m_{42}) dalam [m] beam dipilih · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-we51] Tugasan Explorer 2 · Tab 2: Tekan Worked Example 5.1 (cantilever, dua element). Baca λ_1 … λ_4 dan ω_1 … ω_4 (5.61)–(5.62). Sejauh mana ω_1 dan ω_2 hampir dengan nilai tepat, dan mengapa mode 3 dan 4 begitu jauh?
+Ditanda sendiri: dikesan apabila butang Worked Example 5.1 ditekan · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-conv] Tugasan Explorer 3 · Tab 3: Dengan cantilever dalam Worked Example 5.1, bandingkan jadual dengan Jadual 5.2. Dengan faktor berapakah ralat ω_1 jatuh setiap kali bilangan element digandakan? Kemudian tukar model kepada bar, fixed–free dengan data yang sama: berapakah faktornya di situ?
+Ditanda sendiri: dikesan apabila tab itu telah menunjukkan cantilever dalam Worked Example 5.1 dan bar fixed–free dengan data yang sama dan consistent mass · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-cook] Tugasan Explorer 4 · Tab 4: Tekan Worked Example 5.3 dan baca f_1 … f_5 (5.106). Kemudian potong setiap member kepada 8 element (32 kesemuanya). Frequency manakah yang berubah, dan bagaimana perbandingannya dengan Cook et al. dalam Jadual 5.4?
+Ditanda sendiri: dikesan apabila frame dalam Worked Example 5.3 telah ditunjukkan dengan 1 dan dengan 8 element bagi setiap member · tidak ditanda? tanda selesai
+(Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
+
+[lab-code] Lab · Kod Python untuk assignment dan projek
+Kod Python untuk assignment dan projek Langkah dan notasi yang sama seperti nota, ditulis dalam Python biasa. Guna untuk menyemak setiap matrix dan nombor dalam pengiraan tangan, dan untuk menjalankan apa yang tidak praktikal dibuat dengan tangan: kajian mesh, contour plot, geometri dan beban anda sendiri. ⤓ Muat turun fe_vibration.py (.zip, 98 kB) ⤓ Semua kod kursus (.zip, 336 kB) Unzip, kemudian pasang Python 3.8 atau lebih baharu dan jalankan pip install numpy matplotlib (matplotlib hanya untuk plot). Jalankan python fe_vibration.py . Ia menghasilkan semula contoh kursus; README.txt menyenaraikan output yang sepatutnya keluar. Baca docstring di bahagian atas fail untuk notasi, penomboran dan unit, dan cara memanggilnya untuk masalah anda sendiri. Pengiraan tangan tetap pengiraan tangan: dalam ujian atau assignment yang meminta langkah, tunjukkan sendiri. Tunjuk kod · fe_vibration.py · 1139 baris Salin """
+SEAA 4243 Finite Element Method - free vibration of bars, beams and plane frames
+=================================================================================
+Companion code for the Vibration Explorer (1D elements, Week 7: free vibration).
+What it does
+Finds the natural frequencies omega and the mode shapes {d} of bars, beams and plane frames
+with consistent ("equivalent") mass matrices (text Secs. 5.1-5.4 and 5.6):
+1. equations of motion bar EA u'' - rho A u_tt = -q(x, t) (5.10)
+beam EI w'''' + rho A w_tt = q(x, t) (5.36)
+and their free (homogeneous) parts (5.11), (5.37), with u = N_j u_j, w = N_j d_j;
+2. element matrices bar [k] (5.18) and [m] = rho A L/6 [2 1; 1 2] (5.23)
+beam [k] (3.43) = (5.44) and [m] = rho A L/420 [156 22L 54 -13L; ...] (5.49)
+(with m24 = -3L^2 rho A L/420: (5.49) misprints it -13L^2, see Conventions)
+plane frame (beam-column) [k'] (4.43) and [m'] (5.90), turned to the
+global axes with [T] (4.51): [k] = [T]^T[k'
+
+[lab-run] Lab · Jalankan kod dalam browser
+Jalankan kod dalam browser percubaan Ubah skrip pendek dan jalankan di sini, tanpa pemasangan. Python berjalan pada peranti anda sendiri; tiada apa yang dihantar ke mana-mana. Larian pertama memuat turun Python, lebih kurang 9 MB (lebih kurang 20 MB apabila skrip membuat plot), dan mengambil 10–30 s; larian seterusnya sesaat dua. Worked Example 5.1 Frame dalam Worked Example 5.3 Contoh kursus ▶ Jalankan ■ Henti Set semula skrip Ctrl+Enter (⌘+Enter) menjalankan skrip. Suntingan anda disimpan dalam browser ini; Set semula skrip memulihkan yang asal. Untuk assignment atau projek, muat turun kod di atas dan jalankan di komputer anda.
+
+[feedback-tab] Tab Maklum balas
+Tab Maklum balas, tab terakhir halaman ini: Nilai bahagian ini dari 1 hingga 5 dan nyatakan apa yang paling membantu, tulis Perkara paling mengelirukan (apa yang masih kurang jelas), Lapor kesilapan dalam sesuatu section (typo, tanda yang salah, butang yang tidak berfungsi), Suka halaman ini, dan baca Apa yang baharu. Ia tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini; ia tidak digunakan untuk markah.
+
+[glossary-free-vibration] Glosari: free vibration
+free vibration: Gerakan struktur tanpa load dan tanpa damping selepas ia diganggu; ditentukan oleh stiffness dan jisimnya sahaja.
+
+[glossary-natural-frequency-f] Glosari: natural frequency ω, f
+natural frequency ω, f: Frequency yang padanya struktur boleh bergetar secara bebas: ω = √λ dalam rad/s, f = ω/2π dalam Hz.
+
+[glossary-fundamental-frequency] Glosari: fundamental frequency
+fundamental frequency: Natural frequency terendah, ω_1 ; yang paling kerap disemak terhadap resonance.
+
+[glossary-period-t] Glosari: period T
+period T: Masa bagi satu kitaran, T = 1/f = 2π/ω.
+
+[glossary-mode-shape] Glosari: mode shape
+mode shape: Corak {D} yang padanya setiap dof bergerak serentak pada satu natural frequency; saiznya boleh didarab dengan sebarang faktor.
+
+[glossary-resonance] Glosari: resonance
+resonance: Deformation besar yang disebabkan oleh load, mungkin kecil, yang berubah pada kadar hampir dengan natural frequency.
+
+[glossary-d-alembert-s-principle] Glosari: d’Alembert’s principle
+d’Alembert’s principle: Hukum Newton yang ditulis sebagai equilibrium dengan menambah inertia force −(jisim × pecutan).
+
+[glossary-inertia-force-a-a] Glosari: inertia force ρA ü, ρA ẅ
+inertia force ρA ü, ρA ẅ: Force per unit panjang yang menentang pecutan member yang bergetar; ρA ialah jisim per panjang.
+
+[glossary-equation-of-motion] Glosari: equation of motion
+equation of motion: PDE dalam x dan t bagi member yang bergetar: EA u″ − ρA ü = −q (5.10), EI w⁗ + ρA ẅ = q (5.36).
+
+[glossary-consistent-equivalent-mass-matrix] Glosari: consistent (equivalent) mass matrix
+consistent (equivalent) mass matrix: m_{ij} = ρA∫N_i N_j dx, dengan shape function yang sama seperti [k]; bar (5.23), beam (5.49), beam-column (5.90).
+
+[glossary-lumped-mass-matrix] Glosari: lumped mass matrix
+lumped mass matrix: [m] pepenjuru dengan jisim dibahagikan antara node; lebih mudah, tidak digunakan dalam teks; memberi frequency di bawah nilai tepat bagi bar.
+
+[glossary-harmonic-motion] Glosari: harmonic motion
+harmonic motion: {d} = {d̂} sin ωt: setiap dof bergerak sebagai gelombang sine dengan amplitud d̂_j dan satu frequency ω (5.24), (5.50).
+
+[glossary-k-m-d-0] Glosari: ([K] − λ[M]){D} = 0
+([K] − λ[M]){D} = 0: Eigenproblem free vibration bagi struktur yang di-assemble dan disokong, λ = ω² (5.54).
+
+[glossary-mass-normalisation] Glosari: mass normalisation
+mass normalisation: Menskalakan mode supaya {D}^T [M]{D} = 1, seperti yang dipulangkan oleh eig([K],[M]).
+
+[glossary-orthogonality-of-modes] Glosari: orthogonality of modes
+orthogonality of modes: {D}_i^T [M]{D}_j = 0 dan {D}_i^T [K]{D}_j = 0 bagi i ≠ j.
+
+[glossary-axial-wave-speed-c] Glosari: axial wave speed c
+axial wave speed c: c = √(E/ρ); bar fixed–free mempunyai ω_n = (2n − 1)πc/2L.
+
+[glossary-n-l] Glosari: β_n L
+β_n L: Punca characteristic equation beam (cantilever: cos βL cosh βL = −1); ω_n = (β_n L)²√(EI/ρAL⁴).
+
+[glossary-upper-bound-from-above] Glosari: upper bound (from above)
+upper bound (from above): Dengan consistent mass, frequency FE tidak pernah di bawah nilai tepat dan converge kepadanya dari atas.
+
+[glossary-rate-of-convergence] Glosari: rate of convergence
+rate of convergence: Ralat ∝ h⁴ bagi Hermite beam element (÷16 setiap kali dibahagi dua), ∝ h² bagi linear bar element (÷4).
+
+[glossary-sway-mode] Glosari: sway mode
+sway mode: Mode frame yang padanya aras beam bergerak ke tepi, ditentang hanya oleh lenturan tiang (mode 1 dalam Worked Example 5.3).
+
+[glossary-eig-k-m] Glosari: eig([K],[M])
+eig([K],[M]): Arahan MATLAB yang menyelesaikan [K]{D} = λ[M]{D}; kod kursus menggunakan numpy untuk perkara yang sama.

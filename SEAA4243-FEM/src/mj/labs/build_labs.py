@@ -4,8 +4,11 @@ OUT = HERE / "out"; OUT.mkdir(exist_ok=True)
 css, core, ui = (HERE / "lab.css").read_text(), (HERE / "fe_core.js").read_text(), (HERE / "lab_ui.js").read_text()
 # the lecturer's avatar in every Explorer's header, inlined so a single-file Explorer stays one file
 AV = HERE.parent.parent.parent / "shared" / "avatar"   # src/mj/labs -> SEAA4243-FEM
-POSE = {"shape": "present", "heat": "explain", "cant": "ok", "stress": "think", "bar": "tablet"}
-for name in ["shape", "heat", "cant", "stress", "bar"]:
+POSE = {"shape": "present", "heat": "explain", "cant": "ok", "stress": "think", "bar": "tablet",
+        "beam": "explain", "truss": "ok", "frame": "present", "buckling": "think", "vibration": "wave"}
+# python3 build_labs.py [name ...]: build the named Explorers only (default: every one whose source exists)
+NAMES = sys.argv[1:] or [n for n in POSE if (HERE / f"{n}.src.html").exists()]
+for name in NAMES:
     src = (HERE / f"{name}.src.html").read_text()
     uri = "data:image/webp;base64," + base64.b64encode((AV / f"{POSE[name]}.webp").read_bytes()).decode()
     img = f'<img class="labava" src="{uri}" alt="" title="Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin">'

@@ -129,7 +129,7 @@ stages = f'''
   <div class="stage" data-stage="in"><b>{B("In class", "Dalam kelas")}</b><em>{B(*PART["inclass_n"])}</em>
     <ul>{"".join(untracked(e, m) for e, m in PART["inclass"])}{item("ms:" + LAB["inclass"], "lab", "QR Explorer: " + LAB["name"] + ", task " + str([t[0] for t in mod.LAB_TASKS].index(LAB["inclass"]) + 1), "Explorer QR: " + LAB["name"] + ", tugasan " + str([t[0] for t in mod.LAB_TASKS].index(LAB["inclass"]) + 1))}</ul><span class="st"></span></div>
   <div class="stage" data-stage="after"><b>{B("After class", "Selepas kelas")}</b><em>≈ {round((total_min + PART["target_min"] + 25) / 5) * 5} min</em>
-    <ul>{item("notes", "notes", f"Notes §1–§{len(NOTES)} ({total_min} min)", f"Nota §1–§{len(NOTES)} ({total_min} min)")}{item("slides", "slides", f"Slides, all {nslides}", f"Slides, kesemua {nslides}")}{item("examples", "examples", f"Worked examples ({len(EXAMPLES)})", f"Contoh bekerja ({len(EXAMPLES)})")}{item("exercises", "exercises", f"Exercises A, B, C (~{PART['target_min']} min)", f"Latihan A, B, C (~{PART['target_min']} min)")}{item("lab", "lab", f"Explorer tasks 1–{len(mod.LAB_TASKS)}", f"Tugasan Explorer 1–{len(mod.LAB_TASKS)}")}{item("checklist", "start/cando", "Can-do checklist", "Senarai semak boleh-buat")}</ul><span class="st"></span></div>
+    <ul>{item("notes", "notes", f"Notes §1–§{len(NOTES)} ({total_min} min)", f"Nota §1–§{len(NOTES)} ({total_min} min)")}{item("slides", "slides", f"Slides, all {nslides}", f"Slides, kesemua {nslides}")}{item("examples", "examples", f"Worked examples ({len(EXAMPLES)})", f"Worked example ({len(EXAMPLES)})")}{item("exercises", "exercises", f"Exercises A, B, C (~{PART['target_min']} min)", f"Latihan A, B, C (~{PART['target_min']} min)")}{item("lab", "lab", f"Explorer tasks 1–{len(mod.LAB_TASKS)}", f"Tugasan Explorer 1–{len(mod.LAB_TASKS)}")}{item("checklist", "start/cando", "Can-do checklist", "Senarai semak boleh-buat")}{"".join(untracked(e, m) for e, m in PART.get("after_extra", []))}</ul><span class="st"></span></div>
 </div>
 <p class="legend">{B("○ to do · ✓ done · – done in class, not tracked. Click an item to go to it.", "○ belum · ✓ selesai · – dibuat dalam kelas, tidak dijejak. Klik item untuk pergi kepadanya.")}</p>'''
 cando_rows = "".join(
@@ -225,7 +225,7 @@ def parthead(letter, en, ms, marks, how_en, how_ms):
 
 ex_v = f'''
 <section class="view" data-view="exercises" id="v-exercises" role="tabpanel" aria-labelledby="t-exercises" hidden>
-  {vhead("Exercises", "Latihan", "Start the timer. For each question choose Sure or Not sure first, then answer. The summary at the end compares your confidence with your results.", "Mulakan timer. Untuk setiap soalan pilih Yakin atau Tak pasti dahulu, kemudian jawab. Ringkasan di hujung membandingkan keyakinan anda dengan keputusan.",
+  {vhead("Exercises", "Latihan", "Start the timer. For each question choose Sure or Not sure first, then answer. The summary at the end compares your confidence with your results.", "Mulakan timer. Untuk setiap soalan pilih Yakin atau Tidak pasti dahulu, kemudian jawab. Ringkasan di hujung membandingkan keyakinan anda dengan keputusan.",
          "questions answered (B: checked, or solution viewed).", "soalan yang dijawab (B: disemak, atau penyelesaian dilihat).", timer)}
   {parthead("A", "Concept questions", "Soalan konsep", f"{marks_a} × 1 " + B("mark", "markah"), "Click one option. One try: the right answer is marked ✓ and explained.", "Klik satu pilihan. Satu cubaan: jawapan betul ditanda ✓ dan diterangkan.")}
   <div class="card">{"".join(mod.QUICK)}</div>
@@ -249,7 +249,7 @@ lab_v = f'''
     <div class="card"><h2>{B("Tasks", "Tugasan")} · {LAB["name"]}</h2><p class="lead">{B("Each task ticks itself when the Explorer sees it done. Tick by hand only if it does not.", "Setiap tugasan ditanda sendiri apabila Explorer melihatnya selesai. Tanda sendiri hanya jika ia tidak ditanda.")}</p>{tasks}</div>
   </div>
   {code_card(PART["code"])}
-  {run_card(PART["n"], PART["slug"], PART["code"])}
+  {run_card(PART["n"], PART["slug"], PART["code"], scripts=getattr(mod, "PYRUN", None))}
 </section>'''
 
 # ---- glossary ----------------------------------------------------------------

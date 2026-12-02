@@ -22,6 +22,43 @@ PACKS = [
          use=["Check your collocation or weighted residual system (print c['k'], c['r']).",
               "Check a hand-assembled [K], {R}, U, B1 and the element forces of a bar (fem(bar, ne, order)).",
               "Run the mesh study an assignment asks for and plot u(x) and F(x) against the exact solution."]),
+    dict(id="beam", zip="seaa4243-beam.zip", files=["fe_beam.py"],
+         title="The Euler-Bernoulli beam element",
+         explorers=["beam"], part="1D Beam Element (Week 3)",
+         does="Hermite shape functions, the 4 x 4 beam [k] and consistent load vector, assembly of a "
+              "continuous beam, supports by row-column condensation, reactions, end forces, deflection, "
+              "slope, moment and shear along the beam against the exact solution; the text's Worked Example 3.1.",
+         use=["Check a hand-assembled beam [K], {R} and the nodal deflections and rotations.",
+              "Draw the bending-moment and shear diagrams of your own beam and compare with the exact ones."]),
+    dict(id="truss", zip="seaa4243-truss.zip", files=["fe_truss.py"],
+         title="Plane trusses: the bar element at an angle",
+         explorers=["truss"], part="Plane Truss and Frame, Part 1 (Week 4)",
+         does="The bar transformation matrix, the 4 x 4 global element matrix, assembly of a plane truss, "
+              "supports, nodal displacements, reactions, member forces and stresses; the text's Worked Example 4.1.",
+         use=["Check your [T], [k] in global axes, [K] and member forces for a truss assignment.",
+              "Change the geometry, areas and loads of your own truss and plot its deformed shape."]),
+    dict(id="frame", zip="seaa4243-frame.zip", files=["fe_frame.py"],
+         title="Plane frames: the beam-column element",
+         explorers=["frame"], part="Plane Truss and Frame, Part 2 (Week 5)",
+         does="The 6 x 6 beam-column element matrix, its transformation, member loads, assembly of a plane "
+              "frame, supports, displacements, reactions and member end forces (N, V, M); the text's Worked Example 4.2.",
+         use=["Check the member end forces and the moment diagram of a frame assignment.",
+              "Model your own portal frame and compare a rigid joint with a pinned one."]),
+    dict(id="buckling", zip="seaa4243-buckling.zip", files=["fe_buckling.py"],
+         title="Buckling of beams and columns as an eigenproblem",
+         explorers=["buckling"], part="Eigenproblems, Part 1 (Week 6)",
+         does="The geometric stiffness matrix, the eigenproblem ([k] - P[kG]){d} = 0, critical loads and "
+              "buckling modes for the classical end conditions against Euler; the text's Worked Example 5.2.",
+         use=["Check the critical load of a column or a frame member by hand and by the eigenproblem.",
+              "Run a mesh study of P_cr and plot the buckling modes."]),
+    dict(id="vibration", zip="seaa4243-vibration.zip", files=["fe_vibration.py"],
+         title="Free vibration of bars, beams and plane frames",
+         explorers=["vibration"], part="Eigenproblems, Part 2 (Week 7)",
+         does="Consistent mass matrices of the bar, beam and frame elements, the eigenproblem "
+              "([k] - w^2 [m]){d} = 0, natural frequencies and mode shapes against the exact ones; "
+              "the text's Worked Examples 5.1 and 5.3.",
+         use=["Check the natural frequencies of a bar, beam or frame by hand and by the code.",
+              "Run a mesh study of the first frequencies and plot the mode shapes."]),
     dict(id="shape", zip="seaa4243-shape-functions.zip", files=["fe_shape_functions.py"],
          title="Shape functions of the 4-node and 8-node rectangles",
          explorers=["shape"], part="Heat Transfer Part 1",
@@ -50,7 +87,7 @@ PACKS = [
 ]
 ALL = dict(id="all", zip="seaa4243-fem-python-all.zip",
            files=[f for p in PACKS for f in p["files"]],
-           title="All companion code (bar, shape functions, heat conduction, plane stress)")
+           title="All companion code (bar, beam, truss, frame, buckling, vibration, shape functions, heat conduction, plane stress)")
 
 STAMP = (2026, 10, 1, 0, 0, 0)
 
@@ -70,7 +107,8 @@ def readme(pack, outputs):
          "=" * 56, "", pack["title"], ""]
     if "does" in pack:
         L += ["Goes with: " + pack["part"] + " (" + ", ".join(
-            {"bar": "Bar Explorer", "shape": "Shape Function Explorer", "heat": "Heat Conduction Explorer",
+            {"bar": "Bar Explorer", "beam": "Beam Explorer", "truss": "Truss Explorer", "frame": "Frame Explorer",
+             "buckling": "Buckling Explorer", "vibration": "Vibration Explorer", "shape": "Shape Function Explorer", "heat": "Heat Conduction Explorer",
              "cant": "Cantilever Explorer", "stress": "Stress Recovery Explorer"}[e]
             for e in pack["explorers"]) + ")", "",
               "What it does", "  " + pack["does"], ""]

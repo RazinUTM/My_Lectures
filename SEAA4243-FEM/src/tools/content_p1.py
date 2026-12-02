@@ -351,7 +351,7 @@ RECALL = [
 def MCQ(qid, q_en, q_ms, options, ans, fb_en, fb_ms, marks=1):
     opts = "".join(f'<button class="opt" type="button" data-k="{k}">{B(e, m)}</button>' for k, e, m in options)
     conf = ('<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span>'
-            '<button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>')
+            '<button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>')
     return (f'<div class="q" data-q="{qid}" data-ans="{ans}" id="{qid}"><p><span class="qmeta">{qid.upper()} · {marks} ' + B("mark", "markah") + f'</span><br>{B(q_en, q_ms)}</p>{conf}'
             f'<div class="opts">{opts}</div><p class="fb" hidden><span class="meta"></span> {B(fb_en, fb_ms)}</p></div>')
 
@@ -388,7 +388,7 @@ ERRSPOT = (
     '<div class="q" data-q="c1" data-ans="4" id="c1"><p><span class="qmeta">C1 · 2 ' + B("marks", "markah") + '</span><br>'
     + B("A student evaluates the shape functions at (x, y) = (0.5, 0.8) m in a 2 m × 1 m element and interpolates T from T̂ = {100, 140, 160, 120} K. One line contains the slip. Which one?",
         "Seorang pelajar menilai shape function pada (x, y) = (0.5, 0.8) m dalam element 2 m × 1 m dan interpolate T daripada T̂ = {100, 140, 160, 120} K. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
-    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tak pasti") + '</button></div>'
+    + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>N<sub>1</sub> = (a − x)(b − y)/(ab) = (1.5)(0.2)/2 = 0.15</span></button>'
     + '<button type="button" data-k="2"><span class="ln">2</span><span>N<sub>2</sub> = x(b − y)/(ab) = (0.5)(0.2)/2 = 0.05</span></button>'

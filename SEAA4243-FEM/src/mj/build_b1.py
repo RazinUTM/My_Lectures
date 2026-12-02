@@ -29,15 +29,15 @@ D.add("cover",
             "Three hours, five short activities, a break at about 1h25.",
       bg=DARK, color=LIGHT_ON_DARK, transition="push", section="Opening: the course, today’s outcomes and the 3-hour plan")
 
-weeks = [("1", "Bar 1", "ODE · collocation · WRM", True), ("2", "Bar 2", "Galerkin · [k] · assembly", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
-         ("4", "Truss", "transformation · assembly", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · P<sub>cr</sub>", False), ("7", "Vibration", "[m] · natural frequencies", False)]
+weeks = [("1", "Bar 1", "ODE · collocation · WRM", True), ("2", "Bar 2", "Galerkin · [k] · Asg 1", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
+         ("4", "Truss", "transformation · Asg 2", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · Asg 3", False), ("7", "Vibration", "[m] · frequencies · Test", False)]
 cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border:1px solid {HAIR};border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:8px">'
                 f'<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:{MAROON}">{w}</p><p style="font-size:28px;font-weight:600;line-height:1.2;color:{DARK}">{t}</p>'
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Seven weeks of one-dimensional elements, then two-dimensional problems after the break",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply the 1D formulation to truss, frame, buckling and vibration problems.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 26), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4) · Assignment 3 (Week 6) · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute on the map. Each week adds one idea to the previous one: bar, then beam, then both at angles (truss and frame), then the eigenproblems. "
                 "After the mid-semester break the same ideas are used in two dimensions.")
@@ -51,11 +51,11 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
           + callout("All four are in the text, Chapter 1 and §2.2. Part 2 (next week) turns the weighted residual into the finite element method.", "why"),
           notes="Read the outcomes. They map onto the four blocks after the opening.")
 
-blocks = [("0:00", "What FEM is", 20, "A1 · 5 min", False), ("0:20", "The bar ODE", 35, "A2 · 8 min", False), ("0:55", "Exact solution", 15, "", False), ("1:10", "Collocation", 15, "", False),
-          ("1:25", "Break", 10, "", True), ("1:35", "Collocation (cont.)", 20, "A3 · 8 min", False), ("1:55", "Weighted residual", 40, "QR + A4", False), ("2:35", "To Galerkin", 25, "Exit ticket", False)]
-D.content("session", "Session map · 180 minutes", "Eight blocks, five short activities, one break", session_map(blocks)
-          + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 5–8 minutes.", "The answer slide follows each activity.", "Activities 2–4 are the patterns of Assignment 1."], 28), extra="flex:1"),
-                D.card(D.h3("What to have ready") + D.ul(["Calculator and pen.", "The text, Chapter 1.", "A phone for the QR Explorer in Block 6."], 28), extra="flex:1"), align="stretch"),
+blocks = [("0:00", "What FEM is", 20, "A1 · 5 min", False), ("0:20", "The bar ODE", 25, "", False), ("0:45", "Exact solution", 25, "A2 · 8 min", False), ("1:10", "Collocation", 15, "", False),
+          ("1:25", "Break", 10, "", True), ("1:35", "Collocation (cont.)", 20, "Demo + A3", False), ("1:55", "Weighted residual", 40, "QR + A4", False), ("2:35", "To Galerkin", 25, "Exit ticket", False)]
+D.content("session", "Session map · 180 minutes", "Five blocks, five short activities, one break", session_map(blocks)
+          + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 5–8 minutes.", "An answer slide follows Activities 2–4; the exit ticket is answered next week.", "Activities 2–4 are the patterns of Assignment 1."], 28), extra="flex:1"),
+                D.card(D.h3("What to have ready") + D.ul(["Calculator and pen.", "The text, Chapter 1.", "A phone for the QR Explorer in Block 4 (about 2:15)."], 28), extra="flex:1"), align="stretch"),
           notes="Time stamps are from the start of the lecture.")
 
 # ---- block 1 ----------------------------------------------------------------------------------
@@ -89,7 +89,7 @@ D.activity("act1", 1, 5, "pairs · think and share", "Everything or nothing?",
 
 # ---- block 2 ----------------------------------------------------------------------------------
 D.divider("d2", "2", "The bar equation from equilibrium", "A slice dx, a Taylor series, equilibrium and Hooke’s law: the argument behind every equation of this course.",
-          "Block 2 · 0:20 – 0:55", section="Block 2: the differential element, equilibrium, Hooke’s law, the ODE and its two kinds of boundary condition")
+          "Block 2 · 0:20 – 1:10", section="Block 2: the differential element, equilibrium, Hooke’s law, the ODE and its two kinds of boundary condition")
 D.content("diffel", "Block 2 · the differential element", "The force changes across dx by an amount we do not know",
           two_col(figbox(D.fig("fig_diffel", width=760)) + D.eqpanel("b_taylor", colw=900, maxh=110),
                   D.card(D.h3("The argument") + D.ul(["The change of F across dx is unknown but continuous: a Taylor series represents it.", "For a small dx the higher-order terms are negligible: F + dF.", "The bar moves along x only, so only ΣF<sub>x</sub> = 0 is needed."], 28, gap=10)),
@@ -125,31 +125,36 @@ D.content("act2-reveal", "Activity 2 · answer", "The hanger is the cantilever b
           + D.eqpanel("x1_hang_F", maxw=1550, maxh=90, bg=WHITE),
           notes="Example 1 on the page works this in answer-scheme form with marks.")
 
-D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
-               f'<p style="font-family:{SERIF};font-size:140px;font-weight:600;color:{LIGHT_ON_DARK}">Break</p>'
-               f'<p style="font-size:40px;color:{SOFT_ON_DARK}">10 minutes · back at 1:35</p></div>', bg=DARK, color=LIGHT_ON_DARK, transition="push")
-
 # ---- block 3: collocation -----------------------------------------------------------------------
 D.divider("d3", "3", "Collocation: guess, satisfy, force", "Pretend the exact solution is unknown: guess a polynomial, satisfy the boundary conditions, force the residual to zero at points.",
-          "Block 3 · 1:10 – 1:55", section="Block 3: the guessed solution, the residual, collocation, the matrix system and Worked Example 1.1")
+          "Block 3 · 1:10 – 1:55", section="Block 3: the guessed solution, the residual, collocation, the matrix system, Worked Example 1.1 and a software demo")
 D.content("guess", "Block 3 · steps 1 and 2", "Guess with unknown constants, then satisfy the boundary conditions",
           col(D.eqpanel("b_guess", "(1.5)", maxw=1000), D.eqpanel("b_bc1", "(1.6)–(1.7)", maxw=1400), D.eqpanel("b_bc2", "(1.8)", maxw=1400), gap=22)
           + callout("Five unknowns, two equations so far. Three more are needed — from the domain equation.", "why"),
           notes="Ask the class how many equations are still missing before showing the callout.")
 D.content("resid", "Block 3 · step 3", "The residual is not zero — so force it to zero at three points",
           D.eqpanel("b_resid", "(1.9)", maxw=1300)
-          + two_col(D.eqpanel("b_colloc", "(1.11)", colw=640, maxh=90)
+          + two_col(D.eqpanel("b_colloc", "(1.11)", colw=760, maxh=160)
                     + D.p("The domain equation must hold everywhere, so we may evaluate it wherever we like; each point gives one algebraic equation.", 28),
-                    D.eqpanel("b_kmat", "(1.13)", colw=980, maxh=440, bg=WHITE),
-                    lw=640),
+                    D.eqpanel("b_kmat", "(1.13)", colw=840, maxh=440, bg=WHITE),
+                    lw=760),
           notes="This is collocation. Grouped in matrix form, the five equations are the equivalent algebraic form of the ODE and its boundary conditions.")
+
+D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
+               f'<p style="font-family:{SERIF};font-size:140px;font-weight:600;color:{LIGHT_ON_DARK}">Break</p>'
+               f'<p style="font-size:40px;color:{SOFT_ON_DARK}">10 minutes · back at 1:35</p></div>', bg=DARK, color=LIGHT_ON_DARK, transition="push")
+
 D.content("we11", "Block 3 · Worked Example 1.1", "With the numbers: the exact solution comes back",
-          two_col(D.eqpanel("b_we11_k", "(1.16)", colw=900, maxh=360, bg=WHITE),
+          two_col(D.eqpanel("b_we11_k", "(1.16)", colw=900, maxh=360, bg=WHITE) + D.eqpanel("b_we11_a", "(1.17)", colw=900, maxh=110),
                   figbox(D.fig("fig_ue_we11", width=640))
                   + callout("Exact because the exact solution is a quadratic, which the quartic guess contains. In general the guess cannot contain it.", "warn", 26),
-                  lw=900)
-          + D.eqpanel("b_we11_a", maxw=1550, maxh=70),
-          notes="Solve with MATLAB backslash or numpy.linalg.solve; the Python file does it. Emphasise that exactness here is a special case.")
+                  lw=900),
+          notes="The next slide solves this system by computer. Emphasise that exactness here is a special case.")
+D.content("demo", "Block 3 · software demo", "Worked Example 1.1 by computer",
+          D.card(D.ul(["Explorer tab → Run the code in your browser → script ‘Collocation or WRM’ (fe_bar.py).",
+                       "It builds [k] and {r} of (1.16) and (1.27) and solves them: a<sub>2</sub> = 2.5 × 10<sup>−6</sup>, a<sub>3</sub> = −1.25 × 10<sup>−7</sup>, a<sub>4</sub> = a<sub>5</sub> = 0, the hand solution.",
+                       "The text’s §1.5 MATLAB listing does the same steps."], 28, gap=10)),
+          notes="Five minutes, lecturer at the screen: run fe_bar.py and show the same a_i as the hand solution.")
 D.activity("act3", 3, 8, "pairs · collocation by hand", "A cubic guess under a triangular load",
            D.card(D.h3("Data") + D.eqpanel("x2c_data", colw=1000, maxh=90, bg=WHITE)
                   + D.ul(["(a) Write R(x).", "(b) Write the four equations: u(0) = 0, EA u′(L) = P, R(L/3) = 0, R(2L/3) = 0.", "(c) Solve. Is the answer exact? Why?"], 30, gap=10), extra="width:1050px"),
@@ -173,9 +178,9 @@ D.content("area", "Block 4 · the idea", "If the residual should not exist, neit
                   lw=900),
           notes="The integral spreads the error over the whole bar instead of pinning it at points.")
 D.content("wrm", "Block 4 · the system and Worked Example 1.2", "Integrate term by term; the same answer as collocation for this load",
-          row(D.eqpanel("b_wrm_mat", "(1.26)", maxw=780, maxh=330), D.eqpanel("b_wrm_res", "(1.24)", maxw=500, maxh=200), gap=24, align="center")
-          + row(D.eqpanel("b_we12_k", "(1.27)", maxw=1000, maxh=320, bg=WHITE),
-                callout("Solved: a<sub>2</sub> = 2.5 × 10<sup>−6</sup>, a<sub>3</sub> = −1.25 × 10<sup>−7</sup>, a<sub>4</sub> = a<sub>5</sub> = 0, the exact solution again.", "ok", 26), gap=24, align="center"),
+          D.eqpanel("b_wrm_res", "(1.24)", maxw=1300, maxh=150)
+          + row(D.eqpanel("b_wrm_mat", "(1.26)", maxw=600, maxh=250), D.eqpanel("b_we12_k", "(1.27)", maxw=640, maxh=250, bg=WHITE), gap=24, align="center")
+          + callout("Rows 3–5 of (1.26) are (1.24). Solved: a<sub>2</sub> = 2.5 × 10<sup>−6</sup>, a<sub>3</sub> = −1.25 × 10<sup>−7</sup>, a<sub>4</sub> = a<sub>5</sub> = 0, the exact solution again.", "ok", 26),
           notes="Same reason as before: the guess contains the exact solution.")
 D.content("react", "Block 4 · what the weight 1 buys", "Overall equilibrium: the support force is exact for any guess",
           D.eqpanel("b_react", maxw=1600)
@@ -184,15 +189,15 @@ D.content("react", "Block 4 · what the weight 1 buys", "Overall equilibrium: th
                 D.card(D.h3("Collocation") + D.p("Neither: a few point values carry no global balance.", 28), extra="flex:1"), align="stretch"),
           notes="This is the property the finite element method inherits.")
 D.content("para", "Block 4 · when the guess is too simple", "Parabolic load, quadratic guess: both approximate, one in equilibrium",
-          row(D.eqpanel("b_para_load", maxw=620, maxh=80), D.eqpanel("b_para_a3", maxw=760, maxh=80), gap=20)
-          + row(figbox(D.fig("fig_para_u", width=1020)),
-                col(D.eqpanel("b_para_tip", maxw=600, maxh=200),
-                    D.p("Tip: −10.0% (collocation), −6.7% (WRM). Support force: 12.50 against 13.33 kN, which the weighted residual has exactly.", 26)), gap=24, align="start"),
+          D.eqpanel("b_para_a3", maxw=1400, maxh=110)
+          + row(figbox(D.fig("fig_para_u", width=880)),
+                col(D.eqpanel("b_para_tip", maxw=480, maxh=200),
+                    D.p("Load q = q<sub>0</sub>(x/L)², guess u = a<sub>1</sub> + a<sub>2</sub>x + a<sub>3</sub>x². Tip: −10.0% (collocation), −6.7% (WRM). Support force: 12.50 against 13.33 kN, which the weighted residual has exactly.", 26)), gap=24, align="start"),
           notes="Example 3 on the page works this in full.")
 qr_lab(D, "qr", 10, "Bar Explorer: when the guess cannot hold the answer",
-       ["Parabolic load, degree 2: compare collocation and the weighted residual. Which has the exact support force?",
-        "Same case on the weighted residual: plot R(x). Where is it zero? What about its area?",
-        "Sine load, collocation: raise the degree until the tip error is below 0.1%."],
+       ["Tab 1: parabolic load, degree 2: compare collocation and the weighted residual. Which has the exact support force?",
+        "Tab 1: same case on the weighted residual: plot R(x). Where is it zero? What about its area?",
+        "Tab 1: sine load, collocation: raise the degree until the tip error is below 0.1%."],
        [LABS["bar"]], "Pairs, one phone. The Explorer records the tasks on your Explorer tab too.",
        notes="Walk around. Expected: WRM 13.33 kN exact; R zero at L/√3; degree 6 for the sine load.")
 D.activity("act4", 4, 6, "individual · one weighted residual", "Set up and solve one weighted residual",
@@ -200,6 +205,11 @@ D.activity("act4", 4, 6, "individual · one weighted residual", "Set up and solv
            D.card(D.h3("Hint") + D.p("R = EA u″ + q = 2EA a<sub>3</sub> + q, so ∫<sub>0</sub><sup>L</sup> R dx = 2EA a<sub>3</sub>L + qL.", 26), extra="flex:1"),
            "Six minutes.",
            notes="Answer: EA a3 = -q/2 = -1.5 kN/m; EA a2 = P + qL = 5 + 12 = 17 kN; exact, because a quadratic holds the exact solution of a uniform load.")
+D.content("act4-reveal", "Activity 4 · answer", "A quadratic guess holds the exact solution of a uniform load",
+          D.card(D.ul(["R = 2EA a<sub>3</sub> + q, so ∫<sub>0</sub><sup>L</sup> R dx = 2EA a<sub>3</sub>L + qL = 0 → EA a<sub>3</sub> = −q/2 = −1.5 kN m<sup>−1</sup>.",
+                       "EA u′(L) = P → EA a<sub>2</sub> = P − 2(EA a<sub>3</sub>)L = 5 + 12 = 17 kN = P + qL."], 30, gap=12))
+          + callout("Exact: u = (17x − 1.5x²)/EA is (1.4) with P = 5 kN, q = 3 kN m<sup>−1</sup>, because the quadratic guess contains the exact solution.", "ok", 26),
+          notes="Thirty seconds; then the exit ticket.")
 
 # ---- block 5 -----------------------------------------------------------------------------------------
 D.divider("d5", "5", "From weighted residuals to finite elements", "Three things are still missing; the Galerkin method of Part 2 supplies all three.",
@@ -221,7 +231,7 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Three questions before yo
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Galerkin bar element",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["ΣF<sub>x</sub> = 0 on a slice + Hooke → EA u″ = −q, (2.8).", "Natural (force) and essential (displacement) conditions; at least one essential.",
                                                               "Collocation: guess, satisfy the conditions, force R = 0 at points → [k]{u} = {r}.", "Weighted residual: ∫w R dx = 0; the weight 1 keeps the bar in equilibrium."], 28, gap=10)),
-                  col(D.card(D.h3("Before Bar Part 2") + D.ul(["Read text §2.3–§2.6.", "Exercises on this part’s page (new numbers each attempt).", "Bar Explorer tasks 1–4.", "Assignment 1 is released next week."], 28, gap=10)),
+                  col(D.card(D.h3("Before Bar Part 2") + D.ul(["Read text §2.3–§2.6.", "Exercises on this part’s page (new numbers each attempt).", "Bar Explorer tasks 1–4 of Part 1 (Tab 1).", "Assignment 1 is released next week."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),
                   lw=940),
           notes="Close on time.")

@@ -94,7 +94,7 @@ EQUATION : [equation g_dNq: source not available in the page]
 EQUATION (2.40b): [equation g_k12q: source not available in the page]
 EQUATION (2.41b): [equation g_kquad: source not available in the page]
 ## Equivalent nodal loads
-q_i = ∫ qN_i dx is the share of the distributed load that node i takes: the loads at the nodes that deform the element as the distributed load does. For a uniform q:
+q_i = ∫ qN_i dx is the share of the distributed load that node i takes. These nodal loads do the same work as the distributed load in any displacement u = N_iu_i, so they give the same element equations and the same nodal displacements, but not the same deformation between the nodes. For a uniform q:
 EQUATION (2.42b): [equation g_qlin: source not available in the page]
 [Figure: Equivalent nodal loads of a uniform load (text Fig. 2.5).]
 A non-uniform load is not shared equally. A triangular load rising towards node 2 gives node 2 twice the share of node 1:
@@ -154,7 +154,9 @@ EQUATION : [equation g_we_qU: source not available in the page]
 ## Refining the mesh
 With a load the elements cannot represent exactly, here q = 2 sin(πx/L), refining the mesh brings EA du/dx towards the exact force, while the end force from {b} is exact on every mesh:
 [Figure: Force at the support against the number of linear elements, sine load.]
-Assignment 1 is a hand calculation of this kind. The text’s MATLAB code (§2.10) and this course’s fe_bar.py (Explorer tab) do the same steps; use them to check every matrix and number of your own solution.
+Assignment 1, released this week, is a hand calculation of this kind. The text’s MATLAB code (§2.10) and this course’s fe_bar.py (Explorer tab) do the same steps; use them to check every matrix and number of your own solution. For more practice, solve the text’s exercises in §2.11 (Figs. 2.9–2.12) and check each one with fe_bar.py .
+## Next week
+Next week (Week 3): the Euler–Bernoulli beam element. Before class, read text §3.1–§3.3 (the beam ODE and the Hermite shape functions) and Notes §1 of the beam page.
 Key points:
 - Worked Example 2.1: U_2 = 5.47, U_3 = 9.38 × 10^{−6} m, B_1 = −20 kN.
 - Linear elements: nodal u exact, EA du/dx exact only at element midpoints, {b} exact.
@@ -169,47 +171,47 @@ SEAA 4243 Finite Element Method · Week 2 · 2L + 1T 1D Bar Element Part 2 of 2 
 [slides-2] Slide 2: Last week in one slide
 Recap · Bar Part 1 Last week in one slide (2.8) Collocation forces R = 0 at points; the weighted residual forces ∫w R dx = 0 and, with w = 1, keeps the bar in equilibrium. Three things still missing One polynomial for the whole bar Constants a_i with no meaning Boundary conditions satisfied by hand Why Today’s Galerkin element fixes all three. SEAA 4243 · 1D Bar Element — Part 2 2
 
-[slides-3] Slide 3: By the end of this session you should be able to
+[slides-3] Slide 3: Week 2: the finite element method itself, on the bar of Week 1
+Course map · the first half Week 2: the finite element method itself, on the bar of Week 1 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software.
+
+[slides-4] Slide 4: By the end of this session you should be able to
 Learning outcomes · today By the end of this session you should be able to 1 Derive linear and quadratic shape functions and check the Kronecker delta and partition of unity. 2 Apply Galerkin and integration by parts to obtain k_{ij}u_j = q_i + b_i, and read the boundary terms as the natural conditions. 3 Evaluate [k] and the equivalent nodal loads of linear and quadratic bar elements. 4 Assemble, impose the support
 
-[slides-4] Slide 4: Eight blocks, five short activities, one break
-Session map · 180 minutes Eight blocks, five short activities, one break 0:00 Galerkin 15 min no activity 0:15 Shape functions 25 min A1 · 5 min 0:40 Integration by parts 30 min A2 · 6 min 1:10 [k] and {r} 15 min no activity 1:25 Break 10 min no activity 1:35 [k] and {r} (cont.) 15 min A3 · 6 min 1:50 Assembly, support 25 min no activity 2:15 Worked Example 2.1 45 min A4 + QR + exit Bring Calculator, pen, the text op
+[slides-5] Slide 5: Six blocks, five short activities, one break
+Session map · 180 minutes Six blocks, five short activities, one break 0:00 Galerkin 15 min no activity 0:15 Shape functions 25 min A1 · 5 min 0:40 Integration by parts 30 min A2 · 6 min 1:10 [k] and {r} 15 min no activity 1:25 Break 10 min no activity 1:35 [k] and {r} (cont.) 15 min A3 1:50 Assembly, support 25 min no activity 2:15 Worked Example 2.1 45 min A4 + QR + exit Bring Calculator, pen, the text open at §2.4
 
-[slides-5] Slide 5: What Galerkin changes
-1 Block 1 · 0:00 – 0:15 What Galerkin changes Shape functions and dofs, integration by parts, and displacement conditions imposed at the end. SEAA 4243 · 1D Bar Element — Part 2 5
+[slides-6] Slide 6: What Galerkin changes
+1 Block 1 · 0:00 – 0:15 What Galerkin changes Shape functions and dofs, integration by parts, and displacement conditions imposed at the end. SEAA 4243 · 1D Bar Element — Part 2 6
 
-[slides-6] Slide 6: The Galerkin weighted residual method
-Block 1 · three changes The Galerkin weighted residual method 1 · Shape functions and dofs The unknowns u_i are nodal displacements: numbers an engineer can check. 2 · Integration by parts Lowers u″ to u′ and produces the force (natural) boundary terms by itself. 3 · Essential conditions last A known displacement is a known dof: imposed after assembly, before solving. SEAA 4243 · 1D Bar Element — Part 2 6
+[slides-7] Slide 7: The Galerkin weighted residual method
+Block 1 · three changes The Galerkin weighted residual method 1 · Shape functions and dofs The unknowns u_i are nodal displacements: numbers an engineer can check. 2 · Integration by parts Lowers u″ to u′ and produces the force (natural) boundary terms by itself. 3 · Essential conditions last A known displacement is a known dof: imposed after assembly, before solving. SEAA 4243 · 1D Bar Element — Part 2 7
 
-[slides-7] Slide 7: Degrees of freedom and shape functions
-2 Block 2 · 0:15 – 0:40 Degrees of freedom and shape functions From a polynomial with as many constants as nodes to functions that are 1 at their own node and 0 at the others. SEAA 4243 · 1D Bar Element — Part 2 7
+[slides-8] Slide 8: Degrees of freedom and shape functions
+2 Block 2 · 0:15 – 0:40 Degrees of freedom and shape functions From a polynomial with as many constants as nodes to functions that are 1 at their own node and 0 at the others. SEAA 4243 · 1D Bar Element — Part 2 8
 
-[slides-8] Slide 8: Evaluate at the nodes, solve for the constants, collect the dofs
-Block 2 · the linear element Evaluate at the nodes, solve for the constants, collect the dofs (2.13) (2.14) (2.15) (2.16) SEAA 4243 · 1D Bar Element — Part 2 8
+[slides-9] Slide 9: Evaluate at the nodes, solve for the constants, collect the dofs
+Block 2 · the linear element Evaluate at the nodes, solve for the constants, collect the dofs (2.13) (2.14) (2.15) (2.16) SEAA 4243 · 1D Bar Element — Part 2 9
 
-[slides-9] Slide 9: Three nodes, three constants
-Block 2 · the quadratic element Three nodes, three constants (2.17) (2.18) (2.20) SEAA 4243 · 1D Bar Element — Part 2 9
+[slides-10] Slide 10: Three nodes, three constants
+Block 2 · the quadratic element Three nodes, three constants (2.17) (2.18) (2.20) SEAA 4243 · 1D Bar Element — Part 2 10
 
-[slides-10] Slide 10: Kronecker delta and partition of unity
-Block 2 · two checks Kronecker delta and partition of unity Kronecker delta u at node i is exactly u_i: the dofs really are nodal displacements. Partition of unity Equal u_i = c give u(x) = c everywhere: a rigid-body shift, no strain, no force. (2.12) SEAA 4243 · 1D Bar Element — Part 2 10
+[slides-11] Slide 11: Kronecker delta and partition of unity
+Block 2 · two checks Kronecker delta and partition of unity Kronecker delta u at node i is exactly u_i: the dofs really are nodal displacements. Partition of unity Equal u_i = c give u(x) = c everywhere: a rigid-body shift, no strain, no force. (2.12) SEAA 4243 · 1D Bar Element — Part 2 11
 
-[slides-11] Slide 11: Evaluate the shape functions
-5 MIN Activity 1 · pairs · shape functions at a point Evaluate the shape functions An element of length L = 4 m Linear: N_1, N_2 at x = 1 m. If u_1 = 2 mm and u_2 = 6 mm, what is u(1)? Quadratic: N_1, N_2, N_3 at x = 1 m. Check the sum. Which quadratic N_i is negative at x = 1 m? Hint Linear: N_1 = (L − x)/L. Quadratic: (2.20) with L = 4, x = 1. Five minutes. SEAA 4243 · 1D Bar Element — Part 2 11
+[slides-12] Slide 12: Evaluate the shape functions
+5 MIN Activity 1 · pairs · shape functions at a point Evaluate the shape functions An element of length L = 4 m Linear: N_1, N_2 at x = 1 m. If u_1 = 2 mm and u_2 = 6 mm, what is u(1)? Quadratic: N_1, N_2, N_3 at x = 1 m. Check the sum. Which quadratic N_i is negative at x = 1 m? Hint Linear: N_1 = (L − x)/L. Quadratic: (2.20) with L = 4, x = 1. Five minutes. SEAA 4243 · 1D Bar Element — Part 2 12
 
-[slides-12] Slide 12: Integration by parts and the boundary terms
-3 Block 3 · 0:40 – 1:10 Integration by parts and the boundary terms Weight the residual with each shape function, move one derivative onto the weight, and the end forces appear by themselves. SEAA 4243 · 1D Bar Element — Part 2 12
+[slides-13] Slide 13: Integration by parts and the boundary terms
+3 Block 3 · 0:40 – 1:10 Integration by parts and the boundary terms Weight the residual with each shape function, move one derivative onto the weight, and the end forces appear by themselves. SEAA 4243 · 1D Bar Element — Part 2 13
 
-[slides-13] Slide 13: One equation per dof
-Block 3 · weight with each shape function One equation per dof (2.25) (2.26) SEAA 4243 · 1D Bar Element — Part 2 13
+[slides-14] Slide 14: One equation per dof
+Block 3 · weight with each shape function One equation per dof (2.25) (2.26) SEAA 4243 · 1D Bar Element — Part 2 14
 
-[slides-14] Slide 14: Stiffness, loads and boundary terms
-Block 3 · the result Stiffness, loads and boundary terms (2.27) (2.29)–(2.31) b_i = external force on node i, along +x Free end with P: b = P Support: b = the reaction, found at the end Shared node: the two elements’ forces cancel Quadratic mid-node: N_2 = 0 at both ends, so b_2 = 0 (2.33) SEAA 4243 · 1D Bar Element — Part 2 14
+[slides-15] Slide 15: Stiffness, loads and boundary terms
+Block 3 · the result Stiffness, loads and boundary terms (2.27) (2.29)–(2.31) b_i = external force on node i, along +x Free end with P: b = P Support: b = the reaction, found at the end Shared node: the two elements’ forces cancel Quadratic mid-node: N_2 = 0 at both ends, so b_2 = 0 (2.33) SEAA 4243 · 1D Bar Element — Part 2 15
 
-[slides-15] Slide 15: Which equation gets which force?
-6 MIN Activity 2 · pairs · the boundary terms Which equation gets which force? Two linear elements, fixed at x = 0, P at x = L Write b^1_1, b^1_2, b^2_1, b^2_2. Which are unknown, which cancel, which are P? For one quadratic element over the whole bar, what is b_2 (mid-node) and why? Hint Use N_i(0) and N_i(L) in [N_iF]_0^L. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 15
-
-[slides-16] Slide 16: 
-Break 10 minutes · back at 1:35
+[slides-16] Slide 16: Which equation gets which force?
+6 MIN Activity 2 · pairs · the boundary terms Which equation gets which force? Two linear elements, fixed at x = 0, P at x = L Write b^1_1, b^1_2, b^2_1, b^2_2. Which are unknown, which cancel, which are P? For one quadratic element over the whole bar, what is b_2 (mid-node) and why? Hint Use N_i(0) and N_i(L) in [N_iF]_0^L. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 16
 
 [slides-17] Slide 17: The element matrix and the load vector
 4 Block 4 · 1:10 – 1:50 The element matrix and the load vector Evaluate the integrals: the stiffness you know from structural analysis, and loads shared to the nodes. SEAA 4243 · 1D Bar Element — Part 2 17
@@ -220,46 +222,52 @@ Block 4 · the linear element Constant derivatives: one product times L (2.34)�
 [slides-19] Slide 19: Linear derivatives, quadratic products
 Block 4 · the quadratic element Linear derivatives, quadratic products (2.40b) (2.41b) SEAA 4243 · 1D Bar Element — Part 2 19
 
-[slides-20] Slide 20: The distributed load shared to the nodes
-Block 4 · equivalent nodal loads The distributed load shared to the nodes (2.42b) (2.43b) Check Check: the q_i add up to the total load on the element. SEAA 4243 · 1D Bar Element — Part 2 20
+[slides-20] Slide 20: 
+Break 10 minutes · back at 1:35
 
-[slides-21] Slide 21: [k] and {q} of one element
-6 MIN Activity 3 · pairs · one element [k] and {q} of one element Aluminium element: L = 2 m, A = 0.002 m², E = 70 × 10^6 kN m^{−2} Evaluate [k]. A triangular load rises from 0 at node 1 to 12 kN m^{−1} at node 2. Find q_1, q_2. Check your loads two ways. Hint q_i = ∫_0^L q N_i dx with q = 12x/L. Two checks: the total load, and its moment about node 1. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 21
+[slides-21] Slide 21: The distributed load shared to the nodes
+Block 4 · equivalent nodal loads The distributed load shared to the nodes (2.42b) (2.43b) Check Check: the q_i add up to the total load on the element. SEAA 4243 · 1D Bar Element — Part 2 21
 
-[slides-22] Slide 22: Assembly and the support condition
-5 Block 5 · 1:50 – 2:15 Assembly and the support condition Add the element equations at shared nodes, then strike the known displacement. SEAA 4243 · 1D Bar Element — Part 2 22
+[slides-22] Slide 22: [k] and {q} of one element
+6 MIN Activity 3 · pairs · one element [k] and {q} of one element Aluminium element: L = 2 m, A = 0.002 m², E = 70 × 10^6 kN m^{−2} Evaluate [k]. A triangular load rises from 0 at node 1 to 12 kN m^{−1} at node 2. Find q_1, q_2. Check your loads two ways. Hint q_i = ∫_0^L q N_i dx with q = 12x/L. Two checks: the total load, and its moment about node 1. Six minutes. SEAA 4243 · 1D Bar Element — Part 2 22
 
-[slides-23] Slide 23: Shared node, shared displacement: the equations add
-Block 5 · assembly Shared node, shared displacement: the equations add U_2 = u^1_2 = u^2_1: one global dof at the shared node. (2.44b) (2.44d) SEAA 4243 · 1D Bar Element — Part 2 23
+[slides-23] Slide 23: Assembly and the support condition
+5 Block 5 · 1:50 – 2:15 Assembly and the support condition Add the element equations at shared nodes, then strike the known displacement. SEAA 4243 · 1D Bar Element — Part 2 23
 
-[slides-24] Slide 24: Row–column condensation, and the reaction from the struck row
-Block 5 · the support Row–column condensation, and the reaction from the struck row (2.50)–(2.51) Why [K] is singular Every row adds to zero: equal displacements everywhere produce no force. One known displacement removes the freedom. Cantilever bar U_1 = 0: nothing moves to the right; strike row and column 1, solve, then evaluate row 1 for the reaction. SEAA 4243 · 1D Bar Element — Part 2 24
+[slides-24] Slide 24: Shared node, shared displacement: the equations add
+Block 5 · assembly Shared node, shared displacement: the equations add U_2 = u^1_2 = u^2_1: one global dof at the shared node. (2.44b) (2.44d) SEAA 4243 · 1D Bar Element — Part 2 24
 
-[slides-25] Slide 25: Worked Example 2.1
-6 Block 6 · 2:15 – 3:00 Worked Example 2.1 The bar of Part 1 with two linear elements, then two quadratic ones — and what the numbers tell us. SEAA 4243 · 1D Bar Element — Part 2 25
+[slides-25] Slide 25: Row–column condensation, and the reaction from the struck row
+Block 5 · the support Row–column condensation, and the reaction from the struck row (2.50)–(2.51) Why [K] is singular Every row adds to zero: equal displacements everywhere produce no force. One known displacement removes the freedom. Cantilever bar U_1 = 0: nothing moves to the right; strike row and column 1, solve, then evaluate row 1 for the reaction. SEAA 4243 · 1D Bar Element — Part 2 25
 
-[slides-26] Slide 26: Two linear elements, L e = 2.5 m
-Block 6 · elements, assembly, solution Two linear elements, L_e = 2.5 m (2.55) (2.56)–(2.57) (2.62) SEAA 4243 · 1D Bar Element — Part 2 26
+[slides-26] Slide 26: Worked Example 2.1
+6 Block 6 · 2:15 – 3:00 Worked Example 2.1 The bar of Part 1 with two linear elements, then two quadratic ones — and what the numbers tell us. SEAA 4243 · 1D Bar Element — Part 2 26
 
-[slides-27] Slide 27: Reaction, end forces and stresses
-8 MIN Activity 4 · pairs · finish the example Reaction, end forces and stresses With U_2 = 5.47 × 10^{−6} m and U_3 = 9.38 × 10^{−6} m Evaluate the struck row 1 for B_1. Compute {b} = [k]{u} − {q} for each element. Compute EA du/dx in each element. Where is it exact? Eight minutes. SEAA 4243 · 1D Bar Element — Part 2 27
+[slides-27] Slide 27: Two linear elements, L e = 2.5 m
+Block 6 · elements, assembly, solution Two linear elements, L_e = 2.5 m (2.55) (2.56)–(2.57) (2.62) SEAA 4243 · 1D Bar Element — Part 2 27
 
-[slides-28] Slide 28: Exact nodal values and end forces; element forces exact at midpoints
-Activity 4 · answer Exact nodal values and end forces; element forces exact at midpoints (2.64) (2.67)–(2.68) SEAA 4243 · 1D Bar Element — Part 2 28
+[slides-28] Slide 28: Reaction, end forces and stresses
+8 MIN Activity 4 · pairs · finish the example Reaction, end forces and stresses With U_2 = 5.47 × 10^{−6} m and U_3 = 9.38 × 10^{−6} m Evaluate the struck row 1 for B_1. Compute {b} = [k]{u} − {q} for each element. Compute EA du/dx in each element. Where is it exact? Eight minutes. SEAA 4243 · 1D Bar Element — Part 2 28
 
-[slides-29] Slide 29: Exact everywhere: the exact u is a quadratic
-Block 6 · two quadratic elements Exact everywhere: the exact u is a quadratic (2.71)–(2.72) Linear elements Nodal u exact for constant EA, any load; u straight between nodes; force constant per element. Quadratic elements Strain varies linearly: exact here, and far more accurate per dof when the load varies. SEAA 4243 · 1D Bar Element — Part 2 29
+[slides-29] Slide 29: Exact nodal values and end forces; element forces exact at midpoints
+Activity 4 · answer Exact nodal values and end forces; element forces exact at midpoints (2.64) (2.67)–(2.68) SEAA 4243 · 1D Bar Element — Part 2 29
 
-[slides-30] Slide 30: Bar Explorer: what the elements get right
-10 MIN QR Explorer · pairs, one phone Bar Explorer: what the elements get right Scan, then do 1 Press Worked Example 2.1. Read U_2, U_3 and B_1. 2 Sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes. 3 Plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force. Bar Explorer razinutm.github.io/ My_Lectures/SEAA4243-FEM/ labs/bar.html Pairs
+[slides-30] Slide 30: Two linear elements against the exact solution
+Activity 4 · answer Two linear elements against the exact solution SEAA 4243 · 1D Bar Element — Part 2 30
 
-[slides-31] Slide 31: EA du/dx converges; the end force from {b} is exact on every mesh
-Block 6 · refining the mesh EA du/dx converges; the end force from {b} is exact on every mesh Practice for reports Put a node at every change of section and every point load. Report reactions and member-end forces from the element equations. For stresses inside an element, refine the mesh until the value stops changing. SEAA 4243 · 1D Bar Element — Part 2 31
+[slides-31] Slide 31: Exact everywhere: the exact u is a quadratic
+Block 6 · two quadratic elements Exact everywhere: the exact u is a quadratic (2.71)–(2.72) Linear elements Nodal u exact for constant EA, any load; u straight between nodes; force constant per element. Quadratic elements Strain varies linearly: exact here, and far more accurate per dof when the load varies. SEAA 4243 · 1D Bar Element — Part 2 31
 
-[slides-32] Slide 32: A stepped bar
-6 MIN Activity 5 · individual · exit ticket A stepped bar Fixed at the left Segment 1: 2 m, A_1 = 0.002 m²; segment 2: 1 m, A_2 = 0.001 m²; E = 200 × 10^6 kN m^{−2}. 60 kN at the step, 20 kN at the tip, both along +x. Find U_2, U_3, B_1, σ^1, σ^2. Six minutes. Name and matric number on the sheet. SEAA 4243 · 1D Bar Element — Part 2 32
+[slides-32] Slide 32: Bar Explorer: what the elements get right
+10 MIN QR Explorer · pairs, one phone Bar Explorer: what the elements get right Scan, then do 1 Tab 2: press Worked Example 2.1. Read U_2, U_3 and B_1. 2 Tab 2: sine load, linear elements: compare the nodal values with the exact ones. Then look between the nodes. 3 Tab 2: plot F(x) and refine until EA du/dx in element 1 is within 1% of the exact support force. Bar Explorer razinutm.github.io/ My_Lectures/SEAA4243-FEM
 
-[slides-33] Slide 33: Next week: the Euler–Bernoulli beam element
+[slides-33] Slide 33: EA du/dx converges; the end force from {b} is exact on every mesh
+Block 6 · refining the mesh EA du/dx converges; the end force from {b} is exact on every mesh Practice for reports Put a node at every change of section and every point load. Report reactions and member-end forces from the element equations. For stresses inside an element, refine the mesh until the value stops changing. SEAA 4243 · 1D Bar Element — Part 2 33
+
+[slides-34] Slide 34: A stepped bar
+6 MIN Activity 5 · individual · exit ticket A stepped bar Fixed at the left Segment 1: 2 m, A_1 = 0.002 m²; segment 2: 1 m, A_2 = 0.001 m²; E = 200 × 10^6 kN m^{−2}. 60 kN at the step, 20 kN at the tip, both along +x. Find U_2, U_3, B_1, σ^1, σ^2. Six minutes. Name and matric number on the sheet. SEAA 4243 · 1D Bar Element — Part 2 34
+
+[slides-35] Slide 35: Next week: the Euler–Bernoulli beam element
 Wrap-up · what to take away and what to prepare Next week: the Euler–Bernoulli beam element Today in four lines u = N_iu_i; N_i(x_j) = δ_{ij}, ΣN_i = 1. Galerkin + integration by parts: k_{ij}u_j = q_i + b_i; b_i are the end forces. [k] = (EA/L)[1 −1; −1 1]; uniform q: qL/2 per node. Assemble, strike the support, solve; reaction from the struck row; {b} = [k]{u} − {q}. Before Week 3 Assignment 1. Exercises and Bar Ex
 
 [examples-y1] Example 1 · Shape functions, stiffness matrix and nodal loads of a linear element
@@ -370,24 +378,32 @@ Hints and the solution are in the app; the tutor gives the next hint only.
 - Which recovers the exact support reaction from a linear mesh, on any mesh?
 - A student solves Worked Example 2.1 with two linear elements (EA = 8 × 10^6 kN, L_e = 2.5 m, q = 2 kN m^{−1} , P = 10 kN). One line contains the slip. Which one?
 
-[lab-we21] Explorer task 1 · Press Worked Example 2.1 (two linear elements). Read U_2 , U_3 and the reaction.
-Ticks itself: detected with two linear elements and the text’s numbers · not ticked? mark done
+[lab-we21] Explorer task 1 · Tab 2: Press Worked Example 2.1 (two linear elements). Read U_2 , U_3 and the reaction.
+Ticks itself: detected when the Worked Example 2.1 button is pressed · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
-[lab-nodal] Explorer task 2 · Linear elements, sine or parabolic load: compare the nodal displacements with the exact ones, then look between the nodes.
+[lab-nodal] Explorer task 2 · Tab 2: Linear elements, sine or parabolic load: compare the nodal displacements with the exact ones, then look between the nodes.
 Ticks itself: detected when u(x) is shown for that case · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
-[lab-quad2] Explorer task 3 · Two quadratic elements, uniform load: look at u and at F.
+[lab-quad2] Explorer task 3 · Tab 2: Two quadratic elements, uniform load: look at u and at F.
 Ticks itself: detected with two quadratic elements and the uniform load · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
-[lab-refine] Explorer task 4 · Linear elements, sine load, plot F(x): refine until the force in element 1 is within 1% of the exact support force.
-Ticks itself: detected with eight or more elements · not ticked? mark done
+[lab-refine] Explorer task 4 · Tab 2: Linear elements, sine load, plot F(x): refine until the force in element 1 is within 1% of the exact support force.
+Ticks itself: detected when EA du/dx in element 1 is within 1% of the exact support force · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-conv] Explorer task 5 · Tab 3: Choose the sine load, with linear and quadratic elements both shown. Which errors are exact on every mesh, and which slope does each of the others show?
+Ticks itself: detected when Tab 3 shows the sine load with both element types · not ticked? mark done
+(The task's answer fields are checked in the app; they are not included here.)
+
+[lab-assem] Explorer task 6 · Tab 4: Three linear elements, the text’s bar and uniform load: press Next until the solve step. Which cells does element 2 touch, what is K_{22} , and what does the struck row give?
+Ticks itself: detected when the solve step is reached with Next for three elements, the uniform load and the text’s numbers · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
 [lab-code] Lab · Python code for assignments and projects
-Python code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_bar.py (.zip, 22 kB) ⤓ All course code (.zip, 61 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_bar.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_bar.py · 345 lines Copy """
+Python code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_bar.py (.zip, 22 kB) ⤓ All course code (.zip, 336 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_bar.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_bar.py · 345 lines Copy """
 SEAA 4243 Finite Element Method - the axial bar, from a guessed polynomial to finite elements
 ==============================================================================================
 Companion code for the Bar Explorer (1D Bar Element, Parts 1 and 2).
@@ -397,7 +413,7 @@ P at x = L (the cantilever bar of the text), in four ways, and compares each wit
 solution:
 1. collocation a global polynomial, the residual forced to zero at points (1.13)
 2. weighted residual the same polynomial, the residual weighted by 1, x, x^2 ... (1.26)
-3. linear elements Galerkin
+3. linear elements Galerki
 
 [lab-run] Lab · Run the code in your browser
 Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Linear or quadratic elements Mesh study Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
@@ -457,7 +473,7 @@ global stiffness matrix [K]: The assembled matrix; singular until at least one d
 row–column condensation: Imposing a known dof: move its column × value to the right-hand side, strike its row and column.
 
 [glossary-reaction-b-1] Glossary: reaction B_1
-reaction B_1: The force from the support on node 1, from the struck row: B_1 = K_{1j} U_j − R_1 .
+reaction B_1: The force from the support on node 1, from the struck row: B_1 = K_{1j} U_j − R_1 , with R_1 the known load at node 1 (without B_1 ).
 
 [glossary-element-end-forces-b] Glossary: element end forces {b}
 element end forces {b}: {b} = [k]{u} − {q} of one element; exact end forces for a bar with constant EA.

@@ -1,0 +1,318 @@
+{
+ "part": "p15",
+ "title": "Plane Truss and Frame — Part 2",
+ "blocks": [
+  {
+   "id": "start-outcomes",
+   "text": "[start-outcomes] After this part you should be able to\n1. Form the 6 × 6 local stiffness matrix [k′] of the beam-column element from the bar and beam elements, and the equivalent nodal loads {q′} of loads on a member.\n2. Derive the 6 × 6 transformation {d′} = [T]{d}, and evaluate [k] = [T]^T [k′][T] and {r} = [T]^T {r′} for a member at any angle.\n3. Assemble a plane frame by dof numbers, impose pin, roller and fixed supports, solve for the displacements and recover the reactions.\n4. Recover the member end forces in local axes, turn them into N, V and M, draw the moment diagram along a member, and check a frame against a classical solution."
+  },
+  {
+   "id": "notes-n1",
+   "text": "[notes-n1] Notes 1. Frames and the beam-column element\nA truss member is pinned at both ends and loaded at its ends only, so it carries an axial force and nothing else. A frame is different (text §4.3, Fig. 4.7): its joints are rigid, so they pass moments from one member to the next, and loads act anywhere along the members. Each member then bends, shears and stretches at the same time.\n[Figure: A plane frame with rigid joints (filled squares), an inclined member, fixed, roller and pin supports, a distributed load q(x) and lateral loads P_1, P_2 (after text Fig. 4.7).]\nPlane frame Straight members in one plane, joined by rigid joints that keep the angle between the members, with loads at the joints and along the members. Every member carries an axial force N, a shear force V and a bending moment M.\n## Bar plus beam: the beam-column element\nNothing new has to be derived. The bar element of Chapter 2 has one axial dof per node; the Euler–Bernoulli beam element of Chapter 3 has a transverse displacement and a rotation per node. Put side by side in one member, they give the beam-column element with three dofs per node (text §4.3.1, Fig. 4.8):\n[Figure: The bar element and the beam element make the beam-column element (text Fig. 4.8).]\nEQUATION : [equation f_parts: source not available in the page]\nEQUATION (4.42): [equation f_dofvec: source not available in the page]\nThe text numbers the local dofs node by node, u, v, θ at node 1 and then at node 2, so that the two nodes look alike; v is the transverse displacement that Week 3 called w, and v_h is its finite element field. The primes mark local quantities, measured along the member (x′) and across it (y′).\nWhy the bar part and the beam part do not mix For a straight member with small displacements, stretching it does not bend it and bending it does not stretch it: in local axes the axial and bending dofs are independent. They meet only in global axes, through [T], and at the joints. When the axial force is large enough to change the bending stiffness, the two do interact; that is buckling, in Week 6.\n## Three global dofs per node\nIn global axes every node of the frame moves along x and y and rotates. The rotation is the same quantity in both axes, since it turns about the axis normal to the plane. Following Fig. 4.10(b):\nEQUATION : [equation f_gdofs: source not available in the page]\nEQUATION : [equation f_edofs: source not available in the page]\nKey points:\n- Frame member = bar + beam: the beam-column element, 3 dofs per node, 6 per element.\n- Local dofs (4.42): d′_1, d′_4 axial; d′_2, d′_5 transverse; d′_3, d′_6 rotations.\n- Node i: D_{3i−2} (x), D_{3i−1} (y), D_{3i} (θ); n nodes give a 3n × 3n [K].\nQuick check (not graded): A plane frame has 4 nodes. How large is its assembled [K], and which dofs belong to node 3?\nOptions: 12 × 12; D_7, D_8, D_9 | 8 × 8; D_5, D_6 | 12 × 12; D_9, D_{10}, D_{11}\nExplanation shown after answering: Three dofs per node: 3 × 4 = 12. Node 3 carries D_{3(3)−2} = D_7, D_8 and D_9. Two dofs per node (8 × 8) is the truss of Week 4."
+  },
+  {
+   "id": "notes-n2",
+   "text": "[notes-n2] Notes 2. The local stiffness matrix [k′] and member loads\nWith the dofs ordered as in (4.42), the bar matrix (2.41a) goes into rows and columns 1 and 4, and the beam matrix (3.43) into rows and columns 2, 3, 5 and 6. Everything else is zero:\nEQUATION (4.43): [equation f_kloc: source not available in the page]\nEQUATION : [equation f_kmap: source not available in the page]\nRead a column as a test: column j holds the end forces that keep d′_j = 1 with every other dof held at zero. Column 3, a unit rotation of end 1, needs the moments 4EI/L at end 1 and 2EI/L at end 2, and the shears ±6EI/L², exactly as in the beam of Week 3; no axial force appears.\nChecks on [k′] [k′] is symmetric. It is singular, with rank 3: a member that is free in the plane can translate along x′, translate along y′ and rotate as a rigid body without any force, and [k′] times each of these three motions is zero. Supports must remove them.\n## Member loads: {r′} = {q′} + {b′}\nThe right-hand side splits as in Chapters 2 and 3: {q′}, the equivalent nodal loads of whatever acts along the member, and {b′}, the forces the joints apply to its ends.\nEQUATION (4.44): [equation f_rloc: source not available in the page]\nRows 1 and 4 take the bar’s loads (2.42b), rows 2, 3, 5, 6 the beam’s (3.45). For a uniform load q across the member and q_x along it, and for a point load P across (P_x along) at a distance a from node 1:\nEQUATION (2.42b), (3.45): [equation f_quni: source not available in the page]\nEQUATION : [equation f_qpt: source not available in the page]\nSigns of a member load q is positive along +y′, the member’s own transverse axis. On a member with β = 0, y′ points up, so a downward load is negative: the text’s MATLAB code writes q = −5. A load applied at a joint is not a member load; it goes straight into the global {R} after assembly (text, below Fig. 4.10).\n## Worked Example 4.2: the element matrices\nThe frame of the text’s §4.3.3 is an L: a 5 m column pinned at node 1, a 4 m beam clamped at node 3, 10 kN sideways at the knee and 5 kN m^{−1} down on the beam; E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 1.333 × 10^{−4} m⁴ for both members.\n[Figure: Worked Example 4.2 (text Fig. 4.10): the frame, and its nodes, elements and dofs.]\nA misprint in the caption of Fig. 4.10 The caption gives I = 1 × 10^{−4} m⁴, but every printed matrix and the MATLAB code of §4.4.2 use I = 1.333 × 10^{−4} m⁴: 12EI/L³ for the 5 m column is 2.56 × 10³, while 1 × 10^{−4} would give 1.92 × 10³. Use 1.333 × 10^{−4}.\nEQUATION : [equation f_we_coef: source not available in the page]\nEQUATION (4.52): [equation f_we_k1L: source not available in the page]\nEQUATION (4.54): [equation f_we_k2L: source not available in the page]\nOnly element 2 carries a member load. With q = −5 and L = 4:\nEQUATION : [equation f_we_q: source not available in the page]\nEQUATION : [equation f_we_r: source not available in the page]\nb′^1_1, b′^1_2 (at the pin) and b′^2_4, b′^2_5, b′^2_6 (at the clamp) are unknown end forces at supports; the end forces at the knee cancel between the two members when they are assembled, as at every joint without a load.\nKey points:\n- [k′] (4.43): bar terms EA/L in rows/columns 1, 4; beam terms 12EI/L³, 6EI/L², 4EI/L, 2EI/L in 2, 3, 5, 6.\n- {r′} = {q′} + {b′}; uniform q across: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}.\n- q is positive along +y′; joint loads go straight into {R}.\n- Worked Example 4.2 uses I = 1.333 × 10^{−4} m⁴ (the caption’s 10^{−4} is a misprint).\nQuick check (not graded): A 6 m member with β = 0 carries 8 kN m^{−1} downward. What are q′_2 and q′_3?\nOptions: −24 kN and −24 kN m | 24 kN and 24 kN m | −24 kN and −48 kN m\nExplanation shown after answering: q = −8 (downward on a β = 0 member): qL/2 = −8(6)/2 = −24 kN and qL²/12 = −8(36)/12 = −24 kN m. At node 2, q′_6 = −qL²/12 = +24 kN m."
+  },
+  {
+   "id": "notes-n3",
+   "text": "[notes-n3] Notes 3. The 6 × 6 transformation\nThe members of a frame point in different directions, so, as in the truss, their local dofs must be turned into global ones before they can be added at a joint (text §4.3.2, Fig. 4.9). At each node the two translations project exactly as for the inclined bar, and the rotation does not change: it turns about the axis normal to the plane, which is the same in both sets of axes.\n[Figure: An inclined beam-column: global dofs d_1 … d_6, local dofs d′_1 … d′_6, and the projection that gives d′_1 (text Fig. 4.9).]\nEQUATION (4.48): [equation f_proj: source not available in the page]\nIn matrix form, with c = cos β and s = sin β, β measured anticlockwise from the global x axis to the member, pointing from its node 1 to its node 2:\nEQUATION (4.51): [equation f_T: source not available in the page]\nEQUATION (4.45)–(4.47): [equation f_trans: source not available in the page]\nThe derivation is the truss one, word for word: forces transform like displacements, and [T]^{−1} = [T]^T because [T] only rotates.\nEQUATION : [equation f_derive: source not available in the page]\n[T] is orthogonal Each 3 × 3 block of [T] is a rotation, so [T]^T[T] = [I]. Two uses: {d} = [T]^T{d′} turns local displacements back into global ones, and [k] keeps the symmetry and the three rigid-body motions of [k′].\n## What [k] looks like\nMultiplying out (4.47) mixes the bar and beam terms in the translational rows. The node-1 block of [k] is\nEQUATION : [equation f_kblock: source not available in the page]\nand the other blocks follow the same pattern with the signs of [k′]. At β = 0, [k] = [k′]. At β = 90°, c = 0 and s = 1, and the axial term EA/L moves from the x row to the y row:\nEQUATION : [equation f_T90: source not available in the page]\nEQUATION (4.56): [equation f_we_kg1L: source not available in the page]\nThat is element 1 of Worked Example 4.2, the column: 2.56 × 10³ = 12EI/L³ at k_{11} (sideways bending of the column), 1600 × 10³ = EA/L at k_{22} (its axial stiffness, now vertical), and −6.40 × 10³ at k_{13}. Element 2 has β = 0, so [k]^2 = [k′]^2, (4.58).\n## Loads too: {r} = [T]^T{r′}\nThe end forces of the column at the pin, written in global axes, are the support reactions there:\nEQUATION : [equation f_r57: source not available in the page]\nA misprint in (4.57) The text’s middle vector, {b′^1_2, −b′^1_1, 0, …}, is [T]{r′}, not [T]^T{r′}. With [T]^T it is {−b′^1_2, b′^1_1, 0, …}, so B_1 = −b′^1_2 = 0.49 kN and B_2 = b′^1_1 = 8.42 kN, which are the values the text prints later in (4.66) and (4.70).\n## A load given in global directions\nSelf-weight on a sloping rafter, or snow on a roof, acts vertically, not across the member. Resolve it into local components first, then form {q′}:\nEQUATION : [equation f_gload: source not available in the page]\nEQUATION : [equation f_gload_r: source not available in the page]\nThe global nodal forces turn out to be just half the total load at each end; only the moments, qL²/12, use the component across the member. Example 3 uses this on a member at 36.87°.\nKey points:\n- [T] (4.51): the bar’s 2 × 2 rotation on the translations of each node, 1 on each rotation.\n- {d′} = [T]{d}, {r} = [T]^T{r′}, [k] = [T]^T[k′][T]; [T]^{−1} = [T]^T.\n- β = 90°: EA/L and 12EI/L³ swap rows; Worked Example 4.2: k_{11} = 2.56, k_{22} = 1600, k_{13} = −6.40 (× 10³).\n- (4.57) prints [T]{r′}; the correct [T]^T{r′} gives B_1 = −b′_2, B_2 = b′_1.\nQuick check (not graded): A column (β = 90°) has EA/L = 1600 × 10³ kN m^{−1} and 12EI/L³ = 2.56 × 10³ kN m^{−1}. Which entry of its global [k] equals EA/L?\nOptions: k_{11} | k_{22} | k_{33}\nExplanation shown after answering: k_{22} = (EA/L)s² + (12EI/L³)c² = EA/L at s = 1: the column’s axial stiffness now acts along global y. k_{11} = 12EI/L³ and k_{33} = 4EI/L."
+  },
+  {
+   "id": "notes-n4",
+   "text": "[notes-n4] Notes 4. Assembly, supports, solution and reactions\nFrom here on the frame is a truss with three dofs per node (text: “follows the same procedure previously outlined for truss system”). Each element’s six dofs are mapped to global dof numbers and its [k] is added into [K]:\nEQUATION : [equation f_we_map: source not available in the page]\n[Figure: The assembled [K] of Worked Example 4.2 (× 10³), coloured by element; the supports strike rows and columns 1, 2, 7, 8, 9.]\nEQUATION (4.60): [equation f_we_K: source not available in the page]\nEQUATION : [equation f_K44: source not available in the page]\nOnly node 2 is shared, so only rows and columns 4, 5, 6 receive two contributions. K_{44} adds the column’s sideways bending stiffness, 2.56, to the beam’s axial stiffness, 2000: the beam, braced by the clamp, holds the knee against sway.\n## The load vector\nMember loads enter as [T]^T{q′} at their element’s dofs, joint loads go straight in, and the unknown reactions B sit at the restrained dofs:\nEQUATION (4.61): [equation f_we_R: source not available in the page]\n## Supports\nEQUATION : [equation f_supp: source not available in the page]\nNode 1 is pinned: D_1 = D_2 = 0, but the column may rotate there, so D_3 is an unknown. Node 3 is clamped: D_7 = D_8 = D_9 = 0. That leaves four unknowns, D_3 … D_6. Strike rows and columns 1, 2, 7, 8, 9:\nEQUATION (4.63): [equation f_we_red: source not available in the page]\nEQUATION (4.64): [equation f_we_D: source not available in the page]\nA pin is a free rotation, not a zero one Leaving D_3 free is what makes the moment at the pin zero: the row of D_3 says the sum of moments there is zero. Fixing D_3 as well would turn the pin into a clamp and change every answer.\n## Reactions\nThe struck rows were not used to solve, so they are still available: put {D} into them and subtract the known loads.\nEQUATION (4.65)–(4.66): [equation f_we_B: source not available in the page]\nEQUATION : [equation f_we_B1: source not available in the page]\nA misprint in (4.65) Its left side should hold the reactions alone, {B_1, B_2, 0, 0, 0, 0, B_7, B_8, B_9}, and the subtracted vector all the known loads, including the 10 kN at D_4. Only rows 1, 2, 7, 8, 9 are used, and those are right, so (4.66) is correct. Whole-frame equilibrium Three equations, and the reactions must pass all three:\nEQUATION : [equation f_we_eq: source not available in the page]\nKey points:\n- Assemble by dof numbers {3i−2, 3i−1, 3i, 3j−2, 3j−1, 3j}; shared nodes add.\n- Pin: D_{3i−2} = D_{3i−1} = 0 (rotation free); fixed: all three zero; roller on a level surface: D_{3i−1} = 0.\n- Worked Example 4.2: K_{44} = 2003 × 10³; D_3 = 7.62 × 10^{−5}, D_4 = 5.25 × 10^{−6}, D_5 = −5.26 × 10^{−6}, D_6 = −1.55 × 10^{−4}.\n- Reactions B = [K]{D} − {R}: 0.49, 8.42, −10.49, 11.58 kN, −8.79 kN m; check ΣF_x, ΣF_y, ΣM.\nQuick check (not graded): In Worked Example 4.2, why is D_3 kept as an unknown?\nOptions: A pin stops the translations but lets the member rotate | D_3 is a joint load | Node 1 is clamped\nExplanation shown after answering: A pin gives D_1 = D_2 = 0 only. The rotation D_3 = 7.62 × 10^{−5} rad comes out of the solution, and with it a zero moment at the pin, b′^1_3 = 0."
+  },
+  {
+   "id": "notes-n5",
+   "text": "[notes-n5] Notes 5. Back to the members: N, V, M and the moment diagram\nThe global {D} is only half of an answer: a designer needs the forces inside each member. Pick each element’s dofs out of {D}, turn them into local axes, and the element equation gives the end forces (text, after (4.68)):\nEQUATION : [equation f_back: source not available in the page]\nEQUATION (4.69): [equation f_we_d1: source not available in the page]\nEQUATION (4.70): [equation f_we_b1: source not available in the page]\nEQUATION (4.71): [equation f_we_d2: source not available in the page]\nEQUATION (4.72): [equation f_we_b2: source not available in the page]\nEQUATION : [equation f_we_b2row: source not available in the page]\nTwo slips in the text around (4.69)–(4.72) The sentences before (4.70) and (4.72) say the local forces follow from Eq. (4.45); they follow from Eq. (4.8), [k′]{d′} = {r′} with {r′} = {q′} + {b′} (2.37), rearranged as {b′} = [k′]{d′} − {q′}. And Table 4.4 is titled “local dofs” but lists the global D_1 … D_9, with garbled labels; the local dofs of element 1 at node 2 are d′_4 = D_5 = −5.26 × 10^{−6} and d′_5 = −D_4 = −5.25 × 10^{−6}.\n## From {b′} to N, V and M\n{b′} are the forces the joints apply to the member, in the positive local directions at both ends. A designer wants the internal forces with the usual signs instead: tension positive, V = dM/dx, sagging positive. The text stops at {b′}; the step below is added here and used by the course code and the Frame Explorer:\n[Figure: End forces {b′} in local axes, and N, V, M with the structural signs.]\nEQUATION : [equation f_endact: source not available in the page]\nBetween the ends, statics of the part of the member from node 1 to x gives the actions everywhere, exactly, for a uniform load q across and q_x along:\nEQUATION : [equation f_along: source not available in the page]\nWhich face is “sagging” on a column? Sagging means tension on the −y′ face. For a member with β = 0 that is the underside; for a column going up (β = 90°) it is the right-hand face. Draw the moment diagram on the tension side and the signs take care of themselves.\n## Worked Example 4.2: N, V, M\nEQUATION : [equation f_we_col: source not available in the page]\nEQUATION : [equation f_we_beam: source not available in the page]\n[Figure: Worked Example 4.2: bending moment on the tension side, shear and axial force.]\nEQUATION : [equation f_joint: source not available in the page]\nBoth members are in compression: the column carries the 8.42 kN that the beam hands to it at the knee, and the beam is pushed by the 10 kN sideways load plus the 0.49 kN with which the pin pushes the foot of the column the same way (B_1 = +0.49). The knee moment is small, −2.47 kN m, because the pinned column is flexible in bending compared with the clamped beam.\n[Figure: Worked Example 4.2 deformed (exact shape inside each member; compare text Fig. 4.11).]\n## Why M comes from statics, not from EI v″\nThe element’s own curvature, EI v_h″ from the Hermite cubic, is a straight line in each element: one element per member cannot follow the parabola of M under a uniform load. Statics from {b′} is exact on any mesh, because the nodal values are exact (Euler–Bernoulli elements with consistent loads). EI v_h″ converges to M only as the member is split into more elements, its error falling as h².\n[Figure: Along the beam of Worked Example 4.2: M(x) from {b′}, EI v_h″ with 1, 2, 4 elements, and V(x).]\nTables 4.4–4.6: the “Software” column The “Software” reactions (0.50, 8.43, −10.50, 11.58, −8.78) match a run with the caption’s I = 1 × 10^{−4} m⁴, apart from B_2:\nEQUATION : [equation f_soft: source not available in the page]\nIn Table 4.6, the “Software” b′^1_4 = −4.43 should read −8.43: an unloaded column has a constant axial force, so b′_4 = −b′_1. The “Software” D_4, D_5 of Table 4.4 (±5.00 × 10^{−6}) are not reproduced with either I.\nKey points:\n- {d}^e from {D} → {d′} = [T]{d} → {b′} = [k′]{d′} − {q′}, from (4.8) with {r′} = {q′} + {b′}.\n- N_1 = −b′_1, V_1 = b′_2, M_1 = −b′_3; N_2 = b′_4, V_2 = −b′_5, M_2 = b′_6; M(x) = −b′_3 + b′_2x + qx²/2.\n- Worked Example 4.2: M = 0 (pin), −2.47 (knee, both members), 4.62 at 1.684 m, −8.79 kN m (clamp).\n- Largest sagging moment where V = 0; M from statics is exact, EI v_h″ is not.\nQuick check (not graded): Member 2 of Worked Example 4.2 has b′_2 = 8.42 kN and q = −5 kN m^{−1}. Where is its largest sagging moment?\nOptions: At mid-span, x = 2 m | At x = 1.684 m, where V = 0 | At the clamp\nExplanation shown after answering: V(x) = b′_2 + qx = 8.42 − 5x = 0 at x = 1.684 m, and M there is 4.62 kN m. The clamp carries the largest moment in size, −8.79 kN m, but it is hogging."
+  },
+  {
+   "id": "notes-n6",
+   "text": "[notes-n6] Notes 6. Classical checks: a propped cantilever and portal frames\nA frame program is trusted only after it has reproduced results known by other means. Two classical problems are enough to test every part of the element: a propped cantilever (bending, member loads, a roller) and a portal frame under a sideways load (transformation, rigid joints, sway).\n## A propped cantilever\nTake the beam of Worked Example 4.2 alone: 4 m, clamped at one end, on a roller at the other, 5 kN m^{−1} down. The textbook formulas give\nEQUATION : [equation f_prop: source not available in the page]\nEQUATION : [equation f_prop_fe: source not available in the page]\nOne element reproduces every number to six decimals, and the exact deflected shape (end dofs plus the clamped-member part) agrees with q x²(3L² − 5Lx + 2x²)/(48EI) to round-off.\n## Portal frames\nA portal 5 m high and 4 m wide, with a beam twice as stiff as the columns (I_b = 2I_c), carries H = 10 kN sideways at the top of the left column. With fixed bases, slope-deflection gives\nEQUATION : [equation f_portal: source not available in the page]\nEQUATION : [equation f_portal_fe: source not available in the page]\n[Figure: The two checks: the propped cantilever with one element, and the fixed-base portal (moments on the tension side).]\nSlope-deflection, like most hand methods, neglects axial shortening. Making A ten thousand times larger does the same in the finite element model, and the two agree to six digits. With the real A = 0.04 m² the columns shorten a little and the sway grows by 0.24 %; the two base moments, 13.30 and 13.28 kN m, are no longer quite equal. With pinned bases:\nEQUATION : [equation f_pinned: source not available in the page]\n## More elements per member?\nEQUATION : [equation f_mesh: source not available in the page]\nThe text ends §4.3.3 by saying that denser meshes are needed for accuracy away from the nodes. For the displacement and the curvature EI v_h″ between nodes that is true; for the nodal values and for M from statics it is not, as the table shows. Exercise 4 of §4.5 asks exactly this: yes, a member may be split into more elements, and the nodal answers do not change.\n## The software side\nThe text’s MATLAB code (§4.4.2) builds [T], [k′], [K] and {F} and stops at {D}; its comment gives E in kN m^{−1}, which should be kN m^{−2}. The course code fe_frame.py (Explorer tab) follows the same steps and carries on to the reactions, {b′}, N, V, M, the moment diagram and the checks above; the Frame Explorer does all of it live.\n## Next week\nNext week (Week 6): buckling, the first eigenproblem. Before class, read text §5.1–§5.2 and §5.5. Finish Assignment 2; Assignment 3 is released in Week 6.\nKey points:\n- Propped cantilever, one element: R_A = 5qL/8, M_A = −qL²/8, M_{max} = 9qL²/128 at 5L/8, exact.\n- Fixed-base portal (ρ = 2.5): base 13.28, top 11.72 kN m, sway 2.320 × 10^{−3} m, as slope-deflection, with A × 10⁴.\n- Hand methods neglect axial shortening; with the real A the sway is 0.24 % larger.\n- More elements per member leave the nodal values unchanged; only EI v_h″ between nodes improves.\nQuick check (not graded): Why does the finite element portal match slope-deflection to six digits only when A is made very large?\nOptions: Slope-deflection neglects axial shortening of the members | The beam-column element is wrong for small A | [T] needs a large A to be orthogonal\nExplanation shown after answering: The hand method assumes rigid members along their axes. A × 10⁴ makes the finite element members nearly so; with the real A the axial strains add 0.24 % to the sway, a real effect that the hand method leaves out."
+  },
+  {
+   "id": "slides-1",
+   "text": "[slides-1] Slide 1: Plane Truss and Frame Part 2 of 2 · Frame\nSEAA 4243 Finite Element Method · Week 5 · 2L + 1T Plane Truss and Frame Part 2 of 2 · Frame The beam-column element: bar and beam in one 6 × 6 matrix, the 6 × 6 transformation, a plane frame solved, and N, V, M back in the members Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Stat"
+  },
+  {
+   "id": "slides-2",
+   "text": "[slides-2] Slide 2: The beam bent; the truss member turned. Today a member does both\nRecap · Weeks 3 and 4 The beam bent; the truss member turned. Today a member does both Beam (Week 3) Truss member (Week 4) Frame member (today) Carries V and M N only N, V and M Dofs per node two: w, θ two: U_x, U_y three: D_x, D_y, θ Element matrix (EI/L³)[12 6L …], 4 × 4 [T]^T[k′][T], 4 × 4 [T]^T[k′][T], 6 × 6 Loads q(x) along it, nodal P and M at the joints only along the members and at the joints Why Same pipelin"
+  },
+  {
+   "id": "slides-3",
+   "text": "[slides-3] Slide 3: Week 5: the bar and the beam become one element, turned to any angle\nCourse map · the first half Week 5: the bar and the beam become one element, turned to any angle 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer sof"
+  },
+  {
+   "id": "slides-4",
+   "text": "[slides-4] Slide 4: By the end of this session you should be able to\nLearning outcomes · today By the end of this session you should be able to 1 Form the 6 × 6 [k′] of the beam-column element from the bar and beam elements, and the equivalent nodal loads {q′} of a member load. 2 Write the 6 × 6 [T] and evaluate [k] = [T]^T[k′][T] and {r} = [T]^T{r′} for a member at any angle. 3 Assemble a plane frame by dof numbers (3i − 2, 3i − 1, 3i), impose pin, roller and fixed supports, solve, a"
+  },
+  {
+   "id": "slides-5",
+   "text": "[slides-5] Slide 5: Four blocks, five short activities, one break\nSession map · 180 minutes Four blocks, five short activities, one break 0:00 Frame, [k′], loads 35 min A1 · 6 min 0:35 6 × 6 [T] and [k] 30 min A2 · 6 min 1:05 Assembly, supports 20 min no activity 1:25 Break 10 min no activity 1:35 Example 4.2: solve 30 min A3 · 10 min 2:05 N, V, M, diagrams 35 min A4 · 8 min 2:40 Checks, Explorer 20 min QR + A5 exit How the activities work Amber slide = your turn. Pairs, on paper,"
+  },
+  {
+   "id": "slides-6",
+   "text": "[slides-6] Slide 6: Bar plus beam: the beam-column element\n1 Block 1 · 0:00 – 0:35 Bar plus beam: the beam-column element Three dofs per node and a 6 × 6 [k′] in which the bar and the beam sit side by side; loads along the member go into {q′}. SEAA 4243 · Plane Truss and Frame — Part 2 6"
+  },
+  {
+   "id": "slides-7",
+   "text": "[slides-7] Slide 7: Rigid joints, loads along the members: N, V and M in every member\nBlock 1 · plane frames Rigid joints, loads along the members: N, V and M in every member Plane frame Straight members in one plane, joined by rigid joints that keep the angle between them. Loads at the joints and along the members. Text Fig. 4.7 (left) and Fig. 4.8 (right). Why Small displacements of a straight member: stretching does not bend it, bending does not stretch it. The bar and beam dofs stay independent in"
+  },
+  {
+   "id": "slides-8",
+   "text": "[slides-8] Slide 8: Local u, v, θ at each node; globally D 3i−2 , D 3i−1 , D 3i\nBlock 1 · the dofs Local u, v, θ at each node; globally D_{3i−2}, D_{3i−1}, D_{3i} (4.42) The rotation θ turns about the axis normal to the plane: it is the same quantity in local and global axes. SEAA 4243 · Plane Truss and Frame — Part 2 8"
+  },
+  {
+   "id": "slides-9",
+   "text": "[slides-9] Slide 9: Bar in rows 1 and 4, beam in rows 2, 3, 5, 6, zeros elsewhere\nBlock 1 · the local stiffness matrix Bar in rows 1 and 4, beam in rows 2, 3, 5, 6, zeros elsewhere (4.43) Read a column as a test Column 3: hold every dof at zero except d′_3 = 1. The ends need 4EI/L and 2EI/L and the shears ±6EI/L² — the beam of Week 3. No axial force. Symmetric, rank 3 Three rigid-body motions cost no force: slide along x′, slide along y′, rotate. Supports must remove them. SEAA 4243 · Plane Truss"
+  },
+  {
+   "id": "slides-10",
+   "text": "[slides-10] Slide 10: {r′} = {q′} + {b′}: equivalent nodal loads plus the forces the joints apply\nBlock 1 · member loads {r′} = {q′} + {b′}: equivalent nodal loads plus the forces the joints apply (4.44) (2.42b), (3.45) Watch out q is positive along +y′. On a member with β = 0 a downward load is negative: the text’s MATLAB code writes q = −5. A load at a joint is not a member load; it goes straight into {R}. SEAA 4243 · Plane Truss and Frame — Part 2 10"
+  },
+  {
+   "id": "slides-11",
+   "text": "[slides-11] Slide 11: Write [k′] and {q′} for a beam member\n6 MIN Activity 1 · pairs · [k′] and {q′} of one member Write [k′] and {q′} for a beam member β = 0, L = 6 m, E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 2 × 10^{−4} m⁴ Load: 12 kN m^{−1} downward along the whole member. Find EA/L, 12EI/L³, 6EI/L², 4EI/L and 2EI/L. Write column 3 of [k′] in numbers. What does it describe? Write {q′} for the load. [k′] is singular. Name the three motions that need no force. Your answers"
+  },
+  {
+   "id": "slides-12",
+   "text": "[slides-12] Slide 12: An L-frame: a pinned column and a clamped beam\nBlock 1 · Worked Example 4.2 An L-frame: a pinned column and a clamped beam Watch out The caption of Fig. 4.10 gives I = 1 × 10^{−4} m⁴. Every printed matrix and the MATLAB code use I = 1.333 × 10^{−4} m⁴ (12EI/L³ = 2.56 × 10³ for L = 5). Use 1.333 × 10^{−4}. b′ at the pin and the clamp are unknown support forces; at the knee they cancel on assembly. SEAA 4243 · Plane Truss and Frame — Part 2 12"
+  },
+  {
+   "id": "slides-13",
+   "text": "[slides-13] Slide 13: The 6 × 6 transformation\n2 Block 2 · 0:35 – 1:05 The 6 × 6 transformation The truss rotation on the two translations of each node, and 1 on the rotation: [k] = [T]^T[k′][T] and {r} = [T]^T{r′}. SEAA 4243 · Plane Truss and Frame — Part 2 13"
+  },
+  {
+   "id": "slides-14",
+   "text": "[slides-14] Slide 14: Translations project as in the truss; the rotation does not change\nBlock 2 · the projection Translations project as in the truss; the rotation does not change Why β is measured anticlockwise from global x to the member axis x′, pointing from element node 1 to node 2. Check The rotation turns about the axis normal to the plane, the same in both sets of axes: d′_3 = d_3, d′_6 = d_6. (4.48) SEAA 4243 · Plane Truss and Frame — Part 2 14"
+  },
+  {
+   "id": "slides-15",
+   "text": "[slides-15] Slide 15: Three lines, word for word the truss derivation\nBlock 2 · [T] and the element matrix in global axes Three lines, word for word the truss derivation (4.51) [T] is orthogonal Each 3 × 3 block is a rotation, so [T]^T[T] = [I] and [T]^{−1} = [T]^T. Forces transform like displacements. c = cos β = Δx/L, s = sin β = Δy/L, from the coordinates. (4.45)–(4.47) SEAA 4243 · Plane Truss and Frame — Part 2 15"
+  },
+  {
+   "id": "slides-16",
+   "text": "[slides-16] Slide 16: Translation rows mix bar and beam terms; rotation rows do not\nBlock 2 · what [k] looks like Translation rows mix bar and beam terms; rotation rows do not β = 0 c = 1, s = 0: [k] = [k′]. The beam of Worked Example 4.2 needs no transformation. Rotation rows k_{33} = 4EI/L at every angle: a rotation is a rotation. Why A column (β = 90°): EA/L moves from the x row to the y row, and 12EI/L³ from y to x. Sideways, a column resists by bending. SEAA 4243 · Plane Truss and Frame — Part"
+  },
+  {
+   "id": "slides-17",
+   "text": "[slides-17] Slide 17: Turn the column, then a rafter\n6 MIN Activity 2 · pairs · [T] and [k] Turn the column, then a rafter (a) The column of Worked Example 4.2: β = 90°, L = 5 m; EA/L = 1600, 12EI/L³ = 2.56, 6EI/L² = 6.40, 4EI/L = 21.3 (× 10³) Write the node-1 block of [T]; then d′_1, d′_2, d′_3 in terms of d_1, d_2, d_3. Find k_{11}, k_{22}, k_{13} and k_{33} of [k]^1. (b) A rafter from (0, 0) to (4, 3) m; EA/L = 4 × 10^5 kN m^{−1}, EI = 20 000 kN m² Find L, c and s,"
+  },
+  {
+   "id": "slides-18",
+   "text": "[slides-18] Slide 18: The column in global axes, and the end forces at the pin become reactions\nActivity 2 · answer, and the loads through [T]^T The column in global axes, and the end forces at the pin become reactions (4.56) Check 2.56 = 12EI/L³ at k_{11}, 1600 = EA/L at k_{22}, −6.40 = −6EI/L² at k_{13}. Element 2 has β = 0, so [k]^2 = [k′]^2, (4.58). (4.57) Watch out Misprint in (4.57): the text’s middle vector {b′_2, −b′_1, 0, …} is [T]{r′}. With [T]^T: B_1 = −b′^1_2 = 0.49 kN, B_2 = b′^1_1 = 8.42 kN, as (4"
+  },
+  {
+   "id": "slides-19",
+   "text": "[slides-19] Slide 19: Assembly, supports and Worked Example 4.2\n3 Block 3 · 1:05 – 2:05 Assembly, supports and Worked Example 4.2 Each element adds its 36 entries into the rows and columns of its six global dofs; supports strike rows; the struck rows give the reactions. SEAA 4243 · Plane Truss and Frame — Part 2 19"
+  },
+  {
+   "id": "slides-20",
+   "text": "[slides-20] Slide 20: Node 2 is shared: only rows and columns 4, 5, 6 get two parts\nBlock 3 · assembly by dof numbers Node 2 is shared: only rows and columns 4, 5, 6 get two parts Why K_{44} = 2.56 + 2000: the column’s sideways bending adds to the beam’s axial stiffness. The beam, braced by the clamp, holds the knee against sway. SEAA 4243 · Plane Truss and Frame — Part 2 20"
+  },
+  {
+   "id": "slides-21",
+   "text": "[slides-21] Slide 21: Loads into {R}, and the supports that strike rows\nBlock 3 · the load vector and the supports Loads into {R}, and the supports that strike rows (4.61) A pin is a free rotation, not a zero one Node 1: D_1 = D_2 = 0, D_3 unknown. Its row then says ΣM = 0 at the pin. Fixing D_3 too would turn the pin into a clamp. Node 3 is clamped D_7 = D_8 = D_9 = 0. Strike rows and columns 1, 2, 7, 8, 9: four unknowns D_3 … D_6. SEAA 4243 · Plane Truss and Frame — Part 2 21"
+  },
+  {
+   "id": "slides-22",
+   "text": "[slides-22] Slide 22: \nBreak 10 minutes · back at 1:35"
+  },
+  {
+   "id": "slides-23",
+   "text": "[slides-23] Slide 23: Solve the reduced system, then find the reactions\n10 MIN Activity 3 · pairs · Worked Example 4.2 by hand Solve the reduced system, then find the reactions (4.63) Then the struck rows Row 2 of [K]: K_{25} = −1600 × 10³. Row 9: K_{95} = 10.0, K_{96} = 13.3 (× 10³), and R_9 = 6.67 + B_9. Find B_2 and B_9. Hint Calculator EQN mode, four unknowns; mind the 10³. Row 3 (D_5) is almost on its own: a check. B_i = row i of [K] times {D}, minus the known load in row i. Units:"
+  },
+  {
+   "id": "slides-24",
+   "text": "[slides-24] Slide 24: Four unknowns, then five reactions from the struck rows\nActivity 3 · answer Four unknowns, then five reactions from the struck rows (4.64) (4.66) Watch out Misprint in (4.65): its left side should hold the reactions alone and the subtracted vector all the known loads, the 10 kN at D_4 included. Rows 1, 2, 7, 8, 9 are right, so (4.66) is correct. SEAA 4243 · Plane Truss and Frame — Part 2 24"
+  },
+  {
+   "id": "slides-25",
+   "text": "[slides-25] Slide 25: Back to the members, and two checks\n4 Block 4 · 2:05 – 3:00 Back to the members, and two checks From {D} to each member’s {b′}, then N, V, M with the structural signs, the moment diagram, and a propped cantilever and a portal frame by hand. SEAA 4243 · Plane Truss and Frame — Part 2 25"
+  },
+  {
+   "id": "slides-26",
+   "text": "[slides-26] Slide 26: Pick, rotate, multiply: the element equation gives the end forces\nBlock 4 · back-substitution Pick, rotate, multiply: the element equation gives the end forces (4.69) (4.70) Watch out The text says the local forces follow from Eq. (4.45); they follow from Eq. (4.8), [k′]{d′} = {r′} with {r′} = {q′} + {b′}: {b′} = [k′]{d′} − {q′}. Table 4.4 is titled “local dofs” but lists the global D_1 … D_9. SEAA 4243 · Plane Truss and Frame — Part 2 26"
+  },
+  {
+   "id": "slides-27",
+   "text": "[slides-27] Slide 27: From {b′} to the designer’s signs: tension +, V = dM/dx, sagging +\nBlock 4 · from {b′} to N, V, M From {b′} to the designer’s signs: tension +, V = dM/dx, sagging + Why Sagging = tension on the −y′ face: the underside of a β = 0 member, the right-hand face of a column going up. The text stops at {b′}; this step is the course’s. SEAA 4243 · Plane Truss and Frame — Part 2 27"
+  },
+  {
+   "id": "slides-28",
+   "text": "[slides-28] Slide 28: Element 2 of Worked Example 4.2: {b′}, then N, V, M\n8 MIN Activity 4 · pairs · end forces of the beam Element 2 of Worked Example 4.2: {b′}, then N, V, M D_4 = 5.247 × 10^{−6} m, D_5 = −5.262 × 10^{−6} m, D_6 = −1.554 × 10^{−4} rad; node 3 clamped; q = −5 kN m^{−1}, L = 4 m Write {d′}^2 (β = 0) and {q′}^2. From rows 1, 2, 3 of {b′} = [k′]{d′} − {q′}, find b′_1, b′_2, b′_3 (EA/L = 2000, 12EI/L³ = 5.00, 6EI/L² = 10.0, 4EI/L = 26.7, × 10³). N, V and M at the knee (end 1)"
+  },
+  {
+   "id": "slides-29",
+   "text": "[slides-29] Slide 29: Both members in compression; the clamp moment governs\nActivity 4 · answer, and the diagrams Both members in compression; the clamp moment governs (4.72) Check Rigid knee: b′^1_6 + b′^2_3 = −2.47 + 2.47 = 0, so both members carry M = −2.47 kN m there. Column: N = −8.42 kN, M from 0 at the pin. SEAA 4243 · Plane Truss and Frame — Part 2 29"
+  },
+  {
+   "id": "slides-30",
+   "text": "[slides-30] Slide 30: Nodal values are exact; the element’s curvature is a straight line\nBlock 4 · why M comes from statics, not from EI v″ Nodal values are exact; the element’s curvature is a straight line Watch out Tables 4.4–4.6, “Software” column: the reactions 0.50, −10.50, 11.58, −8.78 match a run with the caption’s I = 1 × 10^{−4}. Table 4.6’s −4.43 should read −8.43. SEAA 4243 · Plane Truss and Frame — Part 2 30"
+  },
+  {
+   "id": "slides-31",
+   "text": "[slides-31] Slide 31: A propped cantilever and a portal frame, by hand and by FE\nBlock 4 · two classical checks A propped cantilever and a portal frame, by hand and by FE One element, D_4 and D_6 free (D_4 carries no load): every number to six decimals. Why Slope-deflection neglects axial shortening. A × 10⁴ does the same in FE: six digits. With the real A the sway grows by 0.24 %. SEAA 4243 · Plane Truss and Frame — Part 2 31"
+  },
+  {
+   "id": "slides-32",
+   "text": "[slides-32] Slide 32: Frame Explorer: Worked Example 4.2 and a portal\n8 MIN QR Explorer · pairs, one phone Frame Explorer: Worked Example 4.2 and a portal Scan, then do 1 Tab 2: press Worked Example 4.2. Which rows and columns of [K] are struck? Read K_{44}, D_3 … D_6 and the reactions. 2 Tab 3: member 2 (the beam). Move the probe to the largest sagging moment. Where is it, what is V there, and what is M at the knee? 3 Tab 4: the fixed-base portal. Compare the base and top moments and"
+  },
+  {
+   "id": "slides-33",
+   "text": "[slides-33] Slide 33: A moment diagram and a portal check\n6 MIN Activity 5 · individual · exit ticket A moment diagram and a portal check (a) A beam member, β = 0, L = 5 m, q = −10 kN m^{−1}; from a frame solution b′_2 = 22.09 kN, b′_3 = 11.27 kN m M at node 1. Where is V = 0, and what is the largest sagging moment? M at node 2. Sketch the diagram on the tension side. (b) A portal on two pins, h = 4 m, span 6 m, H = 12 kN sideways at the top of the left column Base shears a"
+  },
+  {
+   "id": "slides-34",
+   "text": "[slides-34] Slide 34: Next week: buckling\nWrap-up · what to take away and what to prepare Next week: buckling Today in five lines [k′] (4.43): bar in rows 1, 4, beam in rows 2, 3, 5, 6; {r′} = {q′} + {b′}. [T] (4.51): [c s 0; −s c 0; 0 0 1] on each node; [k] = [T]^T[k′][T], {r} = [T]^T{r′}. Assemble by dofs 3i − 2, 3i − 1, 3i; a pin leaves the rotation free; struck rows give B. {b′} = [k′][T]{d} − {q′}; N_1 = −b′_1, V_1 = b′_2, M_1 = −b′_3; M_{max} where V ="
+  },
+  {
+   "id": "examples-y1",
+   "text": "[examples-y1] Example 1 · The text’s Worked Example 4.2, solved and checked\nExam type two members at 90° and 0°, a member load, a pin and a clamp, reactions, end forces, moment diagram Units kN, m Source text §4.3.3 20 marks Question The frame of the figure has a 5 m column pinned at node 1 and a 4 m beam clamped at node 3; E = 200 × 10^6 kN m^{−2}, A = 0.04 m², I = 1.333 × 10^{−4} m⁴ for both members. It carries 10 kN along +x at node 2 and 5 kN m^{−1} downward on the beam. (a) Form [k′] and {q′} of each element and [k] of the column. (b) Assemble [K] and {R}, impose the supports and solve. (c) Find the reactions and check equilibrium. (d) Find the end forces of both members and draw the bending moment diagram, with the largest sagging moment.\n[Figure: The frame of Example 1 (text Fig. 4.10).]\nPhysical picture. The sideways 10 kN pushes the knee towards the clamp; the beam, braced by the clamp, carries it there as compression, 10.49 kN, a little more than the load because the pin also pushes the foot of the column towards the clamp. The 20 kN on the beam goes partly to the clamp and partly down the column to the pin. The pin cannot hold a moment, so the column bends only through the knee, and the clamp, which can, takes the largest hogging moment of the frame.\nPlan. [k′]^{1,2}, {q′}^2 → [T]^1 (β = 90°) → [k]^1 → dof maps → [K], {R} → strike 1, 2, 7, 8, 9 → D_3 … D_6 → B → {d′}, {b′} → N, V, M.\n## Step 1 (a) Local matrices and member loads [4]\nEQUATION : [equation f_we_coef: source not available in the page]\nEQUATION (4.52): [equation f_we_k1L: source not available in the page]\nEQUATION (4.54): [equation f_we_k2L: source not available in the page]\nEQUATION : [equation f_we_q: source not available in the page]\nEQUATION : [equation f_we_r: source not available in the page]\n## Step 2 (a) The column in global axes [3]\nEQUATION : [equation f_T90: source not available in the page]\nEQUATION (4.56): [equation f_we_kg1L: source not available in the page]\nElement 2 has β = 0, so [k]^2 = [k′]^2 and {r}^2 = {r′}^2.\n## Step 3 (b) Assembly [3]\nEQUATION : [equation f_we_map: source not available in the page]\nElement 1 fills rows and columns 1–6 of the 9 × 9 [K], element 2 fills 4–9 (Notes §4); at node 2 they add:\nEQUATION : [equation f_K44: source not available in the page]\nEQUATION (4.61): [equation f_we_R: source not available in the page]\n## Step 4 (b) Supports and solution [3]\nPin at node 1: D_1 = D_2 = 0, D_3 free; clamp at node 3: D_7 = D_8 = D_9 = 0.\nEQUATION (4.63): [equation f_we_red: source not available in the page]\nEQUATION (4.64): [equation f_we_D: source not available in the page]\nCheck. Row 4: 10³[6.40(7.615 × 10^{−5}) + 2002.6(5.247 × 10^{−6}) + 6.40(−1.554 × 10^{−4})] = 0.487 + 10.508 − 0.995 = 10.0 kN ✓\n## Step 5 (c) Reactions and equilibrium [2]\nEQUATION (4.66): [equation f_we_B: source not available in the page]\nEQUATION : [equation f_we_eq: source not available in the page]\n## Step 6 (d) End forces [3]\nEQUATION (4.69): [equation f_we_d1: source not available in the page]\nEQUATION (4.70): [equation f_we_b1: source not available in the page]\nEQUATION (4.72): [equation f_we_b2: source not available in the page]\nCheck. At the pin b′^1_3 = 0 ✓; at the knee b′^1_6 + b′^2_3 = −2.47 + 2.47 = 0 ✓; at the clamp b′^2_6 = B_9 ✓\n## Step 7 (d) N, V, M and the moment diagram [2]\nEQUATION : [equation f_we_col: source not available in the page]\nEQUATION : [equation f_we_beam: source not available in the page]\n[Figure: Example 1: M on the tension side, V and N.]\nAnswer. D_3 = 7.62 × 10^{−5} rad, D_4 = 5.25 × 10^{−6} m, D_5 = −5.26 × 10^{−6} m, D_6 = −1.55 × 10^{−4} rad; B_1 = 0.49, B_2 = 8.42, B_7 = −10.49, B_8 = 11.58 kN, B_9 = −8.79 kN m; column N = −8.42 kN, M from 0 to −2.47 kN m; beam N = −10.49 kN, M = −2.47 (knee), 4.62 at x = 1.684 m, −8.79 kN m (clamp). Interpretation Every printed number of the example is reproduced, with I = 1.333 × 10^{−4} m⁴, the value of the printed matrices and the MATLAB code; the caption’s 10^{−4} is a misprint, and it is what the text’s “Software” column appears to have used. The knee moves only 5 μm: the beam, held by the clamp, is 780 times stiffer axially than the column is in sway (K_{44} = 2.56 + 2000). The pin forces the column’s moment to zero at its foot, so the column is lightly loaded in bending; making node 1 a clamp would draw moment into it and relieve the beam. Marking scheme (suggested) · 20 What earns the marks Marks\n[k′] of both elements and {q′}^2 4\n[T] at β = 90° and [k]^1 3\n[K] and {R} by dof maps 3\nSupports, reduced system, solution with a check 3\nReactions and equilibrium 2\n{d′}, {b′} of both members 3\nN, V, M and the moment diagram 2\nTotal 20"
+  },
+  {
+   "id": "examples-y2",
+   "text": "[examples-y2] Example 2 · An L-frame fixed at both ends: one free joint\nExam type the 3 × 3 system of a free joint, end forces, reactions, moment diagram Units kN, m Source text §4.3, new data 20 marks Question The frame of the figure has a 4 m column (element 1, node 1 → node 2) and a 6 m beam (element 2, node 2 → node 3), both fixed at their far ends. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 2 × 10^{−4} m⁴ for both. The knee carries 15 kN along +x and the beam 12 kN m^{−1} downward. (a) Set up the reduced equations of the free joint and solve them. (b) Find the end forces of both members and the reactions, and check equilibrium. (c) Draw the bending moment diagram and give the largest sagging moment.\n[Figure: The L-frame of Example 2, and its bending moment diagram.]\nPhysical picture. Only node 2 can move, so there are three unknowns: D_4, D_5, D_6. The gravity load on the beam tries to rotate the knee clockwise (D_6 < 0) and the column resists it; the 15 kN sideways load is resisted mainly by the beam acting as a strut to the clamp, so the sway will be tiny. If the knee could not rotate, both beam ends would carry the fixed-end moment qL²/12 = 36 kN m; the joint rotation moves moment from the knee to the far clamp.\nPlan. coefficients → node-2 blocks of [k]^1 (β = 90°) and [k]^2 → rows 4–6 of [K], R_4 … R_6 → solve 3 × 3 → {d′}, {b′} → B, ΣF → M(x).\n## Step 1 (a) Element coefficients [3]\nEQUATION : [equation x2_coef: source not available in the page]\n## Step 2 (a) The node-2 blocks [4]\nNode 2 is the end node of the column, rotated by β = 90° (its x row takes 12EI/L³, its y row EA/L, and k_{46} = +6EI/L², from (4.47)), and the start node of the beam, with β = 0:\nEQUATION : [equation x2_blocks: source not available in the page]\n## Step 3 (a) Loads and the reduced system [3]\nEQUATION : [equation x2_R: source not available in the page]\nEQUATION : [equation x2_red: source not available in the page]\n## Step 4 (a) Solution [3]\nEQUATION : [equation x2_D: source not available in the page]\nCheck. Row 6: 10³[15(6.817 × 10^{−5}) + 6.667(−6.440 × 10^{−5}) + 66.67(−5.489 × 10^{−4})] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓\n## Step 5 (b) End forces and reactions [4]\nEQUATION : [equation x2_d: source not available in the page]\nEQUATION : [equation x2_b: source not available in the page]\nEQUATION : [equation x2_B: source not available in the page]\nEQUATION : [equation x2_eq: source not available in the page]\n## Step 6 (c) Bending moment diagram [3]\nEQUATION : [equation x2_M: source not available in the page]\nAnswer. D_4 = 6.82 × 10^{−5} m, D_5 = −6.44 × 10^{−5} m, D_6 = −5.49 × 10^{−4} rad; B_1 = 7.72, B_2 = 32.20 kN, B_3 = −9.96 kN m, B_7 = −22.72, B_8 = 39.80 kN, B_9 = −43.75 kN m; M = 9.96 (base), −20.93 (knee), 22.26 at x = 2.683 m, −43.75 kN m (clamp). Interpretation The knee rotation cuts the hogging moment there from 36 to 20.93 kN m and raises it at the far clamp to 43.75 kN m: the clamp gains roughly half of what the knee sheds, the carry-over of the moment distribution method. The column base pushes in +x (B_1 = +7.72 kN), the same way as the applied 15 kN: the column is bent mainly by the knee rotation, not by sway, so the clamp at node 3 takes 15 + 7.72 = 22.72 kN. The sway, 0.068 mm, is small because the beam’s axial stiffness, 333 × 10³ kN m^{−1}, is 44 times the column’s sway stiffness, 7.5 × 10³ kN m^{−1}. Marking scheme (suggested) · 20 What earns the marks Marks\nCoefficients of both members 3\nNode-2 blocks, the column through [T] 4\nR_4 … R_6 and the reduced system 3\nSolution with a check 3\n{b′}, reactions and equilibrium 4\nMoment diagram and M_{max} 3\nTotal 20"
+  },
+  {
+   "id": "examples-y3",
+   "text": "[examples-y3] Example 3 · An inclined member under a vertical load, checked as a propped cantilever\nExam type a load in global directions, [T] at 36.87°, one unknown, reactions in global axes, classical check Units kN, m Source text §4.3, new data 20 marks Question A sloping member runs from node 1 (0, 0), where it is fixed, to node 2 (4, 3) m, where it is pinned. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 1 × 10^{−4} m⁴. It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {q} = [T]^T{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.\n[Figure: The member of Example 3, and its bending moment diagram.]\nPhysical picture. The vertical load has a component across the member, which bends it, and a component along it, which the two supports share as axial force. The pin stops both translations of node 2, so only its rotation D_6 is free. In bending, the member is a propped cantilever under the across component; along it, a bar held at both ends.\nPlan. c, s → q, q_x → {q′}, {q} → strike D_1 … D_5 → k_{66}D_6 = R_6 → {d′}, {b′} → B = [T]^T{b′} → N, V, M → propped cantilever.\n## Step 1 (a) Geometry and the load in local axes [4]\nEQUATION : [equation x3_geo: source not available in the page]\nEQUATION : [equation f_gload: source not available in the page]\nEQUATION : [equation x3_load: source not available in the page]\n## Step 2 (a) {q′} and {q} [3]\nEQUATION : [equation x3_q: source not available in the page]\nCheck. q_2 + q_5 = −15 − 15 = −30 kN = −6 × 5, the whole load; q_1 = q_4 = 0, as for a vertical load ✓\n## Step 3 (b) Supports and solution [3]\nFixed at node 1: D_1 = D_2 = D_3 = 0; pin at node 2: D_4 = D_5 = 0. Rotations are not changed by [T], so k_{66} = k′_{66} = 4EI/L:\nEQUATION : [equation x3_solve: source not available in the page]\n## Step 4 (c) End forces and reactions [4]\nEQUATION : [equation x3_b: source not available in the page]\nEQUATION : [equation x3_B: source not available in the page]\nCheck. ΣF_x = −1.8 + 1.8 = 0; ΣF_y = 17.4 + 12.6 − 30 = 0; b′_6 = 0 at the pin ✓\n## Step 5 (d) N, V, M and the classical check [6]\nEQUATION : [equation x3_M: source not available in the page]\nEQUATION : [equation x3_classic: source not available in the page]\nAnswer. q = −4.8, q_x = −3.6 kN m^{−1}; D_6 = 6.25 × 10^{−4} rad; {b′} = {9, 15, 15, 9, 9, 0}; B_1 = −1.8, B_2 = 17.4 kN, B_3 = 15 kN m, B_4 = 1.8, B_5 = 12.6 kN; N from −9 to +9 kN, M = −15 kN m at the clamp and 8.44 kN m at x = 3.125 m. Interpretation The bending answers are those of a propped cantilever under 4.8 kN m^{−1}, the load across the member, not under 6: only the across component bends it. The along component makes the lower half compressed and the upper half stretched, N from −9 to +9 kN, because both supports hold the member along its axis; that is also why the horizontal reactions, ±1.8 kN, are not zero although the load is vertical. A load given per metre of horizontal span (snow on a roof plan) would first be multiplied by c = 0.8 to give a load per metre of member. Marking scheme (suggested) · 20 What earns the marks Marks\nc, s and the local components q, q_x 4\n{q′} and {q} with the check 3\nSupports and D_6 3\n{b′} and the global reactions with equilibrium 4\nN, V, M, M_{max} and the propped-cantilever check 6\nTotal 20"
+  },
+  {
+   "id": "exercises-b1",
+   "text": "[exercises-b1] Exercise B1 · Entries of [k] for an inclined member\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b2",
+   "text": "[exercises-b2] Exercise B2 · A vertical load on an inclined member\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b3",
+   "text": "[exercises-b3] Exercise B3 · The free joint of an L-frame\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-b4",
+   "text": "[exercises-b4] Exercise B4 · End forces and the moment in a beam member\nStatement: generated in the app at run time (numbers change per attempt)\nHints and the solution are in the app; the tutor gives the next hint only."
+  },
+  {
+   "id": "exercises-quick",
+   "text": "[exercises-quick] Exercises: quick concept questions\n- How many dofs does a two-node beam-column element have, and what are they at each node?\n- In the local [k′] (4.43), the entry that couples the axial dof d′_1 with the transverse dof d′_2 is\n- Under the transformation (4.48), which local dofs are equal to their global ones for any β?\n- Node 5 of a frame sits on a pin. Which global dofs are set to zero?\n- Each member of Worked Example 4.2 is split into four elements. The rotation D_6 at the knee\n- At a rigid joint where two members meet and no couple is applied, the bending moments at the two member ends\n- A student finds the reactions at the pin of Worked Example 4.2 from the end forces of the column (element 1, β = 90°). One line contains the slip. Which one?"
+  },
+  {
+   "id": "lab-rot90",
+   "text": "[lab-rot90] Explorer task 1 · Tab 1: Press Element 1, or turn the member to β = 90° with L = 5 m. Where do EA/L and 12EI/L³ sit in [k] now? Read k_{11} , k_{22} and k_{13} .\nTicks itself: detected in Tab 1 when the member is at β = 90° with L = 5 m and the text’s E, A and I (the Element 1 button, or the β slider) · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-we42",
+   "text": "[lab-we42] Explorer task 2 · Tab 2: Press Worked Example 4.2. Which rows and columns of [K] are struck out? What are K_{44} , D_3 … D_6 and the reactions?\nTicks itself: detected when the Worked Example 4.2 button is pressed · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-sag",
+   "text": "[lab-sag] Explorer task 3 · Tab 3: Worked Example 4.2, member 2 (the beam): move the probe to the largest sagging moment. Where is it, what is V there, and what is M at the knee?\nTicks itself: detected in Tab 3 when the probe on member 2 of the Worked Example 4.2 frame is within 0.02 m of the point where V = 0, with any number of elements per member · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-portal",
+   "text": "[lab-portal] Explorer task 4 · Tab 4: Choose the fixed-base portal. Compare the base and top moments and the sway with slope-deflection, first with rigid members (A × 10⁴) and then with the real A.\nTicks itself: detected in Tab 4 when the fixed-base portal with the default data has been shown with both axial settings, rigid and real A · not ticked? mark done\n(The task's answer fields are checked in the app; they are not included here.)"
+  },
+  {
+   "id": "lab-code",
+   "text": "[lab-code] Lab · Python code for assignments and projects\nPython code for assignments and projects The same steps and notation as the notes, written out in plain Python. Use it to check every matrix and number of a hand calculation, and to run what is impractical by hand: mesh studies, contour plots, your own geometry and loads. ⤓ Download fe_frame.py (.zip, 67 kB) ⤓ All course code (.zip, 336 kB) Unzip, then install Python 3.8 or newer and run pip install numpy matplotlib (matplotlib only for the plots). Run python fe_frame.py . It reproduces the course example; README.txt lists the output you should see. Read the docstring at the top of the file for the notation, numbering and units, and how to call it for your own problem. A hand calculation is still a hand calculation: in a test or an assignment that asks for the steps, show them yourself. Show the code · fe_frame.py · 857 lines Copy \"\"\"\nSEAA 4243 Finite Element Method - the plane frame: beam-column elements, transformation and assembly\n====================================================================================================\nCompanion code for the Frame Explorer (1D elements, Part 5: plane frame).\nWhat it does\nSolves a plane rigid-jointed frame with the two-node beam-column element of the text: the bar\nelement of Chapter 2 and the Euler-Bernoulli beam element of Chapter 3 put together, three\ndofs per node (u, v, theta), turned into the global x-y axes by a 6 x 6 transformation matrix:\n1. local matrix [k'] (6 x 6) = bar (EA/L) + beam (12EI/L^3, 6EI/L^2, 4EI/L, 2EI/L) ("
+  },
+  {
+   "id": "lab-run",
+   "text": "[lab-run] Lab · Run the code in your browser\nRun the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 4.2 A frame of your own Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer."
+  },
+  {
+   "id": "feedback-tab",
+   "text": "[feedback-tab] Feedback tab\nThe Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks."
+  },
+  {
+   "id": "glossary-plane-frame",
+   "text": "[glossary-plane-frame] Glossary: plane frame\nplane frame: Straight members in one plane joined by rigid joints, loaded at the joints and along the members; each member carries N, V and M."
+  },
+  {
+   "id": "glossary-rigid-joint",
+   "text": "[glossary-rigid-joint] Glossary: rigid joint\nrigid joint: A joint that keeps the angles between its members: all member ends at it share one rotation, and moments pass from one member to the next."
+  },
+  {
+   "id": "glossary-beam-column-element",
+   "text": "[glossary-beam-column-element] Glossary: beam-column element\nbeam-column element: The bar element and the Euler–Bernoulli beam element in one member: three dofs per node (u′, v′, θ), six per element."
+  },
+  {
+   "id": "glossary-local-dofs-d",
+   "text": "[glossary-local-dofs-d] Glossary: local dofs {d′}\nlocal dofs {d′}: d′_1 , d′_4 along the member, d′_2 , d′_5 across it, d′_3 , d′_6 rotations, (4.42)."
+  },
+  {
+   "id": "glossary-global-dofs-d",
+   "text": "[glossary-global-dofs-d] Glossary: global dofs D\nglobal dofs D: D_{3i−2} (x), D_{3i−1} (y) and D_{3i} (θ) at node i; 3n in all for n nodes."
+  },
+  {
+   "id": "glossary-k-of-the-beam-column",
+   "text": "[glossary-k-of-the-beam-column] Glossary: [k′] of the beam-column\n[k′] of the beam-column: The 6 × 6 local stiffness (4.43): EA/L in rows/columns 1, 4, the beam terms in 2, 3, 5, 6, zero coupling."
+  },
+  {
+   "id": "glossary-transformation-matrix-t",
+   "text": "[glossary-transformation-matrix-t] Glossary: transformation matrix [T]\ntransformation matrix [T]: The 6 × 6 matrix of (4.51): the 2 × 2 rotation [c s; −s c] on the translations of each node and 1 on each rotation; {d′} = [T]{d}."
+  },
+  {
+   "id": "glossary-orthogonal-matrix",
+   "text": "[glossary-orthogonal-matrix] Glossary: orthogonal matrix\northogonal matrix: A matrix whose inverse is its transpose, [T]^{−1} = [T]^T ; a pure rotation."
+  },
+  {
+   "id": "glossary-element-global-stiffness-k",
+   "text": "[glossary-element-global-stiffness-k] Glossary: element global stiffness [k]\nelement global stiffness [k]: [k] = [T]^T [k′][T] (4.47): the member’s stiffness in global x, y, θ, ready to be assembled."
+  },
+  {
+   "id": "glossary-equivalent-nodal-loads-q",
+   "text": "[glossary-equivalent-nodal-loads-q] Glossary: equivalent nodal loads {q′}\nequivalent nodal loads {q′}: Nodal forces and moments equivalent to a member load: qL/2, qL²/12, qL/2, −qL²/12 for uniform q across, (3.45); q_x L/2 along, (2.42b)."
+  },
+  {
+   "id": "glossary-end-forces-b",
+   "text": "[glossary-end-forces-b] Glossary: end forces {b′}\nend forces {b′}: The forces and moments the joints apply to a member’s ends, in local directions: {b′} = [k′]{d′} − {q′}, from (4.8) with {r′} = {q′} + {b′}."
+  },
+  {
+   "id": "glossary-joint-load",
+   "text": "[glossary-joint-load] Glossary: joint load\njoint load: A force or couple applied at a node; it goes straight into the global {R}."
+  },
+  {
+   "id": "glossary-load-in-global-directions",
+   "text": "[glossary-load-in-global-directions] Glossary: load in global directions\nload in global directions: A load per metre of member given along x and y (self-weight, snow); resolved into q = −s w_x + c w_y and q_x = c w_x + s w_y ."
+  },
+  {
+   "id": "glossary-pin-support-frame",
+   "text": "[glossary-pin-support-frame] Glossary: pin support (frame)\npin support (frame): Stops both translations of a node and leaves its rotation free: D_{3i−2} = D_{3i−1} = 0, zero moment there."
+  },
+  {
+   "id": "glossary-fixed-support-clamp",
+   "text": "[glossary-fixed-support-clamp] Glossary: fixed support (clamp)\nfixed support (clamp): Stops both translations and the rotation of a node: D_{3i−2} = D_{3i−1} = D_{3i} = 0."
+  },
+  {
+   "id": "glossary-roller-frame",
+   "text": "[glossary-roller-frame] Glossary: roller (frame)\nroller (frame): Stops the translation normal to its surface only; on a level surface D_{3i−1} = 0."
+  },
+  {
+   "id": "glossary-reactions-b",
+   "text": "[glossary-reactions-b] Glossary: reactions B\nreactions B: B = [K]{D} − {R} in the struck rows; the forces and moments the supports apply, in global directions."
+  },
+  {
+   "id": "glossary-end-actions-n-v-m",
+   "text": "[glossary-end-actions-n-v-m] Glossary: end actions N, V, M\nend actions N, V, M: Internal forces with structural signs: N tension +, V = dM/dx, M sagging +; N_1 = −b′_1 , V_1 = b′_2 , M_1 = −b′_3 ."
+  },
+  {
+   "id": "glossary-sagging-hogging",
+   "text": "[glossary-sagging-hogging] Glossary: sagging · hogging\nsagging · hogging: Sagging: tension on the −y′ face (the underside of a level member); hogging: tension on the +y′ face."
+  },
+  {
+   "id": "glossary-bending-moment-diagram",
+   "text": "[glossary-bending-moment-diagram] Glossary: bending moment diagram\nbending moment diagram: M(x) along each member, drawn on its tension side; from statics, M(x) = −b′_3 + b′_2 x + qx²/2."
+  },
+  {
+   "id": "glossary-portal-frame-sway",
+   "text": "[glossary-portal-frame-sway] Glossary: portal frame · sway\nportal frame · sway: Two columns and a beam with rigid knees; under a sideways load the top moves sideways (sway)."
+  },
+  {
+   "id": "glossary-slope-deflection",
+   "text": "[glossary-slope-deflection] Glossary: slope-deflection\nslope-deflection: A classical hand method for frames, in end rotations and sway, that neglects axial shortening."
+  }
+ ]
+}

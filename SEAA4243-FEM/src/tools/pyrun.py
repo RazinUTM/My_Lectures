@@ -262,10 +262,10 @@ print("Timoshenko:", round(sum(timoshenko_tip(4.0, 2.0, 200e6, 0.33, 0.01, -5000
 }
 
 
-def run_card(n, slug, pack_id, rel="../code/"):
-    """The Run in browser panel of part n."""
+def run_card(n, slug, pack_id, rel="../code/", scripts=None):
+    """The Run in browser panel of part n (scripts: [(title_en, title_ms, code)] from the content module's PYRUN, else SCRIPTS[n])."""
     files = code_manifest()[pack_id]["files"]
-    sc = SCRIPTS[n]
+    sc = scripts or SCRIPTS[n]
     seg = "".join(f'<button type="button" data-py="{i}" aria-pressed="{str(i == 0).lower()}">{B(e, m)}</button>'
                   for i, (e, m, _) in enumerate(sc))
     data = json.dumps([c for _, _, c in sc]).replace("</", "<\\/")

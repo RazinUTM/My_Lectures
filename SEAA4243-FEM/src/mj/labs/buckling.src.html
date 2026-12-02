@@ -1,0 +1,762 @@
+<title>Buckling Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/* Buckling Explorer: three tabs share one bench. The tasks and the column data sit on the right; each tab has its own viewer. */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
+.tabs .tab:hover { border-color: var(--axis); color: var(--ink); }
+.tabs .tab[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tabs .tab[aria-selected="true"] .n { color: var(--surface); opacity: 0.75; }
+@media (max-width: 640px) { .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .tabs .tab { border-radius: 10px; padding: 9px 8px; font-size: 14px; justify-content: center; } }
+@media (min-width: 1000px) { .lab { grid-template-rows: auto 1fr; } }
+.viewer th { text-transform: none; letter-spacing: 0.02em; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cgroup { display: flex; flex-direction: column; gap: 14px; }
+.panel[hidden], .cgroup[hidden], .tgroup[hidden] { display: none !important; }
+.ptitle { display: flex; flex-direction: column; gap: 2px; }
+.ptitle h2 { font-size: 20px; }
+.ptitle p { margin: 0; font-size: 14px; color: var(--muted); }
+.tasks h3.tg { margin-top: 2px; color: var(--task-ink); }
+.tasks li .ok { display: none; margin-left: 6px; color: var(--good); font-weight: 600; }
+.tasks li.done .ok { display: inline; }
+.tasks .others { margin: 2px 0 0; font-size: 13px; color: var(--task-ink); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tasks .others button { font-size: 13px; padding: 4px 10px; background: transparent; color: var(--task-ink); border: 1px solid var(--task-line); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ro.good .v { color: var(--good); }
+.mat td, .mat th { font-size: 13px; }
+.mat th[scope="row"] { text-align: left; font-family: var(--f-body); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--body); }
+.mat td.struck, .mat th.struck { opacity: 0.38; text-decoration: line-through; }
+.mat td.br, .mat th.br { border-left: 2px solid var(--axis); }
+.matrow { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.matrow .blk { flex: 1 1 260px; }
+#c-ne .seg label, #c-mode .seg label, #c-cvm .seg label { min-width: 38px; text-align: center; }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+.sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.blk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.say { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--teal); color: var(--ink); font-size: 15px; }
+.say p { margin: 0 0 6px; } .say p:last-child { margin: 0; }
+.field input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--btn); height: 28px; }
+.field .rv { font: 500 13px var(--f-mono); color: var(--ink); }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.quick button { font-size: 13px; padding: 5px 11px; }
+.poly { margin: 0; font: 500 14px var(--f-mono); color: var(--ink); overflow-wrap: anywhere; }
+/* Tab 3: the log charts */
+figure.cv { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+figure.cv figcaption { font-size: 14px; font-weight: 600; color: var(--ink); }
+figure.cv .cbox svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.cv .clg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--body); }
+figure.cv .clg > span { display: inline-flex; align-items: center; gap: 6px; }
+/* a phone: room at the end of the page, so that the last lines can scroll clear of the floating share button */
+@media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 Finite Element Method · QR Explorer</p>
+    <h1>Buckling Explorer</h1>
+    <p class="lede">A column under a constant axial load P, EI w⁗ + P w″ = 0, cut into two-node Hermite elements: the buckling loads are the eigenvalues of ([K] − P[K<sub>G</sub>]){D} = 0. Three tabs: the column with its loads and modes, the same column with a small lateral load, and the convergence against the exact loads.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-column" aria-controls="panel-column" data-tab="column" type="button"><span class="n">1</span><span>Column</span></button>
+    <button class="tab" role="tab" id="tab-load" aria-controls="panel-load" data-tab="load" type="button"><span class="n">2</span><span>Lateral load</span></button>
+    <button class="tab" role="tab" id="tab-conv" aria-controls="panel-conv" data-tab="conv" type="button"><span class="n">3</span><span>Convergence</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h">Your tasks</h2>
+      <div class="tgroup" data-for="column">
+        <h3 class="tg">Tasks 1–2 · the eigenproblem</h3>
+        <ol>
+          <li data-ms="we52">Press <b>Worked Example 5.2</b> (pinned–pinned, two elements of 2 m). Read the reduced [K] and [K<sub>G</sub>], the four buckling loads and the vector {d} of mode 1.<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Supports D<sub>1</sub> = D<sub>5</sub> = 0 leave D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>6</sub>. Reduced [K] (×10<sup>4</sup>) = [5.33 −4.00 2.67 0; −4.00 8.00 0 4.00; 2.67 0 10.67 2.67; 0 4.00 2.67 5.33], reduced [K<sub>G</sub>] = [0.267 −0.100 −0.067 0; −0.100 1.200 0 0.100; −0.067 0 0.533 −0.067; 0 0.100 −0.067 0.267] (5.88). P = 16573.1, 80000.0, 214538 and 400000 kN, which the text prints as 1.66×10<sup>4</sup>, 8.00×10<sup>4</sup>, 2.15×10<sup>5</sup>, 4.00×10<sup>5</sup> (5.89). Mode 1 with D<sub>2</sub> = 1: {d} = {1, 1.2757, 0, −1}, a symmetric half sine. P<sub>1</sub> is 0.75% above π²EI/L² = 16449.3 kN. Modes 2 and 4 have D<sub>3</sub> = 0, so each half buckles as one element: P<sub>2</sub> = 12EI/L<sub>e</sub><sup>2</sup>, P<sub>4</sub> = 60EI/L<sub>e</sub><sup>2</sup>.</p></details></li>
+          <li data-ms="euler">Take <b>8 elements</b> and go through the <b>four supports</b>. Compare P<sub>1</sub> with Euler’s π²EI/(KL)²: which effective length factor K does each case give?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>With EI = 26666.7 kNm² and L = 4 m (FE, then exact): pinned–pinned 16449.9 against 16449.3 kN (K = 1); fixed–free 4112.34 against 4112.34 kN (K = 2); fixed–pinned 33655.8 against 33651.2 kN (K = 0.6992, from tan kL = kL, kL = 4.4934; the design value K = 0.7 gives 33570.1 kN); fixed–fixed 65831.1 against 65797.4 kN (K = 0.5). Every FE load is a little above the exact one. More restraint means a shorter effective length KL and a higher load: P ∝ 1/K², so fixed–fixed carries 16 times the fixed–free load.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="load">
+        <h3 class="tg">Task 3 · why the load is critical</h3>
+        <ol start="3">
+          <li data-ms="amplify">Put a small lateral load q on the column and raise P from 0 towards P<sub>cr</sub>. When has the deflection doubled? Push P to <b>0.95 P<sub>cr</sub></b> or more: what happens to w and to det([K] − P[K<sub>G</sub>])?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Pinned–pinned, the worked example’s data: the exact deflection is 2.004 times the P = 0 value at P = 0.5 P<sub>cr</sub>, 20.07 times at 0.95 P<sub>cr</sub> and 50.19 times at 0.98 P<sub>cr</sub>, close to 1/(1 − P/P<sub>cr</sub>) = 2, 20 and 50. It does not depend on q. The determinant falls to zero at P<sub>1</sub>. There ([K] − P[K<sub>G</sub>]) is singular, so {D} ≠ 0 with {R} = 0: the straight column has a neighbour, the buckling mode, with no lateral load at all. Two elements reach P<sub>1</sub> at 1.0075 P<sub>cr</sub>, so they give only 17.56 at 0.95 P<sub>cr</sub>; eight elements give 20.06.</p></details></li>
+        </ol>
+      </div>
+      <div class="tgroup" data-for="conv">
+        <h3 class="tg">Task 4 · convergence</h3>
+        <ol start="4">
+          <li data-ms="conv">Read the slope of the error of P<sub>1</sub> for the four columns. Is the FE load ever below the exact one? Then choose <b>mode 4</b>: how many elements does the pinned–pinned column need to be within 1%?<span class="ok" aria-label="done">✓</span>
+            <details><summary>Check answer</summary><p>Mode 1: the error falls about 16 times each time the elements are halved (slope 4, error ∝ h<sup>4</sup>), e.g. pinned–pinned 7.52×10<sup>−3</sup>, 5.12×10<sup>−4</sup>, 3.28×10<sup>−5</sup>, 2.06×10<sup>−6</sup> for 2, 4, 8, 16 elements. The FE load is never below the exact one: the cubic is a stiffer guess at the shape. Mode 4, pinned–pinned: +52.0%, +21.6%, +0.75% for 2, 4, 8 elements (Table 5.3: 4.00×10<sup>5</sup>, 3.20×10<sup>5</sup>, 2.65×10<sup>5</sup> against 2.63×10<sup>5</sup> kN), so 8 elements. A higher mode has more waves, so it needs more elements.</p></details></li>
+        </ol>
+      </div>
+      <p class="others" id="others"></p>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" id="panel-column" role="tabpanel" aria-labelledby="tab-column">
+        <div class="ptitle"><h2>The column: buckling loads and modes</h2><p id="coldesc"></p></div>
+        <div class="canvas-wrap"><canvas id="colcv" aria-label="The column lying along x with its supports and the axial load P at both ends, the buckled shape, and below it the buckling modes: finite element against exact"></canvas></div>
+        <p class="cv-note" id="colnote"></p>
+        <div class="readouts" id="ro1"></div>
+        <div class="blk"><p class="sub">Buckling loads: the eigenvalues P</p><div id="loadtab"></div><p class="hint" id="loadhint"></p></div>
+        <div class="blk"><p class="sub" id="modeh">Buckling modes {d}</p><div id="modetab"></div><p class="hint" id="modehint"></p></div>
+        <div class="matrow">
+          <div class="blk"><p class="sub" id="kh"></p><div class="table-wrap"><table class="mat" id="kmat"></table></div></div>
+          <div class="blk"><p class="sub" id="kgh"></p><div class="table-wrap"><table class="mat" id="kgmat"></table></div></div>
+        </div>
+        <div class="blk"><p class="sub" id="Kh"></p><div class="table-wrap"><table class="mat" id="Kmat"></table></div></div>
+        <div class="blk"><p class="sub" id="KGh"></p><div class="table-wrap"><table class="mat" id="KGmat"></table></div><p class="hint" id="Khint"></p></div>
+        <div class="blk" id="polyblk"><p class="sub">Characteristic polynomial (5.3)–(5.4)</p><p class="poly" id="polytxt"></p><p class="hint" id="polyhint"></p></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" id="panel-load" role="tabpanel" aria-labelledby="tab-load" hidden>
+        <div class="ptitle"><h2>A lateral load on the column: P as a stiffness thief</h2><p id="latdesc"></p></div>
+        <div class="canvas-wrap"><canvas id="latcv" aria-label="The column with the axial load P and a small lateral load q, its deflected shape drawn to a fixed scale, and below it the deflection divided by its P = 0 value against P over the critical load: finite element, exact and 1/(1 − P/Pcr)"></canvas></div>
+        <p class="cv-note" id="latnote"></p>
+        <div class="readouts" id="ro2"></div>
+        <p class="say" id="latsay"></p>
+      </div>
+      <!-- Tab 3 -->
+      <div class="panel" id="panel-conv" role="tabpanel" aria-labelledby="tab-conv" hidden>
+        <div class="ptitle"><h2>Convergence of the buckling loads</h2><p id="convdesc"></p></div>
+        <div id="cvchart"></div>
+        <p class="say" id="convsay"></p>
+        <div class="blk"><p class="sub" id="cvth">P (kN) and its error against the exact load</p><div id="cvtab"></div><p class="hint" id="cvhint"></p></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="cgroup" data-for="column load">
+        <div class="group"><h3>Supports (node 1 · last node)</h3><div id="c-cs"></div></div>
+        <div class="group"><h3>Number of elements</h3><div id="c-ne"></div></div>
+      </div>
+      <div class="cgroup" data-for="column">
+        <div class="group"><h3>Mode</h3><div id="c-mode"></div></div>
+      </div>
+      <div class="cgroup" data-for="load">
+        <div class="group"><div class="fields"><label class="field"><span>Axial load P / P<sub>cr</sub> = <b class="rv" id="rv-r"></b></span><input id="i-r" type="range" min="0" max="1.5" step="0.01" value="0.5"></label></div>
+          <div class="quick"><span>Set P / P<sub>cr</sub>:</span><button class="ghost" id="b-r0" type="button">0</button><button class="ghost" id="b-r50" type="button">0.5</button><button class="ghost" id="b-r90" type="button">0.9</button><button class="ghost" id="b-r98" type="button">0.98</button></div></div>
+        <div class="group"><div class="fields"><label class="field"><span>Lateral load q (kN/m)</span><input id="i-q" type="number" step="any" value="1"></label></div></div>
+      </div>
+      <div class="cgroup" data-for="conv">
+        <div class="group"><h3>Mode</h3><div id="c-cvm"></div></div>
+        <div class="group"><h3>Columns</h3><div id="c-cvc"></div></div>
+      </div>
+      <div class="group"><h3>Column</h3>
+        <div class="fields">
+          <label class="field"><span>E (kN/m²)</span><input id="i-E" type="number" step="any" value="200000000"></label>
+          <label class="field"><span>I (m⁴)</span><input id="i-I" type="number" step="any" value="0.000133333"></label>
+          <label class="field"><span>L (m)</span><input id="i-L" type="number" step="any" min="0.1" value="4"></label>
+        </div>
+      </div>
+      <div class="row"><button id="b-we" type="button">Worked Example 5.2</button><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Element dofs d₁ = w₁, d₂ = θ₁, d₃ = w₂, d₄ = θ₂ with the Hermite shape functions (3.19); node n carries D<sub>2n−1</sub> = w<sub>n</sub> and D<sub>2n</sub> = θ<sub>n</sub> (Fig. 5.6b). The column runs from node 1 at x = 0 (the top in Fig. 5.6, the left end here) to the last node at x = L; “fixed–free” is fixed at node 1 (turn it upright for a flagpole). P is positive in compression. [k] is the beam’s (3.43) = (5.77), [k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx (5.78), (5.82); supports by striking rows and columns. Sign: one integration by parts of ∫N<sub>i</sub>P N<sub>j</sub>″ dx gives −P∫N<sub>i</sub>′N<sub>j</sub>′ dx, so the eigenproblem is ([K] − P[K<sub>G</sub>]){D} = 0. The text prints + in (5.75)–(5.76), (5.83)–(5.84), (5.87)–(5.88) and Table 5.1, but its Matlab eig([K],[K<sub>G</sub>]) solves the − form, which is why its P are positive. With the + sign the same loads come out negative. Worked Example 5.2 takes I = 0.2⁴/12 = 1.3333×10⁻⁴ m⁴ (a 0.2 m square); the Matlab listing’s 1.333×10⁻⁴ gives P₃ = 2.14×10⁵ instead of the printed 2.15×10⁵. Table 5.3 is headed P (N), but with E in kN/m² the loads are in kN. Mode vectors: the first free dof is set to 1 (Sec. 5.2, option ii); plotted shapes have max |w| = 1. The exact loads are the roots of the characteristic equations in z = L√(P/EI): sin z = 0, cos z = 0, tan z = z and 2(1 − cos z) = z sin z; K = π/z₁. Tab 2 solves ([K] − P[K<sub>G</sub>]){D} = {R} for a uniform lateral load (the loads of (3.45)) against the exact solution of (5.70), EI w⁗ + P w″ = q. Units: kN and m.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 5 (Secs. 5.1–5.2 and 5.5, Worked Example 5.2, Table 5.3). SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var TABS = ["column", "load", "conv"];
+  var DEF = { cs: "pp", ne: 2, mode: "1", r: 0.5, q: 1, cvMode: 1, cvCase: "all", E: 200e6, I: Math.pow(0.2, 4) / 12, L: 4 };
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  var S = copy(DEF), tab = "column";
+  function EIv() { return S.E * S.I; }
+
+  /* ---- one element: Hermite N (3.19), [k] (3.43) = (5.77), [kG] (5.82) ------------------------------------ */
+  function NN(Le, x, d) {
+    var s = x / Le;
+    if (!d) return [1 - 3 * s * s + 2 * s * s * s, x * (1 - s) * (1 - s), 3 * s * s - 2 * s * s * s, x * s * (s - 1)];
+    return [(-6 * s + 6 * s * s) / Le, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / Le, -2 * s + 3 * s * s];
+  }
+  function scaleM(M, c) { return M.map(function (r) { return r.map(function (v) { return c * v; }); }); }
+  function kBeam(EI, L) { return scaleM([[12, 6 * L, -12, 6 * L], [6 * L, 4 * L * L, -6 * L, 2 * L * L], [-12, -6 * L, 12, -6 * L], [6 * L, 2 * L * L, -6 * L, 4 * L * L]], EI / (L * L * L)); }
+  function kG(L) { return scaleM([[36, 3 * L, -36, 3 * L], [3 * L, 4 * L * L, -3 * L, -L * L], [-36, -3 * L, 36, -3 * L], [3 * L, -L * L, -3 * L, 4 * L * L]], 1 / (30 * L)); }
+  function zeros(n, m) { var A = []; for (var i = 0; i < n; i++) A.push(new Array(m === undefined ? n : m).fill(0)); return A; }
+  function dotv(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function solveLin(A, b) {   /* Gaussian elimination with partial pivoting; null if singular */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k, big = 0;
+    A.forEach(function (r) { r.forEach(function (v) { big = Math.max(big, Math.abs(v)); }); });
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var t = M[k]; M[k] = M[p]; M[p] = t;
+      if (Math.abs(M[k][k]) < 1e-14 * big) return null;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+
+  /* ---- the four classical columns: ends = (node 1, last node) -------------------------------------------- */
+  var SUP = { pinned: [0], fixed: [0, 1], free: [] };
+  var CASES = {
+    pp: { label: "Pinned–pinned", ends: ["pinned", "pinned"], desc: "Pinned at both ends: w = 0 at x = 0 and x = L, θ free (Fig. 5.6)." },
+    cf: { label: "Fixed–free", ends: ["fixed", "free"], desc: "Fixed at node 1 (w = θ = 0), free at the last node." },
+    fp: { label: "Fixed–pinned", ends: ["fixed", "pinned"], desc: "Fixed at node 1 (w = θ = 0), pinned at the last node (w = 0)." },
+    ff: { label: "Fixed–fixed", ends: ["fixed", "fixed"], desc: "Fixed at both ends: w = θ = 0 at x = 0 and x = L." }
+  };
+  var CKEYS = ["pp", "cf", "fp", "ff"];
+
+  /* ---- assembly, supports and the eigenproblem ([K] − P[KG]){D} = 0 (5.83), (5.84) ---------------------- */
+  function assemble(ne, EI, L) {
+    var Le = L / ne, nd = 2 * (ne + 1), K = zeros(nd), KG = zeros(nd), ke = kBeam(EI, Le), kge = kG(Le), e, i, j;
+    for (e = 0; e < ne; e++) for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { K[2 * e + i][2 * e + j] += ke[i][j]; KG[2 * e + i][2 * e + j] += kge[i][j]; }
+    return { K: K, KG: KG, Le: Le, nd: nd, ke: ke, kge: kge };
+  }
+  function heldDofs(ne, cs) { var nd = 2 * (ne + 1), ends = CASES[cs].ends; return SUP[ends[0]].slice().concat(SUP[ends[1]].map(function (l) { return nd - 2 + l; })); }
+  function chol(A) {
+    var n = A.length, L = zeros(n), i, j, k;
+    for (j = 0; j < n; j++) {
+      var s = A[j][j]; for (k = 0; k < j; k++) s -= L[j][k] * L[j][k];
+      if (!(s > 0)) throw new Error("[KG] not positive definite");
+      L[j][j] = Math.sqrt(s);
+      for (i = j + 1; i < n; i++) { var t = A[i][j]; for (k = 0; k < j; k++) t -= L[i][k] * L[j][k]; L[i][j] = t / L[j][j]; }
+    }
+    return L;
+  }
+  function lowInv(L) {
+    var n = L.length, X = zeros(n), i, j, k;
+    for (i = 0; i < n; i++) { X[i][i] = 1 / L[i][i]; for (j = 0; j < i; j++) { var s = 0; for (k = j; k < i; k++) s += L[i][k] * X[k][j]; X[i][j] = -s / L[i][i]; } }
+    return X;
+  }
+  function mul(A, B) { var n = A.length, m = B[0].length, p = B.length, C = zeros(n, m), i, j, k; for (i = 0; i < n; i++) for (k = 0; k < p; k++) { var a = A[i][k]; if (a !== 0) for (j = 0; j < m; j++) C[i][j] += a * B[k][j]; } return C; }
+  function tr(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+  function jacobi(A0) {   /* symmetric eigenproblem by cyclic Jacobi rotations: values and vectors (columns) */
+    var n = A0.length, a = A0.map(function (r) { return r.slice(); }), V = zeros(n), i, p, q, r, sweep;
+    for (i = 0; i < n; i++) V[i][i] = 1;
+    for (sweep = 0; sweep < 100; sweep++) {
+      var off = 0, dg = 0; for (p = 0; p < n; p++) { dg += a[p][p] * a[p][p]; for (q = p + 1; q < n; q++) off += a[p][q] * a[p][q]; }
+      if (off <= 1e-30 * dg) break;
+      for (p = 0; p < n; p++) for (q = p + 1; q < n; q++) {
+        var apq = a[p][q]; if (Math.abs(apq) < 1e-300) continue;
+        var th = (a[q][q] - a[p][p]) / (2 * apq), t = Math.abs(th) > 1e150 ? 1 / (2 * th) : (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        var c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        a[p][p] -= t * apq; a[q][q] += t * apq; a[p][q] = a[q][p] = 0;
+        for (r = 0; r < n; r++) {
+          if (r !== p && r !== q) { var arp = a[r][p], arq = a[r][q]; a[r][p] = a[p][r] = c * arp - s * arq; a[r][q] = a[q][r] = s * arp + c * arq; }
+          var vrp = V[r][p], vrq = V[r][q]; V[r][p] = c * vrp - s * vrq; V[r][q] = s * vrp + c * vrq;
+        }
+      }
+    }
+    var idx = []; for (i = 0; i < n; i++) idx.push(i); idx.sort(function (x, y) { return a[x][x] - a[y][y]; });
+    return { val: idx.map(function (k) { return a[k][k]; }), vec: idx.map(function (k) { return V.map(function (row) { return row[k]; }); }) };
+  }
+  function buckle(ne, cs) {
+    var EI = EIv(), L = S.L, as = assemble(ne, EI, L), held = heldDofs(ne, cs), free = [], i;
+    for (i = 0; i < as.nd; i++) if (held.indexOf(i) < 0) free.push(i);
+    var R = { ne: ne, cs: cs, Le: as.Le, nd: as.nd, K: as.K, KG: as.KG, ke: as.ke, kge: as.kge, held: held, free: free, P: [], d: [], D: [] };
+    if (!free.length) return R;
+    R.Kr = free.map(function (I) { return free.map(function (J) { return as.K[I][J]; }); });
+    R.KGr = free.map(function (I) { return free.map(function (J) { return as.KG[I][J]; }); });
+    var Ci = lowInv(chol(R.KGr)), ev = jacobi(mul(mul(Ci, R.Kr), tr(Ci))), CiT = tr(Ci);   /* [KG] = C Cᵀ, y = Cᵀd */
+    R.P = ev.val;
+    R.d = ev.vec.map(function (y) {
+      var d = CiT.map(function (row) { return dotv(row, y); }), mx = Math.max.apply(null, d.map(Math.abs)), piv = d[0];
+      if (!(Math.abs(d[0]) > 1e-9 * mx)) { var im = 0; d.forEach(function (v, k) { if (Math.abs(v) > Math.abs(d[im])) im = k; }); piv = d[im]; }
+      return d.map(function (v) { var u = v / piv; return Math.abs(u) < 1e-12 ? 0 : u; });   /* one dof set to unity (Sec. 5.2, ii) */
+    });
+    R.D = R.d.map(function (d) { var D = new Array(as.nd).fill(0); free.forEach(function (I, k) { D[I] = d[k]; }); return D; });
+    return R;
+  }
+  function wOf(R, D, x) { var e = Math.min(R.ne - 1, Math.floor(x / R.Le + 1e-12)), dd = D.slice(2 * e, 2 * e + 4); return dotv(NN(R.Le, x - e * R.Le), dd); }
+  function normalise(w) {   /* max |w| = 1, the first point with |w| > 0.5 positive */
+    var mx = Math.max.apply(null, w.map(Math.abs)) || 1, u = w.map(function (v) { return v / mx; }), k = 0;
+    while (k < u.length && !(Math.abs(u[k]) > 0.5)) k++;
+    return k < u.length && u[k] < 0 ? u.map(function (v) { return -v; }) : u;
+  }
+  function linspace(a, b, n) { var o = []; for (var i = 0; i < n; i++) o.push(a + (b - a) * i / (n - 1)); return o; }
+  function modeW(R, j, xs) { return normalise(xs.map(function (x) { return wOf(R, R.D[j], x); })); }
+
+  /* ---- exact solutions of EI w⁗ + P w″ = 0: w = a₁ sin kx + a₂ cos kx + a₃x + a₄, k² = P/EI, z = kL ------------- */
+  function charEq(cs, z) {
+    if (cs === "pp") return Math.sin(z);
+    if (cs === "cf") return Math.cos(z);
+    if (cs === "fp") return Math.sin(z) - z * Math.cos(z);
+    return 2 * (1 - Math.cos(z)) - z * Math.sin(z);
+  }
+  var ZC = {};
+  function exactZ(cs, n) {   /* first n roots: sign changes on a grid from 0.3 in steps of 0.01, then bisection */
+    if (ZC[cs] && ZC[cs].length >= n) return ZC[cs].slice(0, n);
+    var zs = [], z0 = 0.3, step = 0.01, f0 = charEq(cs, z0);
+    while (zs.length < n) {
+      var z1 = z0 + step, f1 = charEq(cs, z1);
+      if (f0 === 0 || f0 * f1 < 0) { var a = z0, b = z1, fa = f0; for (var it = 0; it < 60; it++) { var m = 0.5 * (a + b), fm = charEq(cs, m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } zs.push(0.5 * (a + b)); }
+      z0 = z1; f0 = f1;
+    }
+    ZC[cs] = zs; return zs.slice();
+  }
+  function exactP(cs, n) { var EI = EIv(), L = S.L; return exactZ(cs, n).map(function (z) { return EI * z * z / (L * L); }); }
+  function Kfac(cs) { return Math.PI / exactZ(cs, 1)[0]; }
+  function det3(m) { return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); }
+  function nullVec(B) {   /* rank 3: the cofactors of a row span the null space; take the row with the largest */
+    var best = null, bn = -1;
+    for (var i = 0; i < 4; i++) {
+      var c = [];
+      for (var j = 0; j < 4; j++) { var mnr = B.filter(function (_, r) { return r !== i; }).map(function (row) { return row.filter(function (_, k) { return k !== j; }); }); c.push(((i + j) % 2 ? -1 : 1) * det3(mnr)); }
+      var nr = Math.hypot.apply(null, c); if (nr > bn) { bn = nr; best = c; }
+    }
+    return best;
+  }
+  function exactMode(cs, z, xs) {
+    var L = S.L, k = z / L, ends = CASES[cs].ends;
+    function rows(x0, kind) {
+      var s = Math.sin(k * x0), c = Math.cos(k * x0), w = [s, c, x0, 1], w1 = [k * c, -k * s, 1, 0], w2 = [-k * k * s, -k * k * c, 0, 0], sh = [0, 0, k * k, 0];
+      return { pinned: [w, w2], fixed: [w, w1], free: [w2, sh] }[kind];
+    }
+    var a = nullVec(rows(0, ends[0]).concat(rows(L, ends[1])));
+    return normalise(xs.map(function (x) { return a[0] * Math.sin(k * x) + a[1] * Math.cos(k * x) + a[2] * x + a[3]; }));
+  }
+
+  /* ---- Tab 2: ([K] − P[KG]){D} = {R} with a uniform lateral load q, and the exact solution of (5.70) ------------ */
+  function latFE(R, P, q) {
+    var nd = R.nd, Rv = new Array(nd).fill(0), Le = R.Le, e, D = new Array(nd).fill(0);
+    for (e = 0; e < R.ne; e++) { var qe = [q * Le / 2, q * Le * Le / 12, q * Le / 2, -q * Le * Le / 12]; for (var i = 0; i < 4; i++) Rv[2 * e + i] += qe[i]; }
+    if (!R.free.length) return { D: D, ok: true };
+    var A = R.free.map(function (I) { return R.free.map(function (J) { return R.K[I][J] - P * R.KG[I][J]; }); });
+    var x = solveLin(A, R.free.map(function (I) { return Rv[I]; }));
+    if (!x) return { D: null, ok: false };
+    R.free.forEach(function (I, k) { D[I] = x[k]; });
+    return { D: D, ok: true };
+  }
+  function latExact(cs, P, q) {
+    var EI = EIv(), L = S.L, ends = CASES[cs].ends, rows = [], rhs = [], c, b, p;
+    if (P === 0) {
+      b = function (x, m) { return [[1, x, x * x, x * x * x], [0, 1, 2 * x, 3 * x * x], [0, 0, 2, 6 * x], [0, 0, 0, 6]][m]; };
+      p = function (x, m) { return q / EI * [Math.pow(x, 4) / 24, Math.pow(x, 3) / 6, x * x / 2, x][m]; };
+      [[0, ends[0]], [L, ends[1]]].forEach(function (en) { ({ pinned: [0, 2], fixed: [0, 1], free: [2, 3] })[en[1]].forEach(function (m) { rows.push(b(en[0], m)); rhs.push(-p(en[0], m)); }); });
+    } else {
+      var k = Math.sqrt(P / EI);
+      b = function (x, m) { var s = Math.sin(k * x), co = Math.cos(k * x); return [[s, co, x, 1], [k * co, -k * s, 1, 0], [-k * k * s, -k * k * co, 0, 0]][m]; };
+      p = function (x, m) { return [q * x * x / (2 * P), q * x / P, q / P][m]; };
+      [[0, ends[0]], [L, ends[1]]].forEach(function (en) {
+        var x0 = en[0], kind = en[1];
+        if (kind === "pinned") { rows.push(b(x0, 0), b(x0, 2)); rhs.push(-p(x0, 0), -p(x0, 2)); }
+        if (kind === "fixed") { rows.push(b(x0, 0), b(x0, 1)); rhs.push(-p(x0, 0), -p(x0, 1)); }
+        if (kind === "free") { rows.push(b(x0, 2), [0, 0, P, 0]); rhs.push(-p(x0, 2), -q * x0); }   /* M = 0 and EI w‴ + P w′ = 0 */
+      });
+    }
+    c = solveLin(rows, rhs);
+    if (!c) return null;
+    return function (x) { return dotv(b(x, 0), c) + p(x, 0); };
+  }
+
+  /* ---- formatting ------------------------------------------------------------------------------------------- */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function trimz(t) { return t.indexOf("×") < 0 && t.indexOf("e") < 0 && t.indexOf(".") >= 0 ? t.replace(/0+$/, "").replace(/\.$/, "") : t; }
+  function sci(v, sig) { sig = sig || 4; if (v === 0 || !isFinite(v)) return v === 0 ? "0" : "—"; var e = Math.floor(Math.log10(Math.abs(v))); if (e >= -2 && e <= 4) return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), sig))); var m = v / Math.pow(10, e); var mm = +m.toPrecision(sig); if (Math.abs(mm) >= 10) { mm /= 10; e += 1; } return minus(mm.toFixed(sig - 1) + "×10" + sup(e)); }
+  function sciK(v, sig) { var e = Math.floor(Math.log10(Math.abs(v))), m = +(v / Math.pow(10, e)).toPrecision(sig); if (Math.abs(m) >= 10) { m /= 10; e++; } return minus(m.toFixed(sig - 1) + "×10" + sup(e)); }   /* always ×10ⁿ */
+  function fP(v) { if (!isFinite(v)) return "—"; var a = Math.abs(v); return a >= 1e-3 && a < 1e7 ? minus((+v).toPrecision(6)) : sciK(v, 5); }   /* a load: 6 figures */
+  function f4(v) { return minus(trimz(UI.fmtSig(+(+v).toPrecision(10), 4))); }
+  function fx(v, d) { var t = (+v).toFixed(d); return minus(/^-0(\.0*)?$/.test(t) ? t.slice(1) : t); }
+  function pctTxt(a, e) { var p = 100 * (a - e) / e; if (!isFinite(p)) return "—"; if (Math.abs(p) < 5e-5) return "exact"; return (p >= 0 ? "+" : "−") + (Math.abs(p) < 0.1 ? Math.abs(p).toPrecision(2) : Math.abs(p).toFixed(Math.abs(p) < 10 ? 2 : 1)) + "%"; }
+  function roBox(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); var kk = UI.el("span", { class: "k" }); kk.innerHTML = k; d.appendChild(kk); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s; d.appendChild(ss); host.appendChild(d); }
+  function htmlTable(host, head, rows) {
+    host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), t = UI.el("table"), trr = UI.el("tr");
+    head.forEach(function (h) { var th = UI.el("th", { scope: "col" }); th.innerHTML = h; trr.appendChild(th); }); t.appendChild(trr);
+    rows.forEach(function (r) { var row = UI.el("tr"); r.forEach(function (c) { var td = UI.el("td"); td.innerHTML = c; row.appendChild(td); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  }
+  function dofName(g) { return "D" + sub(g + 1) + " " + (g % 2 ? "θ" : "w") + sub(Math.floor(g / 2) + 1); }
+  /* a matrix as a table: entries divided by 10^e10, struck rows and columns, optional names */
+  function matTable(T, M, e10, dec, names, struck) {
+    T.innerHTML = ""; var f = Math.pow(10, e10), hr = UI.el("tr"); hr.appendChild(UI.el("th", { scope: "col" }, ""));
+    names.forEach(function (nm, j) { hr.appendChild(UI.el("th", { scope: "col", class: struck && struck.indexOf(j) >= 0 ? "struck" : "" }, nm)); }); T.appendChild(hr);
+    M.forEach(function (row, i) {
+      var trr = UI.el("tr"); trr.appendChild(UI.el("th", { scope: "row", class: struck && struck.indexOf(i) >= 0 ? "struck" : "" }, names[i]));
+      row.forEach(function (v, j) { var x = v / f; trr.appendChild(UI.el("td", { class: struck && (struck.indexOf(i) >= 0 || struck.indexOf(j) >= 0) ? "struck" : "" }, Math.abs(x) < 1e-9 ? "0" : fx(x, dec))); });
+      T.appendChild(trr);
+    });
+  }
+  function e10Of(M) { var m = 0; M.forEach(function (r) { r.forEach(function (v) { m = Math.max(m, Math.abs(v)); }); }); var e = Math.floor(Math.log10(m || 1)); return e >= -1 && e <= 1 ? 0 : e; }
+
+  /* ---- canvas helpers ----------------------------------------------------------------------------------------- */
+  function Labels(ctx) { this.ctx = ctx; this.box = []; }
+  Labels.prototype.put = function (s, x, y, color, align, size, force) {
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px IBM Plex Sans, system-ui, sans-serif";
+    var w = ctx.measureText(s).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2, r = [x0 - 2, y - size / 2 - 2, x0 + w + 2, y + size / 2 + 2];
+    if (!force && this.box.some(function (b) { return r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]; })) return false;
+    this.box.push(r); UI.halo(ctx, s, x, y, color, align || "center", size, 600); return true;
+  };
+  function poly(ctx, pts, color, lw, dash) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.setLineDash([]); }
+  function dot(ctx, x, y, color, r) { ctx.beginPath(); ctx.arc(x, y, r || 4.5, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = UI.css("--surface"); ctx.stroke(); }
+  function arrowV(ctx, x, y1, y2, color, lw) { var d = y2 > y1 ? 1 : -1, hd = Math.min(8, Math.abs(y2 - y1) * 0.6); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2 - d * hd * 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - hd * 0.5, y2 - d * hd); ctx.lineTo(x + hd * 0.5, y2 - d * hd); ctx.closePath(); ctx.fill(); }
+  function arrowH(ctx, x1, x2, y, color, lw) { var d = x2 > x1 ? 1 : -1, hd = 11; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - d * hd * 0.7, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - d * hd, y - 5.5); ctx.lineTo(x2 - d * hd, y + 5.5); ctx.closePath(); ctx.fill(); }
+  function clamp(ctx, x, yc, side, ink) {   /* a fixed end: a wall with hatching on the outer side */
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x, yc - 20); ctx.lineTo(x, yc + 20); ctx.stroke();
+    ctx.lineWidth = 1; for (var h = -18; h < 20; h += 7) { ctx.beginPath(); ctx.moveTo(x + side * 10, yc + h + 7); ctx.lineTo(x, yc + h); ctx.stroke(); }
+  }
+  function pinSup(ctx, x, yb, roller, ink) {
+    var h = 13, hw = 9, y0 = yb + 4; ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillStyle = UI.css("--surface");
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x - hw, y0 + h); ctx.lineTo(x + hw, y0 + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    var yg = y0 + h;
+    if (roller) { [-4.5, 4.5].forEach(function (dx) { ctx.beginPath(); ctx.arc(x + dx, yg + 3.2, 2.8, 0, 2 * Math.PI); ctx.stroke(); }); yg += 6.4; }
+    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 13, yg + 1); ctx.lineTo(x + 13, yg + 1); ctx.stroke();
+    ctx.lineWidth = 1; for (var k = -12; k < 13; k += 6) { ctx.beginPath(); ctx.moveTo(x + k, yg + 1); ctx.lineTo(x + k - 4, yg + 6); ctx.stroke(); }
+  }
+  /* the column lying along x: supports at both ends and P pushing on both ends */
+  function drawColumn(ctx, X, yb, cs, LB, plab) {
+    var ink = UI.css("--ink"), acc = UI.css("--accent"), ends = CASES[cs].ends, L = S.L;
+    ctx.lineCap = "round"; ctx.strokeStyle = UI.css("--axis"); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X(0), yb); ctx.lineTo(X(L), yb); ctx.stroke(); ctx.lineCap = "butt";
+    [[0, ends[0], -1], [L, ends[1], 1]].forEach(function (en) {
+      var x = X(en[0]), side = en[2], kind = en[1], gap = kind === "fixed" ? 14 : 4;
+      if (kind === "fixed") clamp(ctx, x, yb, side, ink); else if (kind === "pinned") pinSup(ctx, x, yb, side > 0, ink);
+      arrowH(ctx, x + side * (gap + 38), x + side * gap, yb, acc, 2.6);
+      LB.put(plab, x + side * (gap + 20), yb - 15, acc, "center", 13, true);
+    });
+  }
+  function grid(ctx, ax, Y, ml, xr, c0, c1, xticks) {
+    var muted = UI.css("--muted");
+    ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ax.ticks.forEach(function (t) { if (Y(t) < c0 - 1 || Y(t) > c1 + 1) return; ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(t)); ctx.lineTo(xr, Y(t)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(ax.tf(t), ml - 6, Y(t)); });
+    ctx.strokeStyle = UI.css("--axis"); ctx.beginPath(); var y0 = Y(Math.max(ax.lo, Math.min(ax.hi, 0))); ctx.moveTo(ml, y0); ctx.lineTo(xr, y0); ctx.stroke();
+    if (xticks) { ctx.textAlign = "center"; ctx.textBaseline = "top"; xticks.forEach(function (t) { ctx.fillStyle = muted; ctx.fillText(t[1], t[0], c1 + 6); }); }
+  }
+  function ylab(ctx, s, c0, c1) { ctx.save(); ctx.translate(13, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(s, 0, 0); ctx.restore(); }
+  function xTicks(L, X, span) { var st = niceStep(L / 5); if (span / (L / st) < 34) st *= 2; var dec = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)), out = []; for (var t = 0; t <= L + 1e-9; t += st) out.push([X(t), t.toFixed(dec)]); return out; }
+  function colorWords() { var dk = UI.mode() === "dark"; return { ex: dk ? "white" : "black", fe: dk ? "pink" : "red", gr: "grey" }; }
+  var MODEC = ["--s1", "--s2", "--good", "--accent"];
+
+  /* ---- Tab 1: the column, its loads and modes ------------------------------------------------------------------ */
+  var R1 = null, lastErr = null;
+  function nModes(R) { return Math.min(4, R.P.length); }
+  function selMode() { return S.mode === "all" ? 0 : Math.min(+S.mode, nModes(R1)) - 1; }
+  function drawCol() {
+    var cv = UI.$("#colcv"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(470, Math.max(w0 / 1.55, 400)), 470), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0, 0, W, H);
+    var R = R1, L = S.L, ink = UI.css("--ink"), acc = UI.css("--accent"), muted = UI.css("--muted"), LB = new Labels(ctx), i;
+    var ml = 60, mr = 60, span = W - ml - mr, X = function (x) { return ml + x / L * span; };
+    var yb = 64, all = S.mode === "all", j = selMode(), nm = nModes(R);
+    var xsD = linspace(0, L, Math.max(241, R.ne * 24 + 1));
+    if (nm) {   /* the buckled shape on the column */
+      var wb = modeW(R, j, xsD), amp = 24;
+      poly(ctx, xsD.map(function (x, k) { return [X(x), yb - amp * wb[k]]; }), acc, 2.4);
+    }
+    drawColumn(ctx, X, yb, R.cs, LB, "P");
+    var xn = linspace(0, L, R.ne + 1), every = span / R.ne >= 20 ? 1 : 2;
+    xn.forEach(function (x, i) { if (i === 0 || i === R.ne || i % every === 0) LB.put(String(i + 1), X(x), yb + 36, muted, "center", 12, i === 0 || i === R.ne); });
+    if (nm) LB.put("mode " + (j + 1) + ": P" + sub(j + 1) + " = " + fP(R.P[j]) + " kN", (X(0) + X(L)) / 2, 14, acc, "center", 13, true);
+    else LB.put("no free dof: use more elements", (X(0) + X(L)) / 2, 14, UI.css("--warn"), "center", 13, true);
+    /* the chart of the modes */
+    var c0 = yb + 62, c1 = H - 36, lo = -1.25, hi = 1.25;
+    var Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    var ax = { lo: lo, hi: hi, ticks: [-1, -0.5, 0, 0.5, 1], tf: function (t) { return minus(String(t)); } };
+    grid(ctx, ax, Y, ml, W - mr, c0, c1, xTicks(L, X, span));
+    ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText("x (m) from node 1", (ml + W - mr) / 2, c1 + 21);
+    ylab(ctx, "w / max|w|", c0, c1);
+    for (i = 1; i < R.ne; i++) poly(ctx, [[X(i * R.Le), c0], [X(i * R.Le), c1]], UI.css("--grid"), 1, [3, 4]);
+    if (!nm) return;
+    var zs = exactZ(R.cs, 4), list = all ? [0, 1, 2, 3].slice(0, nm) : [j];
+    list.forEach(function (m) {
+      var we = exactMode(R.cs, zs[m], xsD), wf = modeW(R, m, xsD), col = all ? UI.css(MODEC[m]) : acc;
+      poly(ctx, xsD.map(function (x, k) { return [X(x), Y(we[k])]; }), ink, all ? 1.3 : 2.6, all ? [2, 3] : []);
+      poly(ctx, xsD.map(function (x, k) { return [X(x), Y(wf[k])]; }), col, all ? 2.4 : 2.4, all ? [] : [7, 5]);
+      if (!all) {   /* the nodal w, scaled as the plotted shape */
+        var raw = xsD.map(function (x) { return wOf(R, R.D[m], x); }), kk = 0;
+        raw.forEach(function (v, k) { if (Math.abs(v) > Math.abs(raw[kk])) kk = k; });
+        var fac = raw[kk] ? wf[kk] / raw[kk] : 0;
+        xn.forEach(function (x) { dot(ctx, X(x), Y(fac * wOf(R, R.D[m], x)), acc, 4.2); }); }
+      else { var best = 0; for (var k = 0; k < wf.length; k++) if (wf[k] > wf[best]) best = k;
+        if (!LB.put(String(m + 1), X(xsD[best]), Y(wf[best]) - 12, col, "center", 14)) LB.put(String(m + 1), X(xsD[best]) + 12, Y(wf[best]) - 12, col, "center", 14); }
+    });
+    var cw = colorWords();
+    UI.$("#colnote").textContent = "Top: the column lying along x, node 1 at the left, P at both ends, buckled in mode " + (j + 1) + " (" + cw.fe + ", amplitude arbitrary); node numbers below. Chart: " +
+      (all ? "the first " + nm + " modes, finite element in colour (numbered at their peaks), exact dotted in " + cw.ex + "." : cw.ex + " solid: exact mode · " + cw.fe + " dashed: w = Nᵢdᵢ of the elements, dots at the nodes. Dotted verticals: element boundaries.");
+  }
+  function renderColumn() {
+    R1 = buckle(S.ne, S.cs);
+    var R = R1, L = S.L, EI = EIv(), nm = nModes(R), j = selMode(), ro = UI.$("#ro1"), nshow = Math.min(6, R.P.length), Pex = exactP(S.cs, Math.max(6, nshow)), i;
+    UI.$("#coldesc").innerHTML = CASES[S.cs].desc + " " + R.ne + " element" + (R.ne > 1 ? "s" : "") + " of Lₑ = " + f4(R.Le) + " m, EI = " + sci(EI, 6) + " kNm². " + R.free.length + " free dof" + (R.free.length === 1 ? "" : "s") + " left after the supports, so " + R.free.length + " eigenvalue" + (R.free.length === 1 ? "" : "s") + " P of ([K] − P[K<sub>G</sub>]){D} = 0.";
+    drawCol();
+    ro.innerHTML = "";
+    if (!nm) { roBox(ro, "No free dof", "—", "one fixed–fixed element holds all four dofs: take 2 or more elements", "flag"); }
+    else {
+      var Pf = R.P[j], Pe = Pex[j], ok = Math.abs(Pf / Pe - 1) < 0.01;
+      roBox(ro, "P" + sub(j + 1) + " · mode " + (j + 1), fP(Pf) + " <small>kN</small>", "exact " + fP(Pe) + " kN · " + pctTxt(Pf, Pe), ok ? "good" : "");
+      roBox(ro, "P" + sub(j + 1) + "L² / EI", f4(Pf * L * L / EI), "exact (kL)² = " + f4(Pe * L * L / EI) + (S.cs === "pp" ? " = " + (j + 1) + "²π²" : ""));
+      var K = Kfac(S.cs);
+      roBox(ro, "Euler · K = " + (S.cs === "fp" ? "0.6992" : f4(K)), fP(Math.PI * Math.PI * EI / Math.pow(K * L, 2)) + " <small>kN</small>", "π²EI/(KL)², effective length KL = " + f4(K * L) + " m" + (S.cs === "fp" ? " · with K = 0.7: " + fP(Math.PI * Math.PI * EI / Math.pow(0.7 * L, 2)) : "") + " · FE P₁ " + pctTxt(R.P[0], Pex[0]));
+      var xsE = linspace(0, L, R.ne * 20 + 1), wf = modeW(R, j, xsE), we = exactMode(S.cs, exactZ(S.cs, j + 1)[j], xsE), em = 0;
+      wf.forEach(function (v, k) { em = Math.max(em, Math.abs(v - we[k])); }); lastErr = em;
+      roBox(ro, "Mode " + (j + 1) + " shape error", sci(em, 2), "max |w<sub>FE</sub> − w<sub>exact</sub>|, both scaled to max |w| = 1", em < 0.01 ? "good" : "");
+    }
+    /* loads */
+    var rows = [];
+    for (i = 0; i < nshow; i++) rows.push([String(i + 1), fP(R.P[i]), sciK(R.P[i], 3), fP(Pex[i]), pctTxt(R.P[i], Pex[i]), f4(R.P[i] * L * L / EI), f4(Pex[i] * L * L / EI)]);
+    htmlTable(UI.$("#loadtab"), ["Mode", "P FE (kN)", "3 figures, as the text", "exact (kN)", "error", "PL²/EI", "exact (kL)²"], rows);
+    UI.$("#loadhint").innerHTML = (R.P.length > nshow ? "The first " + nshow + " of " + R.P.length + " eigenvalues. " : "") + "Every FE load is above the exact one. " +
+      (S.cs === "pp" && R.ne === 2 ? "P₂ = 12EI/Lₑ² and P₄ = 60EI/Lₑ²: in these antisymmetric modes D₃ = 0, so each 2 m half buckles as one pinned–pinned element (12 and 60 against π² = 9.87 and 4π² = 39.5). " : "") +
+      "With the text’s + sign, ([K] + P[K<sub>G</sub>]){D} = 0, the same eigenvalues come out as −P.";
+    /* mode vectors */
+    var mt = UI.$("#modetab");
+    if (nm && R.free.length <= 10) {
+      UI.$("#modeh").textContent = "Buckling modes {d}: the free dofs, the first set to 1";
+      htmlTable(mt, ["Free dof"].concat([0, 1, 2, 3].slice(0, nm).map(function (m) { return "mode " + (m + 1); })),
+        R.free.map(function (g, k) { return [dofName(g)].concat([0, 1, 2, 3].slice(0, nm).map(function (m) { return fx(R.d[m][k], 4); })); }));
+      UI.$("#modehint").textContent = "An eigenvector is fixed only up to a factor (Sec. 5.2): four equations, five unknowns with P. Here the first free dof is set to 1 (option ii); w in m per unit of that dof. " + (S.cs === "pp" && R.ne === 2 ? "D₃ is the mid-height w: zero in the antisymmetric modes 2 and 4." : "");
+    } else { mt.innerHTML = ""; UI.$("#modeh").textContent = "Buckling modes {d}"; UI.$("#modehint").textContent = nm ? "The vectors are listed for up to 10 free dofs; the chart shows the shapes." : ""; }
+    /* matrices */
+    var ke10 = e10Of(R.ke), kg10 = e10Of(R.kge), dl = ["d₁", "d₂", "d₃", "d₄"];
+    UI.$("#kh").textContent = "[k] (3.43) = (5.77), Lₑ = " + f4(R.Le) + " m" + (ke10 ? " (×10" + sup(ke10) + ")" : "") + ", kN and m";
+    matTable(UI.$("#kmat"), R.ke, ke10, 2, dl, null);
+    UI.$("#kgh").innerHTML = "[k<sub>G</sub>] (5.82) = (1/30Lₑ)[36 3Lₑ …]" + (kg10 ? " (×10" + sup(kg10) + ")" : "") + ", 1/m";
+    matTable(UI.$("#kgmat"), R.kge, kg10, 3, dl, null);
+    var KT = UI.$("#Kmat"), KGT = UI.$("#KGmat");
+    if (R.nd <= 10) {
+      var nms = []; for (i = 0; i < R.nd; i++) nms.push("D" + sub(i + 1));
+      UI.$("#Kh").textContent = "Assembled [K]" + (ke10 ? " (×10" + sup(ke10) + ")" : "") + (S.cs === "pp" && R.ne === 2 ? " (5.57)" : "") + ", the held dofs struck";
+      UI.$("#KGh").innerHTML = "Assembled [K<sub>G</sub>]" + (kg10 ? " (×10" + sup(kg10) + ")" : "") + (S.cs === "pp" && R.ne === 2 ? " (5.86)" : "") + ", the held dofs struck";
+      matTable(KT, R.K, ke10, 2, nms, R.held); matTable(KGT, R.KG, kg10, 3, nms, R.held);
+      UI.$("#Khint").innerHTML = "Held: " + R.held.map(function (g) { return "D" + sub(g + 1); }).join(", ") + " = 0 (" + CASES[S.cs].label.toLowerCase() + "). Striking their rows and columns leaves the " + R.free.length + " × " + R.free.length + " problem on " + R.free.map(function (g) { return "D" + sub(g + 1); }).join(", ") + (S.cs === "pp" && R.ne === 2 ? ", the text’s (5.88) and fv = [2 3 4 6]" : "") + ". Element e adds into rows and columns 2e − 1 to 2e + 2, so the shared node’s 2 × 2 block holds two elements (8.00 and 10.67 in [K], 1.200 and 0.533 in [K<sub>G</sub>] for the worked example).";
+    } else { KT.innerHTML = ""; KGT.innerHTML = ""; UI.$("#Kh").innerHTML = "Assembled [K] and [K<sub>G</sub>]"; UI.$("#KGh").textContent = ""; UI.$("#Khint").textContent = "The assembled matrices are shown for up to 4 elements (10 dofs); use fewer elements to see them."; }
+    /* characteristic polynomial from the roots */
+    var pb = UI.$("#polyblk");
+    if (R.P.length && R.P.length <= 8) {
+      var c = [1]; R.P.forEach(function (r) { var n = c.concat([0]); for (var k = c.length; k > 0; k--) n[k] -= r * c[k - 1]; c = n; });
+      var nP = R.P.length, terms = [];
+      for (i = 1; i <= nP; i++) terms.push("Φ" + sub(nP - i + 1) + " = " + sciK(c[i], 5));
+      UI.$("#polytxt").textContent = terms.join(",  ");
+      UI.$("#polyhint").innerHTML = "|[K] − P[K<sub>G</sub>]| = 0 written as P" + sup(nP) + " + Φ" + sub(nP) + "P" + sup(nP - 1) + " + … + Φ₁ = 0; its " + nP + " roots are the loads above. Inserting one root back into ([K] − P[K<sub>G</sub>]){d} = 0 gives its mode.";
+      pb.hidden = false;
+    } else pb.hidden = true;
+  }
+
+  /* ---- Tab 2: the lateral load --------------------------------------------------------------------------------- */
+  var L2 = null;
+  function latData() {
+    var R = buckle(S.ne, S.cs), Pcr = exactP(S.cs, 1)[0], P = S.r * Pcr, L = S.L;
+    var e0 = latExact(S.cs, 0, 1), xs = linspace(0, L, 401), ic = 0;
+    xs.forEach(function (x, k) { if (Math.abs(e0(x)) > Math.abs(e0(xs[ic]))) ic = k; });
+    var xc = xs[ic], f0 = latFE(R, 0, 1), wf0 = f0.D ? wOf(R, f0.D, xc) : 0, we0 = e0(xc);
+    function amp(r) {   /* deflection at xc over its P = 0 value: does not depend on q */
+      var ex = latExact(S.cs, r * Pcr, 1), fe = latFE(R, r * Pcr, 1);
+      return { ex: ex ? ex(xc) / we0 : Infinity, fe: fe.D && wf0 ? wOf(R, fe.D, xc) / wf0 : Infinity };
+    }
+    var cur = { ex: latExact(S.cs, P, S.q), fe: latFE(R, P, S.q) }, a = amp(S.r);
+    var det = R.P.reduce(function (s, Pi) { return s * (1 - P / Pi); }, 1);
+    return { R: R, Pcr: Pcr, P: P, xc: xc, we0: we0, wf0: wf0, amp: amp, cur: cur, a: a, det: det, P1: R.P.length ? R.P[0] : NaN, e0: e0 };
+  }
+  function drawLat() {
+    var cv = UI.$("#latcv"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(500, Math.max(w0 / 1.45, 430)), 500), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0, 0, W, H);
+    var D = L2, R = D.R, L = S.L, ink = UI.css("--ink"), acc = UI.css("--accent"), teal = UI.css("--teal"), muted = UI.css("--muted"), refc = UI.css("--ref"), LB = new Labels(ctx), i, k;
+    var ml = 60, mr = 60, span = W - ml - mr, X = function (x) { return ml + x / L * span; };
+    var yb = 98, band = 56;
+    /* lateral load arrows */
+    if (S.q !== 0) {
+      var na = Math.max(6, Math.min(16, Math.round(span / 34))), up = S.q > 0;
+      for (k = 1; k < na; k++) { var xa = X(k / na * L); if (up) arrowV(ctx, xa, yb + 34, yb + 10, teal, 1.4); else arrowV(ctx, xa, yb - 34, yb - 10, teal, 1.4); }
+      LB.put("q = " + f4(S.q) + " kN/m", X(L * 0.5), up ? yb + 46 : yb - 46, teal, "center", 13, true);
+    }
+    drawColumn(ctx, X, yb, R.cs, LB, "P");
+    LB.put("P = " + fP(D.P) + " kN = " + S.r.toFixed(2) + " Pcr", (X(0) + X(L)) / 2, 14, acc, "center", 13, true);
+    /* the deflected shape at a fixed scale: 22 px for the P = 0 deflection under the q set */
+    var w0m = Math.abs(D.we0 * S.q), sc = w0m > 0 ? 22 / w0m : 0, xsD = linspace(0, L, 241);
+    var peak = 0; xsD.forEach(function (x) { if (D.cur.ex) peak = Math.max(peak, Math.abs(D.cur.ex(x))); if (D.cur.fe.D) peak = Math.max(peak, Math.abs(wOf(R, D.cur.fe.D, x))); });
+    var sc0 = sc; if (isFinite(peak) && sc * peak > band - 8) sc = (band - 8) / peak;   /* too large to draw: shrink, and say so */
+    ctx.save(); ctx.beginPath(); ctx.rect(0, yb - band, W, 2 * band); ctx.clip();
+    if (S.q !== 0 && D.cur.ex) poly(ctx, xsD.map(function (x) { return [X(x), yb - sc * D.cur.ex(x)]; }), ink, 2.2);
+    if (S.q !== 0 && D.cur.fe.D) poly(ctx, xsD.map(function (x) { return [X(x), yb - sc * wOf(R, D.cur.fe.D, x)]; }), acc, 2.4, [7, 5]);
+    ctx.restore();
+    if (S.q !== 0 && sc < sc0 * 0.999) LB.put("drawn at 1/" + minus(trimz((sc0 / sc).toPrecision(2))) + " of the P = 0 scale", X(L / 2), yb + 62, UI.css("--warn"), "center", 12, true);
+    /* the amplification chart */
+    var c0 = yb + band + 30, c1 = H - 36, lo = -8, hi = 16, rmax = 1.5;
+    var Xr = function (r) { return ml + r / rmax * span; }, Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    var ax = { lo: lo, hi: hi, ticks: [-8, -4, 0, 4, 8, 12, 16], tf: function (t) { return minus(String(t)); } };
+    grid(ctx, ax, Y, ml, W - mr, c0, c1, (span < 320 ? [0, 0.5, 1, 1.5] : [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5]).map(function (r) { return [Xr(r), String(r)]; }));
+    ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText("P / Pcr (exact Pcr = " + fP(D.Pcr) + " kN)", (ml + W - mr) / 2, c1 + 21);
+    ylab(ctx, "w / w(P = 0) at x = " + f4(D.xc) + " m", c0, c1);
+    /* asymptotes: exact at 1, FE at P1/Pcr */
+    poly(ctx, [[Xr(1), c0], [Xr(1), c1]], ink, 1, [3, 4]);
+    var rf = D.P1 / D.Pcr; if (rf <= rmax) poly(ctx, [[Xr(rf), c0], [Xr(rf), c1]], acc, 1, [3, 4]);
+    ctx.save(); ctx.beginPath(); ctx.rect(ml, c0, span, c1 - c0); ctx.clip();
+    function curve(fn, color, lw, dash, poles) {
+      var pts = [], N = 301, segs = [];
+      for (i = 0; i <= N; i++) {
+        var r = rmax * i / (N + 0.37), v = fn(r);
+        if (pts.length && poles.some(function (pl) { return (pts[pts.length - 1][2] - pl) * (r - pl) < 0; })) { segs.push(pts); pts = []; }
+        pts.push([Xr(r), Y(Math.max(lo - 50, Math.min(hi + 50, v))), r]);
+      }
+      segs.push(pts); segs.forEach(function (sg) { if (sg.length > 1) poly(ctx, sg, color, lw, dash); });
+    }
+    curve(function (r) { return 1 / (1 - r); }, refc, 1.4, [2, 3], [1]);
+    curve(function (r) { return D.amp(r).ex; }, ink, 2.6, [], [1]);
+    curve(function (r) { return D.amp(r).fe; }, acc, 2.4, [7, 5], R.P.map(function (p) { return p / D.Pcr; }));
+    ctx.restore();
+    /* the current load */
+    poly(ctx, [[Xr(S.r), c0], [Xr(S.r), c1]], UI.css("--task-line"), 2);
+    [[D.a.ex, ink], [D.a.fe, acc]].forEach(function (p) { if (isFinite(p[0]) && p[0] >= lo && p[0] <= hi) dot(ctx, Xr(S.r), Y(p[0]), p[1], 4.6); });
+    LB.put("Pcr", Xr(1) + 4, c0 + 8, ink, "left", 12, true);
+    if (rf <= rmax && Math.abs(rf - 1) * span / rmax > 30) LB.put("P₁ FE", Xr(rf) + 4, c0 + 24, acc, "left", 12, true);
+    else if (rf <= rmax) LB.put("P₁ FE", Xr(rf) + 4, c0 + 24, acc, "left", 12, true);
+    if (!(isFinite(D.a.ex) && D.a.ex <= hi) && S.r < 1) LB.put("× " + (isFinite(D.a.ex) ? f4(D.a.ex) : "∞") + " ↑", Xr(S.r) - 4, c0 + 40, ink, "right", 12, true);
+    var cw = colorWords();
+    UI.$("#latnote").innerHTML = "Top: the column under P and q, deflection drawn to a fixed scale (the P = 0 deflection is 22 px): " + cw.ex + " solid exact, " + cw.fe + " dashed finite element. Chart: w at x = " + f4(D.xc) + " m over its value at P = 0, " + cw.ex + " exact, " + cw.fe + " dashed FE, " + cw.gr + " dotted 1/(1 − P/P<sub>cr</sub>). Dotted verticals: P<sub>cr</sub> (exact) and P₁ of the elements; the bar marks the P set.";
+  }
+  function renderLoad() {
+    L2 = latData(); var D = L2, R = D.R, ro = UI.$("#ro2");
+    UI.$("#rv-r").textContent = S.r.toFixed(2) + " (P = " + fP(D.P) + " kN)";
+    UI.$("#latdesc").innerHTML = CASES[S.cs].desc + " " + R.ne + " element" + (R.ne > 1 ? "s" : "") + ", a uniform lateral load q = " + f4(S.q) + " kN/m along w and an axial load P. (5.70) with q: EI w⁗ + P w″ = q, and in elements ([K] − P[K<sub>G</sub>]){D} = {R}, {R} from (3.45).";
+    drawLat();
+    ro.innerHTML = "";
+    roBox(ro, "Axial load P", fP(D.P) + " <small>kN</small>", "P/P<sub>cr</sub> = " + S.r.toFixed(2) + " · P/P₁(FE) = " + (D.P1 ? f4(D.P / D.P1) : "—") + " · P₁ = " + fP(D.P1) + " kN");
+    var wfe = D.cur.fe.D ? wOf(R, D.cur.fe.D, D.xc) : NaN, wex = D.cur.ex ? D.cur.ex(D.xc) : NaN;
+    if (S.q === 0) roBox(ro, "w at x = " + f4(D.xc) + " m", "0", "{R} = 0: the trivial solution {D} = 0, unless det = 0", "flag");
+    else roBox(ro, "w at x = " + f4(D.xc) + " m", (isFinite(wfe) ? sci(wfe, 4) : "∞") + " <small>m</small>", "exact " + (isFinite(wex) && Math.abs(D.a.ex) < 1e6 ? sci(wex, 4) : "unbounded") + " · FE " + (isFinite(wfe) && isFinite(wex) && Math.abs(D.a.ex) < 1e6 ? pctTxt(wfe, wex) : "—"));
+    var big = Math.abs(D.a.ex) >= 1e6;
+    roBox(ro, "Amplification w / w₀", (isFinite(D.a.fe) ? f4(D.a.fe) : "∞") + " <small>FE</small>", "exact " + (big ? "∞ (P = P<sub>cr</sub>)" : f4(D.a.ex)) + " · 1/(1 − P/P<sub>cr</sub>) = " + (S.r === 1 ? "∞" : f4(1 / (1 - S.r))), S.r >= 0.95 && S.r < 1 ? "flag" : "");
+    roBox(ro, "det([K] − P[K<sub>G</sub>]) / det([K])", minus(UI.fmtSig(D.det, 4)), "= Π(1 − P/Pᵢ) over the " + R.P.length + " FE loads: zero at P = P₁" + (D.det < 0 ? " · negative: P is past P₁" : ""), D.det < 0 ? "flag" : "");
+    var say = UI.$("#latsay"), t;
+    if (S.r === 0) t = "P = 0: the beam of Chapter 3 under q. Raise P: the compression pushes the column further the way it already bends (the moment P w of the deflected slice, Fig. 5.5c), so the same q gives more w.";
+    else if (S.r < 1) t = "At P = " + S.r.toFixed(2) + " P<sub>cr</sub> the same q gives " + f4(D.a.ex) + " times the P = 0 deflection (exact; FE " + f4(D.a.fe) + "). −P[K<sub>G</sub>] takes stiffness away; as P → P₁ the determinant → 0 and w grows without bound, whatever q is. At P₁ itself {R} = 0 already allows {D} ≠ 0: that is the eigenproblem, a load ungoverned by q.";
+    else t = "Past P<sub>cr</sub> the straight column is unstable: the linear solution changes sign (w opposite to q), which is not a state the column can reach. The buckling load is the first P where det([K] − P[K<sub>G</sub>]) = 0.";
+    say.innerHTML = t;
+  }
+
+  /* ---- Tab 3: convergence --------------------------------------------------------------------------------------- */
+  var NES = [1, 2, 4, 8, 16];
+  var NSV = "http://www.w3.org/2000/svg";
+  function sv(tag, at, parent) { var e = document.createElementNS(NSV, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+  function marker(parent, mk, x, y, color) {
+    var a = { fill: color, stroke: UI.css("--surface"), "stroke-width": 1.5 };
+    if (mk === "s") return sv("rect", Object.assign({ x: x - 4.2, y: y - 4.2, width: 8.4, height: 8.4 }, a), parent);
+    if (mk === "d") return sv("path", Object.assign({ d: "M" + x + " " + (y - 5.6) + "L" + (x + 5.6) + " " + y + "L" + x + " " + (y + 5.6) + "L" + (x - 5.6) + " " + y + "Z" }, a), parent);
+    if (mk === "t") return sv("path", Object.assign({ d: "M" + x + " " + (y - 5.6) + "L" + (x + 5.4) + " " + (y + 4) + "L" + (x - 5.4) + " " + (y + 4) + "Z" }, a), parent);
+    return sv("circle", Object.assign({ cx: x, cy: y, r: 4.6 }, a), parent);
+  }
+  function swatch(mk, color) { var s = sv("svg", { width: 26, height: 12, viewBox: "0 0 26 12", "aria-hidden": "true" }); sv("line", { x1: 1, x2: 25, y1: 6, y2: 6, stroke: color, "stroke-width": 2 }, s); marker(s, mk, 13, 6, color); return s; }
+  var MK = { pp: "o", cf: "s", fp: "d", ff: "t" };
+  var CV = null;
+  function convData() {
+    var n = S.cvMode, out = {};
+    CKEYS.forEach(function (cs) {
+      var Pe = exactP(cs, n)[n - 1], rows = NES.map(function (ne) {
+        var R = buckle(ne, cs); if (!R.free.length) return { ne: ne, P: NaN, err: NaN, why: "no free dof" };
+        if (R.P.length < n) return { ne: ne, P: NaN, err: NaN, why: "only " + R.P.length + " mode" + (R.P.length > 1 ? "s" : "") };
+        return { ne: ne, P: R.P[n - 1], err: R.P[n - 1] / Pe - 1 };
+      });
+      out[cs] = { Pe: Pe, rows: rows };
+    });
+    return out;
+  }
+  function renderConv() {
+    CV = convData(); var n = S.cvMode, show = S.cvCase === "all" ? CKEYS : [S.cvCase];
+    UI.$("#convdesc").textContent = "Mode " + n + " of the four columns by 1, 2, 4, 8 and 16 equal elements, against the exact load EI(z/L)². The relative error does not depend on E, I or L: P L²/EI is a pure number for each mesh.";
+    var host = UI.$("#cvchart"); host.innerHTML = "";
+    var fig = UI.el("figure", { class: "cv" }), cap = UI.el("figcaption"); cap.innerHTML = "Relative error of P" + sub(n) + ", (P<sub>FE</sub> − P<sub>exact</sub>)/P<sub>exact</sub>, on log axes"; fig.appendChild(cap);
+    var box = UI.el("div", { class: "cbox" }); fig.appendChild(box); var lg = UI.el("div", { class: "clg" }); fig.appendChild(lg); host.appendChild(fig);
+    var W = Math.max(260, Math.floor(box.clientWidth || 320)), H = Math.round(Math.min(320, Math.max(230, W * 0.5))), m = { l: 48, r: 14, t: 10, b: 38 };
+    var real = []; show.forEach(function (cs) { CV[cs].rows.forEach(function (r) { if (r.err > 0) real.push(r.err); }); });
+    var lo = -7, hi = 0; if (real.length) { lo = Math.floor(Math.log10(Math.min.apply(null, real)) + 1e-9); hi = Math.ceil(Math.log10(Math.max.apply(null, real)) - 1e-9); if (hi <= lo) hi = lo + 1; }
+    var x0 = 0 - 0.3, x1 = 4 + 0.3, SX = function (ne) { return m.l + (Math.log2(ne) - x0) / (x1 - x0) * (W - m.l - m.r); }, SY = function (v) { return H - m.b - (Math.log10(v) - lo) / (hi - lo) * (H - m.t - m.b); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Relative error of the buckling load of mode " + n + " against the number of elements, log axes" });
+    var font = { "font-size": 11.5, "font-family": "IBM Plex Sans, system-ui, sans-serif", fill: UI.css("--muted") }, stepd = hi - lo > 6 ? 2 : 1, d;
+    for (d = lo; d <= hi; d++) { sv("line", { x1: m.l, x2: W - m.r, y1: SY(Math.pow(10, d)), y2: SY(Math.pow(10, d)), stroke: UI.css("--grid"), "stroke-width": 1 }, svg);
+      if ((hi - d) % stepd === 0) { var t = sv("text", Object.assign({ x: m.l - 6, y: SY(Math.pow(10, d)) + 4, "text-anchor": "end" }, font), svg); t.textContent = "10" + sup(d); } }
+    sv("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: UI.css("--axis"), "stroke-width": 1 }, svg);
+    NES.forEach(function (ne) { var tt = sv("text", Object.assign({ x: SX(ne), y: H - m.b + 15, "text-anchor": "middle" }, font), svg); tt.textContent = String(ne); });
+    var tl = sv("text", Object.assign({ x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, font), svg); tl.textContent = "number of elements (h = L / n)";
+    show.forEach(function (cs) {
+      var col = UI.css(MODEC[CKEYS.indexOf(cs)]), pts = CV[cs].rows.filter(function (r) { return r.err > 0; }), dstr = "";
+      pts.forEach(function (r, k) { dstr += (k ? "L" : "M") + SX(r.ne).toFixed(1) + " " + SY(r.err).toFixed(1) + " "; });
+      if (dstr) sv("path", { d: dstr, fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      pts.forEach(function (r) { var mk = marker(svg, MK[cs], SX(r.ne), SY(r.err), col); var ti = sv("title", {}, mk); ti.textContent = CASES[cs].label + ", " + r.ne + " elements: " + sci(r.err, 3); });
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], row = UI.el("span"), tx = UI.el("span");
+      row.appendChild(swatch(MK[cs], col));
+      tx.innerHTML = CASES[cs].label + (a && b ? " · ratio " + f4(a.err / b.err) + " from " + a.ne + " to " + b.ne + " (slope " + fx(Math.log2(a.err / b.err), 2) + ")" : "");
+      row.appendChild(tx); lg.appendChild(row);
+    });
+    box.appendChild(svg);
+    /* what the numbers say */
+    var below = CKEYS.some(function (cs) { return CV[cs].rows.some(function (r) { return r.err < -1e-12; }); });
+    var need = CKEYS.map(function (cs) { var r = CV[cs].rows.filter(function (q) { return Math.abs(q.err) < 0.01; })[0]; return CASES[cs].label.toLowerCase() + " " + (r ? r.ne : "more than 16"); });
+    UI.$("#convsay").innerHTML = "<b>Mode " + n + ".</b> " + (below ? "Some FE load is below the exact one." : "Every FE load is above the exact one: the cubic Hermite shape is a stiffer guess than the true mode, so it overestimates P (an upper bound).") +
+      " Halving the elements divides the error by about 16 on fine meshes: error ∝ h⁴. Fewest elements (of 1, 2, 4, 8, 16) for an error below 1%: " + need.join(", ") + "." + (n > 1 ? " A higher mode has more half-waves along the column, and each needs about two elements." : "");
+    /* the table */
+    UI.$("#cvth").textContent = "P" + sub(n) + " (kN) and its error against the exact load";
+    var rows = NES.map(function (ne, k) { return [String(ne)].concat(CKEYS.map(function (cs) { var r = CV[cs].rows[k]; return isFinite(r.P) ? fP(r.P) + " (" + pctTxt(r.P, CV[cs].Pe) + ")" : r.why; })); });
+    rows.push(["exact"].concat(CKEYS.map(function (cs) { return fP(CV[cs].Pe); })));
+    htmlTable(UI.$("#cvtab"), ["Elements"].concat(CKEYS.map(function (cs) { return CASES[cs].label; })), rows);
+    UI.$("#cvhint").textContent = "EI = " + sci(EIv(), 6) + " kNm², L = " + f4(S.L) + " m (the data under Column)." + (" Pinned–pinned with this data is Table 5.3: mode " + n + " by 2, 4, 8 elements = " + [1, 2, 3].map(function (k) { var r = CV.pp.rows[k]; return isFinite(r.P) ? sciK(r.P, 3) : "—"; }).join(", ") + " kN against " + sciK(CV.pp.Pe, 3) + ".");
+  }
+
+  /* ---- tasks: ticks from this browser's record ---------------------------------------------------------------- */
+  function ticks() { var rec = {}; try { rec = JSON.parse(localStorage.getItem("seaa4243-lab-buckling") || "{}") || {}; } catch (e) { rec = {}; }
+    UI.$$(".tasks li[data-ms]").forEach(function (li) { li.classList.toggle("done", !!rec[li.getAttribute("data-ms")]); }); }
+  function ms(id) { UI.milestone("buckling", id); ticks(); }
+
+  /* ---- milestones (only after a user action) ------------------------------------------------------------------ */
+  var acted = false, seen = {};
+  ["pointerdown", "keydown", "change"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted !== false) acted = true; }, true); });
+  function near(a, b) { return Math.abs(a - b) <= 1e-9 * Math.abs(b); }
+  function isDef() { return near(S.E, DEF.E) && near(S.I, DEF.I) && near(S.L, DEF.L); }
+  function milestones() {
+    if (!acted) return;
+    if (tab === "column") { if (S.ne === 8 && isDef()) { seen[S.cs] = 1; if (CKEYS.every(function (k) { return seen[k]; })) ms("euler"); } }
+    else if (tab === "load") { if (S.r >= 0.95 && S.r < 1) ms("amplify"); }
+    else if (tab === "conv") { if (S.cvMode === 4) ms("conv"); }
+  }
+
+  /* ---- controls ------------------------------------------------------------------------------------------------- */
+  function neOptions() { return S.cs === "ff" ? [2, 3, 4, 6, 8, 16] : [1, 2, 3, 4, 6, 8, 16]; }
+  function segs() {
+    UI.seg(UI.$("#c-cs"), "cs", CKEYS.map(function (k) { return { value: k, label: CASES[k].label }; }), S.cs, function (v) { S.cs = v; if (v === "ff" && S.ne === 1) S.ne = 2; segs(); update(); });
+    UI.seg(UI.$("#c-ne"), "ne", neOptions().map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { S.ne = +v; segs(); update(); });
+    var nf = buckleCount(); if (S.mode !== "all" && +S.mode > nf) S.mode = String(Math.max(1, nf));
+    UI.seg(UI.$("#c-mode"), "mode", [1, 2, 3, 4].slice(0, Math.max(1, nf)).map(function (d) { return { value: String(d), label: String(d) }; }).concat(nf > 1 ? [{ value: "all", label: "All " + nf }] : []), S.mode, function (v) { S.mode = v; update(); });
+    UI.seg(UI.$("#c-cvm"), "cvm", [1, 2, 3, 4].map(function (d) { return { value: d, label: String(d) }; }), S.cvMode, function (v) { S.cvMode = +v; update(); });
+    UI.seg(UI.$("#c-cvc"), "cvc", [{ value: "all", label: "All four" }].concat(CKEYS.map(function (k) { return { value: k, label: CASES[k].label }; })), S.cvCase, function (v) { S.cvCase = v; update(); });
+  }
+  function buckleCount() { return Math.min(4, 2 * (S.ne + 1) - heldDofs(S.ne, S.cs).length); }
+  function sync() { UI.$("#i-E").value = S.E; UI.$("#i-I").value = +S.I.toPrecision(6); UI.$("#i-L").value = S.L; UI.$("#i-q").value = S.q; UI.$("#i-r").value = S.r; segs(); }
+  var RENDER = { column: renderColumn, load: renderLoad, conv: renderConv };
+  function update() { RENDER[tab](); milestones(); }
+  [["#i-E", "E"], ["#i-I", "I"], ["#i-L", "L"]].forEach(function (p) {
+    UI.$(p[0]).addEventListener("change", function () { var v = parseFloat(this.value); if (isFinite(v) && v > 0) { S[p[1]] = v; ZC = {}; update(); } else this.value = p[1] === "I" ? +S.I.toPrecision(6) : S[p[1]]; });
+  });
+  UI.$("#i-q").addEventListener("change", function () { var v = parseFloat(this.value); if (isFinite(v)) { S.q = v; update(); } else this.value = S.q; });
+  UI.$("#i-r").addEventListener("input", function () { S.r = Math.round(+this.value * 100) / 100; update(); });
+  [["#b-r0", 0], ["#b-r50", 0.5], ["#b-r90", 0.9], ["#b-r98", 0.98]].forEach(function (p) { UI.$(p[0]).addEventListener("click", function () { S.r = p[1]; UI.$("#i-r").value = S.r; update(); }); });
+  UI.$("#b-we").addEventListener("click", function () { S.cs = "pp"; S.ne = 2; S.mode = "1"; S.E = DEF.E; S.I = DEF.I; S.L = DEF.L; ZC = {}; sync(); showTab("column"); if (acted) ms("we52"); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); ZC = {}; sync(); update(); });
+
+  /* ---- tabs: routed by this page's own location.hash -------------------------------------------------------------- */
+  var tabBtns = UI.$$(".tabs .tab");
+  function showTab(id) {
+    if (TABS.indexOf(id) < 0) id = "column";
+    tab = id;
+    tabBtns.forEach(function (t) { var on = t.getAttribute("data-tab") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    TABS.forEach(function (t) { UI.$("#panel-" + t).hidden = t !== id; });
+    UI.$$(".cgroup[data-for], .tgroup[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for").split(" ").indexOf(id) < 0; });
+    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode("Tasks on the other tabs:"));
+    [["column", "Tab 1 · tasks 1–2"], ["load", "Tab 2 · task 3"], ["conv", "Tab 3 · task 4"]].forEach(function (p) {
+      if (p[0] === id) return; var b = UI.el("button", { type: "button" }, p[1]); b.addEventListener("click", function () { showTab(p[0]); }); oth.appendChild(b); });
+    if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    update();
+  }
+  tabBtns.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+    t.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = tabBtns[(i + (e.key === "ArrowRight" ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); showTab(n.getAttribute("data-tab")); });
+  });
+  window.addEventListener("hashchange", function () { showTab((location.hash || "").slice(1)); });
+  sync(); ticks(); showTab((location.hash || "").slice(1) || "column");
+  UI.onTheme(function () { RENDER[tab](); });
+  var lastW = 0, host = UI.$(".viewer"); var onResize = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; RENDER[tab](); } }, 80);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(host); else window.addEventListener("resize", onResize);
+  window.addEventListener("storage", ticks);
+  /* hooks for the course's own checks (set() is not a user action: it records no milestone) */
+  window.BucklingLab = { state: function () { return copy(S); }, tab: function () { return tab; }, buckle: buckle, exactP: exactP, exactZ: exactZ, Kfac: Kfac, exactMode: exactMode, modeW: modeW, linspace: linspace,
+                         latFE: latFE, latExact: latExact, lat: function () { return L2; }, conv: function () { return CV; }, kBeam: kBeam, kG: kG, modeErr: function () { return lastErr; },
+                         set: function (o) { for (var k in o) S[k] = o[k]; ZC = {}; sync(); update(); } };
+})();
+</script>

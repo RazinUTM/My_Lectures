@@ -340,6 +340,7 @@ class Assets:
         if maxw and w > maxw: h = h * maxw / w; w = maxw
         s = re.sub(r'width="[\d.]+" height="[\d.]+"', f'width="{w:.0f}" height="{h:.0f}"', s, count=1)
         s = s.replace('fill="#1B2330"', 'fill="currentColor"').replace('fill="#1b2330"', 'fill="currentColor"')
+        s = s.replace('stroke="#1B2330"', 'stroke="currentColor"').replace('stroke="#1b2330"', 'stroke="currentColor"')   # array rules
         lab = f'<span class="lbl">{label}</span>' if label else ""
         # never shrink below 62 % on a narrow screen: scroll sideways instead, so the symbols stay legible
         s = s.replace("<svg ", f'<svg style="min-width:{0.62 * w:.0f}px" ', 1)

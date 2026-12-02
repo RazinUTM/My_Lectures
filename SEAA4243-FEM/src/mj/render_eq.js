@@ -34,6 +34,10 @@ for (const it of items) {
   // normalise attributes
   s = s.replace(/<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${wpx}" height="${hpx}" viewBox="${vb[1]} ${vb[2]} ${vb[3]} ${vb[4]}" aria-label="${(it.alt || it.name).replace(/"/g, "'")}">`);
   s = s.replace(/currentColor/g, color);
+  // array rules (\hline, | in \begin{array}) are <line> elements styled by MathJax's own CSS, which neither the pages nor the
+  // decks load: give them their stroke here, so they show everywhere (0.06 em, MathJax's default rule thickness)
+  s = s.replace(/<line data-line="[vh]" class="mjx-(solid|dashed|dotted)"/g, (m, k) =>
+    `<line stroke="${color}" stroke-width="60"${k === 'dashed' ? ' stroke-dasharray="140 140"' : k === 'dotted' ? ' stroke-dasharray="60 60"' : ''}`);
   s = s.replace(/ data-mml-node="[^"]*"/g, '').replace(/ data-c="[^"]*"/g, '').replace(/ data-mjx-texclass="[^"]*"/g, '');
   s = s.replace(/ role="img"| focusable="false"/g, '');
   // unique id prefix per item so several svgs on one slide never share ids

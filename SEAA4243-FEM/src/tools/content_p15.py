@@ -19,7 +19,7 @@ PART = {
             "di-assemble menjadi plane frame, diselesaikan, dan dibawa kembali kepada member sebagai N, V dan M, dengan Worked Example 4.2 sepenuhnya dan dua semakan klasik."),
     "pdf": "pdf/frame-slides.pdf",
     "lab": {"id": "frame", "file": "../labs/frame.html", "name": "Frame Explorer", "inclass": "we42"},
-    "minutes": {"n1": 6, "n2": 9, "n3": 10, "n4": 10, "n5": 11, "n6": 8},
+    "minutes": {"n1": 11, "n2": 15, "n3": 15, "n4": 12, "n5": 17, "n6": 12},
     "target_min": 40,
     "code": "frame",
     "textref": "§4.3",
@@ -319,6 +319,9 @@ def notes(A):
         + SB(P("The text’s MATLAB code (§4.4.2) builds [T], [k′], [K] and {F} and stops at {D}; its comment gives E in kN m<sup>−1</sup>, which should be kN m<sup>−2</sup>. The course code <code>fe_frame.py</code> (Explorer tab) follows the same steps and carries on to the reactions, {b′}, N, V, M, the moment diagram and the checks above; the Frame Explorer does all of it live.",
                "Kod MATLAB dalam teks (§4.4.2) membina [T], [k′], [K] dan {F} dan berhenti pada {D}; komennya memberi E dalam kN m<sup>−1</sup>, yang sepatutnya kN m<sup>−2</sup>. Kod kursus <code>fe_frame.py</code> (tab Explorer) mengikut langkah yang sama dan meneruskan kepada reaction, {b′}, N, V, M, rajah moment dan semakan di atas; Frame Explorer melakukan semuanya secara langsung."))
         + TRY("portal")
+        + H3("Next week", "Minggu hadapan")
+        + SB(P("Next week (Week 6): buckling, the first eigenproblem. Before class, read text §5.1–§5.2 and §5.5. Finish Assignment 2; Assignment 3 is released in Week 6.",
+               "Minggu hadapan (Minggu 6): buckling, eigenproblem yang pertama. Sebelum kelas, baca teks §5.1–§5.2 dan §5.5. Siapkan Assignment 2; Assignment 3 dikeluarkan pada Minggu 6."))
         + KP([("Propped cantilever, one element: R<sub>A</sub> = 5qL/8, M<sub>A</sub> = −qL²/8, M<sub>max</sub> = 9qL²/128 at 5L/8, exact.", "Propped cantilever, satu element: R<sub>A</sub> = 5qL/8, M<sub>A</sub> = −qL²/8, M<sub>max</sub> = 9qL²/128 pada 5L/8, tepat."),
               ("Fixed-base portal (ρ = 2.5): base 13.28, top 11.72 kN m, sway 2.320 × 10<sup>−3</sup> m, as slope-deflection, with A × 10⁴.", "Portal bertapak fixed (ρ = 2.5): tapak 13.28, puncak 11.72 kN m, sway 2.320 × 10<sup>−3</sup> m, sama seperti slope-deflection, dengan A × 10⁴."),
               ("Hand methods neglect axial shortening; with the real A the sway is 0.24 % larger.", "Kaedah tangan mengabaikan pemendekan axial; dengan A sebenar sway 0.24 % lebih besar."),
@@ -379,10 +382,10 @@ ERRSPOT = (
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>{b′}<sup>1</sup> = [k′]<sup>1</sup>{d′}<sup>1</sup> − {0} = {8.42, −0.49, 0, −8.42, 0.49, −2.47} (kN, kN m).</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>β = 90°, so c = 0 and s = 1.</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>Global end forces at node 1: [T]{b′}<sup>1</sup> = {c b′<sub>1</sub> + s b′<sub>2</sub>, −s b′<sub>1</sub> + c b′<sub>2</sub>, b′<sub>3</sub>} = {−0.49, −8.42, 0}.</span></button>'
-    + '<button type="button" data-k="4"><span class="ln">4</span><span>So B<sub>1</sub> = −0.49 kN and B<sub>2</sub> = −8.42 kN.</span></button>'
-    + '<button type="button" data-k="5"><span class="ln">5</span><span>The moment at the pin is b′<sub>3</sub> = 0, as a pin requires.</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("β = 90°, so c = 0 and s = 1.", "β = 90°, jadi c = 0 dan s = 1.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("Global end forces at node 1: [T]{b′}<sup>1</sup> = {c b′<sub>1</sub> + s b′<sub>2</sub>, −s b′<sub>1</sub> + c b′<sub>2</sub>, b′<sub>3</sub>} = {−0.49, −8.42, 0}.", "Global end force pada node 1: [T]{b′}<sup>1</sup> = {c b′<sub>1</sub> + s b′<sub>2</sub>, −s b′<sub>1</sub> + c b′<sub>2</sub>, b′<sub>3</sub>} = {−0.49, −8.42, 0}.") + '</span></button>'
+    + '<button type="button" data-k="4"><span class="ln">4</span><span>' + B("So B<sub>1</sub> = −0.49 kN and B<sub>2</sub> = −8.42 kN.", "Jadi B<sub>1</sub> = −0.49 kN dan B<sub>2</sub> = −8.42 kN.") + '</span></button>'
+    + '<button type="button" data-k="5"><span class="ln">5</span><span>' + B("The moment at the pin is b′<sub>3</sub> = 0, as a pin requires.", "Moment pada pin ialah b′<sub>3</sub> = 0, seperti yang dikehendaki oleh pin.") + '</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
     + B("Line 3: forces go back to global axes with the transpose, {r} = [T]<sup>T</sup>{r′} (4.46), which gives {c b′<sub>1</sub> − s b′<sub>2</sub>, s b′<sub>1</sub> + c b′<sub>2</sub>, b′<sub>3</sub>} = {0.49, 8.42, 0}: B<sub>1</sub> = 0.49 kN, B<sub>2</sub> = 8.42 kN. The text makes the same slip in the middle vector of (4.57). "
         "The check that catches it: ΣF<sub>y</sub> = B<sub>2</sub> + B<sub>8</sub> − 20 should be zero, and −8.42 + 11.58 − 20 is not; the pin must push up, since it carries part of the beam’s 20 kN.",
@@ -577,10 +580,10 @@ def examples(A):
             + XSTEP(3, "(b) Assembly", "(b) Assembly", 3, A.eq("f_we_map") + P("Element 1 fills rows and columns 1–6 of the 9 × 9 [K], element 2 fills 4–9 (Notes §4); at node 2 they add:", "Element 1 mengisi baris dan lajur 1–6 bagi [K] 9 × 9, element 2 mengisi 4–9 (Nota §4); pada node 2 kedua-duanya dicampurkan:") + A.eq("f_K44") + A.eq("f_we_R", "(4.61)"))
             + XSTEP(4, "(b) Supports and solution", "(b) Support dan penyelesaian", 3, P("Pin at node 1: D<sub>1</sub> = D<sub>2</sub> = 0, D<sub>3</sub> free; clamp at node 3: D<sub>7</sub> = D<sub>8</sub> = D<sub>9</sub> = 0.", "Pin di node 1: D<sub>1</sub> = D<sub>2</sub> = 0, D<sub>3</sub> bebas; clamp di node 3: D<sub>7</sub> = D<sub>8</sub> = D<sub>9</sub> = 0.")
                     + A.eq("f_we_red", "(4.63)") + A.eq("f_we_D", "(4.64)")
-                    + CHK("Row 4: 10³[6.40(7.615 × 10<sup>−5</sup>) + 2002.6(5.247 × 10<sup>−6</sup>) + 6.40(−1.554 × 10<sup>−4</sup>)] = 0.487 + 10.508 − 0.995 = 10.0 kN ✓"))
+                    + CHK(B("Row 4: 10³[6.40(7.615 × 10<sup>−5</sup>) + 2002.6(5.247 × 10<sup>−6</sup>) + 6.40(−1.554 × 10<sup>−4</sup>)] = 0.487 + 10.508 − 0.995 = 10.0 kN ✓", "Baris 4: 10³[6.40(7.615 × 10<sup>−5</sup>) + 2002.6(5.247 × 10<sup>−6</sup>) + 6.40(−1.554 × 10<sup>−4</sup>)] = 0.487 + 10.508 − 0.995 = 10.0 kN ✓")))
             + XSTEP(5, "(c) Reactions and equilibrium", "(c) Reaction dan equilibrium", 2, A.eq("f_we_B", "(4.66)") + A.eq("f_we_eq"))
             + XSTEP(6, "(d) End forces", "(d) End force", 3, A.eq("f_we_d1", "(4.69)") + A.eq("f_we_b1", "(4.70)") + A.eq("f_we_b2", "(4.72)")
-                    + CHK("At the pin b′<sup>1</sup><sub>3</sub> = 0 ✓; at the knee b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = −2.47 + 2.47 = 0 ✓; at the clamp b′<sup>2</sup><sub>6</sub> = B<sub>9</sub> ✓"))
+                    + CHK(B("At the pin b′<sup>1</sup><sub>3</sub> = 0 ✓; at the knee b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = −2.47 + 2.47 = 0 ✓; at the clamp b′<sup>2</sup><sub>6</sub> = B<sub>9</sub> ✓", "Pada pin b′<sup>1</sup><sub>3</sub> = 0 ✓; pada knee b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = −2.47 + 2.47 = 0 ✓; pada clamp b′<sup>2</sup><sub>6</sub> = B<sub>9</sub> ✓")))
             + XSTEP(7, "(d) N, V, M and the moment diagram", "(d) N, V, M dan rajah moment", 2, A.eq("f_we_col") + A.eq("f_we_beam")
                     + A.fig("fig_we_NVM", "Example 1: M on the tension side, V and N.", "Contoh 1: M pada sisi tension, V dan N.", 700)
                     + ANS("D<sub>3</sub> = 7.62 × 10<sup>−5</sup> rad, D<sub>4</sub> = 5.25 × 10<sup>−6</sup> m, D<sub>5</sub> = −5.26 × 10<sup>−6</sup> m, D<sub>6</sub> = −1.55 × 10<sup>−4</sup> rad; B<sub>1</sub> = 0.49, B<sub>2</sub> = 8.42, B<sub>7</sub> = −10.49, B<sub>8</sub> = 11.58 kN, B<sub>9</sub> = −8.79 kN m; "
@@ -611,7 +614,7 @@ def examples(A):
                     + A.eq("x2_blocks"))
             + XSTEP(3, "(a) Loads and the reduced system", "(a) Load dan reduced system", 3, A.eq("x2_R") + A.eq("x2_red"))
             + XSTEP(4, "(a) Solution", "(a) Penyelesaian", 3, A.eq("x2_D")
-                    + CHK("Row 6: 10³[15(6.817 × 10<sup>−5</sup>) + 6.667(−6.440 × 10<sup>−5</sup>) + 66.67(−5.489 × 10<sup>−4</sup>)] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓"))
+                    + CHK(B("Row 6: 10³[15(6.817 × 10<sup>−5</sup>) + 6.667(−6.440 × 10<sup>−5</sup>) + 66.67(−5.489 × 10<sup>−4</sup>)] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓", "Baris 6: 10³[15(6.817 × 10<sup>−5</sup>) + 6.667(−6.440 × 10<sup>−5</sup>) + 66.67(−5.489 × 10<sup>−4</sup>)] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓")))
             + XSTEP(5, "(b) End forces and reactions", "(b) End force dan reaction", 4, A.eq("x2_d") + A.eq("x2_b") + A.eq("x2_B") + A.eq("x2_eq"))
             + XSTEP(6, "(c) Bending moment diagram", "(c) Rajah bending moment", 3, A.eq("x2_M")
                     + ANS("D<sub>4</sub> = 6.82 × 10<sup>−5</sup> m, D<sub>5</sub> = −6.44 × 10<sup>−5</sup> m, D<sub>6</sub> = −5.49 × 10<sup>−4</sup> rad; B<sub>1</sub> = 7.72, B<sub>2</sub> = 32.20 kN, B<sub>3</sub> = −9.96 kN m, B<sub>7</sub> = −22.72, B<sub>8</sub> = 39.80 kN, B<sub>9</sub> = −43.75 kN m; "
@@ -639,11 +642,11 @@ def examples(A):
             + PLAN("c, s → q, q<sub>x</sub> → {q′}, {q} → strike D<sub>1</sub> … D<sub>5</sub> → k<sub>66</sub>D<sub>6</sub> = R<sub>6</sub> → {d′}, {b′} → B = [T]<sup>T</sup>{b′} → N, V, M → propped cantilever.")
             + XSTEP(1, "(a) Geometry and the load in local axes", "(a) Geometri dan load dalam paksi local", 4, A.eq("x3_geo") + A.eq("f_gload") + A.eq("x3_load"))
             + XSTEP(2, "(a) {q′} and {q}", "(a) {q′} dan {q}", 3, A.eq("x3_q")
-                    + CHK("q<sub>2</sub> + q<sub>5</sub> = −15 − 15 = −30 kN = −6 × 5, the whole load; q<sub>1</sub> = q<sub>4</sub> = 0, as for a vertical load ✓"))
+                    + CHK(B("q<sub>2</sub> + q<sub>5</sub> = −15 − 15 = −30 kN = −6 × 5, the whole load; q<sub>1</sub> = q<sub>4</sub> = 0, as for a vertical load ✓", "q<sub>2</sub> + q<sub>5</sub> = −15 − 15 = −30 kN = −6 × 5, seluruh load; q<sub>1</sub> = q<sub>4</sub> = 0, seperti bagi load menegak ✓")))
             + XSTEP(3, "(b) Supports and solution", "(b) Support dan penyelesaian", 3, P("Fixed at node 1: D<sub>1</sub> = D<sub>2</sub> = D<sub>3</sub> = 0; pin at node 2: D<sub>4</sub> = D<sub>5</sub> = 0. Rotations are not changed by [T], so k<sub>66</sub> = k′<sub>66</sub> = 4EI/L:",
                                                                                        "Fixed di node 1: D<sub>1</sub> = D<sub>2</sub> = D<sub>3</sub> = 0; pin di node 2: D<sub>4</sub> = D<sub>5</sub> = 0. Rotation tidak diubah oleh [T], jadi k<sub>66</sub> = k′<sub>66</sub> = 4EI/L:") + A.eq("x3_solve"))
             + XSTEP(4, "(c) End forces and reactions", "(c) End force dan reaction", 4, A.eq("x3_b") + A.eq("x3_B")
-                    + CHK("ΣF<sub>x</sub> = −1.8 + 1.8 = 0; ΣF<sub>y</sub> = 17.4 + 12.6 − 30 = 0; b′<sub>6</sub> = 0 at the pin ✓"))
+                    + CHK(B("ΣF<sub>x</sub> = −1.8 + 1.8 = 0; ΣF<sub>y</sub> = 17.4 + 12.6 − 30 = 0; b′<sub>6</sub> = 0 at the pin ✓", "ΣF<sub>x</sub> = −1.8 + 1.8 = 0; ΣF<sub>y</sub> = 17.4 + 12.6 − 30 = 0; b′<sub>6</sub> = 0 pada pin ✓")))
             + XSTEP(5, "(d) N, V, M and the classical check", "(d) N, V, M dan semakan klasik", 6, A.eq("x3_M") + A.eq("x3_classic")
                     + ANS("q = −4.8, q<sub>x</sub> = −3.6 kN m<sup>−1</sup>; D<sub>6</sub> = 6.25 × 10<sup>−4</sup> rad; {b′} = {9, 15, 15, 9, 9, 0}; B<sub>1</sub> = −1.8, B<sub>2</sub> = 17.4 kN, B<sub>3</sub> = 15 kN m, B<sub>4</sub> = 1.8, B<sub>5</sub> = 12.6 kN; "
                           "N from −9 to +9 kN, M = −15 kN m at the clamp and 8.44 kN m at x = 3.125 m."))

@@ -55,8 +55,8 @@ cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Week 3 closes CLO1: the last element formulated from its ODE",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software. Today: the beam.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. The frame element is today’s beam plus the bar, rotated.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("Today: the beam.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24) + D.p("The frame element is today’s beam plus the bar, rotated.", 24, MUTED), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4) · Assignment 3 (Week 6) · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute. Week 3 is the last week of CLO1: after today students can formulate any 1D element from its ODE. "
                 "Week 4 rotates the bar into a truss member; Week 5 joins today’s beam and the bar into the frame element; Week 6 adds the geometric stiffness for buckling.")

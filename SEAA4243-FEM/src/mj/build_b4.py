@@ -53,8 +53,8 @@ cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Week 4 opens CLO2: the elements of Weeks 2 and 3 placed in the plane",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems: the bar and the beam from their ODEs. Done.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. Today: the bar rotated into a truss member.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("The bar and the beam from their ODEs. Done.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24) + D.p("Today: the bar rotated into a truss member.", 24, MUTED), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · <b>Assignment 2 (released today)</b> · Assignment 3 (Week 6) · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute. CLO1 is complete: students can formulate a 1D element from its ODE. From today no new ODE: we reuse the bar and the beam and change their orientation. "
                 "Next week the frame element is the bar plus the beam, rotated by the same idea with a 6 x 6 [T]. Assignment 2 is released today.")
@@ -71,7 +71,7 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
 blocks = [("0:00", "Axes and dofs", 15, "", False), ("0:15", "Direction cosines, [T]", 20, "A1 · 5 min", False), ("0:35", "Forces and [k]", 30, "A2 · 6 min", False),
           ("1:05", "Assembly, supports", 20, "A3 · 6 min", False), ("1:25", "Break", 10, "", True), ("1:35", "Worked Example 4.1", 40, "A4 · 10 min", False),
           ("2:15", "Member forces, joints", 45, "QR + A5 exit", False)]
-D.content("session", "Session map · 180 minutes", "Seven blocks, five short activities, one break", session_map(blocks)
+D.content("session", "Session map · 180 minutes", "Five blocks, five short activities, one break", session_map(blocks)
           + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 5–10 minutes.", "Hints on the slide; we go through the answers together.", "Activities 3–5 are the steps of Assignment 2."], 28), extra="flex:1"),
                 D.card(D.h3("What to have ready") + D.ul(["Calculator that solves 3 × 3 systems.", "The text open at Fig. 4.5 (p. 110).", "A phone for the QR Explorer in block 5."], 28), extra="flex:1"), align="stretch"),
           notes="Time stamps are from the start of the lecture. The worked example takes the longest block because every later topic (frame, buckling, vibration) reuses its assembly and support steps.")

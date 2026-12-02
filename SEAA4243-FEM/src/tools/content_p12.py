@@ -16,7 +16,8 @@ PART = {
             "element matrix [k] dan load vector {r}, assembly, support condition, dan Worked Example 2.1 dalam teks diselesaikan dan disemak."),
     "pdf": "pdf/bar-2-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "we21"},
-    "minutes": {"n1": 7, "n2": 10, "n3": 10, "n4": 10, "n5": 10, "n6": 9},
+    "after_extra": [("Assignment 1 (released this week; submit in eLearning)", "Assignment 1 (dikeluarkan minggu ini; hantar melalui eLearning)")],
+    "minutes": {"n1": 7, "n2": 8, "n3": 10, "n4": 9, "n5": 7, "n6": 11},
     "target_min": 35,
     "code": "bar",
     "textref": "§2.3–§2.11",
@@ -36,7 +37,7 @@ OUTCOMES = [
     ("Derive the linear and quadratic shape functions of the bar element from a polynomial and its nodal values, and check the Kronecker delta and partition of unity.",
      "Menerbitkan shape function linear dan kuadratik bagi bar element daripada polynomial dan nilai nodal-nya, dan menyemak Kronecker delta serta partition of unity."),
     ("Apply the Galerkin method and integration by parts to the bar ODE to obtain k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, and identify the boundary terms as the natural conditions.",
-     "Mengaplikasi Galerkin method dan integration by parts pada bar ODE untuk mendapat k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, dan mengenal pasti boundary term sebagai natural condition."),
+     "Mengaplikasikan Galerkin method dan integration by parts pada bar ODE untuk mendapat k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, dan mengenal pasti boundary term sebagai natural condition."),
     ("Evaluate the element matrix [k] and the equivalent nodal loads {q} of linear and quadratic bar elements.",
      "Menilai element matrix [k] dan equivalent nodal load {q} bagi linear dan quadratic bar element."),
     ("Assemble elements, impose the support condition by row–column condensation, solve, and recover the reaction, the element end forces and the stresses.",
@@ -238,6 +239,9 @@ def notes(A):
         + SB(P("Assignment 1, released this week, is a hand calculation of this kind. The text’s MATLAB code (§2.10) and this course’s <code>fe_bar.py</code> (Explorer tab) do the same steps; use them to check every matrix and number of your own solution. For more practice, solve the text’s exercises in §2.11 (Figs. 2.9–2.12) and check each one with <code>fe_bar.py</code>.",
                "Assignment 1, yang dikeluarkan minggu ini, ialah pengiraan tangan jenis ini. Kod MATLAB dalam teks (§2.10) dan <code>fe_bar.py</code> kursus ini (tab Explorer) melakukan langkah yang sama; gunakannya untuk menyemak setiap matrix dan nombor penyelesaian anda sendiri. Untuk latihan tambahan, selesaikan latihan teks dalam §2.11 (Rajah 2.9–2.12) dan semak setiap satu dengan <code>fe_bar.py</code>."))
         + TRY("nodal quad2 refine conv")
+        + H3("Next week", "Minggu hadapan")
+        + SB(P("Next week (Week 3): the Euler–Bernoulli beam element. Before class, read text §3.1–§3.3 (the beam ODE and the Hermite shape functions) and Notes §1 of the beam page.",
+               "Minggu hadapan (Minggu 3): Euler–Bernoulli beam element. Sebelum kelas, baca teks §3.1–§3.3 (beam ODE dan Hermite shape function) dan Nota §1 halaman beam."))
         + KP([("Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN.", "Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN."),
               ("Linear elements: nodal u exact, EA du/dx exact only at element midpoints, {b} exact.", "Linear element: u nodal tepat, EA du/dx tepat hanya pada titik tengah element, {b} tepat."),
               ("Quadratic elements: exact everywhere for a uniform load.", "Quadratic element: tepat di mana-mana bagi load seragam.")])
@@ -292,10 +296,10 @@ ERRSPOT = (
         "Seorang pelajar menyelesaikan Worked Example 2.1 dengan dua linear element (EA = 8 × 10<sup>6</sup> kN, L<sub>e</sub> = 2.5 m, q = 2 kN m<sup>−1</sup>, P = 10 kN). Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
-    + '<button type="button" data-k="1"><span class="ln">1</span><span>Each element: k = EA/L<sub>e</sub> = 3.2 × 10<sup>6</sup> kN m<sup>−1</sup>.</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>Equivalent nodal loads of each element: q<sub>1</sub> = q<sub>2</sub> = qL<sub>e</sub> = 5 kN.</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>Assembled {R} = {5 + B<sub>1</sub>, 10, 5 + 10}.</span></button>'
-    + '<button type="button" data-k="4"><span class="ln">4</span><span>Strike row and column 1: 10<sup>6</sup>[6.4 −3.2; −3.2 3.2]{U<sub>2</sub>, U<sub>3</sub>} = {10, 15}.</span></button>'
+    + '<button type="button" data-k="1"><span class="ln">1</span><span>' + B("Each element: k = EA/L<sub>e</sub> = 3.2 × 10<sup>6</sup> kN m<sup>−1</sup>.", "Setiap element: k = EA/L<sub>e</sub> = 3.2 × 10<sup>6</sup> kN m<sup>−1</sup>.") + '</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("Equivalent nodal loads of each element: q<sub>1</sub> = q<sub>2</sub> = qL<sub>e</sub> = 5 kN.", "Equivalent nodal load bagi setiap element: q<sub>1</sub> = q<sub>2</sub> = qL<sub>e</sub> = 5 kN.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("Assembled {R} = {5 + B<sub>1</sub>, 10, 5 + 10}.", "{R} selepas assembly = {5 + B<sub>1</sub>, 10, 5 + 10}.") + '</span></button>'
+    + '<button type="button" data-k="4"><span class="ln">4</span><span>' + B("Strike row and column 1: 10<sup>6</sup>[6.4 −3.2; −3.2 3.2]{U<sub>2</sub>, U<sub>3</sub>} = {10, 15}.", "Buang baris dan lajur 1: 10<sup>6</sup>[6.4 −3.2; −3.2 3.2]{U<sub>2</sub>, U<sub>3</sub>} = {10, 15}.") + '</span></button>'
     + '<button type="button" data-k="5"><span class="ln">5</span><span>U<sub>3</sub> = 1.25 × 10<sup>−5</sup> m.</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
     + B("Line 2: a uniform load on a linear element is shared equally, q<sub>1</sub> = q<sub>2</sub> = qL<sub>e</sub>/2 = 2.5 kN. The check that catches it: the equivalent loads must add up to the total load, qL = 10 kN, not 20 kN. With 2.5 kN the solution is U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m; the slip made it 33% too large.",
@@ -450,7 +454,7 @@ def examples(A):
                     + CHK("N<sub>1</sub>(0) = 1, N<sub>1</sub>(L) = 0, N<sub>2</sub>(0) = 0, N<sub>2</sub>(L) = 1; N<sub>1</sub> + N<sub>2</sub> = 1."))
             + XSTEP(2, "(b) Stiffness by integration", "(b) Stiffness melalui integration", 5, P("dN<sub>1</sub>/dx = −1/L, dN<sub>2</sub>/dx = 1/L:", "dN<sub>1</sub>/dx = −1/L, dN<sub>2</sub>/dx = 1/L:") + A.eq("y1_k") + A.eq("g_klin"))
             + XSTEP(3, "(c) Equivalent nodal loads", "(c) Equivalent nodal load", 6, A.eq("y1_tri") + A.eq("y1_num")
-                    + CHK("q<sub>1</sub> + q<sub>2</sub> = 12 kN = total load; the ratio 1 : 2 matches the lever rule."))
+                    + CHK(B("q<sub>1</sub> + q<sub>2</sub> = 12 kN = total load; the ratio 1 : 2 matches the lever rule.", "q<sub>1</sub> + q<sub>2</sub> = 12 kN = jumlah load; nisbah 1 : 2 sepadan dengan lever rule.")))
             + XSTEP(4, "Result", "Keputusan", 4, ANS("N<sub>1</sub> = (2 − x)/2, N<sub>2</sub> = x/2; [k] = 7.0 × 10<sup>4</sup>[1 −1; −1 1] kN m<sup>−1</sup>; {q} = {4, 8} kN."))
             + INTERP("The consistent loads reproduce both the resultant of the load (12 kN) and its moment about node 1 (12 × 4/3 = 16 kN m = 8 × 2), which is why they equal the lever-rule shares for a linear element. Lumping 6 kN at each node would keep the resultant but move it to the middle: the nodal displacements would then be wrong. For a quadratic element the shares are no longer a simple lever rule; they come only from ∫qN<sub>i</sub> dx.",
                      "Consistent load menghasilkan semula resultant bagi load itu (12 kN) dan moment-nya terhadap node 1 (12 × 4/3 = 16 kN m = 8 × 2), sebab itulah ia sama dengan bahagian lever rule bagi linear element. Jika 6 kN di-lump pada setiap node, resultant kekal tetapi berpindah ke tengah: nodal displacement kemudian akan salah. Bagi quadratic element, bahagiannya bukan lagi lever rule yang mudah; ia datang hanya daripada ∫qN<sub>i</sub> dx.")
@@ -469,7 +473,7 @@ def examples(A):
             + PLAN("k<sup>1</sup>, k<sup>2</sup> → [K] and {R} → strike row and column 1 → solve 2 × 2 → B<sub>1</sub> from row 1 → stresses.")
             + XSTEP(1, "Element matrices", "Element matrix", 3, A.eq("y2_k"))
             + XSTEP(2, "Assembly", "Assembly", 5, P("Element 1 joins nodes 1–2, element 2 nodes 2–3; K<sub>22</sub> = k<sup>1</sup> + k<sup>2</sup>. There is no distributed load, so {R} holds only the nodal forces:", "Element 1 menyambung node 1–2, element 2 node 2–3; K<sub>22</sub> = k<sup>1</sup> + k<sup>2</sup>. Tiada distributed load, jadi {R} hanya mengandungi nodal force:") + A.eq("y2_K"))
-            + XSTEP(3, "Support and solution", "Support dan penyelesaian", 5, P("U<sub>1</sub> = 0: strike row and column 1.", "U<sub>1</sub> = 0: buang baris dan lajur 1.") + A.eq("y2_red") + CHK("Row 2: 10<sup>5</sup>(−2 × 4 + 2 × 5) × 10<sup>−4</sup> = 20 kN ✓"))
+            + XSTEP(3, "Support and solution", "Support dan penyelesaian", 5, P("U<sub>1</sub> = 0: strike row and column 1.", "U<sub>1</sub> = 0: buang baris dan lajur 1.") + A.eq("y2_red") + CHK(B("Row 2: 10<sup>5</sup>(−2 × 4 + 2 × 5) × 10<sup>−4</sup> = 20 kN ✓", "Baris 2: 10<sup>5</sup>(−2 × 4 + 2 × 5) × 10<sup>−4</sup> = 20 kN ✓")))
             + XSTEP(4, "Reaction", "Reaction", 3, A.eq("y2_B") + CHK("B<sub>1</sub> + 60 + 20 = 0 ✓"))
             + XSTEP(5, "Stresses", "Stress", 4, A.eq("y2_sig")
                     + ANS("U<sub>2</sub> = 0.40 mm, U<sub>3</sub> = 0.50 mm; B<sub>1</sub> = −80 kN; σ<sup>1</sup> = 40 MPa, σ<sup>2</sup> = 20 MPa (tension)."))
@@ -490,7 +494,7 @@ def examples(A):
             + PLAN("[k], {q} → {r} with b’s → [K], {R} → strike U<sub>1</sub> → U<sub>2</sub>, U<sub>3</sub> → B<sub>1</sub> → {b} = [k]{u} − {q} → σ → compare.")
             + XSTEP(1, "(a) Element matrices and loads", "(a) Element matrix dan load", 4, A.eq("g_we_k") + A.eq("g_we_r"))
             + XSTEP(2, "(b) Assembly", "(b) Assembly", 4, A.eq("g_we_K"))
-            + XSTEP(3, "(b) Support and solution", "(b) Support dan penyelesaian", 4, A.eq("g_we_red") + A.eq("g_we_U") + CHK("Row 3: 10<sup>6</sup>(−3.2 × 5.47 + 3.2 × 9.38) × 10<sup>−6</sup> = 12.5 kN ✓"))
+            + XSTEP(3, "(b) Support and solution", "(b) Support dan penyelesaian", 4, A.eq("g_we_red") + A.eq("g_we_U") + CHK(B("Row 3: 10<sup>6</sup>(−3.2 × 5.47 + 3.2 × 9.38) × 10<sup>−6</sup> = 12.5 kN ✓", "Baris 3: 10<sup>6</sup>(−3.2 × 5.47 + 3.2 × 9.38) × 10<sup>−6</sup> = 12.5 kN ✓")))
             + XSTEP(4, "(c) Reaction, end forces, stresses", "(c) Reaction, end force, stress", 5, A.eq("g_we_B") + A.eq("g_we_b") + A.eq("g_we_sig")
                     + ANS("U<sub>2</sub> = 5.47 × 10<sup>−6</sup> m, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m; B<sub>1</sub> = −20 kN; end forces 20, 15, 10 kN; σ = 437.5 and 312.5 kN m<sup>−2</sup>."))
             + XSTEP(5, "(c) Comparison", "(c) Perbandingan", 3, A.fig("fig_we21", "Example 3 against the exact solution.", "Contoh 3 berbanding penyelesaian tepat.", 560)

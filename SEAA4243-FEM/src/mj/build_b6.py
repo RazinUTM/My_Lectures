@@ -52,8 +52,8 @@ cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Week 6 opens the eigenproblems: buckling now, vibration next week",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems: the bar and the beam from their ODEs. Today’s ODE is the beam’s with one more term.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. Today: the critical loads of a column as an eigenproblem.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("Today’s ODE is the beam’s with one more term.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24) + D.p("Today: the critical loads of a column as an eigenproblem.", 24, MUTED), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4) · <b>Assignment 3 (released today)</b> · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute. Weeks 6 and 7 are the two eigenproblems: the same matrix problem ([K] - lambda[B]){D} = 0 with [B] the stress stiffness matrix today and the mass matrix next week. "
                 "Assignment 3 is released today and uses this week's code and Explorer. The test is in Week 7.")

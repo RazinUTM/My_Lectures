@@ -55,8 +55,8 @@ cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Week 7 closes the 1D half: vibration, then the Test",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems. Today the bar and beam ODEs of Weeks 1 and 3 gain an inertia term and become equations of motion.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. Today: natural frequencies and mode shapes of a beam and a plane frame.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("Today the bar and beam ODEs of Weeks 1 and 3 gain an inertia term and become equations of motion.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24) + D.p("Today: natural frequencies and mode shapes of a beam and a plane frame.", 24, MUTED), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4) · Assignment 3 (Week 6) · <b>Test (this week), Weeks 1–7</b>.", 28), extra="flex:1"), align="stretch"),
           notes="One minute. Seven weeks, one pipeline: a differential equation from a slice, Galerkin, element matrices, transformation, assembly, supports, solve. "
                 "Week 7 adds the mass matrix and closes the first half. The Test this week covers Weeks 1 to 7; the last block today is a one-page revision. "
@@ -74,7 +74,7 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
 blocks = [("0:00", "Free vibration", 20, "A1 · 5 min", False), ("0:20", "Equations of motion", 30, "A2 · 8 min", False), ("0:50", "Galerkin, [m]", 35, "A3 · 6 min", False),
           ("1:25", "Break", 10, "", True), ("1:35", "Eigen&shy;problem, WE 5.1", 45, "A4 + QR", False), ("2:20", "Conver&shy;gence, frame", 25, "", False),
           ("2:45", "Weeks 1–7", 15, "A5 exit", False)]
-D.content("session", "Session map · 180 minutes", "Seven blocks, five short activities, one break", session_map(blocks)
+D.content("session", "Session map · 180 minutes", "Five blocks, five short activities, one break", session_map(blocks)
           + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 5–8 minutes.", "Hints on the slide; we go through the answers together.", "Activities 3 and 4 are the hand steps of this part’s exercises."], 28), extra="flex:1"),
                 D.card(D.h3("What to have ready") + D.ul(["Calculator and pen.", "Week 3 notes: Hermite shape functions and [k].", "A phone for the QR Explorer in Block 4."], 28), extra="flex:1"), align="stretch"),
           notes="Time stamps are from the start of the lecture. Block 4 (1:35 to 2:20) holds the two-element bar by hand, Worked Example 5.1 and the QR Explorer. "

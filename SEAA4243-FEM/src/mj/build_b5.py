@@ -60,8 +60,8 @@ cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
 D.content("map", "Course map · the first half", "Week 5: the bar and the beam become one element, turned to any angle",
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
-          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems: the bar and the beam from their ODEs. Today both are reused unchanged.", 28), extra="flex:1"),
-                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. Today: the plane frame, the element every later week builds on.", 28), extra="flex:1"),
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software.", 26) + D.p("The bar and the beam from their ODEs; today both are reused unchanged.", 24, MUTED), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply 1D finite element formulation to various complex structural engineering problems including truss, frame, buckling &amp; vibration and solve by hand calculation and computer software.", 24) + D.p("Today: the plane frame, the element every later week builds on.", 24, MUTED), extra="flex:1"),
                 D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4, due soon) · <b>Assignment 3 (released next week)</b> · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute. Week 4 turned the bar; today the beam joins it. Week 6 (buckling) adds a geometric stiffness to this same element, and Week 7 (vibration) a mass matrix. "
                 "So the frame element of today is the element of the rest of CLO2. Remind students about Assignment 2 and that Assignment 3 comes next week.")
@@ -78,7 +78,7 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
 blocks = [("0:00", "Frame, [k′], loads", 35, "A1 · 6 min", False), ("0:35", "6 × 6 [T] and [k]", 30, "A2 · 6 min", False), ("1:05", "Assembly, supports", 20, "", False),
           ("1:25", "Break", 10, "", True), ("1:35", "Example 4.2: solve", 30, "A3 · 10 min", False), ("2:05", "N, V, M, diagrams", 35, "A4 · 8 min", False),
           ("2:40", "Checks, Explorer", 20, "QR + A5 exit", False)]
-D.content("session", "Session map · 180 minutes", "Seven blocks, five short activities, one break", session_map(blocks)
+D.content("session", "Session map · 180 minutes", "Four blocks, five short activities, one break", session_map(blocks)
           + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 6–10 minutes.", "Hints on the slide; we go through the answers together.", "Activities 3 and 4 are the steps of Worked Example 4.2."], 28), extra="flex:1"),
                 D.card(D.h3("What to have ready") + D.ul(["Calculator that solves 4 × 4 systems.", "The text open at Fig. 4.10 (p. 126).", "A phone for the QR Explorer in block 4."], 28), extra="flex:1"), align="stretch"),
           notes="Time stamps are from the start of the lecture. Worked Example 4.2 runs through blocks 1 to 4: its element matrices in block 1, its column turned in block 2, its assembly, solution and reactions in block 3, and its N, V, M in block 4.")

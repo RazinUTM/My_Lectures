@@ -16,7 +16,7 @@ Nothing new has to be derived. The bar element of Chapter 2 has one axial dof pe
 [Figure: The bar element and the beam element make the beam-column element (text Fig. 4.8).]
 EQUATION : [equation f_parts: source not available in the page]
 EQUATION (4.42): [equation f_dofvec: source not available in the page]
-The text numbers the local dofs node by node, u, v, θ at node 1 and then at node 2, so that the two nodes look alike. The primes mark local quantities, measured along the member (x′) and across it (y′).
+The text numbers the local dofs node by node, u, v, θ at node 1 and then at node 2, so that the two nodes look alike; v is the transverse displacement that Week 3 called w, and v_h is its finite element field. The primes mark local quantities, measured along the member (x′) and across it (y′).
 Why the bar part and the beam part do not mix For a straight member with small displacements, stretching it does not bend it and bending it does not stretch it: in local axes the axial and bending dofs are independent. They meet only in global axes, through [T], and at the joints. When the axial force is large enough to change the bending stiffness, the two do interact; that is buckling, in Week 6.
 ## Three global dofs per node
 In global axes every node of the frame moves along x and y and rotates. The rotation is the same quantity in both axes, since it turns about the axis normal to the plane. Following Fig. 4.10(b):
@@ -92,7 +92,7 @@ The global nodal forces turn out to be just half the total load at each end; onl
 Key points:
 - [T] (4.51): the bar’s 2 × 2 rotation on the translations of each node, 1 on each rotation.
 - {d′} = [T]{d}, {r} = [T]^T{r′}, [k] = [T]^T[k′][T]; [T]^{−1} = [T]^T.
-- β = 90°: EA/L and 12EI/L³ swap rows; worked example k_{11} = 2.56, k_{22} = 1600, k_{13} = −6.40 (× 10³).
+- β = 90°: EA/L and 12EI/L³ swap rows; Worked Example 4.2: k_{11} = 2.56, k_{22} = 1600, k_{13} = −6.40 (× 10³).
 - (4.57) prints [T]{r′}; the correct [T]^T{r′} gives B_1 = −b′_2, B_2 = b′_1.
 Quick check (not graded): A column (β = 90°) has EA/L = 1600 × 10³ kN m^{−1} and 12EI/L³ = 2.56 × 10³ kN m^{−1}. Which entry of its global [k] equals EA/L?
 Options: k_{11} | k_{22} | k_{33}
@@ -186,6 +186,8 @@ EQUATION : [equation f_mesh: source not available in the page]
 The text ends §4.3.3 by saying that denser meshes are needed for accuracy away from the nodes. For the displacement and the curvature EI v_h″ between nodes that is true; for the nodal values and for M from statics it is not, as the table shows. Exercise 4 of §4.5 asks exactly this: yes, a member may be split into more elements, and the nodal answers do not change.
 ## The software side
 The text’s MATLAB code (§4.4.2) builds [T], [k′], [K] and {F} and stops at {D}; its comment gives E in kN m^{−1}, which should be kN m^{−2}. The course code fe_frame.py (Explorer tab) follows the same steps and carries on to the reactions, {b′}, N, V, M, the moment diagram and the checks above; the Frame Explorer does all of it live.
+## Next week
+Next week (Week 6): buckling, the first eigenproblem. Before class, read text §5.1–§5.2 and §5.5. Finish Assignment 2; Assignment 3 is released in Week 6.
 Key points:
 - Propped cantilever, one element: R_A = 5qL/8, M_A = −qL²/8, M_{max} = 9qL²/128 at 5L/8, exact.
 - Fixed-base portal (ρ = 2.5): base 13.28, top 11.72 kN m, sway 2.320 × 10^{−3} m, as slope-deflection, with A × 10⁴.
@@ -199,16 +201,16 @@ Explanation shown after answering: The hand method assumes rigid members along t
 SEAA 4243 Finite Element Method · Week 5 · 2L + 1T Plane Truss and Frame Part 2 of 2 · Frame The beam-column element: bar and beam in one 6 × 6 matrix, the 6 × 6 transformation, a plane frame solved, and N, V, M back in the members Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Stat
 
 [slides-2] Slide 2: The beam bent; the truss member turned. Today a member does both
-Recap · Weeks 3 and 4 The beam bent; the truss member turned. Today a member does both Beam (Week 3) Truss member (Week 4) Frame member (today) Carries V and M N only N, V and M Dofs per node two: v, θ two: U_x, U_y three: D_x, D_y, θ Element matrix (EI/L³)[12 6L …], 4 × 4 [T]^T[k′][T], 4 × 4 [T]^T[k′][T], 6 × 6 Loads q(x) along it, nodal P and M at the joints only along the members and at the joints Why Same pipelin
+Recap · Weeks 3 and 4 The beam bent; the truss member turned. Today a member does both Beam (Week 3) Truss member (Week 4) Frame member (today) Carries V and M N only N, V and M Dofs per node two: w, θ two: U_x, U_y three: D_x, D_y, θ Element matrix (EI/L³)[12 6L …], 4 × 4 [T]^T[k′][T], 4 × 4 [T]^T[k′][T], 6 × 6 Loads q(x) along it, nodal P and M at the joints only along the members and at the joints Why Same pipelin
 
 [slides-3] Slide 3: Week 5: the bar and the beam become one element, turned to any angle
-Course map · the first half Week 5: the bar and the beam become one element, turned to any angle 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems: the bar and the beam from their ODEs. Today b
+Course map · the first half Week 5: the bar and the beam become one element, turned to any angle 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer sof
 
 [slides-4] Slide 4: By the end of this session you should be able to
 Learning outcomes · today By the end of this session you should be able to 1 Form the 6 × 6 [k′] of the beam-column element from the bar and beam elements, and the equivalent nodal loads {q′} of a member load. 2 Write the 6 × 6 [T] and evaluate [k] = [T]^T[k′][T] and {r} = [T]^T{r′} for a member at any angle. 3 Assemble a plane frame by dof numbers (3i − 2, 3i − 1, 3i), impose pin, roller and fixed supports, solve, a
 
-[slides-5] Slide 5: Seven blocks, five short activities, one break
-Session map · 180 minutes Seven blocks, five short activities, one break 0:00 Frame, [k′], loads 35 min A1 · 6 min 0:35 6 × 6 [T] and [k] 30 min A2 · 6 min 1:05 Assembly, supports 20 min no activity 1:25 Break 10 min no activity 1:35 Example 4.2: solve 30 min A3 · 10 min 2:05 N, V, M, diagrams 35 min A4 · 8 min 2:40 Checks, Explorer 20 min QR + A5 exit How the activities work Amber slide = your turn. Pairs, on paper,
+[slides-5] Slide 5: Four blocks, five short activities, one break
+Session map · 180 minutes Four blocks, five short activities, one break 0:00 Frame, [k′], loads 35 min A1 · 6 min 0:35 6 × 6 [T] and [k] 30 min A2 · 6 min 1:05 Assembly, supports 20 min no activity 1:25 Break 10 min no activity 1:35 Example 4.2: solve 30 min A3 · 10 min 2:05 N, V, M, diagrams 35 min A4 · 8 min 2:40 Checks, Explorer 20 min QR + A5 exit How the activities work Amber slide = your turn. Pairs, on paper,
 
 [slides-6] Slide 6: Bar plus beam: the beam-column element
 1 Block 1 · 0:00 – 0:35 Bar plus beam: the beam-column element Three dofs per node and a 6 × 6 [k′] in which the bar and the beam sit side by side; loads along the member go into {q′}. SEAA 4243 · Plane Truss and Frame — Part 2 6
@@ -377,17 +379,17 @@ Moment diagram and M_{max} 3
 Total 20
 
 [examples-y3] Example 3 · An inclined member under a vertical load, checked as a propped cantilever
-Exam type a load in global directions, [T] at 36.87°, one unknown, reactions in global axes, classical check Units kN, m Source text §4.3, new data 20 marks Question A sloping member runs from node 1 (0, 0), where it is fixed, to node 2 (4, 3) m, where it is pinned. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 1 × 10^{−4} m⁴. It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {r} = [T]^T{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.
+Exam type a load in global directions, [T] at 36.87°, one unknown, reactions in global axes, classical check Units kN, m Source text §4.3, new data 20 marks Question A sloping member runs from node 1 (0, 0), where it is fixed, to node 2 (4, 3) m, where it is pinned. E = 200 × 10^6 kN m^{−2}, A = 0.01 m², I = 1 × 10^{−4} m⁴. It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {q} = [T]^T{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.
 [Figure: The member of Example 3, and its bending moment diagram.]
 Physical picture. The vertical load has a component across the member, which bends it, and a component along it, which the two supports share as axial force. The pin stops both translations of node 2, so only its rotation D_6 is free. In bending, the member is a propped cantilever under the across component; along it, a bar held at both ends.
-Plan. c, s → q, q_x → {q′}, {r} → strike D_1 … D_5 → k_{66}D_6 = R_6 → {d′}, {b′} → B = [T]^T{b′} → N, V, M → propped cantilever.
+Plan. c, s → q, q_x → {q′}, {q} → strike D_1 … D_5 → k_{66}D_6 = R_6 → {d′}, {b′} → B = [T]^T{b′} → N, V, M → propped cantilever.
 ## Step 1 (a) Geometry and the load in local axes [4]
 EQUATION : [equation x3_geo: source not available in the page]
 EQUATION : [equation f_gload: source not available in the page]
 EQUATION : [equation x3_load: source not available in the page]
-## Step 2 (a) {q′} and {r} [3]
+## Step 2 (a) {q′} and {q} [3]
 EQUATION : [equation x3_q: source not available in the page]
-Check. r_2 + r_5 = −15 − 15 = −30 kN = −6 × 5, the whole load; r_1 = r_4 = 0, as for a vertical load ✓
+Check. q_2 + q_5 = −15 − 15 = −30 kN = −6 × 5, the whole load; q_1 = q_4 = 0, as for a vertical load ✓
 ## Step 3 (b) Supports and solution [3]
 Fixed at node 1: D_1 = D_2 = D_3 = 0; pin at node 2: D_4 = D_5 = 0. Rotations are not changed by [T], so k_{66} = k′_{66} = 4EI/L:
 EQUATION : [equation x3_solve: source not available in the page]
@@ -400,7 +402,7 @@ EQUATION : [equation x3_M: source not available in the page]
 EQUATION : [equation x3_classic: source not available in the page]
 Answer. q = −4.8, q_x = −3.6 kN m^{−1}; D_6 = 6.25 × 10^{−4} rad; {b′} = {9, 15, 15, 9, 9, 0}; B_1 = −1.8, B_2 = 17.4 kN, B_3 = 15 kN m, B_4 = 1.8, B_5 = 12.6 kN; N from −9 to +9 kN, M = −15 kN m at the clamp and 8.44 kN m at x = 3.125 m. Interpretation The bending answers are those of a propped cantilever under 4.8 kN m^{−1}, the load across the member, not under 6: only the across component bends it. The along component makes the lower half compressed and the upper half stretched, N from −9 to +9 kN, because both supports hold the member along its axis; that is also why the horizontal reactions, ±1.8 kN, are not zero although the load is vertical. A load given per metre of horizontal span (snow on a roof plan) would first be multiplied by c = 0.8 to give a load per metre of member. Marking scheme (suggested) · 20 What earns the marks Marks
 c, s and the local components q, q_x 4
-{q′} and {r} with the check 3
+{q′} and {q} with the check 3
 Supports and D_6 3
 {b′} and the global reactions with equilibrium 4
 N, V, M, M_{max} and the propped-cantilever check 6

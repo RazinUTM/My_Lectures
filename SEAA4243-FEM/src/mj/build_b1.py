@@ -29,8 +29,8 @@ D.add("cover",
             "Three hours, five short activities, a break at about 1h25.",
       bg=DARK, color=LIGHT_ON_DARK, transition="push", section="Opening: the course, today’s outcomes and the 3-hour plan")
 
-weeks = [("1", "Bar 1", "ODE · collocation · WRM", True), ("2", "Bar 2", "Galerkin · [k] · assembly", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
-         ("4", "Truss", "transformation · assembly", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · P<sub>cr</sub>", False), ("7", "Vibration", "[m] · natural frequencies", False)]
+weeks = [("1", "Bar 1", "ODE · collocation · WRM", True), ("2", "Bar 2", "Galerkin · [k] · Asg 1", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
+         ("4", "Truss", "transformation · Asg 2", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · Asg 3", False), ("7", "Vibration", "[m] · frequencies · Test", False)]
 cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border:1px solid {HAIR};border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:8px">'
                 f'<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:{MAROON}">{w}</p><p style="font-size:28px;font-weight:600;line-height:1.2;color:{DARK}">{t}</p>'
                 f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)

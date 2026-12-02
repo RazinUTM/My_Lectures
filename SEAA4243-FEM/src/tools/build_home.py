@@ -61,7 +61,7 @@ body = f'''
     <div class="htitle">
       {KICKER}
       {fold_h1("Finite Element Method")}
-      <p class="sub" id="hsub">{B("One-dimensional elements in the first half (bar, beam, truss, frame, buckling, vibration), two-dimensional problems in the second (heat transfer, plane stress, then ANSYS). Each part has notes, slides, worked examples in answer-scheme form, exercises and an interactive Explorer.", "Element satu dimensi pada separuh pertama (bar, beam, truss, frame, buckling, vibration), masalah dua dimensi pada separuh kedua (heat transfer, plane stress, kemudian ANSYS). Setiap bahagian ada nota, slides, contoh bekerja dalam bentuk skema jawapan, latihan dan Explorer interaktif.")}</p>
+      <p class="sub" id="hsub">{B("One-dimensional elements in the first half (bar, beam, truss, frame, buckling, vibration), two-dimensional problems in the second (heat transfer, plane stress, then ANSYS). Each part has notes, slides, worked examples in answer-scheme form, exercises and an interactive Explorer.", "Element satu dimensi pada separuh pertama (bar, beam, truss, frame, buckling, vibration), masalah dua dimensi pada separuh kedua (heat transfer, plane stress, kemudian ANSYS). Setiap bahagian ada nota, slides, worked example dalam bentuk skema jawapan, latihan dan Explorer interaktif.")}</p>
     </div>
     <div class="tools">{PREFS_BTNS.format(info=INFO_BTN)}</div>
   </div>

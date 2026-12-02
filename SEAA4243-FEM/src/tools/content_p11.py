@@ -21,7 +21,7 @@ PART = {
             "kemudian ditukar kepada matrix system [k]{u} = {r} melalui collocation dan weighted residual method."),
     "pdf": "pdf/bar-1-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "para"},
-    "minutes": {"n1": 6, "n2": 10, "n3": 7, "n4": 11, "n5": 12, "n6": 6},
+    "minutes": {"n1": 8, "n2": 11, "n3": 7, "n4": 9, "n5": 10, "n6": 6},
     "target_min": 35,
     "code": "bar",
     "textref": "§1.1–§1.5 and §2.2",
@@ -161,7 +161,7 @@ def notes(A):
         + NOTE("A misprint in the text", "Salah cetak dalam teks",
                "The text’s (1.4), and (1.18) after it, print “P + ql”; read it as P + qL, as the MATLAB code of §1.5 has it: ue = ((P+q*L)/(E*A))*x. The axial force P + q(L − x) is the end load plus the load still to the right of x, which is what equilibrium of the part to the right demands.",
                "(1.4) dalam teks, dan juga (1.18), mencetak “P + ql”; baca sebagai P + qL, seperti dalam kod MATLAB §1.5: ue = ((P+q*L)/(E*A))*x. Axial force P + q(L − x) ialah end load ditambah load yang masih di sebelah kanan x, iaitu apa yang dituntut oleh equilibrium bahagian di sebelah kanan.")
-        + H3("The worked example of this part and the next", "Contoh bekerja bahagian ini dan seterusnya")
+        + H3("The worked example of this part and the next", "Worked example bahagian ini dan seterusnya")
         + SB(P("The same cantilever bar runs through Worked Examples 1.1, 1.2 and 2.1, so the methods can be compared on one problem:", "Cantilever bar yang sama digunakan dalam Worked Example 1.1, 1.2 dan 2.1, supaya kaedah-kaedah dapat dibandingkan pada satu masalah:"))
         + A.fig("fig_bar_we", "Worked Examples 1.1, 1.2 and 2.1 (text Figs. 1.2 and 2.7).", "Worked Example 1.1, 1.2 dan 2.1 (teks Rajah 1.2 dan 2.7).", 540)
         + A.eq("b_we_data") + A.eq("b_we_exact")
@@ -173,9 +173,9 @@ def notes(A):
                "Mengapa perlu numerical method jika (1.4) sudah ada? Kerana (1.4) wujud hanya untuk data yang mudah. Jadikan EA berubah, tambah support atau sambungkan member pada sudut, dan closed form itu hilang; "
                "kaedah yang berfungsi pada bar mudah, dan boleh disemak dengan (1.4), akan tetap berfungsi."))
         + KP([("u = (P + qL)x/EA − qx²/2EA; F = P + q(L − x).", "u = (P + qL)x/EA − qx²/2EA; F = P + q(L − x)."),
-              ("Worked example: u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.", "Contoh bekerja: u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN."),
+              ("Worked example: u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.", "Worked example: u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN."),
               ("The exact solution is the yardstick for every numerical method in this topic.", "Penyelesaian tepat ialah kayu ukur bagi setiap numerical method dalam topik ini.")])
-        + QC("q3", "For the worked example, what is the axial force at mid-length, x = 2.5 m?", "Bagi contoh bekerja, berapakah axial force di tengah panjang, x = 2.5 m?",
+        + QC("q3", "For the worked example, what is the axial force at mid-length, x = 2.5 m?", "Bagi worked example ini, berapakah axial force di tengah panjang, x = 2.5 m?",
              [("a", "10 kN", "10 kN"), ("b", "15 kN", "15 kN"), ("c", "20 kN", "20 kN")],
              "b", "F = P + q(L − x) = 10 + 2(2.5) = 15 kN: the end load plus the 5 kN of distributed load to the right of the section.",
              "F = P + q(L − x) = 10 + 2(2.5) = 15 kN: end load ditambah 5 kN distributed load di sebelah kanan keratan itu.")
@@ -331,10 +331,10 @@ ERRSPOT = (
         "Seorang pelajar menyelesaikan EA u″ = −q bagi cantilever bar yang tetap pada x = 0 dengan end load P pada x = L. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
-    + '<button type="button" data-k="1"><span class="ln">1</span><span>Integrate once: EA du/dx = −qx + C<sub>1</sub>.</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>Integrate again: EA u = −qx²/2 + C<sub>1</sub>x + C<sub>2</sub>.</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>At the free end the bar is unloaded, so EA du/dx = 0 at x = L, giving C<sub>1</sub> = qL.</span></button>'
-    + '<button type="button" data-k="4"><span class="ln">4</span><span>u(0) = 0 gives C<sub>2</sub> = 0.</span></button>'
+    + '<button type="button" data-k="1"><span class="ln">1</span><span>' + B("Integrate once: EA du/dx = −qx + C<sub>1</sub>.", "Integrate sekali: EA du/dx = −qx + C<sub>1</sub>.") + '</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("Integrate again: EA u = −qx²/2 + C<sub>1</sub>x + C<sub>2</sub>.", "Integrate sekali lagi: EA u = −qx²/2 + C<sub>1</sub>x + C<sub>2</sub>.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("At the free end the bar is unloaded, so EA du/dx = 0 at x = L, giving C<sub>1</sub> = qL.", "Di hujung bebas, bar tidak dibebani, jadi EA du/dx = 0 pada x = L, memberi C<sub>1</sub> = qL.") + '</span></button>'
+    + '<button type="button" data-k="4"><span class="ln">4</span><span>' + B("u(0) = 0 gives C<sub>2</sub> = 0.", "u(0) = 0 memberi C<sub>2</sub> = 0.") + '</span></button>'
     + '<button type="button" data-k="5"><span class="ln">5</span><span>u(L) = qL²/(2EA).</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
     + B("Line 3: the end x = L carries P, so the natural condition is EA du/dx = P there, giving C<sub>1</sub> = P + qL and u(L) = (PL + qL²/2)/EA. Lines 4 and 5 follow correctly from the wrong constant, which is why a units-and-equilibrium check at the end (F(0) should be P + qL) catches the slip.",
@@ -449,7 +449,7 @@ def short_notes(A):
         "<h3>§2 " + B("The bar ODE", "Bar ODE") + "</h3>" + A.eq("b_equil", "(2.1)–(2.2)", 0.45) + A.eq("b_F", None, 0.45) + A.eq("b_ode", "(2.8)", 0.5)
         + LI([("Natural: EA du/dx given. Essential: u given. At least one essential.", "Natural: EA du/dx diberi. Essential: u diberi. Sekurang-kurangnya satu essential.")])
         + "<h3>§3 " + B("Exact solution", "Penyelesaian tepat") + "</h3>" + A.eq("b_exact", "(1.4)", 0.5) + A.eq("b_force_exact", None, 0.5)
-        + P("Worked example: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.", "Contoh bekerja: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.")
+        + P("Worked example: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.", "Worked example: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.")
         + "<h3>§4 Collocation</h3>" + A.eq("b_resid", "(1.9)", 0.45) + A.eq("b_colloc", "(1.11)", 0.45)
         + "<h3>§5 " + B("Weighted residual", "Weighted residual") + "</h3>" + A.eq("b_wrm_w", "(1.23)", 0.45) + A.eq("b_react", None, 0.4)
         + LI([("Parabolic load, quadratic guess: u(L) −10.0% (collocation), −6.7% (WRM); support force 12.50 vs 13.33 kN (exact).", "Parabolic load, guess kuadratik: u(L) −10.0% (collocation), −6.7% (WRM); force pada support 12.50 berbanding 13.33 kN (tepat).")])
@@ -487,7 +487,7 @@ def examples(A):
             + XSTEP(3, "(b) Boundary conditions", "(b) Boundary condition", 3, P("At the ceiling the displacement is known, u(0) = 0: essential. At the lower end the force is known, EA du/dx = P = 50 kN: natural. One of each, so the problem is well posed.", "Di siling displacement diketahui, u(0) = 0: essential. Di hujung bawah force diketahui, EA du/dx = P = 50 kN: natural. Satu daripada setiap jenis, jadi masalah ini well posed."))
             + XSTEP(4, "(c) Integration", "(c) Integration", 5, A.eq("b_integrate") + A.eq("x1_hang_u") + A.eq("x1_hang_tip"))
             + XSTEP(5, "(c) Largest force and stress", "(c) Force dan stress terbesar", 4, A.eq("x1_hang_F")
-                    + CHK("F(0) = 50.154 kN = 50 kN + weight of the hanger, γAL = 77(5 × 10<sup>−4</sup>)(4) = 0.154 kN.")
+                    + CHK(B("F(0) = 50.154 kN = 50 kN + weight of the hanger, γAL = 77(5 × 10<sup>−4</sup>)(4) = 0.154 kN.", "F(0) = 50.154 kN = 50 kN + berat hanger, γAL = 77(5 × 10<sup>−4</sup>)(4) = 0.154 kN."))
                     + ANS("u = (50.154x − 0.01925x²)/10<sup>5</sup> m; elongation 2.003 mm; σ<sub>max</sub> = 100.3 MPa at the ceiling."))
             + INTERP("The self-weight adds only 0.15% to the elongation, 0.0031 mm: for a short steel hanger it could be left out. It matters for long members: a 400 m steel cable would stretch 31 mm under its own weight alone, and its top stress would be 30.8 MPa before any load. The displacement grows almost linearly with x because the force is almost constant; the small curvature, −qx²/2EA, is the self-weight.",
                      "Berat sendiri hanya menambah 0.15% kepada pemanjangan, 0.0031 mm: bagi hanger keluli yang pendek ia boleh diabaikan. Ia penting bagi member yang panjang: kabel keluli 400 m akan memanjang 31 mm di bawah berat sendirinya sahaja, dan stress atasnya 30.8 MPa sebelum sebarang load. Displacement bertambah hampir linear dengan x kerana force hampir malar; kelengkungan kecil, −qx²/2EA, ialah berat sendiri.")

@@ -346,11 +346,17 @@ class Assets:
         s = s.replace("<svg ", f'<svg style="min-width:{0.62 * w:.0f}px" ', 1)
         return f'<div class="eqrow"><div class="eqwrap" style="width:{w:.0f}px">{s}</div>{lab}</div>'
 
-    def fig(self, name, cap_en, cap_ms, width=None):
+    def fig(self, name, cap_en, cap_ms, width=None, minw=None):
         s = self._find(self.fig_dirs, name).read_text()
         m = re.search(r'width="([\d.]+)" height="([\d.]+)"', s); w0, h0 = float(m.group(1)), float(m.group(2))
         w = width or w0; h = h0 * w / w0
         s = re.sub(r'width="[\d.]+" height="[\d.]+"', f'width="{w:.0f}" height="{h:.0f}"', s, count=1)
+        # as for equations: on a narrow screen a wide figure keeps 70 % of its width and scrolls sideways,
+        # so its axis numbers and labels stay legible (small figures are left to shrink)
+        if minw is None: minw = 0.7 * w if w > 400 else 0
+        if minw:
+            s = s.replace("<svg ", f'<svg style="min-width:{minw:.0f}px" ', 1)
+            return f'<figure><div class="paper" style="overflow-x:auto">{s}</div><figcaption>{B(cap_en, cap_ms)}</figcaption></figure>'
         return f'<figure><div class="paper">{s}</div><figcaption>{B(cap_en, cap_ms)}</figcaption></figure>'
 
 

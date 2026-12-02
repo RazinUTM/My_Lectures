@@ -20,7 +20,7 @@ PART = {
             "[k] 4 × 4 dan consistent load, assembly dan support, serta worked example dalam teks diselesaikan, dengan M dan V diperoleh daripada end force."),
     "pdf": "pdf/beam-slides.pdf",
     "lab": {"id": "beam", "file": "../labs/beam.html", "name": "Beam Explorer", "inclass": "we"},
-    "minutes": {"n1": 10, "n2": 9, "n3": 11, "n4": 9, "n5": 11, "n6": 9},
+    "minutes": {"n1": 20, "n2": 13, "n3": 15, "n4": 12, "n5": 14, "n6": 12},
     "target_min": 35,
     "code": "beam",
     "textref": "§3.1–§3.10",
@@ -47,7 +47,7 @@ OUTCOMES = [
     ("Derive the Hermite shape functions of the two-node beam element from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity.",
      "Menerbitkan Hermite shape function bagi beam element dua node daripada cubic serta deflection dan slope nodal-nya, dan menerangkan mengapa beam memerlukan continuity C¹."),
     ("Apply Galerkin with two integrations by parts to obtain k<sub>ij</sub>d<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, and evaluate [k] and the consistent loads of uniform and point loads.",
-     "Mengaplikasi Galerkin dengan dua kali integration by parts untuk mendapat k<sub>ij</sub>d<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, dan menilai [k] serta consistent load bagi load seragam dan point load."),
+     "Mengaplikasikan Galerkin dengan dua kali integration by parts untuk mendapat k<sub>ij</sub>d<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, dan menilai [k] serta consistent load bagi load seragam dan point load."),
     ("Assemble beam elements, impose the supports, solve, and recover the reactions, the end forces, M and V; explain why M = EI w″ of the field is poor at the element ends while {b} is exact.",
      "Meng-assemble beam element, mengenakan support, menyelesaikan, dan mendapatkan reaction, end force, M dan V; menerangkan mengapa M = EI w″ daripada field kurang tepat di hujung element manakala {b} tepat."),
 ]
@@ -336,6 +336,9 @@ def notes(A):
              "Ambil reaction, moment dan shear di hujung member daripada {b} = [k]{d} − {q} (3.65), dan moment di dalam element daripada statik dengan {b}; gunakan EI w″ hanya untuk melihat bentuk, atau pada mesh yang halus. Minggu 2 mendapati perkara yang sama bagi bar: EA du/dx ialah purata element, {b} tepat. "
              "Program frame (Minggu 5) melaporkan member-end force dengan cara inilah.")
         + TRY("recover")
+        + H3("Next week", "Minggu hadapan")
+        + SB(P("Next week (Week 4): the bar element turned to any angle, the plane truss. Before class, read text §4.1–§4.2 (pp. 101–120). Assignment 2 is released in Week 4.",
+               "Minggu hadapan (Minggu 4): bar element dipusingkan ke sebarang sudut, iaitu plane truss. Sebelum kelas, baca teks §4.1–§4.2 (ms. 101–120). Assignment 2 dikeluarkan pada Minggu 4."))
         + KP([("{b}<sup>e</sup> = [k]<sup>e</sup>{d}<sup>e</sup> − {q}<sup>e</sup>: b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L), exact.", "{b}<sup>e</sup> = [k]<sup>e</sup>{d}<sup>e</sup> − {q}<sup>e</sup>: b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L), tepat."),
               ("EI w″ is linear and EI w‴ constant in an element: −35.33 and 11 at the wall against −36 kN m and 13 kN.", "EI w″ linear dan EI w‴ malar dalam element: −35.33 dan 11 di dinding berbanding −36 kN m dan 13 kN."),
               ("The error of EI w″ at an element end is the fixed-end moment qL<sub>e</sub>²/12 in size; it falls as L<sub>e</sub>².", "Ralat EI w″ di hujung element ialah sebesar fixed-end moment qL<sub>e</sub>²/12; ia berkurang mengikut L<sub>e</sub>².")])
@@ -394,8 +397,8 @@ ERRSPOT = (
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
     + '<button type="button" data-k="1"><span class="ln">1</span><span>12EI/L³ = 4998.75 kN m<sup>−1</sup>, 6EI/L² = 9997.5 kN, 4EI/L = 26 660 kN m.</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>Consistent loads: {q} = {qL/2, qL²/12, qL/2, qL²/12} = {−4, −2.667, −4, −2.667}.</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>w<sub>1</sub> = θ<sub>1</sub> = 0: strike rows and columns 1 and 2.</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("Consistent loads: {q} = {qL/2, qL²/12, qL/2, qL²/12} = {−4, −2.667, −4, −2.667}.", "Consistent load: {q} = {qL/2, qL²/12, qL/2, qL²/12} = {−4, −2.667, −4, −2.667}.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("w<sub>1</sub> = θ<sub>1</sub> = 0: strike rows and columns 1 and 2.", "w<sub>1</sub> = θ<sub>1</sub> = 0: buang baris dan lajur 1 dan 2.") + '</span></button>'
     + '<button type="button" data-k="4"><span class="ln">4</span><span>[4998.75 −9997.5; −9997.5 26 660]{w<sub>2</sub>, θ<sub>2</sub>} = {q<sub>3</sub>, q<sub>4</sub>}.</span></button>'
     + '<button type="button" data-k="5"><span class="ln">5</span><span>w<sub>2</sub> = −4.00 × 10<sup>−3</sup> m, θ<sub>2</sub> = −1.60 × 10<sup>−3</sup> rad.</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
@@ -568,7 +571,7 @@ def examples(A):
                   "Load terletak pada L/3, jadi support kiri mengambil dua pertiga daripadanya, 13.33 kN, dan support kanan 6.67 kN; moment di bawah load ialah Pab/L = 26.67 kN m. Dengan hanya rotation hujung sebagai unknown, cubic satu element tidak dapat menghasilkan semula bengkokan bentuk terubah di bawah point load: jangkakan rotation hujung yang tepat tetapi deflection di bawah load yang kurang tepat, melainkan ia diperoleh semula melalui statik.")
             + PLAN("N<sub>i</sub>(a) → {q} = P{N(a)} with checks → [k] → strike w<sub>1</sub>, w<sub>2</sub> → θ<sub>1</sub>, θ<sub>2</sub> → struck rows for B<sub>1</sub>, B<sub>3</sub> → w<sub>h</sub>(a), EI w<sub>h</sub>″(a) against statics from {b}.")
             + XSTEP(1, "(a) Shape functions at the load", "(a) Shape function di tempat load", 4, A.eq("y1_data") + A.eq("e_N", "(3.19)") + A.eq("y1_N")
-                    + CHK("N<sub>1</sub>(a) + N<sub>3</sub>(a) = 0.741 + 0.259 = 1 (a rigid lift); N<sub>2</sub>(a) + N<sub>4</sub>(a) + L N<sub>3</sub>(a) = 0.889 − 0.444 + 1.556 = 2 m = a (a rigid rotation)."))
+                    + CHK(B("N<sub>1</sub>(a) + N<sub>3</sub>(a) = 0.741 + 0.259 = 1 (a rigid lift); N<sub>2</sub>(a) + N<sub>4</sub>(a) + L N<sub>3</sub>(a) = 0.889 − 0.444 + 1.556 = 2 m = a (a rigid rotation).", "N<sub>1</sub>(a) + N<sub>3</sub>(a) = 0.741 + 0.259 = 1 (rigid lift); N<sub>2</sub>(a) + N<sub>4</sub>(a) + L N<sub>3</sub>(a) = 0.889 − 0.444 + 1.556 = 2 m = a (rigid rotation).")))
             + XSTEP(2, "(a) Consistent loads", "(a) Consistent load", 4, P("A point load picks the shape functions at its position, q<sub>i</sub> = P N<sub>i</sub>(a):", "Point load mengambil nilai shape function pada kedudukannya, q<sub>i</sub> = P N<sub>i</sub>(a):") + A.eq("y1_q"))
             + XSTEP(3, "(b) Stiffness, supports, solution", "(b) Stiffness, support, penyelesaian", 5, A.eq("y1_k") + P("Pins at both ends hold d<sub>1</sub> = w<sub>1</sub> and d<sub>3</sub> = w<sub>2</sub>: strike rows and columns 1 and 3.", "Pin pada kedua-dua hujung menahan d<sub>1</sub> = w<sub>1</sub> dan d<sub>3</sub> = w<sub>2</sub>: buang baris dan lajur 1 dan 3.") + A.eq("y1_red"))
             + XSTEP(4, "(c) Reactions", "(c) Reaction", 3, A.eq("y1_B") + CHK("B<sub>1</sub> + B<sub>3</sub> = 20 kN = |P|; B<sub>3</sub>(6) = 40 kN m = |P|a ✓"))
@@ -595,7 +598,7 @@ def examples(A):
             + XSTEP(1, "(a) Element matrices and loads", "(a) Element matrix dan load", 4, A.eq("y2_data") + A.eq("y2_k") + A.eq("y2_q"))
             + XSTEP(2, "(b) Assembly", "(b) Assembly", 5, P("Element 1 joins D<sub>1</sub> … D<sub>4</sub>, element 2 D<sub>3</sub> … D<sub>6</sub>; the node-2 block adds both, for example K<sub>34</sub> = −9600 + 60 000 = 50 400.", "Element 1 menyambung D<sub>1</sub> … D<sub>4</sub>, element 2 D<sub>3</sub> … D<sub>6</sub>; blok node 2 menambah kedua-duanya, contohnya K<sub>34</sub> = −9600 + 60 000 = 50 400.") + A.eq("y2_K"))
             + XSTEP(3, "(c) Supports and solution", "(c) Support dan penyelesaian", 4, P("The wall holds D<sub>1</sub> = w<sub>1</sub> and D<sub>2</sub> = θ<sub>1</sub>; the roller holds D<sub>3</sub> = w<sub>2</sub>. Strike rows and columns 1–3:", "Dinding menahan D<sub>1</sub> = w<sub>1</sub> dan D<sub>2</sub> = θ<sub>1</sub>; roller menahan D<sub>3</sub> = w<sub>2</sub>. Buang baris dan lajur 1–3:") + A.eq("y2_red") + A.eq("y2_D")
-                    + CHK("Row 6: 40 000(1.5625 × 10<sup>−4</sup>) − 60 000(−3.5417 × 10<sup>−4</sup>) + 80 000(−3.4375 × 10<sup>−4</sup>) = 6.25 + 21.25 − 27.50 = 0 = R<sub>6</sub> ✓"))
+                    + CHK(B("Row 6: 40 000(1.5625 × 10<sup>−4</sup>) − 60 000(−3.5417 × 10<sup>−4</sup>) + 80 000(−3.4375 × 10<sup>−4</sup>) = 6.25 + 21.25 − 27.50 = 0 = R<sub>6</sub> ✓", "Baris 6: 40 000(1.5625 × 10<sup>−4</sup>) − 60 000(−3.5417 × 10<sup>−4</sup>) + 80 000(−3.4375 × 10<sup>−4</sup>) = 6.25 + 21.25 − 27.50 = 0 = R<sub>6</sub> ✓")))
             + XSTEP(4, "(d) Reactions", "(d) Reaction", 4, A.eq("y2_B") + A.eq("y2_check"))
             + XSTEP(5, "(d) End forces and the moment diagram", "(d) End force dan rajah moment", 3, A.eq("y2_b") + A.eq("y2_M")
                     + A.fig("fig_y2_M", "Example 2: bending moment by statics from {b}, against EI w″ of the FE field.", "Contoh 2: bending moment melalui statik daripada {b}, berbanding EI w″ daripada field FE.", 460)
@@ -620,7 +623,7 @@ def examples(A):
             + XSTEP(1, "(a) Element matrices and loads", "(a) Element matrix dan load", 4, A.eq("e_we_data") + A.eq("e_we_k", "(3.53)") + A.eq("e_we_r", "(3.54)–(3.55)"))
             + XSTEP(2, "(b) Assembly", "(b) Assembly", 4, A.eq("e_we_K", "(3.56)–(3.58)"))
             + XSTEP(3, "(b) Support and solution", "(b) Support dan penyelesaian", 4, A.eq("e_we_red", "(3.59)") + A.eq("e_we_D", "(3.60)")
-                    + CHK("Row 6 of (3.59): 10<sup>4</sup>[4.00(−2.101) + 2.67(−1.825) − 4.00(−6.402) + 5.33(−2.301)] × 10<sup>−3</sup> = 0.67 ✓"))
+                    + CHK(B("Row 6 of (3.59): 10<sup>4</sup>[4.00(−2.101) + 2.67(−1.825) − 4.00(−6.402) + 5.33(−2.301)] × 10<sup>−3</sup> = 0.67 ✓", "Baris 6 bagi (3.59): 10<sup>4</sup>[4.00(−2.101) + 2.67(−1.825) − 4.00(−6.402) + 5.33(−2.301)] × 10<sup>−3</sup> = 0.67 ✓")))
             + XSTEP(4, "(c) Reactions and end forces", "(c) Reaction dan end force", 4, A.eq("e_we_B", "(3.61)–(3.62)") + A.eq("e_we_b", "(3.65)–(3.66)") + A.eq("e_we_bMV")
                     + ANS("D<sub>3</sub> … D<sub>6</sub> = −2.101 × 10<sup>−3</sup> m, −1.825 × 10<sup>−3</sup> rad, −6.402 × 10<sup>−3</sup> m, −2.301 × 10<sup>−3</sup> rad; B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m; M = −36, −14, 0 kN m and V = 13, 9, 5 kN at x = 0, 2, 4 m."))
             + XSTEP(5, "(d) Comparison with the exact solution", "(d) Perbandingan dengan penyelesaian tepat", 4, A.eq("e_we_wex") + A.eq("e_we_MV") + A.eq("e_we_feMV")

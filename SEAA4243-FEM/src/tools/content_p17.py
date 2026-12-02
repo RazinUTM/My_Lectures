@@ -22,7 +22,8 @@ PART = {
             "natural frequency dan mode shape daripada ([K] − ω²[M]){D} = 0, cantilever dan frame dalam teks, convergence, dan ulang kaji Minggu 1–7 untuk Test."),
     "pdf": "pdf/vibration-slides.pdf",
     "lab": {"id": "vibration", "file": "../labs/vibration.html", "name": "Vibration Explorer", "inclass": "we51"},
-    "minutes": {"n1": 7, "n2": 10, "n3": 11, "n4": 10, "n5": 12, "n6": 11},
+    "after_extra": [("The Test this week: Weeks 1–7 (revise with the Notes and Exercises of all seven parts)", "Test minggu ini: Minggu 1–7 (ulang kaji dengan Nota dan Latihan ketujuh-tujuh bahagian)")],
+    "minutes": {"n1": 12, "n2": 14, "n3": 15, "n4": 12, "n5": 18, "n6": 21},
     "target_min": 35,
     "code": "vibration",
     "textref": "§5.1–§5.4 and §5.6",
@@ -387,11 +388,11 @@ ERRSPOT = (
         "Seorang pelajar mencari fundamental frequency bagi bar keluli sepanjang 4 m (E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, ρ = 7.85 t m<sup>−3</sup>), fixed pada x = 0 dan bebas pada x = L, dengan satu linear element. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
-    + '<button type="button" data-k="1"><span class="ln">1</span><span>[k] = (EA/L)[1 −1; −1 1] and [m] = (ρAL/6)[2 1; 1 2].</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>The fixed end holds u<sub>1</sub>: strike row and column 1, leaving (EA/L − λ·2ρAL/6)û<sub>2</sub> = 0.</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>A non-trivial û<sub>2</sub> needs λ = 3E/(ρL²) = 3(200 × 10<sup>6</sup>)/(7.85 × 4²) = 4.777 × 10<sup>6</sup>.</span></button>'
-    + '<button type="button" data-k="4"><span class="ln">4</span><span>The natural frequency is f = λ/2π = 7.603 × 10<sup>5</sup> Hz.</span></button>'
-    + '<button type="button" data-k="5"><span class="ln">5</span><span>One element is a coarse model, so this f is only an estimate of the exact value.</span></button>'
+    + '<button type="button" data-k="1"><span class="ln">1</span><span>' + B("[k] = (EA/L)[1 −1; −1 1] and [m] = (ρAL/6)[2 1; 1 2].", "[k] = (EA/L)[1 −1; −1 1] dan [m] = (ρAL/6)[2 1; 1 2].") + '</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("The fixed end holds u<sub>1</sub>: strike row and column 1, leaving (EA/L − λ·2ρAL/6)û<sub>2</sub> = 0.", "Hujung fixed menahan u<sub>1</sub>: buang baris dan lajur 1, tinggal (EA/L − λ·2ρAL/6)û<sub>2</sub> = 0.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("A non-trivial û<sub>2</sub> needs λ = 3E/(ρL²) = 3(200 × 10<sup>6</sup>)/(7.85 × 4²) = 4.777 × 10<sup>6</sup>.", "û<sub>2</sub> yang non-trivial memerlukan λ = 3E/(ρL²) = 3(200 × 10<sup>6</sup>)/(7.85 × 4²) = 4.777 × 10<sup>6</sup>.") + '</span></button>'
+    + '<button type="button" data-k="4"><span class="ln">4</span><span>' + B("The natural frequency is f = λ/2π = 7.603 × 10<sup>5</sup> Hz.", "Natural frequency ialah f = λ/2π = 7.603 × 10<sup>5</sup> Hz.") + '</span></button>'
+    + '<button type="button" data-k="5"><span class="ln">5</span><span>' + B("One element is a coarse model, so this f is only an estimate of the exact value.", "Satu element ialah model kasar, jadi f ini hanya anggaran bagi nilai tepat.") + '</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
     + B("Line 4: λ is ω², in s<sup>−2</sup>, so ω = √λ = 2185.65 rad/s and f = ω/2π = 347.86 Hz. A units check catches the slip: λ/2π has units of s<sup>−2</sup>, not Hz. "
         "The exact value is πc/2L with c = √(E/ρ) = 5047.5 m s<sup>−1</sup>: 1982.17 rad/s, 315.47 Hz, so one element is 10.3% high, from above, as §4 showed for any data.",
@@ -558,10 +559,10 @@ def examples(A):
             + PLAN("I = 0.2⁴/12, ρA = 3.04 → [k], [m] with L<sub>e</sub> = 2 → assemble (dofs 1–4, 3–6) → strike D<sub>1</sub>, D<sub>2</sub> → ω = √λ, f = ω/2π → row check → exact (β<sub>n</sub>L)² → errors.")
             + XSTEP(1, "(a) Data and element matrices", "(a) Data dan matrix element", 4, A.eq("v_we_data") + A.eq("x1_k") + A.eq("v_we_k", "(5.55)") + A.eq("x1_m") + A.eq("x1_mm", "(5.56)"))
             + XSTEP(2, "(a) Assembly", "(a) Assembly", 4, P("Element 1 occupies D<sub>1</sub>–D<sub>4</sub>, element 2 D<sub>3</sub>–D<sub>6</sub>; node 2 receives both:", "Element 1 menduduki D<sub>1</sub>–D<sub>4</sub>, element 2 D<sub>3</sub>–D<sub>6</sub>; node 2 menerima kedua-duanya:") + A.eq("v_we_K", "(5.57)") + A.eq("v_we_M", "(5.58)")
-                    + CHK("[M] is symmetric, and its w entries (rows and columns 1, 3, 5) add up to 12.16 t = ρAL = 3.04 × 4."))
+                    + CHK(B("[M] is symmetric, and its w entries (rows and columns 1, 3, 5) add up to 12.16 t = ρAL = 3.04 × 4.", "[M] adalah symmetric, dan entry w-nya (baris dan lajur 1, 3, 5) berjumlah 12.16 t = ρAL = 3.04 × 4.")))
             + XSTEP(3, "(b) The clamp and the reduced eigenproblem", "(b) Clamp dan reduced eigenproblem", 3, P("D<sub>1</sub> = D<sub>2</sub> = 0: strike rows and columns 1 and 2 of [K] and [M]:", "D<sub>1</sub> = D<sub>2</sub> = 0: buang baris dan lajur 1 dan 2 daripada [K] dan [M]:") + A.eq("v_we_redK", "(5.60)") + A.eq("v_we_redM"))
             + XSTEP(4, "(c) Frequencies, and a row check", "(c) Frequency, dan semakan satu baris", 5, A.eq("v_we_lam", "(5.61)–(5.62)") + A.eq("x1_row")
-                    + CHK("the other rows give the same λ to the rounding of the printed matrices; and every ω is the square root of λ, not λ itself."))
+                    + CHK(B("the other rows give the same λ to the rounding of the printed matrices; and every ω is the square root of λ, not λ itself.", "baris lain memberi λ yang sama hingga pembundaran matrix yang dicetak; dan setiap ω ialah punca kuasa dua λ, bukan λ itu sendiri.")))
             + XSTEP(5, "(d) The exact frequencies and the errors", "(d) Frequency tepat dan ralatnya", 4, A.eq("v_we_exact") + A.eq("v_we_err")
                     + ANS("ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); against the exact 20.58, 128.98, 361.15, 707.72 rad/s: +0.048%, +0.85%, +21.8%, +80.4%."))
             + INTERP("Two elements are enough for the first two modes and useless for the last two, and every value lies above the exact one, as an assumed shape must give. The fundamental period is T = 1/3.277 = 0.305 s. "
@@ -584,7 +585,7 @@ def examples(A):
             + XSTEP(1, "(a) Data and dofs", "(a) Data dan dof", 3, A.eq("x2_data") + P("Node 1 holds D<sub>1</sub>, D<sub>2</sub>, node 3 holds D<sub>5</sub>, D<sub>6</sub>; the free dofs are D<sub>3</sub> = w<sub>2</sub> and D<sub>4</sub> = θ<sub>2</sub>, the last two of element 1 and the first two of element 2.",
                                                                                      "Node 1 menahan D<sub>1</sub>, D<sub>2</sub>, node 3 menahan D<sub>5</sub>, D<sub>6</sub>; dof bebas ialah D<sub>3</sub> = w<sub>2</sub> dan D<sub>4</sub> = θ<sub>2</sub>, iaitu dua yang terakhir bagi element 1 dan dua yang pertama bagi element 2."))
             + XSTEP(2, "(a) The reduced matrices", "(a) Reduced matrix", 5, A.eq("x2_red")
-                    + CHK("the off-diagonal terms cancel, as the symmetry argument predicted: the −6EI/L<sub>e</sub>² and −22L<sub>e</sub> of element 1 meet the +6EI/L<sub>e</sub>² and +22L<sub>e</sub> of element 2."))
+                    + CHK(B("the off-diagonal terms cancel, as the symmetry argument predicted: the −6EI/L<sub>e</sub>² and −22L<sub>e</sub> of element 1 meet the +6EI/L<sub>e</sub>² and +22L<sub>e</sub> of element 2.", "term off-diagonal saling membatalkan, seperti yang diramalkan oleh hujah symmetry: −6EI/L<sub>e</sub>² dan −22L<sub>e</sub> daripada element 1 bertemu +6EI/L<sub>e</sub>² dan +22L<sub>e</sub> daripada element 2.")))
             + XSTEP(3, "(b) Frequencies and modes", "(b) Frequency dan mode", 4, A.eq("x2_lam") + A.eq("x2_closed"))
             + XSTEP(4, "(c) The exact frequencies", "(c) Frequency tepat", 4, A.eq("x2_exact"))
             + XSTEP(5, "(d) Resonance and the mesh", "(d) Resonance dan mesh", 4, A.eq("x2_res") + A.eq("x2_mesh")
@@ -615,7 +616,7 @@ def examples(A):
                     + P("The coupling k<sub>xθ</sub> = +6EI/L² and m<sub>xθ</sub> = +22L·ρAL/420 change sign from the local −6EI/L² and −22L: the local v′ is −x here, as in (5.99) and (5.100).", "Gandingan k<sub>xθ</sub> = +6EI/L² dan m<sub>xθ</sub> = +22L·ρAL/420 bertukar tanda daripada −6EI/L² dan −22L local: v′ local ialah −x di sini, seperti dalam (5.99) dan (5.100)."))
             + XSTEP(3, "(a) The beam at B", "(a) Beam pada B", 3, A.eq("x3_beamk") + A.eq("x3_beamm"))
             + XSTEP(4, "(b) Assembly at B", "(b) Assembly pada B", 3, A.eq("x3_KM") + A.eq("x3_M")
-                    + CHK("M<sub>44</sub> = 0.27363 = (156 × 4 + 140 × 6) × 0.0785/420 and M<sub>55</sub> = 0.27961: the translational masses at B carry the share of both members, as [T] keeps the total mass."))
+                    + CHK(B("M<sub>44</sub> = 0.27363 = (156 × 4 + 140 × 6) × 0.0785/420 and M<sub>55</sub> = 0.27961: the translational masses at B carry the share of both members, as [T] keeps the total mass.", "M<sub>44</sub> = 0.27363 = (156 × 4 + 140 × 6) × 0.0785/420 dan M<sub>55</sub> = 0.27961: translational mass di B membawa bahagian kedua-dua member, kerana [T] mengekalkan jumlah mass.")))
             + XSTEP(5, "(c) The computer’s modes, and a one-dof check", "(c) Mode daripada komputer, dan semakan satu dof", 4, A.eq("x3_res")
                     + P("Mode 1 is almost a pure rotation of B (θ<sub>B</sub> = 1 against translations of 0.02 and 0.09); mode 2 is mainly the sideways translation, resisted by the beam’s axial stiffness; mode 3 mainly the vertical one, resisted by the column’s. A one-dof model of θ<sub>B</sub> alone gives",
                         "Mode 1 hampir rotation tulen bagi B (θ<sub>B</sub> = 1 berbanding translation 0.02 dan 0.09); mode 2 kebanyakannya translation ke tepi, ditentang oleh axial stiffness beam; mode 3 kebanyakannya translation menegak, ditentang oleh axial stiffness tiang. Model satu dof bagi θ<sub>B</sub> sahaja memberi")

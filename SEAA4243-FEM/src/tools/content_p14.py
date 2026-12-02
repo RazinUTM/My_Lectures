@@ -10,10 +10,8 @@ from pyrun import course_example
 
 
 def wfig(A, name, cap_en, cap_ms, width, minw):
-    """A.fig that keeps at least minw px on a narrow screen and scrolls sideways instead, so the dof labels stay legible
-    (the same rule sitelib applies to equations)."""
-    h = A.fig(name, cap_en, cap_ms, width)
-    return h.replace('<div class="paper">', '<div class="paper" style="overflow-x:auto">', 1).replace("<svg ", f'<svg style="min-width:{minw}px" ', 1)
+    """A.fig with an explicit minimum width on a narrow screen (wider than the default 70 %), so the dof labels stay legible."""
+    return A.fig(name, cap_en, cap_ms, width, minw=minw)
 
 PART = {
     "n": 14, "slug": "1d-04-truss", "deck": "deck_b4", "eqs": ["eqs_truss"], "figs": ["figs_truss"],
@@ -25,7 +23,8 @@ PART = {
             "assembly plane truss mengikut nombor dof, support, reaction, dan member force dalam paksi local, disemak dengan method of joints."),
     "pdf": "pdf/truss-slides.pdf",
     "lab": {"id": "truss", "file": "../labs/truss.html", "name": "Truss Explorer", "inclass": "we41"},
-    "minutes": {"n1": 6, "n2": 9, "n3": 9, "n4": 9, "n5": 10, "n6": 11},
+    "after_extra": [("Assignment 2 (released this week; submit in eLearning)", "Assignment 2 (dikeluarkan minggu ini; hantar melalui eLearning)")],
+    "minutes": {"n1": 9, "n2": 11, "n3": 10, "n4": 11, "n5": 10, "n6": 14},
     "target_min": 35,
     "code": "truss",
     "textref": "§4.1–§4.2",
@@ -170,7 +169,7 @@ def notes(A):
         + A.eq("t_kspec_v")
         + H3("Element 2 of Worked Example 4.1", "Element 2 dalam Worked Example 4.1")
         + A.eq("t_k2num") + A.eq("t_k2row", "(4.23)")
-        + CHK("The row adds up to zero, 4.89 − 6.10 − 4.89 + 6.10 = 0, and k<sup>2</sup><sub>22</sub> = (EA/L)s² = 7.61 × 10<sup>5</sup> kN m<sup>−1</sup>, as in the text.")
+        + CHK(B("The row adds up to zero, 4.89 − 6.10 − 4.89 + 6.10 = 0, and k<sup>2</sup><sub>22</sub> = (EA/L)s² = 7.61 × 10<sup>5</sup> kN m<sup>−1</sup>, as in the text.", "Jumlah baris itu sifar, 4.89 − 6.10 − 4.89 + 6.10 = 0, and k<sup>2</sup><sub>22</sub> = (EA/L)s² = 7.61 × 10<sup>5</sup> kN m<sup>−1</sup>, seperti dalam teks."))
         + NOTE("Misprints in (4.22)–(4.24)", "Salah cetak dalam (4.22)–(4.24)",
                "The product for element 3 in (4.24) is written with [k′<sup>2</sup>]; it should be [k′<sup>3</sup>] (the result, 1.60 × 10<sup>6</sup>, is right). The three equations also write {k} and {T} with braces where matrices [k], [T] are meant.",
                "Hasil darab bagi element 3 dalam (4.24) ditulis dengan [k′<sup>2</sup>]; sepatutnya [k′<sup>3</sup>] (keputusannya, 1.60 × 10<sup>6</sup>, betul). Ketiga-tiga persamaan juga menulis {k} dan {T} dengan kurungan kerinting sedangkan matrix [k], [T] yang dimaksudkan.")
@@ -241,7 +240,7 @@ def notes(A):
         + STEP("Supports and solution", "Support dan penyelesaian",
                P("U<sub>1</sub> = U<sub>2</sub> = U<sub>5</sub> = 0: strike rows and columns 1, 2 and 5, which leaves three equations in U<sub>3</sub>, U<sub>4</sub>, U<sub>6</sub>:", "U<sub>1</sub> = U<sub>2</sub> = U<sub>5</sub> = 0: buang baris dan lajur 1, 2 dan 5, yang meninggalkan tiga persamaan dalam U<sub>3</sub>, U<sub>4</sub>, U<sub>6</sub>:")
                + A.eq("t_we_red", "(4.28)") + A.eq("t_we_U", "(4.29)")
-               + CHK("Row 4 of [K]{U}: 10<sup>5</sup>[−6.10(−4.01) + 7.61(−22.6) − 7.61(−6.25)] × 10<sup>−6</sup> = −10.0 kN = R<sub>4</sub> ✓"))
+               + CHK(B("Row 4 of [K]{U}: 10<sup>5</sup>[−6.10(−4.01) + 7.61(−22.6) − 7.61(−6.25)] × 10<sup>−6</sup> = −10.0 kN = R<sub>4</sub> ✓", "Baris 4 bagi [K]{U}: 10<sup>5</sup>[−6.10(−4.01) + 7.61(−22.6) − 7.61(−6.25)] × 10<sup>−6</sup> = −10.0 kN = R<sub>4</sub> ✓")))
         + STEP("Reactions", "Reaction",
                P("The struck rows, evaluated with the solved {U}, give the reactions (the loads at those dofs are zero):", "Baris yang dibuang, dinilai dengan {U} yang telah diselesaikan, memberi reaction (load pada dof tersebut sifar):")
                + A.eq("t_we_B1") + A.eq("t_we_B", "(4.30)–(4.31)")
@@ -356,7 +355,7 @@ ERRSPOT = (
     + '<button type="button" data-k="2"><span class="ln">2</span><span>{u}<sup>2</sup> = {U<sub>3</sub>, U<sub>4</sub>, U<sub>5</sub>, U<sub>6</sub>} = {−4.01 × 10<sup>−6</sup>, −2.26 × 10<sup>−5</sup>, 0, −6.25 × 10<sup>−6</sup>} m.</span></button>'
     + '<button type="button" data-k="3"><span class="ln">3</span><span>u′<sub>1</sub> = cU<sub>3</sub> + sU<sub>4</sub> = −1.51 × 10<sup>−5</sup> m, u′<sub>2</sub> = cU<sub>5</sub> + sU<sub>6</sub> = −4.88 × 10<sup>−6</sup> m.</span></button>'
     + '<button type="button" data-k="4"><span class="ln">4</span><span>{b′} = 1.25 × 10<sup>6</sup>{u′<sub>1</sub> − u′<sub>2</sub>, u′<sub>2</sub> − u′<sub>1</sub>} = {−12.8, 12.8} kN.</span></button>'
-    + '<button type="button" data-k="5"><span class="ln">5</span><span>b′<sub>1</sub> = −12.8 kN is negative, so member 2 is in compression.</span></button>'
+    + '<button type="button" data-k="5"><span class="ln">5</span><span>' + B("b′<sub>1</sub> = −12.8 kN is negative, so member 2 is in compression.", "b′<sub>1</sub> = −12.8 kN adalah negatif, jadi member 2 dalam compression.") + '</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
     + B("Line 5: the axial force is N = b′<sub>2</sub> = +12.8 kN. b′<sub>1</sub> is the force on node 1 along +x′; a negative b′<sub>1</sub> pulls node 1 away from node 2, so the member is stretched: tension. The check that catches it: the member got longer, u′<sub>2</sub> − u′<sub>1</sub> = +1.03 × 10<sup>−5</sup> m, and a longer member is in tension. The method of joints at joint 2 agrees: N<sub>2</sub> = +12.81 kN.",
         "Baris 5: axial force ialah N = b′<sub>2</sub> = +12.8 kN. b′<sub>1</sub> ialah force pada node 1 dalam arah +x′; b′<sub>1</sub> yang negatif menarik node 1 menjauhi node 2, jadi member itu diregangkan: tension. Semakan yang menangkapnya: member itu bertambah panjang, u′<sub>2</sub> − u′<sub>1</sub> = +1.03 × 10<sup>−5</sup> m, dan member yang bertambah panjang berada dalam tension. Method of joints pada joint 2 bersetuju: N<sub>2</sub> = +12.81 kN.")
@@ -543,7 +542,7 @@ def examples(A):
                     A.eq("x1_dofs") + P("Nodes 1 and 2 are pinned, so only U<sub>5</sub>, U<sub>6</sub> remain. Both elements put their local dofs 3, 4 there:", "Node 1 dan 2 di-pin, jadi hanya U<sub>5</sub>, U<sub>6</sub> yang tinggal. Kedua-dua element meletakkan dof local 3, 4-nya di situ:")
                     + A.eq("x1_K"))
             + XSTEP(3, "(b) Solution", "(b) Penyelesaian", 4, A.eq("x1_U")
-                    + CHK("Row 6: 10<sup>5</sup>[−0.576(−2.667) + 0.432(−8.185)] × 10<sup>−4</sup> = 15.36 − 35.36 = −20 kN ✓"))
+                    + CHK(B("Row 6: 10<sup>5</sup>[−0.576(−2.667) + 0.432(−8.185)] × 10<sup>−4</sup> = 15.36 − 35.36 = −20 kN ✓", "Baris 6: 10<sup>5</sup>[−0.576(−2.667) + 0.432(−8.185)] × 10<sup>−4</sup> = 15.36 − 35.36 = −20 kN ✓")))
             + XSTEP(4, "(c) Member forces, stresses, reactions", "(c) Member force, stress, reaction", 4, A.eq("x1_N") + A.eq("x1_sig") + A.eq("x1_B")
                     + CHK("ΣF<sub>x</sub>: 26.67 − 26.67 = 0 ✓; ΣF<sub>y</sub>: 0 + 20 − 20 = 0 ✓"))
             + XSTEP(5, "(c) Check by the method of joints", "(c) Semakan dengan method of joints", 3, A.eq("x1_joint")
@@ -572,7 +571,7 @@ def examples(A):
                                                                      "Setiap element ditambah ke dalam baris dan lajur dof-nya. K<sub>11</sub> = k<sup>1</sup><sub>11</sub> + k<sup>3</sup><sub>11</sub> = 13.33 + 5.76 = 19.09 (× 10<sup>5</sup>) dan K<sub>66</sub> = k<sup>2</sup><sub>44</sub> + k<sup>3</sup><sub>44</sub> = 10.24 + 10.24 = 20.48:") + A.eq("x2_K"))
             + XSTEP(4, "(b) Supports and solution", "(b) Support dan penyelesaian", 4, P("Pin at node 1: U<sub>1</sub> = U<sub>2</sub> = 0; roller at node 2 on a horizontal surface: U<sub>4</sub> = 0. R<sub>6</sub> = −16 kN.", "Pin di node 1: U<sub>1</sub> = U<sub>2</sub> = 0; roller di node 2 pada permukaan mendatar: U<sub>4</sub> = 0. R<sub>6</sub> = −16 kN.")
                     + A.eq("x2_red") + A.eq("x2_U")
-                    + CHK("Row 3: 10<sup>5</sup>[19.09(4.5) − 5.76(2.25) + 7.68(−9.5)] × 10<sup>−6</sup> = (85.92 − 12.96 − 72.96) × 10<sup>−1</sup> = 0 ✓"))
+                    + CHK(B("Row 3: 10<sup>5</sup>[19.09(4.5) − 5.76(2.25) + 7.68(−9.5)] × 10<sup>−6</sup> = (85.92 − 12.96 − 72.96) × 10<sup>−1</sup> = 0 ✓", "Baris 3: 10<sup>5</sup>[19.09(4.5) − 5.76(2.25) + 7.68(−9.5)] × 10<sup>−6</sup> = (85.92 − 12.96 − 72.96) × 10<sup>−1</sup> = 0 ✓")))
             + XSTEP(5, "(c) Reactions", "(c) Reaction", 2, A.eq("x2_B") + CHK("ΣF<sub>y</sub>: 8 + 8 − 16 = 0 ✓"))
             + XSTEP(6, "(c) Member forces and stresses", "(c) Member force dan stress", 2, P("Element 2 as an example of (4.3) and (4.9):", "Element 2 sebagai contoh (4.3) dan (4.9):") + A.eq("x2_e2") + A.eq("x2_N"))
             + XSTEP(7, "(c) Method of joints", "(c) Method of joints", 2, A.eq("x2_joints")

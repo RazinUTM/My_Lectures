@@ -228,18 +228,22 @@ COURSE_PARTS = [
     (5, "05-plane-stress-3", "Plane Stress", "Part 3 of 3 · Project", ("Stress recovery, principal stresses, convergence and singularities, the 8-node element, reporting; project briefing.", "Stress recovery, principal stress, convergence dan singularity, 8-node element, pelaporan; taklimat projek."), True),
     (6, "06-ansys-demo", "ANSYS", "Demo", ("Hand calculation versus software: the plate and the cantilever rebuilt in Workbench, reaction checks, wrong models.", "Pengiraan tangan berbanding perisian: plat dan cantilever dibina semula dalam Workbench, semakan reaction, model yang salah."),True),
 ]
-# My notes (shared/mynotes.js), a prototype at the lecturer's request (30 Nov 2026): the parts whose pages carry the
-# "+ My note" buttons. The notebook page and the course home list the notes of every part.
-MYNOTES_PARTS = {1, 2}
-MYNOTES_REGION = ["#mnbookbtn", "My notebook", "Buku Nota Saya",
-                  "Your own notes for the whole course, in course order: search, filter by ★ Important or ? Not clear yet, open a note where it was written, and save or import a backup file. Write a note with “+ My note” beside a notes section, a worked example or the slide in view.",
-                  "Nota anda sendiri untuk seluruh kursus, mengikut susunan kursus: cari, tapis mengikut ★ Penting atau ? Belum faham, buka nota di tempat ia ditulis, dan simpan atau import fail backup. Tulis nota dengan “+ Nota saya” di tepi seksyen nota, contoh atau slide yang sedang dipaparkan."]
+# My slide ink (shared/slideink.js), a prototype at the lecturer's request (30 Nov 2026): the parts whose slides the
+# students can write on, with the ink kept. It replaced the typed "My notes" of the same day.
+SLIDEINK_PARTS = {1, 2}
+SLIDEINK_REGION = [".ik-ctl", "My ink and My notebook", "Conteng saya dan Buku Nota Saya",
+                   "On the Slides tab: “✎ My ink” lets you write on the slide with a pen, a finger or the mouse, and the ink is kept for that slide in this browser. “My notebook” shows the slides you wrote on, to print or save as a PDF, and a backup file.",
+                   "Pada tab Slides: “✎ Conteng saya” membolehkan anda menconteng atas slide dengan pen, jari atau mouse, dan conteng itu disimpan untuk slide tersebut dalam pelayar ini. “Buku Nota Saya” memaparkan slide yang anda conteng, untuk dicetak atau disimpan sebagai PDF, dan fail backup."]
 
 
-def mynotes_title(p):
-    """The part's name in both languages, as the notebook lists it: '2D Heat Transfer · Part 1'."""
-    n = p[3].split(" of ")[0].split(" ·")[0]
-    return [f"{p[2]} · {n}", f"{p[2]} · {n.replace('Part', 'Bahagian')}"]
+def slideink_parts():
+    """[n, folder, title_en, title_ms] of the parts with slide ink, as the notebook and the course home name them."""
+    out = []
+    for p in COURSE_PARTS:
+        if p[0] in SLIDEINK_PARTS:
+            n = p[3].split(" of ")[0].split(" ·")[0]
+            out.append([p[0], p[1], f"{p[2]} · {n}", f"{p[2]} · {n.replace('Part', 'Bahagian')}"])
+    return out
 
 
 # (id, name, home blurb pair, where it is used pair, code pack id)
@@ -381,8 +385,8 @@ def page(cfg, body, head_extra="", script_extra=""):
     css = (SHARED / "course.css").read_text(); js = (SHARED / "course.js").read_text()
     annot = (SHARED / "annotate.js").read_text()        # the annotation toolbar: its own script, after the engine
     share = (SHARED / "rz-share.js").read_text()        # the QR button (open this page on a phone): its own script
-    # My notes (prototype): only on the pages whose course config carries "mynotes", as its own script, last
-    mynotes = (f'<script>\n{(SHARED / "mynotes.js").read_text()}</script>\n' if cfg["course"].get("mynotes") else "")
+    # My slide ink (prototype): only on the pages whose course config carries "slideink", as its own script, last
+    slideink = (f'<script>\n{(SHARED / "slideink.js").read_text()}</script>\n' if cfg["course"].get("slideink") else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -410,6 +414,6 @@ def page(cfg, body, head_extra="", script_extra=""):
 {annot}</script>
 <script>
 {share}</script>
-{mynotes}</body>
+{slideink}</body>
 </html>
 """

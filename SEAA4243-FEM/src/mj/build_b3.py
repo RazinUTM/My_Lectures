@@ -48,7 +48,7 @@ D.content("recap", "Recap · Bar Weeks 1–2", "The bar element in one slide, an
           notes="Two minutes. Ask a student to read the bar row of the table, then ask what they expect for the beam before showing the right column. "
                 "The pipeline at the bottom is the plan of the whole session: block 1 the ODE, block 2 the shape functions, block 3 the two integrations by parts, block 4 [k] and {q}, block 5 assembly and the worked example.")
 
-weeks = [("1", "Bar 1", "ODE · collocation · WRM", False), ("2", "Bar 2", "Galerkin · [k] · assembly", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", True),
+weeks = [("1", "Bar 1", "ODE · collocation · WRM", False), ("2", "Bar 2", "Galerkin · [k] · Asg 1", False), ("3", "Beam", "Euler–Bernoulli · 4 dofs", True),
          ("4", "Truss", "transformation · Asg 2", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · Asg 3", False), ("7", "Vibration", "[m] · frequencies · Test", False)]
 cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border:1px solid {HAIR};border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:8px">'
                 f'<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:{MAROON}">{w}</p><p style="font-size:28px;font-weight:600;line-height:1.2;color:{DARK}">{t}</p>'
@@ -67,16 +67,16 @@ outs = ["Derive EI w⁗ = q from the equilibrium of a slice and M = EI w″, and
         "Assemble, impose supports, solve, and recover reactions, end forces, M and V; explain why EI w″ is poor at element ends."]
 D.content("outcomes", "Learning outcomes · today", "By the end of this session you should be able to",
           col(*[D.step(i + 1, o, 32) for i, o in enumerate(outs)], gap=22)
-          + callout("All four are in the text, Chapter 3 (pp. 65–100). Outcome 4 is the pattern of the beam questions in Assignment 2 and the Test.", "why"),
+          + callout("All four are in the text, Chapter 3 (pp. 65–100). Outcome 4 is the pattern of the beam questions in the Test (Week 7).", "why"),
           notes="Read the outcomes. Outcomes 1 and 2 are blocks 1 and 2; outcome 3 is blocks 3 and 4; outcome 4 is block 5 and the recovery at the end.")
 
 blocks = [("0:00", "The beam ODE", 30, "A1 · 6 min", False), ("0:30", "Hermite shape functions", 30, "A2 · 6 min", False), ("1:00", "Two integrations by parts", 25, "", False),
-          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {q}", 25, "A3 · 6 min", False), ("2:00", "Assembly · Example 3.1", 35, "A4 · 8 min", False),
-          ("2:35", "Recovery of M, V", 25, "QR + exit", False)]
+          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {q}", 25, "A3 · 6 min", False), ("2:00", "Assembly · Example 3.1 · software", 40, "A4 · 8 min", False),
+          ("2:40", "Recovery of M, V", 20, "QR + exit", False)]
 D.content("session", "Session map · 180 minutes", "Five blocks, five short activities, one break", session_map(blocks)
-          + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 6–8 minutes.", "The hint is on the slide; the answer is discussed after.", "Activities 3 and 4 are the patterns of Assignment 2."], 28), extra="flex:1"),
-                D.card(D.h3("What to have ready") + D.ul(["Calculator and pen.", "The text, Chapter 3.", "A phone for the QR Explorer at 2:35."], 28), extra="flex:1"), align="stretch"),
-          notes="Time stamps are from the start of the lecture. The recovery segment at 2:35 continues block 5: it uses the worked example just solved.")
+          + row(D.card(D.h3("How the activities work") + D.ul(["Amber slide = your turn. Pairs, on paper, 6–8 minutes.", "The hint is on the slide; the answer is discussed after.", "Activities 3 and 4 are the patterns of the beam questions in the Test."], 28), extra="flex:1"),
+                D.card(D.h3("What to have ready") + D.ul(["Calculator and pen.", "The text, Chapter 3.", "A phone for the QR Explorer at 2:40."], 28), extra="flex:1"), align="stretch"),
+          notes="Time stamps are from the start of the lecture. The recovery segment at 2:40 continues block 5: it uses the worked example just solved.")
 
 # ---- block 1: the beam ODE ---------------------------------------------------------------------
 D.divider("d1", "1", "The beam equation from equilibrium", "A slice dx, two equilibrium equations and the moment–curvature law: a fourth-order ODE with two conditions at each end.",
@@ -93,7 +93,7 @@ D.content("slice", "Block 1 · the differential element", "Force and moment equi
 D.content("bcs", "Block 1 · four boundary quantities", "Two conditions at each end, one from each pair",
           D.eqpanel("e_chain", maxw=1500, pad=TIGHT)
           + row(D.eqpanel("e_natural", "natural (3.11)", maxh=150, pad=TIGHT), D.eqpanel("e_essential", "essential (3.12)", maxh=130, pad=TIGHT), gap=24, extra="justify-content:center")
-          + row(figbox(D.fig("fig_we", width=540)),
+          + row(figbox(D.fig("fig_we_s", width=540)),
                 D.eqpanel("e_cant_bcs", "(3.51)", maxh=160, pad=TIGHT), gap=28, extra="justify-content:center"),
           notes="The chain: each derivative of w has a meaning. A fourth-order ODE needs four conditions, two at each end: w or V, and θ or M. "
                 "w and θ are essential (geometry, imposed by striking rows and columns); V and M are natural (forces, they enter through the boundary terms after integration by parts). "
@@ -134,7 +134,7 @@ D.content("dofs", "Block 2 · four dofs, a cubic", "Evaluate w and dw/dx at both
                 "Do the four nodal evaluations on the board; solving gives a1 and a2 at once, then a3 and a4 from the last two rows.")
 D.content("hermite", "Block 2 · the Hermite shape functions", "Collect the coefficient of each dof",
           row(D.eqpanel("e_N", "(3.19)", maxh=200, pad=TIGHT), D.eqpanel("e_Nnodes", maxh=200, bg=WHITE, pad=TIGHT), gap=24, extra="justify-content:center")
-          + row(figbox(D.fig("fig_hermite", width=900)),
+          + row(figbox(D.fig("fig_hermite_s", width=900)),
                 callout("N<sub>2</sub> and N<sub>4</sub> carry a length (m): they multiply rotations. Their value is zero at both nodes; their slope is 1 at their own node.", "why", 26), gap=28)
           + D.eqpanel("e_wN", "(3.18)", maxw=1300, pad=TIGHT),
           notes="Read the table: N1 and N3 are 1 in deflection at their own node; N2 and N4 are 1 in slope at their own node; everything else is zero. "
@@ -228,16 +228,16 @@ D.activity("act3", 3, 6, "pairs · one element", "Consistent loads and [k] of on
 # ---- block 5: assembly, supports, Worked Example 3.1, recovery ----------------------------------------
 D.divider("d5", "5", "Assembly, supports and Worked Example 3.1", "Two dofs per shared node add; strike the supported dofs; solve; then recover the reactions, end forces, M and V.",
           "Block 5 · 2:00 – 3:00", section="Block 5: assembly of beam elements, supports, Worked Example 3.1 solved, end forces, recovery of M and V; QR Explorer, exit ticket and summary",
-          notes="The longest block. 35 minutes on the worked example, then 25 on recovery, the QR Explorer and the exit ticket.")
+          notes="The longest block. 35 minutes on the worked example, 5 on the software application, then 20 on recovery, the QR Explorer and the exit ticket.")
 D.content("assem", "Block 5 · assembly", "Shared node, shared w and θ: two rows and two columns overlap",
-          row(figbox(D.fig("fig_assembly", width=600)),
+          row(figbox(D.fig("fig_assembly_s", width=600)),
               col(D.eqpanel("e_KDR", maxw=900, pad=TIGHT),
                   callout("The text’s (3.48) prints k<sup>2</sup><sub>24</sub> in row 2, column 4: read k<sup>1</sup><sub>24</sub>. Rows and columns 1–2 belong to element 1 only.", "warn", 26), gap=20, extra="flex:1"), gap=28)
           + D.eqpanel("e_assem", "(3.48)", maxh=262, pad=TIGHT),
           notes="Local dofs 3 and 4 of element 1 and local dofs 1 and 2 of element 2 are global dofs 3 and 4: the 2 × 2 blocks overlap there. "
                 "K_IJ += k_ij with I, J the global numbers of local i, j. The internal end forces at node 2 cancel on assembly; only external loads and reactions remain in {R}.")
 D.content("we-a", "Block 5 · Worked Example 3.1 · the elements", "Two elements of 2 m; uniform load on both, tip load at node 3",
-          row(col(figbox(D.fig("fig_we", width=520)),
+          row(col(figbox(D.fig("fig_we_s", width=520)),
                   D.p("E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, I = 1.333 × 10<sup>−4</sup> m<sup>4</sup>, EI = 26 660 kN m²; q = −2 kN m<sup>−1</sup>, P = −5 kN (down).", 26),
                   D.p("The text prints E in kN m<sup>−1</sup>: read kN m<sup>−2</sup>.", 24, MUTED), gap=16, extra="flex:1"),
               D.eqpanel("e_we_r", "(3.54)", maxh=300, pad=TIGHT), gap=28)
@@ -267,6 +267,20 @@ D.content("we-c", "Activity 4 · answer", "Reactions from the struck rows; exact
           + D.panel(D.eq("e_we_bMV", maxw=1400), bg=AMBER_PALE, border=AMBER, pad=TIGHT),
           notes="Every end force agrees with the exact M and V. The element end forces are exact for any mesh, because each element is in equilibrium under its end forces and its own load. "
                 "The tip: b3 of element 2 is −5 = −V(L), the applied 5 kN down; b4 = 0 is the free end.")
+D.content("software", "Block 5 · software application", "Worked Example 3.1 in fe_beam.py, then refine",
+          row(D.card(D.h3("1 · Run the script “Worked Example 3.1” (ne = 2)")
+                     + D.ul(["D<sub>3</sub> … D<sub>6</sub> = −2.101, −1.825, −6.402, −2.301 × 10<sup>−3</sup> (m, rad): the same as (3.60).",
+                             "B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m: the same as (3.61)–(3.62).",
+                             "[K] and {R} are the matrices of your hand solution."], 27, gap=12), extra="flex:1"),
+              D.card(D.h3("2 · Refine: 2, 4 and 8 elements")
+                     + table(["Elements", "EI w″ at the wall", "From {b}"],
+                             [["2", "−35.33 kN m", "−36 kN m"], ["4", "−35.83 kN m", "−36 kN m"], ["8", "−35.96 kN m", "−36 kN m"]], [30, 38, 32], size=26)
+                     + D.p("Set ne = 4, then 8, or run the script “M from EI w″ or from {b}”: it prints 1 to 16 elements.", 24, MUTED), extra="flex:1"), gap=28, align="stretch")
+          + callout("The code does the same steps as your hand solution, for any mesh: use it to check every matrix, and read M from {b}, not from EI w″.", "ok", 26),
+          notes="5 minutes, on screen. This is the CI's software application; the QR Explorer at 2:40 repeats it in the students' hands. "
+                "Open this week's page, Explorer tab, the panel “Run the code in your browser” at the bottom: run “Worked Example 3.1” as it is and compare D and the reactions with the board. "
+                "Then set ne = 4 and 8 (or run the second script): EI w″ at the wall creeps towards −36 kN m (−35.33, −35.83, −35.96), while the end force of element 1 is −36 kN m on every mesh. "
+                "This leads straight into the recovery slide.")
 D.content("recover", "Block 5 · recovery of M and V", "EI w″ is poor at the element ends; {b} is exact on every mesh",
           row(figbox(D.fig("fig_we_MV_s", width=820)),
               col(D.eqpanel("e_we_feMV", maxw=640, pad=TIGHT), D.eqpanel("e_Merr", maxw=640, pad=TIGHT), gap=20, extra="flex:1"), gap=28)
@@ -300,7 +314,7 @@ D.content("summary", "Wrap-up · what to take away and what to prepare", "Next w
                                                               "Uniform q → qL/2, ±qL²/12; point load → P N<sub>i</sub>(a).",
                                                               "Assemble, strike, solve; M and V from {b} = [k]{d} − {q}, not from EI w″."], 27, gap=10)),
                   col(D.card(D.h3("Before Week 4") + D.ul(["Exercises on this week’s page (new numbers each attempt).", "Beam Explorer: all four tasks, Tab 3 step by step.",
-                                                         "Read text Chapter 4 (the plane truss): the bar rotated into the plane.", "Assignment 2 is released in Week 4."], 27, gap=10)),
+                                                         "Read text §4.1–§4.2 (pp. 101–120, the plane truss): the bar rotated into the plane.", "Assignment 2 is released in Week 4."], 27, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),
                   lw=980),
           notes="Close on time. Week 4 rotates today’s bar into the plane (truss); Week 5 joins the beam and the bar into the frame element, with the same [k] as today in its bending part.")

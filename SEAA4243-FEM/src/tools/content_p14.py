@@ -35,7 +35,7 @@ PART = {
                "The text’s Worked Example 4.1 is solved in full, its member forces are checked by the method of joints, and its misprints are pointed out where you meet them. Assignment 2 is released this week.",
                "Minggu 2 membina bar element di sepanjang satu garis. Truss ialah element yang sama dipusingkan ke sebarang sudut. Satu matrix, [T], menghubungkan paksi member itu sendiri dengan paksi global x dan y, "
                "supaya bar yang bertemu di satu joint boleh dicampurkan; selepas itu, assembly, support dan penyelesaian mengikut langkah Minggu 2, dengan dua dof setiap node. "
-               "Worked Example 4.1 dalam teks diselesaikan sepenuhnya, member force-nya disemak dengan method of joints, dan misprint-nya ditunjukkan di tempat anda menemuinya. Assignment 2 dikeluarkan minggu ini."),
+               "Worked Example 4.1 dalam teks diselesaikan sepenuhnya, member force-nya disemak dengan method of joints, dan salah cetaknya ditunjukkan di tempat anda menemuinya. Assignment 2 dikeluarkan minggu ini."),
     "inclass_n": ("3 h · 5 activities", "3 jam · 5 aktiviti"),
     "inclass": [("A1 dofs and direction cosines · A2 [k] of one member", "A1 dof dan direction cosine · A2 [k] bagi satu member"),
                 ("A3 the assembly map · A4 Worked Example 4.1 by hand", "A3 assembly map · A4 Worked Example 4.1 secara tangan"),
@@ -79,7 +79,7 @@ def notes(A):
         + SB(P("Each member has its own <b>local axis</b> x′, from its node 1 to its node 2. Along x′ the bar element holds unchanged: one dof per node, the axial displacement u′, and [k′] = (EA/L)[1 −1; −1 1]. "
                "But two members meeting at a joint point in different directions, so their local dofs are not the same quantity and cannot be added. A common, <b>global</b> pair of axes x, y is needed, and each node gets two dofs, one along x and one along y.",
                "Setiap member mempunyai <b>paksi local</b> x′ sendiri, dari node 1 ke node 2-nya. Di sepanjang x′ bar element kekal sama: satu dof setiap node, iaitu axial displacement u′, dan [k′] = (EA/L)[1 −1; −1 1]. "
-               "Tetapi dua member yang bertemu di satu joint menghala ke arah yang berbeza, jadi dof local mereka bukan kuantiti yang sama dan tidak boleh dicampurkan. Sepasang paksi <b>global</b> x, y yang sepunya diperlukan, dan setiap node mendapat dua dof, satu dalam arah x dan satu dalam arah y."))
+               "Tetapi dua member yang bertemu di satu joint menghala ke arah yang berbeza, jadi dof local kedua-dua member itu bukan kuantiti yang sama dan tidak boleh dicampurkan. Sepasang paksi <b>global</b> x, y yang sepunya diperlukan, dan setiap node mendapat dua dof, satu dalam arah x dan satu dalam arah y."))
         + A.eq("t_overview") + A.eq("t_elemdofs")
         + SB(P("Local quantities carry a prime, as in the text. The element global dofs u<sub>1</sub> … u<sub>4</sub> belong to one element; the assembled global dofs U<sub>1</sub>, U<sub>2</sub>, … belong to the whole truss.",
                "Kuantiti local diberi tanda prime, seperti dalam teks. Dof global element u<sub>1</sub> … u<sub>4</sub> milik satu element; dof global yang di-assemble U<sub>1</sub>, U<sub>2</sub>, … milik seluruh truss."))
@@ -149,7 +149,7 @@ def notes(A):
     # ---- n3 --------------------------------------------------------------
     body = (
         P("Forces transform in the same way. The axial force r′<sub>2</sub> at node 2 has components r′<sub>2</sub> cos β along x and r′<sub>2</sub> sin β along y (Fig. 4.3):",
-          "Force berubah dengan cara yang sama. Axial force r′<sub>2</sub> pada node 2 mempunyai komponen r′<sub>2</sub> cos β dalam arah x dan r′<sub>2</sub> sin β dalam arah y (Rajah 4.3):")
+          "Force ditransformasikan dengan cara yang sama. Axial force r′<sub>2</sub> pada node 2 mempunyai komponen r′<sub>2</sub> cos β dalam arah x dan r′<sub>2</sub> sin β dalam arah y (Rajah 4.3):")
         + A.eq("t_force", "(4.5)")
         + A.fig("fig_rforce", "The local force resolved into global components (text Fig. 4.3).", "Force local dileraikan kepada komponen global (teks Rajah 4.3).", 380)
         + A.eq("t_rT", "(4.6)–(4.7)")
@@ -171,7 +171,7 @@ def notes(A):
         + H3("Element 2 of Worked Example 4.1", "Element 2 dalam Worked Example 4.1")
         + A.eq("t_k2num") + A.eq("t_k2row", "(4.23)")
         + CHK("The row adds up to zero, 4.89 − 6.10 − 4.89 + 6.10 = 0, and k<sup>2</sup><sub>22</sub> = (EA/L)s² = 7.61 × 10<sup>5</sup> kN m<sup>−1</sup>, as in the text.")
-        + NOTE("Misprints in (4.22)–(4.24)", "Misprint dalam (4.22)–(4.24)",
+        + NOTE("Misprints in (4.22)–(4.24)", "Salah cetak dalam (4.22)–(4.24)",
                "The product for element 3 in (4.24) is written with [k′<sup>2</sup>]; it should be [k′<sup>3</sup>] (the result, 1.60 × 10<sup>6</sup>, is right). The three equations also write {k} and {T} with braces where matrices [k], [T] are meant.",
                "Hasil darab bagi element 3 dalam (4.24) ditulis dengan [k′<sup>2</sup>]; sepatutnya [k′<sup>3</sup>] (keputusannya, 1.60 × 10<sup>6</sup>, betul). Ketiga-tiga persamaan juga menulis {k} dan {T} dengan kurungan kerinting sedangkan matrix [k], [T] yang dimaksudkan.")
         + TRY("k2")
@@ -196,7 +196,7 @@ def notes(A):
         + A.eq("t_map")
         + SB(P("Adding both elements of Fig. 4.4 into a 6 × 6 matrix gives the assembled [K], with the overlap at node 2; the element forces add in the same way:", "Menambah kedua-dua element dalam Rajah 4.4 ke dalam matrix 6 × 6 memberi [K] yang di-assemble, dengan pertindihan di node 2; force element ditambah dengan cara yang sama:"))
         + A.eq("t_Kasm", "(4.15)") + A.eq("t_Rasm", "(4.16)") + A.eq("t_KUR", "(4.17)–(4.18)")
-        + NOTE("Misprint in the correlation list (§4.2.2)", "Misprint dalam senarai korelasi (§4.2.2)",
+        + NOTE("Misprint in the correlation list (§4.2.2)", "Salah cetak dalam senarai korelasi (§4.2.2)",
                "The last entry for element 1 reads k<sup>1</sup><sub>14</sub> → K<sub>44</sub>; it should be k<sup>1</sup><sub>44</sub> → K<sub>44</sub>.",
                "Entri terakhir bagi element 1 tertulis k<sup>1</sup><sub>14</sub> → K<sub>44</sub>; sepatutnya k<sup>1</sup><sub>44</sub> → K<sub>44</sub>.")
         + H3("Worked Example 4.1 as a map", "Worked Example 4.1 sebagai peta")
@@ -215,7 +215,7 @@ def notes(A):
                "Support kemudian dikenakan dengan membuang baris dan lajur, sama seperti Minggu 2."))
         + OK("Count before you solve", "Kira sebelum menyelesaikan",
              "With m members, r restrained dofs and n nodes: m + r = 2n for a statically determinate truss (Worked Example 4.1: 3 + 3 = 6). With m + r &lt; 2n the truss is a mechanism and the reduced [K] is singular; with m + r &gt; 2n it is indeterminate, which the finite element method solves just as easily.",
-             "Dengan m member, r dof yang ditahan dan n node: m + r = 2n bagi truss statically determinate (Worked Example 4.1: 3 + 3 = 6). Dengan m + r &lt; 2n truss itu ialah mechanism dan reduced [K] adalah singular; dengan m + r &gt; 2n ia indeterminate, yang diselesaikan oleh finite element method dengan sama mudah.")
+             "Dengan m member, r dof yang ditahan dan n node: m + r = 2n bagi truss statically determinate (Worked Example 4.1: 3 + 3 = 6). Dengan m + r &lt; 2n truss itu ialah mechanism dan reduced [K] adalah singular; dengan m + r &gt; 2n ia indeterminate, yang dapat diselesaikan oleh finite element method dengan sama mudahnya.")
         + TRY("assem")
         + KP([("Member i → j: dofs {2i − 1, 2i, 2j − 1, 2j}; k<sub>ab</sub> → K at (dof of a, dof of b).", "Member i → j: dof {2i − 1, 2i, 2j − 1, 2j}; k<sub>ab</sub> → K pada (dof bagi a, dof bagi b)."),
               ("Pin: two dofs fixed. Roller: the dof normal to its surface fixed.", "Pin: dua dof ditetapkan. Roller: dof yang normal kepada permukaannya ditetapkan."),
@@ -262,17 +262,17 @@ def notes(A):
     # ---- n6 --------------------------------------------------------------
     body = (
         P("{U} is not yet what the designer needs: that is the force and the stress in each member. Each member takes its four dofs from {U}, turns them into its axis with [T], and uses its local equation, (4.3) and (4.9):",
-          "{U} belum lagi apa yang diperlukan oleh pereka bentuk: itu ialah force dan stress dalam setiap member. Setiap member mengambil empat dof-nya daripada {U}, menukarnya ke paksinya dengan [T], dan menggunakan persamaan local-nya, (4.3) dan (4.9):")
+          "{U} belum lagi apa yang diperlukan oleh pereka bentuk; yang diperlukan ialah force dan stress dalam setiap member. Setiap member mengambil empat dof-nya daripada {U}, menukarnya ke paksinya dengan [T], dan menggunakan persamaan local-nya, (4.3) dan (4.9):")
         + A.eq("t_back") + A.eq("t_N")
         + STEP("Element dofs from {U}", "Dof element daripada {U}", A.eq("t_we_u", "(4.32)"))
         + STEP("Element 1 (β = 0°)", "Element 1 (β = 0°)", A.eq("t_we_e1", "(4.33)–(4.34)"))
         + STEP("Element 2 (β = 128.7°)", "Element 2 (β = 128.7°)", A.eq("t_we_e2u", "(4.35)") + A.eq("t_we_e2b", "(4.36)")
-               + NOTE("Misprint in (4.35)", "Misprint dalam (4.35)",
+               + NOTE("Misprint in (4.35)", "Salah cetak dalam (4.35)",
                       "The text prints u′<sub>1</sub> = −1.51 × 10<sup>5</sup>; it is −1.51 × 10<sup>−5</sup> m: cU<sub>3</sub> + sU<sub>4</sub> = −0.6252(−4.01 × 10<sup>−6</sup>) + 0.7804(−2.26 × 10<sup>−5</sup>). (4.36) repeats the misprint, but its result, −12.8 kN, is obtained only with the negative exponent. Its −4.9 × 10<sup>−6</sup> is −4.88 × 10<sup>−6</sup> m rounded.",
-                      "Teks mencetak u′<sub>1</sub> = −1.51 × 10<sup>5</sup>; nilainya −1.51 × 10<sup>−5</sup> m: cU<sub>3</sub> + sU<sub>4</sub> = −0.6252(−4.01 × 10<sup>−6</sup>) + 0.7804(−2.26 × 10<sup>−5</sup>). (4.36) mengulangi misprint itu, tetapi keputusannya, −12.8 kN, hanya diperoleh dengan eksponen negatif. −4.9 × 10<sup>−6</sup> dalam teks ialah −4.88 × 10<sup>−6</sup> m yang dibundarkan."))
+                      "Teks mencetak u′<sub>1</sub> = −1.51 × 10<sup>5</sup>; nilainya −1.51 × 10<sup>−5</sup> m: cU<sub>3</sub> + sU<sub>4</sub> = −0.6252(−4.01 × 10<sup>−6</sup>) + 0.7804(−2.26 × 10<sup>−5</sup>). (4.36) mengulangi salah cetak itu, tetapi keputusannya, −12.8 kN, hanya diperoleh dengan eksponen negatif. −4.9 × 10<sup>−6</sup> dalam teks ialah −4.88 × 10<sup>−6</sup> m yang dibundarkan."))
         + STEP("Element 3 (β = 90°)", "Element 3 (β = 90°)", A.eq("t_we_e3", "(4.37)–(4.38)"))
         + STEP("Stresses", "Stress", A.eq("t_we_sig", "(4.39)–(4.41)")
-               + NOTE("Reading the pair {b′}, and the misprint in (4.40)", "Membaca pasangan {b′}, dan misprint dalam (4.40)",
+               + NOTE("Reading the pair {b′}, and the misprint in (4.40)", "Membaca pasangan {b′}, dan salah cetak dalam (4.40)",
                       "{b′} holds the forces on the two ends of the member along +x′. {8, −8} for element 1 pushes both ends inwards: compression. {−12.8, 12.8} for element 2 pulls them outwards: tension. "
                       "So N = b′<sub>2</sub>, positive in tension. (4.40) prints σ<sup>2</sup> = 320.2 kN m<sup>−2</sup>; the text’s own data give 320.3 (320.2 is the exact-geometry value). Table 4.1, titled “local dofs”, actually lists the global dofs U<sub>1</sub> … U<sub>6</sub>.",
                       "{b′} mengandungi force pada dua hujung member dalam arah +x′. {8, −8} bagi element 1 menolak kedua-dua hujung ke dalam: compression. {−12.8, 12.8} bagi element 2 menarik kedua-duanya ke luar: tension. "
@@ -503,7 +503,7 @@ def short_notes(A):
         + P("[k′] = 2.00, 1.25, 1.60 × 10⁶ kN/m; K<sub>33</sub> = 24.9, K<sub>66</sub> = 23.6 × 10⁵; U<sub>3</sub> = −4.01 × 10⁻⁶, U<sub>4</sub> = −2.26 × 10⁻⁵, U<sub>6</sub> = −6.25 × 10⁻⁶ m; B<sub>1</sub> = 8.01, B<sub>2</sub> = 10, B<sub>5</sub> = −8.01 kN; N = −8.01, +12.81, −10 kN; σ = 200.3, 320.3, 250 kN/m².",
             "[k′] = 2.00, 1.25, 1.60 × 10⁶ kN/m; K<sub>33</sub> = 24.9, K<sub>66</sub> = 23.6 × 10⁵; U<sub>3</sub> = −4.01 × 10⁻⁶, U<sub>4</sub> = −2.26 × 10⁻⁵, U<sub>6</sub> = −6.25 × 10⁻⁶ m; B<sub>1</sub> = 8.01, B<sub>2</sub> = 10, B<sub>5</sub> = −8.01 kN; N = −8.01, +12.81, −10 kN; σ = 200.3, 320.3, 250 kN/m².")
         + A.eq("t_N", None, 0.36)
-        + LI([("Misprints: (4.35) 10<sup>5</sup> → 10<sup>−5</sup>; (4.40) 320.2 → 320.3; (4.24) [k′<sup>2</sup>] → [k′<sup>3</sup>]; §4.2.2 k<sub>14</sub> → K<sub>44</sub> reads k<sub>44</sub>.", "Misprint: (4.35) 10<sup>5</sup> → 10<sup>−5</sup>; (4.40) 320.2 → 320.3; (4.24) [k′<sup>2</sup>] → [k′<sup>3</sup>]; §4.2.2 k<sub>14</sub> → K<sub>44</sub> sepatutnya k<sub>44</sub>.")])
+        + LI([("Misprints: (4.35) 10<sup>5</sup> → 10<sup>−5</sup>; (4.40) 320.2 → 320.3; (4.24) [k′<sup>2</sup>] → [k′<sup>3</sup>]; §4.2.2 k<sub>14</sub> → K<sub>44</sub> reads k<sub>44</sub>.", "Salah cetak: (4.35) 10<sup>5</sup> → 10<sup>−5</sup>; (4.40) 320.2 → 320.3; (4.24) [k′<sup>2</sup>] → [k′<sup>3</sup>]; §4.2.2 k<sub>14</sub> → K<sub>44</sub> sepatutnya k<sub>44</sub>.")])
     )
 
 
@@ -563,7 +563,7 @@ def examples(A):
          'Elements: 1 (node 1 → 2), 2 (node 2 → 3), 3 (node 1 → 3); E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = 0.04 m² for all. (a) Form the element global stiffness matrices and assemble [K]. (b) Impose the supports and solve. (c) Find the reactions, the member forces and stresses, and check by the method of joints.</div>')
     body = (head + q + A.fig("fig_x2", "The triangular truss of Example 2, and its solution.", "Truss segi tiga bagi Contoh 2, dan penyelesaiannya.", 620)
             + PIC("The apex load pushes the two rafters into compression; they spread the feet apart, and the tie (element 1) holds them together in tension. The roller lets node 2 move outwards, so U<sub>3</sub> &gt; 0. By symmetry each support takes 8 kN, and with no horizontal load the pin takes no horizontal force.",
-                  "Load di puncak menolak dua rafter ke dalam compression; kedua-duanya menolak kaki truss ke luar, dan tie (element 1) menahannya bersama dalam tension. Roller membenarkan node 2 bergerak ke luar, jadi U<sub>3</sub> &gt; 0. Dengan simetri setiap support mengambil 8 kN, dan tanpa load mendatar pin tidak mengambil force mendatar.")
+                  "Load di puncak menolak dua rafter ke dalam compression; kedua-duanya menolak kaki truss ke luar, dan tie (element 1) mengikat kedua-dua kaki itu dalam tension. Roller membenarkan node 2 bergerak ke luar, jadi U<sub>3</sub> &gt; 0. Dengan simetri setiap support mengambil 8 kN, dan tanpa load mendatar pin tidak mengambil force mendatar.")
             + PLAN("c, s, EA/L → [k]<sup>1,2,3</sup> → dof maps {1,2,3,4}, {3,4,5,6}, {1,2,5,6} → [K] 6 × 6 → strike U<sub>1</sub>, U<sub>2</sub>, U<sub>4</sub> → solve 3 × 3 → B → N, σ → joints.")
             + XSTEP(1, "(a) Geometry", "(a) Geometri", 3, A.eq("x2_geo"))
             + XSTEP(2, "(a) Element matrices", "(a) Element matrix", 3, P("[k]<sup>1</sup> = 1.333 × 10<sup>6</sup> at k<sub>11</sub>, k<sub>33</sub> (−1.333 × 10<sup>6</sup> at k<sub>13</sub>, k<sub>31</sub>). The rafters, from (4.13) with c² = 0.36, s² = 0.64, cs = ∓0.48:",
@@ -606,8 +606,8 @@ def examples(A):
                     + ANS("U<sub>3</sub> = −4.01 × 10<sup>−6</sup>, U<sub>4</sub> = −2.26 × 10<sup>−5</sup>, U<sub>6</sub> = −6.25 × 10<sup>−6</sup> m; B<sub>1</sub> = 8.01, B<sub>2</sub> = 10, B<sub>5</sub> = −8.01 kN; N = −8.01 (C), +12.81 (T), −10 (C) kN; σ = 200.3, 320.3, 250 kN m<sup>−2</sup>."))
             + INTERP("All of the text’s printed values are recovered to the printed digits, apart from the misprints noted. The small differences from the method of joints (8.01 against 8 kN) come only from the rounded β<sub>2</sub> = 128.7°; with the exact coordinates the finite element forces are exactly −8, 2√41 = 12.806 and −10 kN, and U<sub>4</sub> = −2.2576 × 10<sup>−5</sup> m equals the virtual-work deflection. "
                      "In design, give the program coordinates, not rounded angles, and read member states from N = b′<sub>2</sub>.",
-                     "Semua nilai yang dicetak dalam teks diperoleh semula hingga digit yang dicetak, kecuali misprint yang dinyatakan. Perbezaan kecil daripada method of joints (8.01 berbanding 8 kN) datang hanya daripada β<sub>2</sub> = 128.7° yang dibundarkan; dengan koordinat tepat force finite element ialah tepat −8, 2√41 = 12.806 dan −10 kN, dan U<sub>4</sub> = −2.2576 × 10<sup>−5</sup> m sama dengan deflection virtual work. "
-                     "Dalam reka bentuk, berikan program koordinat, bukan sudut yang dibundarkan, dan baca keadaan member daripada N = b′<sub>2</sub>.")
+                     "Semua nilai yang dicetak dalam teks diperoleh semula hingga digit yang dicetak, kecuali salah cetak yang dinyatakan. Perbezaan kecil daripada method of joints (8.01 berbanding 8 kN) datang hanya daripada β<sub>2</sub> = 128.7° yang dibundarkan; dengan koordinat tepat force finite element ialah tepat −8, 2√41 = 12.806 dan −10 kN, dan U<sub>4</sub> = −2.2576 × 10<sup>−5</sup> m sama dengan deflection virtual work. "
+                     "Dalam reka bentuk, masukkan koordinat ke dalam program, bukan sudut yang dibundarkan, dan baca keadaan member daripada N = b′<sub>2</sub>.")
             + SCHEME([("[k′], c, s and the three [k]", "[k′], c, s dan tiga [k]", 5), ("[K] and {R}", "[K] dan {R}", 4), ("Condensation and solution", "Condensation dan penyelesaian", 3),
                       ("Reactions with equilibrium", "Reaction dengan equilibrium", 2), ("{u′}, {b′}, N, σ of every member", "{u′}, {b′}, N, σ bagi setiap member", 4), ("Joint 2 check", "Semakan joint 2", 2)], 20))
     X.append(("y3", "Worked Example 4.1, solved and checked", "Worked Example 4.1, diselesaikan dan disemak", body))

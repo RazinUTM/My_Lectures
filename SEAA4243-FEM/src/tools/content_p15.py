@@ -20,7 +20,7 @@ PART = {
     "pdf": "pdf/frame-slides.pdf",
     "lab": {"id": "frame", "file": "../labs/frame.html", "name": "Frame Explorer", "inclass": "we42"},
     "minutes": {"n1": 6, "n2": 9, "n3": 10, "n4": 10, "n5": 11, "n6": 8},
-    "target_min": 35,
+    "target_min": 40,
     "code": "frame",
     "textref": "§4.3",
     "text": TEXT1D,
@@ -28,13 +28,13 @@ PART = {
                "This week the two elements are put into one 6 × 6 matrix, the beam-column element, with three dofs per node; a 6 × 6 [T] turns it to any angle, and assembly, supports and solution follow the truss steps. "
                "The text’s Worked Example 4.2 is solved number by number, its end forces become N, V and M along each member, its misprints are pointed out where you meet them, "
                "and the results are checked against a propped cantilever and two portal frames solved by hand.",
-               "Minggu 3 memberi beam element dan Minggu 4 memusingkan bar ke sebarang sudut. Member frame melakukan kedua-dua tugas serentak: ia melentur seperti beam dan memanjang seperti bar, dan joint-nya tegar. "
+               "Minggu 3 memberi beam element dan Minggu 4 memusingkan bar ke sebarang sudut. Member frame melakukan kedua-dua tugas serentak: ia melentur seperti beam dan memanjang seperti bar, dan joint-nya rigid. "
                "Minggu ini kedua-dua element dimasukkan ke dalam satu matrix 6 × 6, iaitu beam-column element, dengan tiga dof setiap node; [T] 6 × 6 memusingkannya ke sebarang sudut, dan assembly, support serta penyelesaian mengikut langkah truss. "
-               "Worked Example 4.2 dalam teks diselesaikan nombor demi nombor, end force-nya ditukar kepada N, V dan M di sepanjang setiap member, misprint-nya ditunjukkan di tempat anda menemuinya, "
+               "Worked Example 4.2 dalam teks diselesaikan nombor demi nombor, end force-nya ditukar kepada N, V dan M di sepanjang setiap member, salah cetaknya ditunjukkan di tempat anda menemuinya, "
                "dan keputusannya disemak dengan propped cantilever dan dua portal frame yang diselesaikan secara tangan."),
     "inclass_n": ("3 h · 5 activities", "3 jam · 5 aktiviti"),
     "inclass": [("A1 [k′] of the beam-column · A2 [T] and [k] at β = 90°", "A1 [k′] bagi beam-column · A2 [T] dan [k] pada β = 90°"),
-                ("A3 Worked Example 4.2: solve the reduced system, then the reactions · A4 {b′} of the beam, then N, V, M", "A3 Worked Example 4.2: selesaikan sistem yang dikurangkan, kemudian reaction · A4 {b′} bagi beam, kemudian N, V, M"),
+                ("A3 Worked Example 4.2: solve the reduced system, then the reactions · A4 {b′} of the beam, then N, V, M", "A3 Worked Example 4.2: selesaikan reduced system, kemudian reaction · A4 {b′} bagi beam, kemudian N, V, M"),
                 ("A5 the moment diagram and a portal check (exit ticket)", "A5 rajah moment dan semakan portal (exit ticket)")],
     "recall_title": ("Recall from the beam and the truss", "Ingat semula beam dan truss"),
 }
@@ -65,12 +65,12 @@ def notes(A):
     body = (
         P("A truss member is pinned at both ends and loaded at its ends only, so it carries an axial force and nothing else. A frame is different (text §4.3, Fig. 4.7): its joints are rigid, so they pass moments from one member to the next, "
           "and loads act anywhere along the members. Each member then bends, shears and stretches at the same time.",
-          "Member truss di-pin pada kedua-dua hujung dan dibebani pada hujungnya sahaja, jadi ia membawa axial force dan tiada yang lain. Frame berbeza (teks §4.3, Rajah 4.7): joint-nya tegar, jadi ia memindahkan moment dari satu member ke member seterusnya, "
+          "Member truss di-pin pada kedua-dua hujung dan dibebani pada hujungnya sahaja, jadi ia membawa axial force dan tiada yang lain. Frame berbeza (teks §4.3, Rajah 4.7): joint-nya rigid, jadi ia memindahkan moment dari satu member ke member seterusnya, "
           "dan load bertindak di mana-mana di sepanjang member. Setiap member kemudian melentur, mengalami shear dan memanjang pada masa yang sama.")
-        + A.fig("fig_typical", "A plane frame with rigid joints (filled squares), an inclined member, fixed, roller and pin supports, a distributed load q(x) and lateral loads P<sub>1</sub>, P<sub>2</sub> (after text Fig. 4.7).", "Plane frame dengan joint tegar (segi empat berisi), satu member condong, support fixed, roller dan pin, distributed load q(x) dan load sisi P<sub>1</sub>, P<sub>2</sub> (berdasarkan teks Rajah 4.7).", 400)
+        + A.fig("fig_typical", "A plane frame with rigid joints (filled squares), an inclined member, fixed, roller and pin supports, a distributed load q(x) and lateral loads P<sub>1</sub>, P<sub>2</sub> (after text Fig. 4.7).", "Plane frame dengan rigid joint (segi empat berisi), satu member condong, support fixed, roller dan pin, distributed load q(x) dan load sisi P<sub>1</sub>, P<sub>2</sub> (berdasarkan teks Rajah 4.7).", 400)
         + DEF("Plane frame", "Plane frame",
               "Straight members in one plane, joined by rigid joints that keep the angle between the members, with loads at the joints and along the members. Every member carries an axial force N, a shear force V and a bending moment M.",
-              "Member lurus dalam satu satah, disambung oleh joint tegar yang mengekalkan sudut di antara member, dengan load pada joint dan di sepanjang member. Setiap member membawa axial force N, shear force V dan bending moment M.")
+              "Member lurus dalam satu satah, disambung oleh rigid joint yang mengekalkan sudut di antara member, dengan load pada joint dan di sepanjang member. Setiap member membawa axial force N, shear force V dan bending moment M.")
         + H3("Bar plus beam: the beam-column element", "Bar ditambah beam: beam-column element")
         + SB(P("Nothing new has to be derived. The bar element of Chapter 2 has one axial dof per node; the Euler–Bernoulli beam element of Chapter 3 has a transverse displacement and a rotation per node. "
                "Put side by side in one member, they give the <b>beam-column element</b> with three dofs per node (text §4.3.1, Fig. 4.8):",
@@ -78,12 +78,12 @@ def notes(A):
                "Apabila diletakkan bersebelahan dalam satu member, kedua-duanya memberi <b>beam-column element</b> dengan tiga dof setiap node (teks §4.3.1, Rajah 4.8):"))
         + A.fig("fig_bc", "The bar element and the beam element make the beam-column element (text Fig. 4.8).", "Bar element dan beam element membentuk beam-column element (teks Rajah 4.8).", 480)
         + A.eq("f_parts") + A.eq("f_dofvec", "(4.42)")
-        + SB(P("The text numbers the local dofs node by node, u, v, θ at node 1 and then at node 2, so that the two nodes look alike. The primes mark local quantities, measured along the member (x′) and across it (y′).",
-               "Teks menomborkan dof local node demi node, u, v, θ pada node 1 dan kemudian pada node 2, supaya kedua-dua node kelihatan serupa. Tanda prime menunjukkan kuantiti local, diukur di sepanjang member (x′) dan merentasinya (y′)."))
+        + SB(P("The text numbers the local dofs node by node, u, v, θ at node 1 and then at node 2, so that the two nodes look alike; v is the transverse displacement that Week 3 called w, and v<sub>h</sub> is its finite element field. The primes mark local quantities, measured along the member (x′) and across it (y′).",
+               "Teks menomborkan dof local node demi node, u, v, θ pada node 1 dan kemudian pada node 2, supaya kedua-dua node kelihatan serupa; v ialah transverse displacement yang dipanggil w dalam Minggu 3, dan v<sub>h</sub> ialah medan finite element baginya. Tanda prime menunjukkan kuantiti local, diukur di sepanjang member (x′) dan merentasinya (y′)."))
         + NOTE("Why the bar part and the beam part do not mix", "Mengapa bahagian bar dan bahagian beam tidak bercampur",
                "For a straight member with small displacements, stretching it does not bend it and bending it does not stretch it: in local axes the axial and bending dofs are independent. "
                "They meet only in global axes, through [T], and at the joints. When the axial force is large enough to change the bending stiffness, the two do interact; that is buckling, in Week 6.",
-               "Bagi member lurus dengan displacement kecil, meregangkannya tidak melenturkannya dan melenturkannya tidak meregangkannya: dalam paksi local, dof axial dan dof lenturan tidak bersandar antara satu sama lain. "
+               "Bagi member lurus dengan displacement kecil, meregangkannya tidak melenturkannya dan melenturkannya tidak meregangkannya: dalam paksi local, dof axial dan dof bending tidak bersandar antara satu sama lain. "
                "Kedua-duanya hanya bertemu dalam paksi global, melalui [T], dan pada joint. Apabila axial force cukup besar untuk mengubah bending stiffness, kedua-duanya berinteraksi; itulah buckling, pada Minggu 6.")
         + H3("Three global dofs per node", "Tiga dof global setiap node")
         + SB(P("In global axes every node of the frame moves along x and y and rotates. The rotation is the same quantity in both axes, since it turns about the axis normal to the plane. Following Fig. 4.10(b):",
@@ -108,7 +108,7 @@ def notes(A):
                "Baca satu lajur sebagai ujian: lajur j mengandungi end force yang mengekalkan d′<sub>j</sub> = 1 dengan setiap dof lain ditahan pada sifar. Lajur 3, iaitu rotation unit pada hujung 1, memerlukan moment 4EI/L pada hujung 1 dan 2EI/L pada hujung 2, serta shear ±6EI/L², sama seperti beam Minggu 3; tiada axial force muncul."))
         + OK("Checks on [k′]", "Semakan ke atas [k′]",
              "[k′] is symmetric. It is singular, with rank 3: a member that is free in the plane can translate along x′, translate along y′ and rotate as a rigid body without any force, and [k′] times each of these three motions is zero. Supports must remove them.",
-             "[k′] adalah simetri. Ia singular, dengan rank 3: member yang bebas dalam satah boleh bertranslasi dalam arah x′, bertranslasi dalam arah y′ dan berputar sebagai rigid body tanpa sebarang force, dan [k′] didarab dengan setiap tiga gerakan ini ialah sifar. Support mesti menghapuskannya.")
+             "[k′] adalah simetri. Ia singular, dengan rank 3: member yang bebas dalam satah boleh mengalami translation dalam arah x′, translation dalam arah y′ dan berputar sebagai rigid body tanpa sebarang force, dan hasil darab [k′] dengan setiap satu daripada tiga gerakan ini ialah sifar. Support mesti menghapuskannya.")
         + H3("Member loads: {r′} = {q′} + {b′}", "Load pada member: {r′} = {q′} + {b′}")
         + SB(P("The right-hand side splits as in Chapters 2 and 3: {q′}, the equivalent nodal loads of whatever acts along the member, and {b′}, the forces the joints apply to its ends.",
                "Sebelah kanan dipecahkan seperti dalam Bab 2 dan 3: {q′}, equivalent nodal load bagi apa sahaja yang bertindak di sepanjang member, dan {b′}, force yang dikenakan oleh joint pada hujungnya."))
@@ -125,7 +125,7 @@ def notes(A):
         + SB(P("The frame of the text’s §4.3.3 is an L: a 5 m column pinned at node 1, a 4 m beam clamped at node 3, 10 kN sideways at the knee and 5 kN m<sup>−1</sup> down on the beam; E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = 0.04 m², I = 1.333 × 10<sup>−4</sup> m⁴ for both members.",
                "Frame dalam §4.3.3 teks berbentuk L: tiang 5 m di-pin pada node 1, beam 4 m di-clamp pada node 3, 10 kN ke sisi pada knee dan 5 kN m<sup>−1</sup> ke bawah pada beam; E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = 0.04 m², I = 1.333 × 10<sup>−4</sup> m⁴ bagi kedua-dua member."))
         + A.fig("fig_we", "Worked Example 4.2 (text Fig. 4.10): the frame, and its nodes, elements and dofs.", "Worked Example 4.2 (teks Rajah 4.10): frame, serta node, element dan dof-nya.", 600)
-        + NOTE("A misprint in the caption of Fig. 4.10", "Misprint dalam kapsyen Rajah 4.10",
+        + NOTE("A misprint in the caption of Fig. 4.10", "Salah cetak dalam kapsyen Rajah 4.10",
                "The caption gives I = 1 × 10<sup>−4</sup> m⁴, but every printed matrix and the MATLAB code of §4.4.2 use I = 1.333 × 10<sup>−4</sup> m⁴: 12EI/L³ for the 5 m column is 2.56 × 10³, while 1 × 10<sup>−4</sup> would give 1.92 × 10³. Use 1.333 × 10<sup>−4</sup>.",
                "Kapsyen memberi I = 1 × 10<sup>−4</sup> m⁴, tetapi setiap matrix yang dicetak dan kod MATLAB dalam §4.4.2 menggunakan I = 1.333 × 10<sup>−4</sup> m⁴: 12EI/L³ bagi tiang 5 m ialah 2.56 × 10³, manakala 1 × 10<sup>−4</sup> akan memberi 1.92 × 10³. Gunakan 1.333 × 10<sup>−4</sup>.")
         + A.eq("f_we_coef") + ('<div class="eqrow" style="column-gap:4px">' + A.eq("f_we_k1L", None, 0.46) + A.eq("f_we_k1R", "(4.52)", 0.46) + '</div>') + ('<div class="eqrow" style="column-gap:4px">' + A.eq("f_we_k2L", None, 0.46) + A.eq("f_we_k2R", "(4.54)", 0.46) + '</div>')
@@ -136,7 +136,7 @@ def notes(A):
         + KP([("[k′] (4.43): bar terms EA/L in rows/columns 1, 4; beam terms 12EI/L³, 6EI/L², 4EI/L, 2EI/L in 2, 3, 5, 6.", "[k′] (4.43): term bar EA/L dalam baris/lajur 1, 4; term beam 12EI/L³, 6EI/L², 4EI/L, 2EI/L dalam 2, 3, 5, 6."),
               ("{r′} = {q′} + {b′}; uniform q across: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}.", "{r′} = {q′} + {b′}; q seragam merentasi: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}."),
               ("q is positive along +y′; joint loads go straight into {R}.", "q positif dalam arah +y′; joint load terus ke dalam {R}."),
-              ("Worked Example 4.2 uses I = 1.333 × 10<sup>−4</sup> m⁴ (the caption’s 10<sup>−4</sup> is a misprint).", "Worked Example 4.2 menggunakan I = 1.333 × 10<sup>−4</sup> m⁴ (10<sup>−4</sup> dalam kapsyen ialah misprint).")])
+              ("Worked Example 4.2 uses I = 1.333 × 10<sup>−4</sup> m⁴ (the caption’s 10<sup>−4</sup> is a misprint).", "Worked Example 4.2 menggunakan I = 1.333 × 10<sup>−4</sup> m⁴ (10<sup>−4</sup> dalam kapsyen ialah salah cetak).")])
         + QC("q2", "A 6 m member with β = 0 carries 8 kN m<sup>−1</sup> downward. What are q′<sub>2</sub> and q′<sub>3</sub>?", "Satu member 6 m dengan β = 0 membawa 8 kN m<sup>−1</sup> ke bawah. Berapakah q′<sub>2</sub> dan q′<sub>3</sub>?",
              [("a", "−24 kN and −24 kN m", "−24 kN dan −24 kN m"), ("b", "24 kN and 24 kN m", "24 kN dan 24 kN m"), ("c", "−24 kN and −48 kN m", "−24 kN dan −48 kN m")],
              "a", "q = −8 (downward on a β = 0 member): qL/2 = −8(6)/2 = −24 kN and qL²/12 = −8(36)/12 = −24 kN m. At node 2, q′<sub>6</sub> = −qL²/12 = +24 kN m.",
@@ -149,30 +149,30 @@ def notes(A):
         P("The members of a frame point in different directions, so, as in the truss, their local dofs must be turned into global ones before they can be added at a joint (text §4.3.2, Fig. 4.9). "
           "At each node the two translations project exactly as for the inclined bar, and the rotation does not change: it turns about the axis normal to the plane, which is the same in both sets of axes.",
           "Member frame menghala ke arah yang berbeza, jadi, seperti dalam truss, dof local-nya mesti ditukar kepada dof global sebelum boleh dicampurkan pada satu joint (teks §4.3.2, Rajah 4.9). "
-          "Pada setiap node, dua translasi diunjurkan sama seperti bar condong, dan rotation tidak berubah: ia berputar terhadap paksi yang normal kepada satah, yang sama dalam kedua-dua set paksi.")
+          "Pada setiap node, dua translation diunjurkan sama seperti bar condong, dan rotation tidak berubah: ia berputar terhadap paksi yang normal kepada satah, yang sama dalam kedua-dua set paksi.")
         + A.fig("fig_incl", "An inclined beam-column: global dofs d<sub>1</sub> … d<sub>6</sub>, local dofs d′<sub>1</sub> … d′<sub>6</sub>, and the projection that gives d′<sub>1</sub> (text Fig. 4.9).", "Beam-column condong: dof global d<sub>1</sub> … d<sub>6</sub>, dof local d′<sub>1</sub> … d′<sub>6</sub>, dan unjuran yang memberi d′<sub>1</sub> (teks Rajah 4.9).", 620)
         + A.eq("f_proj", "(4.48)")
         + SB(P("In matrix form, with c = cos β and s = sin β, β measured anticlockwise from the global x axis to the member, pointing from its node 1 to its node 2:",
                "Dalam bentuk matrix, dengan c = cos β dan s = sin β, β diukur lawan arah jam dari paksi global x ke member, menghala dari node 1 ke node 2-nya:"))
         + A.eq("f_T", "(4.51)") + A.eq("f_trans", "(4.45)–(4.47)")
         + SB(P("The derivation is the truss one, word for word: forces transform like displacements, and [T]<sup>−1</sup> = [T]<sup>T</sup> because [T] only rotates.",
-               "Penerbitannya sama seperti truss, perkataan demi perkataan: force berubah seperti displacement, dan [T]<sup>−1</sup> = [T]<sup>T</sup> kerana [T] hanya memutar."))
+               "Penerbitannya sama seperti truss, perkataan demi perkataan: force ditransformasikan seperti displacement, dan [T]<sup>−1</sup> = [T]<sup>T</sup> kerana [T] hanya memutar."))
         + A.eq("f_derive")
         + OK("[T] is orthogonal", "[T] adalah orthogonal",
              "Each 3 × 3 block of [T] is a rotation, so [T]<sup>T</sup>[T] = [I]. Two uses: {d} = [T]<sup>T</sup>{d′} turns local displacements back into global ones, and [k] keeps the symmetry and the three rigid-body motions of [k′].",
              "Setiap blok 3 × 3 dalam [T] ialah rotation, jadi [T]<sup>T</sup>[T] = [I]. Dua kegunaan: {d} = [T]<sup>T</sup>{d′} menukar displacement local kembali kepada global, dan [k] mengekalkan simetri serta tiga gerakan rigid body bagi [k′].")
         + H3("What [k] looks like", "Rupa [k]")
-        + SB(P("Multiplying out (4.47) mixes the bar and beam terms in the translational rows. The node-1 block of [k] is", "Mendarab (4.47) mencampurkan term bar dan beam dalam baris translasi. Blok node 1 bagi [k] ialah"))
+        + SB(P("Multiplying out (4.47) mixes the bar and beam terms in the translational rows. The node-1 block of [k] is", "Mendarab (4.47) mencampurkan term bar dan beam dalam baris translation. Blok node 1 bagi [k] ialah"))
         + A.eq("f_kblock")
         + SB(P("and the other blocks follow the same pattern with the signs of [k′]. At β = 0, [k] = [k′]. At β = 90°, c = 0 and s = 1, and the axial term EA/L moves from the x row to the y row:",
                "dan blok-blok lain mengikut corak yang sama dengan tanda [k′]. Pada β = 0, [k] = [k′]. Pada β = 90°, c = 0 dan s = 1, dan term axial EA/L berpindah dari baris x ke baris y:"))
         + A.eq("f_T90") + ('<div class="eqrow" style="column-gap:4px">' + A.eq("f_we_kg1L", None, 0.46) + A.eq("f_we_kg1R", "(4.56)", 0.46) + '</div>')
         + SB(P("That is element 1 of Worked Example 4.2, the column: 2.56 × 10³ = 12EI/L³ at k<sub>11</sub> (sideways bending of the column), 1600 × 10³ = EA/L at k<sub>22</sub> (its axial stiffness, now vertical), and −6.40 × 10³ at k<sub>13</sub>. Element 2 has β = 0, so [k]<sup>2</sup> = [k′]<sup>2</sup>, (4.58).",
-               "Itulah element 1 dalam Worked Example 4.2, iaitu tiang: 2.56 × 10³ = 12EI/L³ pada k<sub>11</sub> (lenturan sisi tiang), 1600 × 10³ = EA/L pada k<sub>22</sub> (axial stiffness-nya, kini menegak), dan −6.40 × 10³ pada k<sub>13</sub>. Element 2 mempunyai β = 0, jadi [k]<sup>2</sup> = [k′]<sup>2</sup>, (4.58)."))
+               "Itulah element 1 dalam Worked Example 4.2, iaitu tiang: 2.56 × 10³ = 12EI/L³ pada k<sub>11</sub> (bending sisi tiang), 1600 × 10³ = EA/L pada k<sub>22</sub> (axial stiffness-nya, kini menegak), dan −6.40 × 10³ pada k<sub>13</sub>. Element 2 mempunyai β = 0, jadi [k]<sup>2</sup> = [k′]<sup>2</sup>, (4.58)."))
         + H3("Loads too: {r} = [T]<sup>T</sup>{r′}", "Load juga: {r} = [T]<sup>T</sup>{r′}")
         + SB(P("The end forces of the column at the pin, written in global axes, are the support reactions there:", "End force tiang pada pin, ditulis dalam paksi global, ialah reaction support di situ:"))
         + A.eq("f_r57")
-        + NOTE("A misprint in (4.57)", "Misprint dalam (4.57)",
+        + NOTE("A misprint in (4.57)", "Salah cetak dalam (4.57)",
                "The text’s middle vector, {b′<sup>1</sup><sub>2</sub>, −b′<sup>1</sup><sub>1</sub>, 0, …}, is [T]{r′}, not [T]<sup>T</sup>{r′}. With [T]<sup>T</sup> it is {−b′<sup>1</sup><sub>2</sub>, b′<sup>1</sup><sub>1</sub>, 0, …}, so B<sub>1</sub> = −b′<sup>1</sup><sub>2</sub> = 0.49 kN and B<sub>2</sub> = b′<sup>1</sup><sub>1</sub> = 8.42 kN, which are the values the text prints later in (4.66) and (4.70).",
                "Vektor tengah dalam teks, {b′<sup>1</sup><sub>2</sub>, −b′<sup>1</sup><sub>1</sub>, 0, …}, ialah [T]{r′}, bukan [T]<sup>T</sup>{r′}. Dengan [T]<sup>T</sup> ia menjadi {−b′<sup>1</sup><sub>2</sub>, b′<sup>1</sup><sub>1</sub>, 0, …}, jadi B<sub>1</sub> = −b′<sup>1</sup><sub>2</sub> = 0.49 kN dan B<sub>2</sub> = b′<sup>1</sup><sub>1</sub> = 8.42 kN, iaitu nilai yang dicetak oleh teks kemudian dalam (4.66) dan (4.70).")
         + H3("A load given in global directions", "Load yang diberi dalam arah global")
@@ -182,9 +182,9 @@ def notes(A):
         + SB(P("The global nodal forces turn out to be just half the total load at each end; only the moments, qL²/12, use the component across the member. Example 3 uses this on a member at 36.87°.",
                "Nodal force global ternyata hanya separuh daripada jumlah load pada setiap hujung; hanya moment, qL²/12, menggunakan komponen yang merentasi member. Contoh 3 menggunakannya pada member pada 36.87°."))
         + TRY("rot90")
-        + KP([("[T] (4.51): the bar’s 2 × 2 rotation on the translations of each node, 1 on each rotation.", "[T] (4.51): rotation 2 × 2 bar pada translasi setiap node, 1 pada setiap rotation."),
+        + KP([("[T] (4.51): the bar’s 2 × 2 rotation on the translations of each node, 1 on each rotation.", "[T] (4.51): rotation 2 × 2 bar pada translation setiap node, 1 pada setiap rotation."),
               ("{d′} = [T]{d}, {r} = [T]<sup>T</sup>{r′}, [k] = [T]<sup>T</sup>[k′][T]; [T]<sup>−1</sup> = [T]<sup>T</sup>.", "{d′} = [T]{d}, {r} = [T]<sup>T</sup>{r′}, [k] = [T]<sup>T</sup>[k′][T]; [T]<sup>−1</sup> = [T]<sup>T</sup>."),
-              ("β = 90°: EA/L and 12EI/L³ swap rows; worked example k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³).", "β = 90°: EA/L dan 12EI/L³ bertukar baris; contoh bekerja k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³)."),
+              ("β = 90°: EA/L and 12EI/L³ swap rows; Worked Example 4.2: k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³).", "β = 90°: EA/L dan 12EI/L³ bertukar baris; Worked Example 4.2: k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³)."),
               ("(4.57) prints [T]{r′}; the correct [T]<sup>T</sup>{r′} gives B<sub>1</sub> = −b′<sub>2</sub>, B<sub>2</sub> = b′<sub>1</sub>.", "(4.57) mencetak [T]{r′}; [T]<sup>T</sup>{r′} yang betul memberi B<sub>1</sub> = −b′<sub>2</sub>, B<sub>2</sub> = b′<sub>1</sub>.")])
         + QC("q3", "A column (β = 90°) has EA/L = 1600 × 10³ kN m<sup>−1</sup> and 12EI/L³ = 2.56 × 10³ kN m<sup>−1</sup>. Which entry of its global [k] equals EA/L?", "Satu tiang (β = 90°) mempunyai EA/L = 1600 × 10³ kN m<sup>−1</sup> dan 12EI/L³ = 2.56 × 10³ kN m<sup>−1</sup>. Entri [k] global yang manakah sama dengan EA/L?",
              [("a", "k<sub>11</sub>", "k<sub>11</sub>"), ("b", "k<sub>22</sub>", "k<sub>22</sub>"), ("c", "k<sub>33</sub>", "k<sub>33</sub>")],
@@ -199,9 +199,9 @@ def notes(A):
           "Mulai sini frame ialah truss dengan tiga dof setiap node (teks: “mengikut prosedur yang sama seperti yang digariskan untuk sistem truss”). Enam dof setiap element dipetakan kepada nombor dof global dan [k]-nya ditambah ke dalam [K]:")
         + A.eq("f_we_map")
         + A.fig("fig_Kmap", "The assembled [K] of Worked Example 4.2 (× 10³), coloured by element; the supports strike rows and columns 1, 2, 7, 8, 9.", "[K] yang di-assemble bagi Worked Example 4.2 (× 10³), diwarnakan mengikut element; support membuang baris dan lajur 1, 2, 7, 8, 9.", 400)
-        + A.eq("f_we_K", "(4.60)", 0.42) + A.eq("f_K44")
+        + A.eq("f_we_K", "(4.60)") + A.eq("f_K44")
         + SB(P("Only node 2 is shared, so only rows and columns 4, 5, 6 receive two contributions. K<sub>44</sub> adds the column’s sideways bending stiffness, 2.56, to the beam’s axial stiffness, 2000: the beam, braced by the clamp, holds the knee against sway.",
-               "Hanya node 2 dikongsi, jadi hanya baris dan lajur 4, 5, 6 menerima dua sumbangan. K<sub>44</sub> menambah stiffness lenturan sisi tiang, 2.56, kepada axial stiffness beam, 2000: beam, yang ditahan oleh clamp, menahan knee daripada sway."))
+               "Hanya node 2 dikongsi, jadi hanya baris dan lajur 4, 5, 6 menerima dua sumbangan. K<sub>44</sub> menambah bending stiffness sisi tiang, 2.56, kepada axial stiffness beam, 2000: beam, yang ditahan oleh clamp, menahan knee daripada sway."))
         + H3("The load vector", "Load vector")
         + SB(P("Member loads enter as [T]<sup>T</sup>{q′} at their element’s dofs, joint loads go straight in, and the unknown reactions B sit at the restrained dofs:",
                "Load pada member masuk sebagai [T]<sup>T</sup>{q′} pada dof element-nya, joint load terus dimasukkan, dan reaction B yang tidak diketahui berada pada dof yang ditahan:"))
@@ -219,7 +219,7 @@ def notes(A):
         + H3("Reactions", "Reaction")
         + SB(P("The struck rows were not used to solve, so they are still available: put {D} into them and subtract the known loads.", "Baris yang dibuang tidak digunakan untuk menyelesaikan, jadi ia masih boleh digunakan: masukkan {D} ke dalamnya dan tolak load yang diketahui."))
         + A.eq("f_we_B", "(4.65)–(4.66)") + A.eq("f_we_B1")
-        + NOTE("A misprint in (4.65)", "Misprint dalam (4.65)",
+        + NOTE("A misprint in (4.65)", "Salah cetak dalam (4.65)",
                "Its left side should hold the reactions alone, {B<sub>1</sub>, B<sub>2</sub>, 0, 0, 0, 0, B<sub>7</sub>, B<sub>8</sub>, B<sub>9</sub>}, and the subtracted vector all the known loads, including the 10 kN at D<sub>4</sub>. Only rows 1, 2, 7, 8, 9 are used, and those are right, so (4.66) is correct.",
                "Sebelah kirinya sepatutnya mengandungi reaction sahaja, {B<sub>1</sub>, B<sub>2</sub>, 0, 0, 0, 0, B<sub>7</sub>, B<sub>8</sub>, B<sub>9</sub>}, dan vektor yang ditolak mengandungi semua load yang diketahui, termasuk 10 kN pada D<sub>4</sub>. Hanya baris 1, 2, 7, 8, 9 digunakan, dan baris itu betul, jadi (4.66) adalah betul.")
         + OK("Whole-frame equilibrium", "Equilibrium keseluruhan frame",
@@ -231,7 +231,7 @@ def notes(A):
               ("Worked Example 4.2: K<sub>44</sub> = 2003 × 10³; D<sub>3</sub> = 7.62 × 10<sup>−5</sup>, D<sub>4</sub> = 5.25 × 10<sup>−6</sup>, D<sub>5</sub> = −5.26 × 10<sup>−6</sup>, D<sub>6</sub> = −1.55 × 10<sup>−4</sup>.", "Worked Example 4.2: K<sub>44</sub> = 2003 × 10³; D<sub>3</sub> = 7.62 × 10<sup>−5</sup>, D<sub>4</sub> = 5.25 × 10<sup>−6</sup>, D<sub>5</sub> = −5.26 × 10<sup>−6</sup>, D<sub>6</sub> = −1.55 × 10<sup>−4</sup>."),
               ("Reactions B = [K]{D} − {R}: 0.49, 8.42, −10.49, 11.58 kN, −8.79 kN m; check ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM.", "Reaction B = [K]{D} − {R}: 0.49, 8.42, −10.49, 11.58 kN, −8.79 kN m; semak ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM.")])
         + QC("q4", "In Worked Example 4.2, why is D<sub>3</sub> kept as an unknown?", "Dalam Worked Example 4.2, mengapa D<sub>3</sub> dikekalkan sebagai unknown?",
-             [("a", "A pin stops the translations but lets the member rotate", "Pin menahan translasi tetapi membenarkan member berputar"), ("b", "D<sub>3</sub> is a joint load", "D<sub>3</sub> ialah joint load"), ("c", "Node 1 is clamped", "Node 1 di-clamp")],
+             [("a", "A pin stops the translations but lets the member rotate", "Pin menahan translation tetapi membenarkan member berputar"), ("b", "D<sub>3</sub> is a joint load", "D<sub>3</sub> ialah joint load"), ("c", "Node 1 is clamped", "Node 1 di-clamp")],
              "a", "A pin gives D<sub>1</sub> = D<sub>2</sub> = 0 only. The rotation D<sub>3</sub> = 7.62 × 10<sup>−5</sup> rad comes out of the solution, and with it a zero moment at the pin, b′<sup>1</sup><sub>3</sub> = 0.",
              "Pin hanya memberi D<sub>1</sub> = D<sub>2</sub> = 0. Rotation D<sub>3</sub> = 7.62 × 10<sup>−5</sup> rad diperoleh daripada penyelesaian, dan bersamanya moment sifar pada pin, b′<sup>1</sup><sub>3</sub> = 0.")
     )
@@ -282,9 +282,9 @@ def notes(A):
         + KP([("{d}<sup>e</sup> from {D} → {d′} = [T]{d} → {b′} = [k′]{d′} − {q′}, from (4.8) with {r′} = {q′} + {b′}.", "{d}<sup>e</sup> daripada {D} → {d′} = [T]{d} → {b′} = [k′]{d′} − {q′}, daripada (4.8) dengan {r′} = {q′} + {b′}."),
               ("N<sub>1</sub> = −b′<sub>1</sub>, V<sub>1</sub> = b′<sub>2</sub>, M<sub>1</sub> = −b′<sub>3</sub>; N<sub>2</sub> = b′<sub>4</sub>, V<sub>2</sub> = −b′<sub>5</sub>, M<sub>2</sub> = b′<sub>6</sub>; M(x) = −b′<sub>3</sub> + b′<sub>2</sub>x + qx²/2.", "N<sub>1</sub> = −b′<sub>1</sub>, V<sub>1</sub> = b′<sub>2</sub>, M<sub>1</sub> = −b′<sub>3</sub>; N<sub>2</sub> = b′<sub>4</sub>, V<sub>2</sub> = −b′<sub>5</sub>, M<sub>2</sub> = b′<sub>6</sub>; M(x) = −b′<sub>3</sub> + b′<sub>2</sub>x + qx²/2."),
               ("Worked Example 4.2: M = 0 (pin), −2.47 (knee, both members), 4.62 at 1.684 m, −8.79 kN m (clamp).", "Worked Example 4.2: M = 0 (pin), −2.47 (knee, kedua-dua member), 4.62 pada 1.684 m, −8.79 kN m (clamp)."),
-              ("Largest sagging moment where V = 0; M from statics is exact, EI v<sub>h</sub>″ is not.", "Sagging moment terbesar di mana V = 0; M daripada statik adalah tepat, EI v<sub>h</sub>″ tidak.")])
+              ("Largest sagging moment where V = 0; M from statics is exact, EI v<sub>h</sub>″ is not.", "Sagging moment terbesar berlaku pada titik V = 0; M daripada statik adalah tepat, EI v<sub>h</sub>″ tidak.")])
         + QC("q5", "Member 2 of Worked Example 4.2 has b′<sub>2</sub> = 8.42 kN and q = −5 kN m<sup>−1</sup>. Where is its largest sagging moment?", "Member 2 dalam Worked Example 4.2 mempunyai b′<sub>2</sub> = 8.42 kN dan q = −5 kN m<sup>−1</sup>. Di manakah sagging moment terbesarnya?",
-             [("a", "At mid-span, x = 2 m", "Di tengah rentang, x = 2 m"), ("b", "At x = 1.684 m, where V = 0", "Pada x = 1.684 m, di mana V = 0"), ("c", "At the clamp", "Pada clamp")],
+             [("a", "At mid-span, x = 2 m", "Di tengah rentang, x = 2 m"), ("b", "At x = 1.684 m, where V = 0", "Pada x = 1.684 m, iaitu tempat V = 0"), ("c", "At the clamp", "Pada clamp")],
              "b", "V(x) = b′<sub>2</sub> + qx = 8.42 − 5x = 0 at x = 1.684 m, and M there is 4.62 kN m. The clamp carries the largest moment in size, −8.79 kN m, but it is hogging.",
              "V(x) = b′<sub>2</sub> + qx = 8.42 − 5x = 0 pada x = 1.684 m, dan M di situ ialah 4.62 kN m. Clamp membawa moment terbesar dari segi magnitud, −8.79 kN m, tetapi ia hogging.")
     )
@@ -293,7 +293,7 @@ def notes(A):
     # ---- n6 --------------------------------------------------------------
     body = (
         P("A frame program is trusted only after it has reproduced results known by other means. Two classical problems are enough to test every part of the element: a propped cantilever (bending, member loads, a roller) and a portal frame under a sideways load (transformation, rigid joints, sway).",
-          "Program frame hanya dipercayai selepas ia menghasilkan semula keputusan yang diketahui melalui cara lain. Dua masalah klasik sudah cukup untuk menguji setiap bahagian element: propped cantilever (lenturan, load pada member, roller) dan portal frame di bawah load sisi (transformation, joint tegar, sway).")
+          "Program frame hanya dipercayai selepas ia menghasilkan semula keputusan yang diketahui melalui cara lain. Dua masalah klasik sudah cukup untuk menguji setiap bahagian element: propped cantilever (bending, load pada member, roller) dan portal frame di bawah load sisi (transformation, rigid joint, sway).")
         + H3("A propped cantilever", "Propped cantilever")
         + SB(P("Take the beam of Worked Example 4.2 alone: 4 m, clamped at one end, on a roller at the other, 5 kN m<sup>−1</sup> down. The textbook formulas give", "Ambil beam Worked Example 4.2 sahaja: 4 m, di-clamp pada satu hujung, di atas roller pada hujung yang lain, 5 kN m<sup>−1</sup> ke bawah. Formula buku teks memberi"))
         + A.eq("f_prop") + A.eq("f_prop_fe")
@@ -307,7 +307,7 @@ def notes(A):
         + SB(P("Slope-deflection, like most hand methods, neglects axial shortening. Making A ten thousand times larger does the same in the finite element model, and the two agree to six digits. "
                "With the real A = 0.04 m² the columns shorten a little and the sway grows by 0.24 %; the two base moments, 13.30 and 13.28 kN m, are no longer quite equal. With pinned bases:",
                "Slope-deflection, seperti kebanyakan kaedah tangan, mengabaikan pemendekan axial. Menjadikan A sepuluh ribu kali lebih besar melakukan perkara yang sama dalam model finite element, dan kedua-duanya sepadan hingga enam digit. "
-               "Dengan A sebenar = 0.04 m², tiang memendek sedikit dan sway bertambah sebanyak 0.24 %; dua moment tapak, 13.30 dan 13.28 kN m, tidak lagi sama tepat. Dengan tapak pin:"))
+               "Dengan A sebenar = 0.04 m², tiang memendek sedikit dan sway bertambah sebanyak 0.24 %; dua moment tapak, 13.30 dan 13.28 kN m, tidak lagi benar-benar sama. Dengan tapak pin:"))
         + A.eq("f_pinned")
         + H3("More elements per member?", "Lebih banyak element setiap member?")
         + A.eq("f_mesh")
@@ -326,7 +326,7 @@ def notes(A):
         + QC("q6", "Why does the finite element portal match slope-deflection to six digits only when A is made very large?", "Mengapa portal finite element sepadan dengan slope-deflection hingga enam digit hanya apabila A dijadikan sangat besar?",
              [("a", "Slope-deflection neglects axial shortening of the members", "Slope-deflection mengabaikan pemendekan axial member"), ("b", "The beam-column element is wrong for small A", "Beam-column element salah bagi A yang kecil"), ("c", "[T] needs a large A to be orthogonal", "[T] memerlukan A yang besar untuk menjadi orthogonal")],
              "a", "The hand method assumes rigid members along their axes. A × 10⁴ makes the finite element members nearly so; with the real A the axial strains add 0.24 % to the sway, a real effect that the hand method leaves out.",
-             "Kaedah tangan menganggap member tegar di sepanjang paksinya. A × 10⁴ menjadikan member finite element hampir begitu; dengan A sebenar, strain axial menambah 0.24 % kepada sway, satu kesan sebenar yang ditinggalkan oleh kaedah tangan.")
+             "Kaedah tangan menganggap member rigid di sepanjang paksinya. A × 10⁴ menjadikan member finite element hampir begitu; dengan A sebenar, strain axial menambah 0.24 % kepada sway, satu kesan sebenar yang ditinggalkan oleh kaedah tangan.")
     )
     S.append(("n6", "Classical checks: a propped cantilever and portal frames", "Semakan klasik: propped cantilever dan portal frame", body))
     return S
@@ -345,7 +345,7 @@ RECALL = [
 
 QUICK = [
     MCQ("a1", "How many dofs does a two-node beam-column element have, and what are they at each node?", "Berapakah bilangan dof bagi beam-column element dua node, dan apakah dof itu pada setiap node?",
-        [("a", "6: an axial displacement, a transverse displacement and a rotation", "6: axial displacement, transverse displacement dan rotation"), ("b", "4: a transverse displacement and a rotation", "4: transverse displacement dan rotation"), ("c", "4: two translations", "4: dua translasi")], "a",
+        [("a", "6: an axial displacement, a transverse displacement and a rotation", "6: axial displacement, transverse displacement dan rotation"), ("b", "4: a transverse displacement and a rotation", "4: transverse displacement dan rotation"), ("c", "4: two translations", "4: dua translation")], "a",
         "The bar gives the axial dof and the beam the transverse dof and the rotation: three per node, (4.42). Four dofs is the beam of Week 3 or the truss bar in global axes.",
         "Bar memberi dof axial dan beam memberi dof transverse serta rotation: tiga setiap node, (4.42). Empat dof ialah beam Minggu 3 atau bar truss dalam paksi global."),
     MCQ("a2", "In the local [k′] (4.43), the entry that couples the axial dof d′<sub>1</sub> with the transverse dof d′<sub>2</sub> is", "Dalam [k′] local (4.43), entri yang menggandingkan dof axial d′<sub>1</sub> dengan dof transverse d′<sub>2</sub> ialah",
@@ -359,16 +359,16 @@ QUICK = [
     MCQ("a4", "Node 5 of a frame sits on a pin. Which global dofs are set to zero?", "Node 5 sebuah frame terletak di atas pin. Dof global yang manakah ditetapkan sifar?",
         [("a", "D<sub>13</sub> and D<sub>14</sub>", "D<sub>13</sub> dan D<sub>14</sub>"), ("b", "D<sub>13</sub>, D<sub>14</sub> and D<sub>15</sub>", "D<sub>13</sub>, D<sub>14</sub> dan D<sub>15</sub>"), ("c", "D<sub>9</sub> and D<sub>10</sub>", "D<sub>9</sub> dan D<sub>10</sub>")], "a",
         "Node 5 carries D<sub>13</sub> (x), D<sub>14</sub> (y) and D<sub>15</sub> (θ). A pin stops the two translations and leaves the rotation free; a fixed support would stop all three.",
-        "Node 5 membawa D<sub>13</sub> (x), D<sub>14</sub> (y) dan D<sub>15</sub> (θ). Pin menahan dua translasi dan membiarkan rotation bebas; support fixed akan menahan ketiga-tiganya."),
+        "Node 5 membawa D<sub>13</sub> (x), D<sub>14</sub> (y) dan D<sub>15</sub> (θ). Pin menahan dua translation dan membiarkan rotation bebas; support fixed akan menahan ketiga-tiganya."),
     MCQ("a5", "Each member of Worked Example 4.2 is split into four elements. The rotation D<sub>6</sub> at the knee", "Setiap member dalam Worked Example 4.2 dibahagi kepada empat element. Rotation D<sub>6</sub> pada knee",
         [("a", "does not change", "tidak berubah"), ("b", "becomes more accurate", "menjadi lebih tepat"), ("c", "changes sign", "bertukar tanda")], "a",
         "Euler–Bernoulli elements with consistent loads give the exact nodal values on any mesh: D<sub>6</sub> = −1.554 × 10<sup>−4</sup> rad with 1, 2, 4 or 8 elements. Only the field between nodes, such as EI v<sub>h</sub>″, improves.",
         "Euler–Bernoulli element dengan consistent load memberi nilai nodal yang tepat pada sebarang mesh: D<sub>6</sub> = −1.554 × 10<sup>−4</sup> rad dengan 1, 2, 4 atau 8 element. Hanya medan di antara node, seperti EI v<sub>h</sub>″, bertambah baik."),
-    MCQ("a6", "At a rigid joint where two members meet and no couple is applied, the bending moments at the two member ends", "Pada joint tegar di mana dua member bertemu dan tiada couple dikenakan, bending moment pada kedua-dua hujung member",
+    MCQ("a6", "At a rigid joint where two members meet and no couple is applied, the bending moments at the two member ends", "Pada rigid joint tempat dua member bertemu dan tiada couple dikenakan, bending moment pada kedua-dua hujung member",
         [("a", "are equal in size, with the tension face carried round the corner", "sama magnitud, dengan muka tension diteruskan melalui sudut itu"), ("b", "need not be related, because each member has its own [k′]", "tidak semestinya berkaitan, kerana setiap member mempunyai [k′] sendiri"), ("c", "are both zero", "kedua-duanya sifar")], "a",
         "Moment equilibrium of the joint makes the two end couples cancel, so the moments are equal in size and the tension stays on the same face round the corner. With sagging-positive signs they also have the same sign only when one member ends at the joint and the other starts there: at node 2 of Worked Example 4.2, b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = 0 gives M<sub>2</sub> = M<sub>1</sub> = −2.47 kN m. "
         "If both members end at the joint (b′<sub>6</sub> + b′<sub>6</sub> = 0), the signs are opposite: at node 3 of the fixed-base portal, members (2, 3) and (4, 3), M<sub>2</sub> = −11.72 and +11.72 kN m. The moments are zero only at a pin.",
-        "Equilibrium moment joint menyebabkan kedua-dua couple hujung saling membatalkan, jadi moment sama magnitud dan tension kekal pada muka yang sama melalui sudut itu. Dengan tanda sagging positif, tandanya juga sama hanya apabila satu member berakhir di joint itu dan member yang lain bermula di situ: pada node 2 Worked Example 4.2, b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = 0 memberi M<sub>2</sub> = M<sub>1</sub> = −2.47 kN m. "
+        "Equilibrium moment pada joint menyebabkan kedua-dua couple hujung saling membatalkan, jadi moment sama magnitud dan tension kekal pada muka yang sama melalui sudut itu. Dengan tanda sagging positif, tandanya juga sama hanya apabila satu member berakhir di joint itu dan member yang lain bermula di situ: pada node 2 Worked Example 4.2, b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = 0 memberi M<sub>2</sub> = M<sub>1</sub> = −2.47 kN m. "
         "Jika kedua-dua member berakhir di joint itu (b′<sub>6</sub> + b′<sub>6</sub> = 0), tandanya berlawanan: pada node 3 portal bertapak fixed, member (2, 3) dan (4, 3), M<sub>2</sub> = −11.72 dan +11.72 kN m. Moment hanya sifar pada pin."),
 ]
 
@@ -405,7 +405,7 @@ EX_JS = r"""
   EX.define("b1", {
     gen: function(r){ return {A:pick(r,[0.005,0.01,0.02]), I:pick(r,[1e-4,2e-4,4e-4]), L:pick(r,[3,4,5,6]), beta:pick(r,[30,45,60,120,135,150])}; },
     text: function(P){ return bi("A beam-column element (E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = "+N(P.A)+" m², I = "+N(sci(P.I))+" m⁴, L = "+N(P.L)+" m) runs from its node 1 at β = "+N(P.beta)+"° to the global x axis. Find the entries k<sub>11</sub>, k<sub>12</sub>, k<sub>13</sub> and k<sub>23</sub> of its global stiffness matrix [k] = [T]<sup>T</sup>[k′][T].",
-                                   "Satu beam-column element (E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = "+N(P.A)+" m², I = "+N(sci(P.I))+" m⁴, L = "+N(P.L)+" m) bermula dari node 1-nya pada β = "+N(P.beta)+"° kepada paksi global x. Cari entri k<sub>11</sub>, k<sub>12</sub>, k<sub>13</sub> dan k<sub>23</sub> bagi global stiffness matrix [k] = [T]<sup>T</sup>[k′][T]-nya."); },
+                                   "Satu beam-column element (E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = "+N(P.A)+" m², I = "+N(sci(P.I))+" m⁴, L = "+N(P.L)+" m) bermula dari node 1-nya pada sudut β = "+N(P.beta)+"° terhadap paksi global x. Cari entri k<sub>11</sub>, k<sub>12</sub>, k<sub>13</sub> dan k<sub>23</sub> bagi global stiffness matrix [k] = [T]<sup>T</sup>[k′][T]-nya."); },
     fields: [{id:"k11", label:["k<sub>11</sub>","k<sub>11</sub>"], unit:"kN/m", fn:function(P){ var k=co(E0,P.A,P.I,P.L), t=cs(P.beta); return k.a*t.c*t.c+k.b*t.s*t.s; }, rtol:0.006},
              {id:"k12", label:["k<sub>12</sub>","k<sub>12</sub>"], unit:"kN/m", fn:function(P){ var k=co(E0,P.A,P.I,P.L), t=cs(P.beta); return (k.a-k.b)*t.c*t.s; }, rtol:0.006},
              {id:"k13", label:["k<sub>13</sub>","k<sub>13</sub>"], unit:"kN", fn:function(P){ var k=co(E0,P.A,P.I,P.L), t=cs(P.beta); return -k.d*t.s; }, rtol:0.006},
@@ -418,19 +418,19 @@ EX_JS = r"""
       return "<h5>"+bi("Solution with these numbers","Penyelesaian dengan nombor ini")+"</h5><p class=\"num\">c = "+fmt(t.c,4)+", s = "+fmt(t.s,4)+"<br>EA/L = "+fmt(k.a,0)+", 12EI/L³ = "+fmt(k.b,2)+" kN/m, 6EI/L² = "+fmt(k.d,2)+" kN<br>k<sub>11</sub> = "+fmt(k.a,0)+"("+fmt(t.c*t.c,4)+") + "+fmt(k.b,2)+"("+fmt(t.s*t.s,4)+") = "+fmt(k.a*t.c*t.c+k.b*t.s*t.s,0)+" kN/m<br>k<sub>12</sub> = ("+fmt(k.a,0)+" − "+fmt(k.b,2)+")("+fmt(t.c*t.s,4)+") = "+fmt((k.a-k.b)*t.c*t.s,0)+" kN/m<br>k<sub>13</sub> = −"+fmt(k.d,2)+"("+fmt(t.s,4)+") = "+fmt(-k.d*t.s,2)+" kN<br>k<sub>23</sub> = "+fmt(k.d,2)+"("+fmt(t.c,4)+") = "+fmt(k.d*t.c,2)+" kN</p>"; }
   });
 
-  /* B2: a vertical load on an inclined member: local components, {q'}, {r} = [T]^T{q'} */
+  /* B2: a vertical load on an inclined member: local components, {q'}, {q} = [T]^T{q'} */
   EX.define("b2", {
     gen: function(r){ return {L:pick(r,[3,4,5,6,8]), beta:pick(r,[20,30,45,60,120,135,150]), w:pick(r,[2,4,5,6,10])}; },
-    text: function(P){ return bi("A member of length L = "+N(P.L)+" m at β = "+N(P.beta)+"° carries "+N(P.w)+" kN per metre of its length, acting vertically downward (w<sub>x</sub> = 0, w<sub>y</sub> = −"+P.w+"). Find the local components q (across, along +y′) and q<sub>x</sub> (along +x′), and the global nodal load at node 1: r<sub>2</sub> (along y) and r<sub>3</sub> (moment).",
-                                   "Satu member dengan panjang L = "+N(P.L)+" m pada β = "+N(P.beta)+"° membawa "+N(P.w)+" kN setiap meter panjangnya, bertindak menegak ke bawah (w<sub>x</sub> = 0, w<sub>y</sub> = −"+P.w+"). Cari komponen local q (merentasi, dalam arah +y′) dan q<sub>x</sub> (dalam arah +x′), serta nodal load global pada node 1: r<sub>2</sub> (dalam arah y) dan r<sub>3</sub> (moment)."); },
+    text: function(P){ return bi("A member of length L = "+N(P.L)+" m at β = "+N(P.beta)+"° carries "+N(P.w)+" kN per metre of its length, acting vertically downward (w<sub>x</sub> = 0, w<sub>y</sub> = −"+P.w+"). Find the local components q (across, along +y′) and q<sub>x</sub> (along +x′), and the global nodal load at node 1: q<sub>2</sub> (along y) and q<sub>3</sub> (moment).",
+                                   "Satu member dengan panjang L = "+N(P.L)+" m pada β = "+N(P.beta)+"° membawa "+N(P.w)+" kN setiap meter panjangnya, bertindak menegak ke bawah (w<sub>x</sub> = 0, w<sub>y</sub> = −"+P.w+"). Cari komponen local q (merentasi, dalam arah +y′) dan q<sub>x</sub> (dalam arah +x′), serta nodal load global pada node 1: q<sub>2</sub> (dalam arah y) dan q<sub>3</sub> (moment)."); },
     fields: [{id:"q", label:["q","q"], unit:"kN/m", fn:function(P){ return -P.w*cs(P.beta).c; }, atol:0.005, rtol:0.006},
              {id:"qx", label:["q<sub>x</sub>","q<sub>x</sub>"], unit:"kN/m", fn:function(P){ return -P.w*cs(P.beta).s; }, atol:0.005, rtol:0.006},
-             {id:"r2", label:["r<sub>2</sub>","r<sub>2</sub>"], unit:"kN", fn:function(P){ return -P.w*P.L/2; }, atol:0.005, rtol:0.006},
-             {id:"r3", label:["r<sub>3</sub>","r<sub>3</sub>"], unit:"kN m", fn:function(P){ return -P.w*cs(P.beta).c*P.L*P.L/12; }, atol:0.005, rtol:0.006}],
+             {id:"r2", label:["q<sub>2</sub>","q<sub>2</sub>"], unit:"kN", fn:function(P){ return -P.w*P.L/2; }, atol:0.005, rtol:0.006},
+             {id:"r3", label:["q<sub>3</sub>","q<sub>3</sub>"], unit:"kN m", fn:function(P){ return -P.w*cs(P.beta).c*P.L*P.L/12; }, atol:0.005, rtol:0.006}],
     hints: [function(P){ var t=cs(P.beta); return bi("q = −s w<sub>x</sub> + c w<sub>y</sub>, q<sub>x</sub> = c w<sub>x</sub> + s w<sub>y</sub>, with c = "+fmt(t.c,4)+", s = "+fmt(t.s,4)+".", "q = −s w<sub>x</sub> + c w<sub>y</sub>, q<sub>x</sub> = c w<sub>x</sub> + s w<sub>y</sub>, dengan c = "+fmt(t.c,4)+", s = "+fmt(t.s,4)+"."); },
-            function(P){ return bi("{q′} = {q<sub>x</sub>L/2, qL/2, qL²/12, …}; then r<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> (it comes out as w<sub>y</sub>L/2) and r<sub>3</sub> = q′<sub>3</sub> = qL²/12.", "{q′} = {q<sub>x</sub>L/2, qL/2, qL²/12, …}; kemudian r<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> (hasilnya w<sub>y</sub>L/2) dan r<sub>3</sub> = q′<sub>3</sub> = qL²/12."); }],
+            function(P){ return bi("{q′} = {q<sub>x</sub>L/2, qL/2, qL²/12, …}; then q<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> (it comes out as w<sub>y</sub>L/2) and q<sub>3</sub> = q′<sub>3</sub> = qL²/12.", "{q′} = {q<sub>x</sub>L/2, qL/2, qL²/12, …}; kemudian q<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> (hasilnya w<sub>y</sub>L/2) dan q<sub>3</sub> = q′<sub>3</sub> = qL²/12."); }],
     solution: function(P){ var t=cs(P.beta), q=-P.w*t.c, qx=-P.w*t.s;
-      return "<h5>"+bi("Solution with these numbers","Penyelesaian dengan nombor ini")+"</h5><p class=\"num\">c = "+fmt(t.c,4)+", s = "+fmt(t.s,4)+"<br>q = c w<sub>y</sub> = "+fmt(q,4)+" kN/m, q<sub>x</sub> = s w<sub>y</sub> = "+fmt(qx,4)+" kN/m<br>q′<sub>1</sub> = q<sub>x</sub>L/2 = "+fmt(qx*P.L/2,4)+", q′<sub>2</sub> = qL/2 = "+fmt(q*P.L/2,4)+" kN, q′<sub>3</sub> = qL²/12 = "+fmt(q*P.L*P.L/12,4)+" kN m<br>r<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> = "+fmt(t.s*qx*P.L/2+t.c*q*P.L/2,4)+" kN = w<sub>y</sub>L/2<br>r<sub>3</sub> = q′<sub>3</sub> = "+fmt(q*P.L*P.L/12,4)+" kN m</p>"; }
+      return "<h5>"+bi("Solution with these numbers","Penyelesaian dengan nombor ini")+"</h5><p class=\"num\">c = "+fmt(t.c,4)+", s = "+fmt(t.s,4)+"<br>q = c w<sub>y</sub> = "+fmt(q,4)+" kN/m, q<sub>x</sub> = s w<sub>y</sub> = "+fmt(qx,4)+" kN/m<br>q′<sub>1</sub> = q<sub>x</sub>L/2 = "+fmt(qx*P.L/2,4)+", q′<sub>2</sub> = qL/2 = "+fmt(q*P.L/2,4)+" kN, q′<sub>3</sub> = qL²/12 = "+fmt(q*P.L*P.L/12,4)+" kN m<br>q<sub>2</sub> = s q′<sub>1</sub> + c q′<sub>2</sub> = "+fmt(t.s*qx*P.L/2+t.c*q*P.L/2,4)+" kN = w<sub>y</sub>L/2<br>q<sub>3</sub> = q′<sub>3</sub> = "+fmt(q*P.L*P.L/12,4)+" kN m</p>"; }
   });
 
   /* B3: the free joint of an L-frame fixed at both far ends: rows 4-6 of [K] and R6 */
@@ -491,35 +491,35 @@ LAB_TASKS = [
     ("sag", ("Tab 3: Worked Example 4.2, member 2 (the beam): move the probe to the largest sagging moment. Where is it, what is V there, and what is M at the knee?",
              "Tab 3: Worked Example 4.2, member 2 (beam): gerakkan probe ke sagging moment terbesar. Di manakah ia, berapakah V di situ, dan berapakah M pada knee?"),
             ("detected in Tab 3 when the probe on member 2 of the Worked Example 4.2 frame is within 0.02 m of the point where V = 0, with any number of elements per member",
-             "dikesan dalam Tab 3 apabila probe pada member 2 bagi frame Worked Example 4.2 berada dalam lingkungan 0.02 m dari titik di mana V = 0, dengan sebarang bilangan element setiap member")),
+             "dikesan dalam Tab 3 apabila probe pada member 2 bagi frame Worked Example 4.2 berada dalam lingkungan 0.02 m dari titik tempat V = 0, dengan sebarang bilangan element setiap member")),
     ("portal", ("Tab 4: Choose the fixed-base portal. Compare the base and top moments and the sway with slope-deflection, first with rigid members (A × 10⁴) and then with the real A.",
-                "Tab 4: Pilih portal bertapak fixed. Bandingkan moment tapak dan puncak serta sway dengan slope-deflection, mula-mula dengan member tegar (A × 10⁴) dan kemudian dengan A sebenar."),
+                "Tab 4: Pilih portal bertapak fixed. Bandingkan moment tapak dan puncak serta sway dengan slope-deflection, mula-mula dengan member rigid (A × 10⁴) dan kemudian dengan A sebenar."),
                ("detected in Tab 4 when the fixed-base portal with the default data has been shown with both axial settings, rigid and real A",
-                "dikesan dalam Tab 4 apabila portal bertapak fixed dengan data asal telah dipaparkan dengan kedua-dua tetapan axial, tegar dan A sebenar")),
+                "dikesan dalam Tab 4 apabila portal bertapak fixed dengan data asal telah dipaparkan dengan kedua-dua tetapan axial, rigid dan real A")),
 ]
 
 GLOSSARY = [
-    ("plane frame", "Straight members in one plane joined by rigid joints, loaded at the joints and along the members; each member carries N, V and M.", "Member lurus dalam satu satah yang disambung oleh joint tegar, dibebani pada joint dan di sepanjang member; setiap member membawa N, V dan M."),
+    ("plane frame", "Straight members in one plane joined by rigid joints, loaded at the joints and along the members; each member carries N, V and M.", "Member lurus dalam satu satah yang disambung oleh rigid joint, dibebani pada joint dan di sepanjang member; setiap member membawa N, V dan M."),
     ("rigid joint", "A joint that keeps the angles between its members: all member ends at it share one rotation, and moments pass from one member to the next.", "Joint yang mengekalkan sudut di antara member-nya: semua hujung member padanya berkongsi satu rotation, dan moment berpindah dari satu member ke member seterusnya."),
     ("beam-column element", "The bar element and the Euler–Bernoulli beam element in one member: three dofs per node (u′, v′, θ), six per element.", "Bar element dan Euler–Bernoulli beam element dalam satu member: tiga dof setiap node (u′, v′, θ), enam setiap element."),
     ("local dofs {d′}", "d′<sub>1</sub>, d′<sub>4</sub> along the member, d′<sub>2</sub>, d′<sub>5</sub> across it, d′<sub>3</sub>, d′<sub>6</sub> rotations, (4.42).", "d′<sub>1</sub>, d′<sub>4</sub> di sepanjang member, d′<sub>2</sub>, d′<sub>5</sub> merentasinya, d′<sub>3</sub>, d′<sub>6</sub> rotation, (4.42)."),
     ("global dofs D", "D<sub>3i−2</sub> (x), D<sub>3i−1</sub> (y) and D<sub>3i</sub> (θ) at node i; 3n in all for n nodes.", "D<sub>3i−2</sub> (x), D<sub>3i−1</sub> (y) dan D<sub>3i</sub> (θ) pada node i; 3n kesemuanya bagi n node."),
     ("[k′] of the beam-column", "The 6 × 6 local stiffness (4.43): EA/L in rows/columns 1, 4, the beam terms in 2, 3, 5, 6, zero coupling.", "Local stiffness 6 × 6 (4.43): EA/L dalam baris/lajur 1, 4, term beam dalam 2, 3, 5, 6, tiada gandingan."),
-    ("transformation matrix [T]", "The 6 × 6 matrix of (4.51): the 2 × 2 rotation [c s; −s c] on the translations of each node and 1 on each rotation; {d′} = [T]{d}.", "Matrix 6 × 6 dalam (4.51): rotation 2 × 2 [c s; −s c] pada translasi setiap node dan 1 pada setiap rotation; {d′} = [T]{d}."),
+    ("transformation matrix [T]", "The 6 × 6 matrix of (4.51): the 2 × 2 rotation [c s; −s c] on the translations of each node and 1 on each rotation; {d′} = [T]{d}.", "Matrix 6 × 6 dalam (4.51): rotation 2 × 2 [c s; −s c] pada translation setiap node dan 1 pada setiap rotation; {d′} = [T]{d}."),
     ("orthogonal matrix", "A matrix whose inverse is its transpose, [T]<sup>−1</sup> = [T]<sup>T</sup>; a pure rotation.", "Matrix yang inverse-nya ialah transpose-nya, [T]<sup>−1</sup> = [T]<sup>T</sup>; rotation semata-mata."),
     ("element global stiffness [k]", "[k] = [T]<sup>T</sup>[k′][T] (4.47): the member’s stiffness in global x, y, θ, ready to be assembled.", "[k] = [T]<sup>T</sup>[k′][T] (4.47): stiffness member dalam x, y, θ global, sedia untuk di-assemble."),
     ("equivalent nodal loads {q′}", "Nodal forces and moments equivalent to a member load: qL/2, qL²/12, qL/2, −qL²/12 for uniform q across, (3.45); q<sub>x</sub>L/2 along, (2.42b).", "Nodal force dan moment yang setara dengan load pada member: qL/2, qL²/12, qL/2, −qL²/12 bagi q seragam merentasi, (3.45); q<sub>x</sub>L/2 di sepanjang, (2.42b)."),
     ("end forces {b′}", "The forces and moments the joints apply to a member’s ends, in local directions: {b′} = [k′]{d′} − {q′}, from (4.8) with {r′} = {q′} + {b′}.", "Force dan moment yang dikenakan oleh joint pada hujung member, dalam arah local: {b′} = [k′]{d′} − {q′}, daripada (4.8) dengan {r′} = {q′} + {b′}."),
     ("joint load", "A force or couple applied at a node; it goes straight into the global {R}.", "Force atau couple yang dikenakan pada node; ia terus dimasukkan ke dalam {R} global."),
     ("load in global directions", "A load per metre of member given along x and y (self-weight, snow); resolved into q = −s w<sub>x</sub> + c w<sub>y</sub> and q<sub>x</sub> = c w<sub>x</sub> + s w<sub>y</sub>.", "Load setiap meter member yang diberi dalam arah x dan y (berat sendiri, salji); dileraikan kepada q = −s w<sub>x</sub> + c w<sub>y</sub> dan q<sub>x</sub> = c w<sub>x</sub> + s w<sub>y</sub>."),
-    ("pin support (frame)", "Stops both translations of a node and leaves its rotation free: D<sub>3i−2</sub> = D<sub>3i−1</sub> = 0, zero moment there.", "Menahan kedua-dua translasi node dan membiarkan rotation-nya bebas: D<sub>3i−2</sub> = D<sub>3i−1</sub> = 0, moment sifar di situ."),
-    ("fixed support (clamp)", "Stops both translations and the rotation of a node: D<sub>3i−2</sub> = D<sub>3i−1</sub> = D<sub>3i</sub> = 0.", "Menahan kedua-dua translasi dan rotation node: D<sub>3i−2</sub> = D<sub>3i−1</sub> = D<sub>3i</sub> = 0."),
-    ("roller (frame)", "Stops the translation normal to its surface only; on a level surface D<sub>3i−1</sub> = 0.", "Menahan translasi yang normal kepada permukaannya sahaja; pada permukaan rata D<sub>3i−1</sub> = 0."),
+    ("pin support (frame)", "Stops both translations of a node and leaves its rotation free: D<sub>3i−2</sub> = D<sub>3i−1</sub> = 0, zero moment there.", "Menahan kedua-dua translation node dan membiarkan rotation-nya bebas: D<sub>3i−2</sub> = D<sub>3i−1</sub> = 0, moment sifar di situ."),
+    ("fixed support (clamp)", "Stops both translations and the rotation of a node: D<sub>3i−2</sub> = D<sub>3i−1</sub> = D<sub>3i</sub> = 0.", "Menahan kedua-dua translation dan rotation node: D<sub>3i−2</sub> = D<sub>3i−1</sub> = D<sub>3i</sub> = 0."),
+    ("roller (frame)", "Stops the translation normal to its surface only; on a level surface D<sub>3i−1</sub> = 0.", "Menahan translation yang normal kepada permukaannya sahaja; pada permukaan rata D<sub>3i−1</sub> = 0."),
     ("reactions B", "B = [K]{D} − {R} in the struck rows; the forces and moments the supports apply, in global directions.", "B = [K]{D} − {R} dalam baris yang dibuang; force dan moment yang dikenakan oleh support, dalam arah global."),
     ("end actions N, V, M", "Internal forces with structural signs: N tension +, V = dM/dx, M sagging +; N<sub>1</sub> = −b′<sub>1</sub>, V<sub>1</sub> = b′<sub>2</sub>, M<sub>1</sub> = −b′<sub>3</sub>.", "Force dalaman dengan tanda struktur: N tension +, V = dM/dx, M sagging +; N<sub>1</sub> = −b′<sub>1</sub>, V<sub>1</sub> = b′<sub>2</sub>, M<sub>1</sub> = −b′<sub>3</sub>."),
     ("sagging · hogging", "Sagging: tension on the −y′ face (the underside of a level member); hogging: tension on the +y′ face.", "Sagging: tension pada muka −y′ (bahagian bawah member mendatar); hogging: tension pada muka +y′."),
     ("bending moment diagram", "M(x) along each member, drawn on its tension side; from statics, M(x) = −b′<sub>3</sub> + b′<sub>2</sub>x + qx²/2.", "M(x) di sepanjang setiap member, dilukis pada sisi tension-nya; daripada statik, M(x) = −b′<sub>3</sub> + b′<sub>2</sub>x + qx²/2."),
-    ("portal frame · sway", "Two columns and a beam with rigid knees; under a sideways load the top moves sideways (sway).", "Dua tiang dan satu beam dengan knee tegar; di bawah load sisi, bahagian atas bergerak ke sisi (sway)."),
+    ("portal frame · sway", "Two columns and a beam with rigid knees; under a sideways load the top moves sideways (sway).", "Dua tiang dan satu beam dengan rigid knee; di bawah load sisi, bahagian atas bergerak ke sisi (sway)."),
     ("slope-deflection", "A classical hand method for frames, in end rotations and sway, that neglects axial shortening.", "Kaedah tangan klasik untuk frame, dalam sebutan rotation hujung dan sway, yang mengabaikan pemendekan axial."),
 ]
 
@@ -537,7 +537,7 @@ def short_notes(A):
         + P("{b′}<sup>1</sup> = {8.42, −0.49, 0, −8.42, 0.49, −2.47}; {b′}<sup>2</sup> = {10.49, 8.42, 2.47, −10.49, 11.58, −8.79}; M<sub>max</sub> = 4.62 kN m at 1.684 m.",
             "{b′}<sup>1</sup> = {8.42, −0.49, 0, −8.42, 0.49, −2.47}; {b′}<sup>2</sup> = {10.49, 8.42, 2.47, −10.49, 11.58, −8.79}; M<sub>max</sub> = 4.62 kN m pada 1.684 m.")
         + LI([("Misprints: caption I = 10<sup>−4</sup> → 1.333 × 10<sup>−4</sup>; (4.57) [T]{r′} → [T]<sup>T</sup>{r′}; (4.65) left side; Table 4.6 −4.43 → −8.43; “Eq. (4.45)” before (4.70) → Eq. (4.8), with {r′} = {q′} + {b′}.",
-               "Misprint: kapsyen I = 10<sup>−4</sup> → 1.333 × 10<sup>−4</sup>; (4.57) [T]{r′} → [T]<sup>T</sup>{r′}; (4.65) sebelah kiri; Jadual 4.6 −4.43 → −8.43; “Eq. (4.45)” sebelum (4.70) → Eq. (4.8), dengan {r′} = {q′} + {b′}.")])
+               "Salah cetak: kapsyen I = 10<sup>−4</sup> → 1.333 × 10<sup>−4</sup>; (4.57) [T]{r′} → [T]<sup>T</sup>{r′}; (4.65) sebelah kiri; Jadual 4.6 −4.43 → −8.43; “Eq. (4.45)” sebelum (4.70) → Eq. (4.8), dengan {r′} = {q′} + {b′}.")])
         + "<h3>§6 " + B("Checks", "Semakan") + "</h3>"
         + LI([("Propped cantilever: −qL²/8, 9qL²/128 at 5L/8, exact with one element. Fixed-base portal (ρ = 2.5): 13.28, 11.72 kN m with A × 10⁴.", "Propped cantilever: −qL²/8, 9qL²/128 pada 5L/8, tepat dengan satu element. Portal bertapak fixed (ρ = 2.5): 13.28, 11.72 kN m dengan A × 10⁴.")])
     )
@@ -550,10 +550,10 @@ EXAMPLES_INTRO = (
         "Jawapan model dalam bentuk yang pemeriksa jangkakan: gambaran fizikal, pelan, langkah bernombor dengan setiap penggantian ditulis, semakan, jawapan dalam kotak dan tafsiran. "
         "Markah yang ditunjukkan ialah skema cadangan untuk soalan 20 markah; skema pemeriksa sendiri mungkin berbeza.", "lead")
     + '<div class="tbl"><table class="howex"><tr><th>' + B("Question type", "Jenis soalan") + '</th><th>' + B("Given and wanted", "Diberi dan dikehendaki") + '</th><th>' + B("Plan and the usual trap", "Pelan dan perangkap biasa") + '</th></tr>'
-    + '<tr><td>' + B("Element matrices", "Element matrix") + '</td><td>' + B("E, A, I, L, β of a member and its load; wanted: [k′], [T], [k] or some of their entries, {q′} and {r}.", "E, A, I, L, β bagi satu member dan load-nya; dikehendaki: [k′], [T], [k] atau sebahagian entrinya, {q′} dan {r}.") + '</td><td>' + B("(4.43), (4.51), (4.47); resolve a vertical load into q, q<sub>x</sub> first. Trap: a downward load entered as +q on a β = 0 member.", "(4.43), (4.51), (4.47); leraikan load menegak kepada q, q<sub>x</sub> dahulu. Perangkap: load ke bawah dimasukkan sebagai +q pada member β = 0.") + '</td></tr>'
-    + '<tr><td>' + B("Assemble and solve", "Assemble dan selesaikan") + '</td><td>' + B("A frame of two or three members with one or two free joints; wanted: the reduced [K]{D} = {R}, {D}, the reactions.", "Frame dua atau tiga member dengan satu atau dua joint bebas; dikehendaki: [K]{D} = {R} yang dikurangkan, {D}, reaction.") + '</td><td>' + B("Dof map {3i−2, 3i−1, 3i, …}, add only the rows of the free dofs, solve, struck rows for B, ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM. Trap: fixing the rotation at a pin.", "Dof map {3i−2, 3i−1, 3i, …}, tambah baris dof bebas sahaja, selesaikan, baris yang dibuang untuk B, ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM. Perangkap: menetapkan rotation pada pin.") + '</td></tr>'
+    + '<tr><td>' + B("Element matrices", "Element matrix") + '</td><td>' + B("E, A, I, L, β of a member and its load; wanted: [k′], [T], [k] or some of their entries, {q′} and {q}.", "E, A, I, L, β bagi satu member dan load-nya; dikehendaki: [k′], [T], [k] atau sebahagian entrinya, {q′} dan {q}.") + '</td><td>' + B("(4.43), (4.51), (4.47); resolve a vertical load into q, q<sub>x</sub> first. Trap: a downward load entered as +q on a β = 0 member.", "(4.43), (4.51), (4.47); leraikan load menegak kepada q, q<sub>x</sub> dahulu. Perangkap: load ke bawah dimasukkan sebagai +q pada member β = 0.") + '</td></tr>'
+    + '<tr><td>' + B("Assemble and solve", "Assemble dan selesaikan") + '</td><td>' + B("A frame of two or three members with one or two free joints; wanted: the reduced [K]{D} = {R}, {D}, the reactions.", "Frame dua atau tiga member dengan satu atau dua joint bebas; dikehendaki: reduced [K]{D} = {R}, {D}, reaction.") + '</td><td>' + B("Dof map {3i−2, 3i−1, 3i, …}, add only the rows of the free dofs, solve, struck rows for B, ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM. Trap: fixing the rotation at a pin.", "Dof map {3i−2, 3i−1, 3i, …}, tambah baris dof bebas sahaja, selesaikan, baris yang dibuang untuk B, ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM. Perangkap: menetapkan rotation pada pin.") + '</td></tr>'
     + '<tr><td>' + B("Back to the members", "Kembali kepada member") + '</td><td>' + B("A solved {D}; wanted: {d′}, {b′}, N, V, M, the moment diagram with its largest sagging value.", "{D} yang telah diselesaikan; dikehendaki: {d′}, {b′}, N, V, M, rajah moment dengan nilai sagging terbesarnya.") + '</td><td>' + B("{d′} = [T]{d}, {b′} = [k′]{d′} − {q′}, M(x) by statics, V = 0 for M<sub>max</sub>. Trap: forgetting −{q′}, or [T] in place of [T]<sup>T</sup> for the reactions.", "{d′} = [T]{d}, {b′} = [k′]{d′} − {q′}, M(x) melalui statik, V = 0 untuk M<sub>max</sub>. Perangkap: terlupa −{q′}, atau [T] menggantikan [T]<sup>T</sup> untuk reaction.") + '</td></tr></table></div>'
-    + P("Units follow the text: kN and m, so E is in kN m<sup>−2</sup>, stiffnesses in kN m<sup>−1</sup> (translations) and kN m (rotations), displacements in m and rotations in rad.", "Unit mengikut teks: kN dan m, jadi E dalam kN m<sup>−2</sup>, stiffness dalam kN m<sup>−1</sup> (translasi) dan kN m (rotation), displacement dalam m dan rotation dalam rad.", "lead")
+    + P("Units follow the text: kN and m, so E is in kN m<sup>−2</sup>, stiffnesses in kN m<sup>−1</sup> (translations) and kN m (rotations), displacements in m and rotations in rad.", "Unit mengikut teks: kN dan m, jadi E dalam kN m<sup>−2</sup>, stiffness dalam kN m<sup>−1</sup> (translation) dan kN m (rotation), displacement dalam m dan rotation dalam rad.", "lead")
     + '</div>')
 
 
@@ -587,10 +587,10 @@ def examples(A):
                           "column N = −8.42 kN, M from 0 to −2.47 kN m; beam N = −10.49 kN, M = −2.47 (knee), 4.62 at x = 1.684 m, −8.79 kN m (clamp)."))
             + INTERP("Every printed number of the example is reproduced, with I = 1.333 × 10<sup>−4</sup> m⁴, the value of the printed matrices and the MATLAB code; the caption’s 10<sup>−4</sup> is a misprint, and it is what the text’s “Software” column appears to have used. "
                      "The knee moves only 5 μm: the beam, held by the clamp, is 780 times stiffer axially than the column is in sway (K<sub>44</sub> = 2.56 + 2000). The pin forces the column’s moment to zero at its foot, so the column is lightly loaded in bending; making node 1 a clamp would draw moment into it and relieve the beam.",
-                     "Setiap nombor yang dicetak dalam contoh ini dihasilkan semula, dengan I = 1.333 × 10<sup>−4</sup> m⁴, iaitu nilai dalam matrix yang dicetak dan kod MATLAB; 10<sup>−4</sup> dalam kapsyen ialah misprint, dan itulah yang nampaknya digunakan oleh lajur “Software” dalam teks. "
+                     "Setiap nombor yang dicetak dalam contoh ini dihasilkan semula, dengan I = 1.333 × 10<sup>−4</sup> m⁴, iaitu nilai dalam matrix yang dicetak dan kod MATLAB; 10<sup>−4</sup> dalam kapsyen ialah salah cetak, dan itulah yang nampaknya digunakan oleh lajur “Software” dalam teks. "
                      "Knee hanya bergerak 5 μm: beam, yang ditahan oleh clamp, 780 kali lebih kaku secara axial berbanding sway tiang (K<sub>44</sub> = 2.56 + 2000). Pin memaksa moment tiang menjadi sifar di kakinya, jadi tiang dibebani ringan dari segi lenturan; menjadikan node 1 sebagai clamp akan menarik moment ke dalamnya dan meringankan beam.")
             + SCHEME([("[k′] of both elements and {q′}<sup>2</sup>", "[k′] bagi kedua-dua element dan {q′}<sup>2</sup>", 4), ("[T] at β = 90° and [k]<sup>1</sup>", "[T] pada β = 90° dan [k]<sup>1</sup>", 3), ("[K] and {R} by dof maps", "[K] dan {R} melalui dof map", 3),
-                      ("Supports, reduced system, solution with a check", "Support, sistem yang dikurangkan, penyelesaian dengan semakan", 3), ("Reactions and equilibrium", "Reaction dan equilibrium", 2), ("{d′}, {b′} of both members", "{d′}, {b′} bagi kedua-dua member", 3), ("N, V, M and the moment diagram", "N, V, M dan rajah moment", 2)], 20))
+                      ("Supports, reduced system, solution with a check", "Support, reduced system, penyelesaian dengan semakan", 3), ("Reactions and equilibrium", "Reaction dan equilibrium", 2), ("{d′}, {b′} of both members", "{d′}, {b′} bagi kedua-dua member", 3), ("N, V, M and the moment diagram", "N, V, M dan rajah moment", 2)], 20))
     X.append(("y1", "Worked Example 4.2, solved and checked", "Worked Example 4.2, diselesaikan dan disemak", body))
 
     # ---- Example 2: an L-frame fixed at both ends ----
@@ -609,7 +609,7 @@ def examples(A):
                     P("Node 2 is the end node of the column, rotated by β = 90° (its x row takes 12EI/L³, its y row EA/L, and k<sub>46</sub> = +6EI/L², from (4.47)), and the start node of the beam, with β = 0:",
                       "Node 2 ialah node hujung bagi tiang, diputar sebanyak β = 90° (baris x-nya mengambil 12EI/L³, baris y-nya EA/L, dan k<sub>46</sub> = +6EI/L², daripada (4.47)), dan node permulaan bagi beam, dengan β = 0:")
                     + A.eq("x2_blocks"))
-            + XSTEP(3, "(a) Loads and the reduced system", "(a) Load dan sistem yang dikurangkan", 3, A.eq("x2_R") + A.eq("x2_red"))
+            + XSTEP(3, "(a) Loads and the reduced system", "(a) Load dan reduced system", 3, A.eq("x2_R") + A.eq("x2_red"))
             + XSTEP(4, "(a) Solution", "(a) Penyelesaian", 3, A.eq("x2_D")
                     + CHK("Row 6: 10³[15(6.817 × 10<sup>−5</sup>) + 6.667(−6.440 × 10<sup>−5</sup>) + 66.67(−5.489 × 10<sup>−4</sup>)] = 1.02 − 0.43 − 36.59 = −36.0 kN m ✓"))
             + XSTEP(5, "(b) End forces and reactions", "(b) End force dan reaction", 4, A.eq("x2_d") + A.eq("x2_b") + A.eq("x2_B") + A.eq("x2_eq"))
@@ -622,7 +622,7 @@ def examples(A):
                      "Rotation knee mengurangkan hogging moment di situ daripada 36 kepada 20.93 kN m dan menaikkannya di clamp yang jauh kepada 43.75 kN m: clamp memperoleh kira-kira separuh daripada apa yang dilepaskan oleh knee, iaitu carry-over dalam moment distribution method. "
                      "Tapak tiang menolak dalam arah +x (B<sub>1</sub> = +7.72 kN), sama arah dengan 15 kN yang dikenakan: tiang dilenturkan terutamanya oleh rotation knee, bukan oleh sway, jadi clamp di node 3 mengambil 15 + 7.72 = 22.72 kN. "
                      "Sway, 0.068 mm, adalah kecil kerana axial stiffness beam, 333 × 10³ kN m<sup>−1</sup>, ialah 44 kali sway stiffness tiang, 7.5 × 10³ kN m<sup>−1</sup>.")
-            + SCHEME([("Coefficients of both members", "Pekali kedua-dua member", 3), ("Node-2 blocks, the column through [T]", "Blok node 2, tiang melalui [T]", 4), ("R<sub>4</sub> … R<sub>6</sub> and the reduced system", "R<sub>4</sub> … R<sub>6</sub> dan sistem yang dikurangkan", 3),
+            + SCHEME([("Coefficients of both members", "Pekali kedua-dua member", 3), ("Node-2 blocks, the column through [T]", "Blok node 2, tiang melalui [T]", 4), ("R<sub>4</sub> … R<sub>6</sub> and the reduced system", "R<sub>4</sub> … R<sub>6</sub> dan reduced system", 3),
                       ("Solution with a check", "Penyelesaian dengan semakan", 3), ("{b′}, reactions and equilibrium", "{b′}, reaction dan equilibrium", 4), ("Moment diagram and M<sub>max</sub>", "Rajah moment dan M<sub>max</sub>", 3)], 20))
     X.append(("y2", "An L-frame fixed at both ends", "L-frame yang di-clamp pada kedua-dua hujung", body))
 
@@ -630,16 +630,16 @@ def examples(A):
     head = ('<div class="xhead"><h2>' + B("Example 3 · An inclined member under a vertical load, checked as a propped cantilever", "Contoh 3 · Member condong di bawah load menegak, disemak sebagai propped cantilever") + '</h2>'
             '<div class="xmeta"><span><b>' + B("Exam type", "Jenis soalan") + '</b> a load in global directions, [T] at 36.87°, one unknown, reactions in global axes, classical check</span><span><b>' + B("Units", "Unit") + '</b> kN, m</span><span><b>' + B("Source", "Sumber") + '</b> text §4.3, new data</span><span><b>20 ' + B("marks", "markah") + '</b></span></div></div>')
     q = ('<div class="xq"><span class="qlabel">' + B("Question", "Soalan") + '</span>A sloping member runs from node 1 (0, 0), where it is fixed, to node 2 (4, 3) m, where it is pinned. E = 200 × 10<sup>6</sup> kN m<sup>−2</sup>, A = 0.01 m², I = 1 × 10<sup>−4</sup> m⁴. '
-         'It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {r} = [T]<sup>T</sup>{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.</div>')
+         'It carries 6 kN per metre of its length acting vertically downward. (a) Resolve the load into local components and form {q′} and {q} = [T]<sup>T</sup>{q′}. (b) Solve for the free dof. (c) Find {b′} and the reactions in global axes. (d) Find N(x), V(x), M(x) and the largest sagging moment, and check them against the propped cantilever.</div>')
     body = (head + q + A.fig("fig_x3", "The member of Example 3, and its bending moment diagram.", "Member bagi Contoh 3, dan rajah bending moment-nya.", 640)
             + PIC("The vertical load has a component across the member, which bends it, and a component along it, which the two supports share as axial force. The pin stops both translations of node 2, so only its rotation D<sub>6</sub> is free. "
                   "In bending, the member is a propped cantilever under the across component; along it, a bar held at both ends.",
-                  "Load menegak mempunyai komponen yang merentasi member, yang melenturkannya, dan komponen di sepanjangnya, yang dikongsi oleh kedua-dua support sebagai axial force. Pin menahan kedua-dua translasi node 2, jadi hanya rotation-nya D<sub>6</sub> yang bebas. "
+                  "Load menegak mempunyai komponen yang merentasi member, yang melenturkannya, dan komponen di sepanjangnya, yang dikongsi oleh kedua-dua support sebagai axial force. Pin menahan kedua-dua translation node 2, jadi hanya rotation-nya D<sub>6</sub> yang bebas. "
                   "Dari segi lenturan, member ini ialah propped cantilever di bawah komponen merentasi; di sepanjangnya, bar yang ditahan pada kedua-dua hujung.")
-            + PLAN("c, s → q, q<sub>x</sub> → {q′}, {r} → strike D<sub>1</sub> … D<sub>5</sub> → k<sub>66</sub>D<sub>6</sub> = R<sub>6</sub> → {d′}, {b′} → B = [T]<sup>T</sup>{b′} → N, V, M → propped cantilever.")
+            + PLAN("c, s → q, q<sub>x</sub> → {q′}, {q} → strike D<sub>1</sub> … D<sub>5</sub> → k<sub>66</sub>D<sub>6</sub> = R<sub>6</sub> → {d′}, {b′} → B = [T]<sup>T</sup>{b′} → N, V, M → propped cantilever.")
             + XSTEP(1, "(a) Geometry and the load in local axes", "(a) Geometri dan load dalam paksi local", 4, A.eq("x3_geo") + A.eq("f_gload") + A.eq("x3_load"))
-            + XSTEP(2, "(a) {q′} and {r}", "(a) {q′} dan {r}", 3, A.eq("x3_q")
-                    + CHK("r<sub>2</sub> + r<sub>5</sub> = −15 − 15 = −30 kN = −6 × 5, the whole load; r<sub>1</sub> = r<sub>4</sub> = 0, as for a vertical load ✓"))
+            + XSTEP(2, "(a) {q′} and {q}", "(a) {q′} dan {q}", 3, A.eq("x3_q")
+                    + CHK("q<sub>2</sub> + q<sub>5</sub> = −15 − 15 = −30 kN = −6 × 5, the whole load; q<sub>1</sub> = q<sub>4</sub> = 0, as for a vertical load ✓"))
             + XSTEP(3, "(b) Supports and solution", "(b) Support dan penyelesaian", 3, P("Fixed at node 1: D<sub>1</sub> = D<sub>2</sub> = D<sub>3</sub> = 0; pin at node 2: D<sub>4</sub> = D<sub>5</sub> = 0. Rotations are not changed by [T], so k<sub>66</sub> = k′<sub>66</sub> = 4EI/L:",
                                                                                        "Fixed di node 1: D<sub>1</sub> = D<sub>2</sub> = D<sub>3</sub> = 0; pin di node 2: D<sub>4</sub> = D<sub>5</sub> = 0. Rotation tidak diubah oleh [T], jadi k<sub>66</sub> = k′<sub>66</sub> = 4EI/L:") + A.eq("x3_solve"))
             + XSTEP(4, "(c) End forces and reactions", "(c) End force dan reaction", 4, A.eq("x3_b") + A.eq("x3_B")
@@ -653,7 +653,7 @@ def examples(A):
                      "Jawapan lenturan ialah jawapan propped cantilever di bawah 4.8 kN m<sup>−1</sup>, iaitu load yang merentasi member, bukan di bawah 6: hanya komponen merentasi yang melenturkannya. Komponen di sepanjang member menjadikan separuh bawah dalam compression dan separuh atas dalam tension, N dari −9 hingga +9 kN, "
                      "kerana kedua-dua support menahan member di sepanjang paksinya; itulah juga sebab reaction mendatar, ±1.8 kN, tidak sifar walaupun load menegak. "
                      "Load yang diberi setiap meter rentang mendatar (salji pada pelan bumbung) perlu didarab dahulu dengan c = 0.8 untuk memberi load setiap meter member.")
-            + SCHEME([("c, s and the local components q, q<sub>x</sub>", "c, s dan komponen local q, q<sub>x</sub>", 4), ("{q′} and {r} with the check", "{q′} dan {r} dengan semakan", 3), ("Supports and D<sub>6</sub>", "Support dan D<sub>6</sub>", 3),
+            + SCHEME([("c, s and the local components q, q<sub>x</sub>", "c, s dan komponen local q, q<sub>x</sub>", 4), ("{q′} and {q} with the check", "{q′} dan {q} dengan semakan", 3), ("Supports and D<sub>6</sub>", "Support dan D<sub>6</sub>", 3),
                       ("{b′} and the global reactions with equilibrium", "{b′} dan reaction global dengan equilibrium", 4), ("N, V, M, M<sub>max</sub> and the propped-cantilever check", "N, V, M, M<sub>max</sub> dan semakan propped cantilever", 6)], 20))
     X.append(("y3", "An inclined member under a vertical load", "Member condong di bawah load menegak", body))
     return X

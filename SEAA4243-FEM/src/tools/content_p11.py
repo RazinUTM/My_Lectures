@@ -22,7 +22,7 @@ PART = {
     "pdf": "pdf/bar-1-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "para"},
     "minutes": {"n1": 6, "n2": 10, "n3": 7, "n4": 11, "n5": 12, "n6": 6},
-    "target_min": 30,
+    "target_min": 35,
     "code": "bar",
     "textref": "§1.1–§1.5 and §2.2",
     "text": TEXT1D,
@@ -31,10 +31,11 @@ PART = {
                "and by forcing its weighted integrals to zero (the weighted residual method). Part 2 makes the last step to the finite element method.",
                "Minggu pertama kursus ini, dan asas kepada semua yang menyusul. Bar yang membawa axial load ialah masalah struktur paling mudah yang mempunyai differential equation; "
                "kita terbitkan persamaan itu daripada equilibrium dan Hooke’s law, selesaikan secara tepat, kemudian selesaikan semula secara berangka, dua kali: dengan memaksa ralat menjadi sifar pada titik tertentu (collocation) "
-               "dan dengan memaksa integral berpemberatnya menjadi sifar (weighted residual method). Part 2 membuat langkah terakhir ke finite element method."),
+               "dan dengan memaksa weighted integral-nya menjadi sifar (weighted residual method). Part 2 membuat langkah terakhir ke finite element method."),
     "inclass_n": ("3 h · 5 activities", "3 jam · 5 aktiviti"),
     "inclass": [("A1 everything or nothing · A2 the hanger’s ODE and exact solution", "A1 everything atau nothing · A2 ODE dan penyelesaian tepat bagi hanger"),
                 ("A3 collocation by hand · A4 one weighted residual", "A3 collocation secara tangan · A4 satu weighted residual"),
+                ("Software demo: Worked Examples 1.1 and 1.2 in fe_bar.py", "Demo perisian: Worked Example 1.1 dan 1.2 dalam fe_bar.py"),
                 ("A5 exit ticket", "A5 exit ticket")],
     "recall_title": ("Recall from Mechanics of Materials", "Ingat semula Mekanik Bahan"),
 }
@@ -47,7 +48,7 @@ OUTCOMES = [
     ("Convert the ODE into simultaneous algebraic equations [k]{u} = {r} by collocation, starting from a guessed polynomial.",
      "Menukar ODE kepada simultaneous algebraic equation [k]{u} = {r} melalui collocation, bermula daripada guessed polynomial."),
     ("Apply the weighted residual method, and explain why it gives the support reaction exactly when the first weight is 1.",
-     "Mengaplikasi weighted residual method, dan menerangkan mengapa ia memberi support reaction yang tepat apabila weight pertama ialah 1."),
+     "Mengaplikasikan weighted residual method, dan menerangkan mengapa ia memberi support reaction yang tepat apabila weight pertama ialah 1."),
 ]
 
 CANDO = [
@@ -100,7 +101,7 @@ def notes(A):
         + QC("q1", "Why is FEM called “nothing” in the text?", "Mengapa FEM dipanggil “nothing” dalam teks?",
              [("a", "Its answers are only approximate solutions of an ODE or PDE", "Jawapannya hanyalah approximate solution bagi ODE atau PDE"), ("b", "It cannot model real structures", "Ia tidak boleh memodelkan struktur sebenar"), ("c", "It needs no boundary conditions", "Ia tidak memerlukan boundary condition")],
              "a", "FEM is a numerical method for differential equations: whatever it gives, displacement, force or stress, is an approximate solution of the governing ODE or PDE. That is why each topic begins with the equation.",
-             "FEM ialah numerical method untuk differential equation: apa sahaja yang diberinya, displacement, force atau stress, ialah approximate solution bagi ODE atau PDE pentadbir. Sebab itu setiap topik bermula dengan persamaan.")
+             "FEM ialah numerical method untuk differential equation: apa sahaja yang diberinya, displacement, force atau stress, ialah approximate solution bagi governing ODE atau PDE. Sebab itu setiap topik bermula dengan persamaan.")
     )
     S.append(("n1", "What the finite element method is, and what all numerical methods share", "Apa itu finite element method, dan apa yang dikongsi semua numerical method", body))
 
@@ -147,7 +148,7 @@ def notes(A):
         + QC("q2", "A bar has a known force at both ends and no displacement condition. What is wrong?", "Sebuah bar mempunyai force yang diketahui pada kedua-dua hujung dan tiada displacement condition. Apa yang salah?",
              [("a", "Nothing: two conditions are enough", "Tiada apa: dua condition sudah cukup"), ("b", "The bar can move as a rigid body, so u is not unique", "Bar boleh bergerak sebagai rigid body, jadi u tidak unik"), ("c", "The ODE becomes first order", "ODE menjadi peringkat pertama")],
              "b", "Adding any constant to u leaves EA u″ and EA u′ unchanged, so every force condition is still satisfied: the solution is unique only up to a rigid-body shift. At least one essential condition is needed.",
-             "Menambah sebarang pemalar kepada u tidak mengubah EA u″ dan EA u′, jadi setiap force condition masih dipenuhi: penyelesaian hanya unik sehingga satu anjakan rigid body. Sekurang-kurangnya satu essential condition diperlukan.")
+             "Menambah sebarang pemalar kepada u tidak mengubah EA u″ dan EA u′, jadi setiap force condition masih dipenuhi: penyelesaian itu tidak unik, kerana dua penyelesaian boleh berbeza dengan satu anjakan rigid body. Sekurang-kurangnya satu essential condition diperlukan.")
     )
     S.append(("n2", "The bar equation from equilibrium, and its boundary conditions", "Persamaan bar daripada equilibrium, dan boundary condition-nya", body))
 
@@ -158,8 +159,8 @@ def notes(A):
         + A.eq("b_integrate")
         + A.eq("b_exact", "(1.4)") + A.eq("b_force_exact")
         + NOTE("A misprint in the text", "Salah cetak dalam teks",
-               "The text’s (1.4) prints “P + ql”; read it as P + qL, as in (1.18). The axial force P + q(L − x) is the end load plus the load still to the right of x, which is what equilibrium of the part to the right demands.",
-               "(1.4) dalam teks mencetak “P + ql”; baca sebagai P + qL, seperti dalam (1.18). Axial force P + q(L − x) ialah end load ditambah load yang masih di sebelah kanan x, iaitu apa yang dituntut oleh equilibrium bahagian di sebelah kanan.")
+               "The text’s (1.4), and (1.18) after it, print “P + ql”; read it as P + qL, as the MATLAB code of §1.5 has it: ue = ((P+q*L)/(E*A))*x. The axial force P + q(L − x) is the end load plus the load still to the right of x, which is what equilibrium of the part to the right demands.",
+               "(1.4) dalam teks, dan juga (1.18), mencetak “P + ql”; baca sebagai P + qL, seperti dalam kod MATLAB §1.5: ue = ((P+q*L)/(E*A))*x. Axial force P + q(L − x) ialah end load ditambah load yang masih di sebelah kanan x, iaitu apa yang dituntut oleh equilibrium bahagian di sebelah kanan.")
         + H3("The worked example of this part and the next", "Contoh bekerja bahagian ini dan seterusnya")
         + SB(P("The same cantilever bar runs through Worked Examples 1.1, 1.2 and 2.1, so the methods can be compared on one problem:", "Cantilever bar yang sama digunakan dalam Worked Example 1.1, 1.2 dan 2.1, supaya kaedah-kaedah dapat dibandingkan pada satu masalah:"))
         + A.fig("fig_bar_we", "Worked Examples 1.1, 1.2 and 2.1 (text Figs. 1.2 and 2.7).", "Worked Example 1.1, 1.2 dan 2.1 (teks Rajah 1.2 dan 2.7).", 540)
@@ -225,7 +226,7 @@ def notes(A):
                "Satu integral memberi satu persamaan. Untuk mendapat tiga, bina tiga residual yang tidak bersandar dahulu, dengan mendarab R dengan tiga <b>weight function</b> yang tidak bersandar, 1, x dan x², dan samakan setiap integral dengan sifar:"))
         + A.eq("b_wrm_w", "(1.23)")
         + A.fig("fig_wrm_weights", "Three weighted residuals of one residual function (text Fig. 1.5).", "Tiga weighted residual bagi satu residual function (teks Rajah 1.5).", 440)
-        + SB(P("Integrating term by term gives three algebraic equations, (1.24); with the two boundary equations, the system is", "Integration term demi term memberi tiga algebraic equation, (1.24); bersama dua persamaan sempadan, sistemnya ialah"))
+        + SB(P("Integrating term by term gives three algebraic equations, (1.24); with the two boundary equations, the system is", "Integration term demi term memberi tiga algebraic equation, (1.24); bersama dua persamaan boundary condition, sistemnya ialah"))
         + A.eq("b_wrm_res", "(1.24)") + A.eq("b_wrm_mat", "(1.26)")
         + SB(P("Worked Example 1.2 puts in the numbers and returns the same a<sub>i</sub> as Worked Example 1.1, again the exact solution, for the same reason:", "Worked Example 1.2 memasukkan nombor dan memulangkan a<sub>i</sub> yang sama seperti Worked Example 1.1, sekali lagi penyelesaian tepat, atas sebab yang sama:"))
         + A.eq("b_we12_k", "(1.27)")
@@ -235,7 +236,7 @@ def notes(A):
         + SB(P("The weight 1 is overall equilibrium of the bar: whatever the guess, the force at the support equals the end load plus the whole distributed load. "
                "The weight x does the same for the moment of the loads about x = 0, and makes the tip displacement exact. Collocation promises neither.",
                "Weight 1 ialah equilibrium keseluruhan bar: apa jua guess-nya, force pada support sama dengan end load ditambah keseluruhan distributed load. "
-               "Weight x melakukan perkara yang sama bagi moment load tentang x = 0, dan menjadikan tip displacement tepat. Collocation tidak menjanjikan kedua-duanya."))
+               "Weight x melakukan perkara yang sama bagi moment load terhadap x = 0, dan menjadikan tip displacement tepat. Collocation tidak menjanjikan satu pun daripadanya."))
         + H3("When the guess cannot hold the answer", "Apabila guess tidak dapat memuatkan jawapan")
         + SB(P("Give the bar a parabolic load and only a quadratic guess, so that neither method can be exact:", "Berikan bar satu parabolic load dan hanya guess kuadratik, supaya kedua-dua kaedah tidak mungkin tepat:"))
         + A.eq("b_para_load") + A.eq("b_para_a3") + A.eq("b_para_tip")
@@ -243,7 +244,7 @@ def notes(A):
         + A.fig("fig_para_u", "Displacement and axial force: the weighted residual has the exact force at the support.", "Displacement dan axial force: weighted residual mempunyai force tepat pada support.", 560)
         + SB(P("Both are approximate: the tip is 10.0% low by collocation and 6.7% low by the weighted residual. But the weighted residual spreads the error over the whole bar and keeps the bar in equilibrium; "
                "that is why the finite element method is built on it.",
-               "Kedua-duanya approximate: hujung 10.0% rendah dengan collocation dan 6.7% rendah dengan weighted residual. Tetapi weighted residual menyebarkan ralat ke seluruh bar dan mengekalkan bar dalam equilibrium; "
+               "Kedua-duanya approximate: tip displacement 10.0% lebih rendah melalui collocation dan 6.7% lebih rendah melalui weighted residual. Tetapi weighted residual menyebarkan ralat ke seluruh bar dan mengekalkan bar dalam equilibrium; "
                "sebab itulah finite element method dibina di atasnya."))
         + TRY("para resid")
         + KP([("WRM: ∫ w<sub>i</sub> R dx = 0 for independent weights w<sub>i</sub>; one equation per weight.", "WRM: ∫ w<sub>i</sub> R dx = 0 bagi weight w<sub>i</sub> yang tidak bersandar; satu persamaan setiap weight."),
@@ -263,7 +264,7 @@ def notes(A):
         + A.eq("b_pipeline")
         + H3("Three things still missing", "Tiga perkara yang masih kurang")
         + LI([("<b>One polynomial for the whole bar.</b> For a bar with a step in its area, two supports or a point load in its span, one smooth polynomial fits badly. FEM uses simple pieces, the elements, joined at nodes.",
-               "<b>Satu polynomial untuk seluruh bar.</b> Bagi bar dengan perubahan luas, dua support atau point load di tengah rentang, satu polynomial licin tidak sesuai. FEM menggunakan kepingan mudah, iaitu element, yang disambungkan pada node."),
+               "<b>Satu polynomial untuk seluruh bar.</b> Bagi bar dengan perubahan luas, dua support atau point load di dalam rentangnya, satu polynomial licin tidak sesuai. FEM menggunakan kepingan mudah, iaitu element, yang disambungkan pada node."),
               ("<b>Constants with no meaning.</b> a<sub>3</sub> = −1.25 × 10<sup>−7</sup> means nothing to an engineer. FEM writes the guess with shape functions, so that the unknowns are the nodal displacements u<sub>i</sub>.",
                "<b>Pemalar tanpa makna.</b> a<sub>3</sub> = −1.25 × 10<sup>−7</sup> tidak bermakna kepada jurutera. FEM menulis guess dengan shape function, supaya unknown-nya ialah nodal displacement u<sub>i</sub>."),
               ("<b>Boundary conditions satisfied by hand.</b> Rows 1 and 2 of (1.26) were written separately. In FEM the force conditions appear by themselves after integration by parts, and the displacement conditions are imposed at the end.",
@@ -279,7 +280,7 @@ def notes(A):
                "Gunakannya untuk menyemak pengiraan tangan, dan untuk melihat apa yang berlaku apabila guess tidak dapat memuatkan jawapan: sine load di bawah ialah satu kes sebegitu."))
         + TRY("sine")
         + KP([("ODE + BCs → guess → R ≠ 0 → force R to zero → [k]{u} = {r} → solve.", "ODE + BC → guess → R ≠ 0 → paksa R menjadi sifar → [k]{u} = {r} → selesaikan."),
-              ("FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).", "FEM = weighted residual dengan shape function berkeping sebagai guess dan weight sekali gus (Galerkin)."),
+              ("FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).", "FEM = weighted residual dengan piecewise shape function sebagai guess dan weight sekali gus (Galerkin)."),
               ("Next: shape functions, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.", "Seterusnya: shape function, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.")])
     )
     S.append(("n6", "From weighted residuals to finite elements", "Daripada weighted residual kepada finite element", body))
@@ -313,7 +314,7 @@ QUICK = [
     MCQ("a4", "Collocation with a quartic guess reproduced the exact solution in Worked Example 1.1 because", "Collocation dengan guess kuartik menghasilkan semula penyelesaian tepat dalam Worked Example 1.1 kerana",
         [("a", "three collocation points are always enough", "tiga titik collocation sentiasa cukup"), ("b", "the exact solution is a quadratic, which the quartic contains", "penyelesaian tepat ialah kuadratik, yang terkandung dalam kuartik"), ("c", "the load is a point load", "load ialah point load")], "b",
         "When the guess contains the exact solution, the residual can vanish everywhere and every method finds it. Otherwise the answer is approximate.",
-        "Apabila guess mengandungi penyelesaian tepat, residual boleh hilang di mana-mana dan setiap kaedah menemuinya. Jika tidak, jawapannya approximate."),
+        "Apabila guess mengandungi penyelesaian tepat, residual boleh menjadi sifar di seluruh bar dan setiap kaedah menemuinya. Jika tidak, jawapannya approximate."),
     MCQ("a5", "With a parabolic load and a quadratic guess, the weighted residual gives the support force 13.33 kN and collocation 12.50 kN. The exact value is", "Dengan parabolic load dan guess kuadratik, weighted residual memberi force pada support 13.33 kN dan collocation 12.50 kN. Nilai tepatnya ialah",
         [("a", "12.50 kN", "12.50 kN"), ("b", "13.33 kN", "13.33 kN"), ("c", "between the two", "di antara kedua-duanya")], "b",
         "P + q<sub>0</sub>L/3 = 10 + 2(5)/3 = 13.33 kN. The weight 1 enforces overall equilibrium, so the weighted residual has it exactly, whatever the guess.",
@@ -346,10 +347,11 @@ EX_JS = r"""
   var bi = window.COURSE_API.bi, fmt = window.COURSE_API.fmt;
   function pick(r, arr){ return arr[Math.floor(r()*arr.length)]; }
   function N(v){ return "<span class=\"num\">"+v+"</span>"; }
+  function sci(v,d){ var t=v.toExponential(d).split("e"); return t[0]+" × 10<sup>"+String(+t[1]).replace("-","−")+"</sup>"; }
   EX.define("b1", {
     gen: function(r){ return {E:pick(r,[200e6,70e6,30e6]), A:pick(r,[0.002,0.005,0.01,0.04]), L:pick(r,[2,3,4,5,6]), P:pick(r,[5,10,20,50]), q:pick(r,[1,2,3,5])}; },
-    text: function(P){ return bi("Cantilever bar fixed at x = 0: E = "+N(P.E.toExponential(1).replace("e+"," × 10^"))+" kN m<sup>−2</sup>, A = "+N(P.A)+" m², L = "+N(P.L)+" m, end load P = "+N(P.P)+" kN at x = L, uniform q = "+N(P.q)+" kN m<sup>−1</sup>. Find the axial force and stress at the support and the tip displacement (in units of 10<sup>−6</sup> m).",
-                                   "Cantilever bar tetap pada x = 0: E = "+N(P.E.toExponential(1).replace("e+"," × 10^"))+" kN m<sup>−2</sup>, A = "+N(P.A)+" m², L = "+N(P.L)+" m, end load P = "+N(P.P)+" kN pada x = L, q seragam = "+N(P.q)+" kN m<sup>−1</sup>. Cari axial force dan stress pada support serta tip displacement (dalam unit 10<sup>−6</sup> m)."); },
+    text: function(P){ return bi("Cantilever bar fixed at x = 0: E = "+N(sci(P.E,1))+" kN m<sup>−2</sup>, A = "+N(P.A)+" m², L = "+N(P.L)+" m, end load P = "+N(P.P)+" kN at x = L, uniform q = "+N(P.q)+" kN m<sup>−1</sup>. Find the axial force and stress at the support and the tip displacement (in units of 10<sup>−6</sup> m).",
+                                   "Cantilever bar tetap pada x = 0: E = "+N(sci(P.E,1))+" kN m<sup>−2</sup>, A = "+N(P.A)+" m², L = "+N(P.L)+" m, end load P = "+N(P.P)+" kN pada x = L, q seragam = "+N(P.q)+" kN m<sup>−1</sup>. Cari axial force dan stress pada support serta tip displacement (dalam unit 10<sup>−6</sup> m)."); },
     fields: [{id:"F0", label:["F(0)","F(0)"], unit:"kN", fn:function(P){ return P.P+P.q*P.L; }, atol:0.01, rtol:0.002},
              {id:"s0", label:["σ(0)","σ(0)"], unit:"kN/m²", fn:function(P){ return (P.P+P.q*P.L)/P.A; }, rtol:0.005},
              {id:"uL", label:["u(L)","u(L)"], unit:"× 10⁻⁶ m", fn:function(P){ return 1e6*(P.P*P.L+P.q*P.L*P.L/2)/(P.E*P.A); }, rtol:0.005}],
@@ -386,15 +388,15 @@ EX_JS = r"""
   });
   EX.define("b4", {
     gen: function(r){ return {EA:pick(r,[1e6,2e6,4e6,8e6]), L:pick(r,[2,3,4,5]), q:pick(r,[1,2,3,4])}; },
-    text: function(P){ return bi("Quartic guess (1.5), uniform q = "+N(P.q)+" kN m<sup>−1</sup>, EA = "+N(P.EA.toExponential(0).replace("e+"," × 10^"))+" kN, L = "+N(P.L)+" m. For the weighted residual with the weight x, ∫<sub>0</sub><sup>L</sup> x R dx = 0, give the coefficients of a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub> and the right-hand side, as in row 4 of (1.26).",
-                                   "Guess kuartik (1.5), q seragam = "+N(P.q)+" kN m<sup>−1</sup>, EA = "+N(P.EA.toExponential(0).replace("e+"," × 10^"))+" kN, L = "+N(P.L)+" m. Bagi weighted residual dengan weight x, ∫<sub>0</sub><sup>L</sup> x R dx = 0, beri pekali a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub> dan sebelah kanan, seperti baris 4 dalam (1.26)."); },
+    text: function(P){ return bi("Quartic guess (1.5), uniform q = "+N(P.q)+" kN m<sup>−1</sup>, EA = "+N(sci(P.EA,0))+" kN, L = "+N(P.L)+" m. For the weighted residual with the weight x, ∫<sub>0</sub><sup>L</sup> x R dx = 0, give the coefficients of a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub> and the right-hand side, as in row 4 of (1.26).",
+                                   "Guess kuartik (1.5), q seragam = "+N(P.q)+" kN m<sup>−1</sup>, EA = "+N(sci(P.EA,0))+" kN, L = "+N(P.L)+" m. Bagi weighted residual dengan weight x, ∫<sub>0</sub><sup>L</sup> x R dx = 0, beri pekali a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub> dan sebelah kanan, seperti baris 4 dalam (1.26)."); },
     fields: [{id:"k3", label:["k<sub>43</sub>","k<sub>43</sub>"], fn:function(P){ return P.EA*P.L*P.L; }, rtol:0.003},
              {id:"k4", label:["k<sub>44</sub>","k<sub>44</sub>"], fn:function(P){ return 2*P.EA*Math.pow(P.L,3); }, rtol:0.003},
              {id:"k5", label:["k<sub>45</sub>","k<sub>45</sub>"], fn:function(P){ return 3*P.EA*Math.pow(P.L,4); }, rtol:0.003},
              {id:"r4", label:["r<sub>4</sub>","r<sub>4</sub>"], unit:"kN m", fn:function(P){ return -P.q*P.L*P.L/2; }, atol:0.01, rtol:0.003}],
     hints: [function(P){ return bi("x R = EA(2a<sub>3</sub>x + 6a<sub>4</sub>x² + 12a<sub>5</sub>x³) + qx. Integrate each term from 0 to L.", "x R = EA(2a<sub>3</sub>x + 6a<sub>4</sub>x² + 12a<sub>5</sub>x³) + qx. Integrate setiap term dari 0 hingga L."); },
             function(P){ return bi("∫2x dx = L², ∫6x² dx = 2L³, ∫12x³ dx = 3L⁴, ∫qx dx = qL²/2, which moves to the right with a minus sign.", "∫2x dx = L², ∫6x² dx = 2L³, ∫12x³ dx = 3L⁴, ∫qx dx = qL²/2, yang berpindah ke kanan dengan tanda negatif."); }],
-    solution: function(P){ return "<h5>"+bi("Solution with these numbers","Penyelesaian dengan nombor ini")+"</h5><p class=\"num\">k<sub>43</sub> = EA L² = "+(P.EA*P.L*P.L).toExponential(3)+"<br>k<sub>44</sub> = 2EA L³ = "+(2*P.EA*Math.pow(P.L,3)).toExponential(3)+"<br>k<sub>45</sub> = 3EA L⁴ = "+(3*P.EA*Math.pow(P.L,4)).toExponential(3)+"<br>r<sub>4</sub> = −qL²/2 = "+fmt(-P.q*P.L*P.L/2,2)+" kN m</p>"; }
+    solution: function(P){ return "<h5>"+bi("Solution with these numbers","Penyelesaian dengan nombor ini")+"</h5><p class=\"num\">k<sub>43</sub> = EA L² = "+sci(P.EA*P.L*P.L,3)+"<br>k<sub>44</sub> = 2EA L³ = "+sci(2*P.EA*Math.pow(P.L,3),3)+"<br>k<sub>45</sub> = 3EA L⁴ = "+sci(3*P.EA*Math.pow(P.L,4),3)+"<br>r<sub>4</sub> = −qL²/2 = "+fmt(-P.q*P.L*P.L/2,2)+" kN m</p>"; }
   });
   EX.ready();
 })();
@@ -419,7 +421,7 @@ LAB_TASKS = [
 ]
 
 GLOSSARY = [
-    ("finite element method (FEM)", "A numerical method that approximates the solution of an ODE or PDE by splitting the domain into elements joined at nodes and interpolating the unknowns with shape functions.", "Numerical method yang menghampiri penyelesaian ODE atau PDE dengan membahagi domain kepada element yang disambung pada node dan meng-interpolate unknown dengan shape function."),
+    ("finite element method (FEM)", "A numerical method that approximates the solution of an ODE or PDE by splitting the domain into elements joined at nodes and interpolating the unknowns with shape functions.", "Numerical method yang memberi approximate solution bagi ODE atau PDE dengan membahagi domain kepada element yang disambung pada node dan meng-interpolate unknown dengan shape function."),
     ("numerical method", "Any method that turns a differential equation into simultaneous algebraic equations [k]{u} = {r} for a computer to solve.", "Sebarang kaedah yang menukar differential equation kepada simultaneous algebraic equation [k]{u} = {r} untuk diselesaikan oleh komputer."),
     ("ODE · PDE", "Ordinary differential equation (one independent variable, here x) · partial differential equation (several, such as x and y).", "Ordinary differential equation (satu independent variable, di sini x) · partial differential equation (beberapa, seperti x dan y)."),
     ("bar", "A straight member that carries only axial load; its unknown is the axial displacement u(x).", "Member lurus yang membawa axial load sahaja; unknown-nya ialah axial displacement u(x)."),
@@ -429,13 +431,13 @@ GLOSSARY = [
     ("domain equation · strong form", "The ODE that holds at every point inside the bar, EA u″ = −q.", "ODE yang dipenuhi pada setiap titik di dalam bar, EA u″ = −q."),
     ("natural (force) boundary condition", "A known end force, EA du/dx = F; in Galerkin FEM it appears by itself after integration by parts.", "Force hujung yang diketahui, EA du/dx = F; dalam Galerkin FEM ia muncul dengan sendiri selepas integration by parts."),
     ("essential (displacement) boundary condition", "A known end displacement, u = ū; it must be imposed, and at least one is needed for a unique solution.", "Displacement hujung yang diketahui, u = ū; ia mesti dikenakan, dan sekurang-kurangnya satu diperlukan untuk penyelesaian unik."),
-    ("well-posed problem", "An ODE with enough boundary conditions of the right kind for exactly one solution: two for the bar, at least one essential.", "ODE dengan boundary condition yang cukup dan jenis yang betul untuk tepat satu penyelesaian: dua untuk bar, sekurang-kurangnya satu essential."),
+    ("well-posed problem", "An ODE with enough boundary conditions of the right kind for exactly one solution: two for the bar, at least one essential.", "ODE dengan boundary condition yang cukup dan daripada jenis yang betul untuk tepat satu penyelesaian: dua untuk bar, sekurang-kurangnya satu essential."),
     ("guessed (trial) solution", "An assumed form with unknown constants, such as u = a<sub>1</sub> + a<sub>2</sub>x + … + a<sub>5</sub>x⁴.", "Bentuk andaian dengan pemalar yang tidak diketahui, seperti u = a<sub>1</sub> + a<sub>2</sub>x + … + a<sub>5</sub>x⁴."),
     ("residual R(x)", "What is left when the guess is put into the domain equation, R = EA u″ + q; zero everywhere only for the exact solution.", "Apa yang tinggal apabila guess dimasukkan ke dalam domain equation, R = EA u″ + q; sifar di mana-mana hanya bagi penyelesaian tepat."),
     ("collocation", "Forcing the residual to zero at chosen points, one equation per point.", "Memaksa residual menjadi sifar pada titik yang dipilih, satu persamaan setiap titik."),
     ("weighted residual method (WRM)", "Forcing ∫ w<sub>i</sub> R dx to zero for independent weight functions w<sub>i</sub>, one equation per weight.", "Memaksa ∫ w<sub>i</sub> R dx menjadi sifar bagi weight function w<sub>i</sub> yang tidak bersandar, satu persamaan setiap weight."),
     ("weight function", "The function that multiplies the residual before integration: 1, x, x² in the basic WRM; the shape functions in Galerkin.", "Fungsi yang mendarab residual sebelum integration: 1, x, x² dalam WRM asas; shape function dalam Galerkin."),
-    ("indicial notation k<sub>ij</sub>u<sub>j</sub> = r<sub>i</sub>", "The matrix equation written with indices; a repeated index j means a sum over j.", "Persamaan matrix yang ditulis dengan indeks; indeks berulang j bermaksud hasil tambah atas j."),
+    ("indicial notation k<sub>ij</sub>u<sub>j</sub> = r<sub>i</sub>", "The matrix equation written with indices; a repeated index j means a sum over j.", "Persamaan matrix yang ditulis dengan indeks; indeks berulang j bermaksud hasil tambah bagi semua nilai j."),
     ("closed-form (exact) solution", "A solution as a formula, such as (1.4); the yardstick for checking a numerical method.", "Penyelesaian dalam bentuk formula, seperti (1.4); kayu ukur untuk menyemak numerical method."),
     ("convergence", "The numerical answer approaching the exact one as the order of the guess, or the number of elements, is raised.", "Jawapan berangka menghampiri jawapan tepat apabila peringkat guess, atau bilangan element, dinaikkan."),
     ("Galerkin method", "The weighted residual method with the shape functions as weights; the basis of FEM (Part 2).", "Weighted residual method dengan shape function sebagai weight; asas FEM (Part 2)."),
@@ -444,7 +446,7 @@ GLOSSARY = [
 
 def short_notes(A):
     return (
-        "<h3>§2 " + B("The bar ODE", "Bar ODE") + "</h3>" + A.eq("b_equil", "(2.2)", 0.45) + A.eq("b_F", None, 0.45) + A.eq("b_ode", "(2.8)", 0.5)
+        "<h3>§2 " + B("The bar ODE", "Bar ODE") + "</h3>" + A.eq("b_equil", "(2.1)–(2.2)", 0.45) + A.eq("b_F", None, 0.45) + A.eq("b_ode", "(2.8)", 0.5)
         + LI([("Natural: EA du/dx given. Essential: u given. At least one essential.", "Natural: EA du/dx diberi. Essential: u diberi. Sekurang-kurangnya satu essential.")])
         + "<h3>§3 " + B("Exact solution", "Penyelesaian tepat") + "</h3>" + A.eq("b_exact", "(1.4)", 0.5) + A.eq("b_force_exact", None, 0.5)
         + P("Worked example: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.", "Contoh bekerja: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q = 2 kN/m → u(L) = 9.375 × 10<sup>−6</sup> m, F(0) = 20 kN.")
@@ -463,7 +465,7 @@ EXAMPLES_INTRO = (
         "Markah yang ditunjukkan ialah skema cadangan untuk soalan 20 markah; skema pemeriksa sendiri mungkin berbeza.", "lead")
     + '<div class="tbl"><table class="howex"><tr><th>' + B("Question type", "Jenis soalan") + '</th><th>' + B("Given and wanted", "Diberi dan dikehendaki") + '</th><th>' + B("Plan and the usual trap", "Pelan dan perangkap biasa") + '</th></tr>'
     + '<tr><td>' + B("Derive and solve", "Terbit dan selesaikan") + '</td><td>' + B("A bar, its supports and loads; wanted: the ODE, the boundary conditions, u(x), F(x).", "Bar, support dan load-nya; dikehendaki: ODE, boundary condition, u(x), F(x).") + '</td><td>' + B("Sketch the slice, equilibrium, Hooke, integrate twice. Trap: EA du/dx = 0 at an end that carries a load.", "Lakar hirisan, equilibrium, Hooke, integrate dua kali. Perangkap: EA du/dx = 0 pada hujung yang membawa load.") + '</td></tr>'
-    + '<tr><td>' + B("Collocation", "Collocation") + '</td><td>' + B("A guess and the collocation points; wanted: [k]{a} = {r} and the a<sub>i</sub>.", "Guess dan titik collocation; dikehendaki: [k]{a} = {r} dan a<sub>i</sub>.") + '</td><td>' + B("Two boundary rows first, then R(x<sub>k</sub>) = 0. Trap: q moved to the right without its minus sign.", "Dua baris sempadan dahulu, kemudian R(x<sub>k</sub>) = 0. Perangkap: q dipindahkan ke kanan tanpa tanda negatifnya.") + '</td></tr>'
+    + '<tr><td>' + B("Collocation", "Collocation") + '</td><td>' + B("A guess and the collocation points; wanted: [k]{a} = {r} and the a<sub>i</sub>.", "Guess dan titik collocation; dikehendaki: [k]{a} = {r} dan a<sub>i</sub>.") + '</td><td>' + B("Two boundary rows first, then R(x<sub>k</sub>) = 0. Trap: q moved to the right without its minus sign.", "Dua baris boundary condition dahulu, kemudian R(x<sub>k</sub>) = 0. Perangkap: q dipindahkan ke kanan tanpa tanda negatifnya.") + '</td></tr>'
     + '<tr><td>' + B("Weighted residual", "Weighted residual") + '</td><td>' + B("A guess and the weights; wanted: the integrated equations and the solution.", "Guess dan weight; dikehendaki: persamaan ter-integrate dan penyelesaian.") + '</td><td>' + B("Multiply, integrate term by term, check the support force against the total load. Trap: integrating R without the weight.", "Darab, integrate term demi term, semak force pada support dengan jumlah load. Perangkap: meng-integrate R tanpa weight.") + '</td></tr></table></div>'
     + P("Units follow the text: kN and m, so EA is in kN and u in m.", "Unit mengikut teks: kN dan m, jadi EA dalam kN dan u dalam m.", "lead")
     + '</div>')
@@ -500,17 +502,18 @@ def examples(A):
          'Using the guess u = a<sub>1</sub> + a<sub>2</sub>x + a<sub>3</sub>x² + a<sub>4</sub>x³ and collocation at x = L/3 and 2L/3, (a) write the four equations in matrix form, (b) solve them, (c) compare with the exact solution and explain the result.</div>')
     body = (head + q
             + PIC("The load grows from 0 at the support to 6 kN m<sup>−1</sup> at the tip, a total of 6 kN, so the support carries 4 + 6 = 10 kN. The axial force falls from 10 kN to 4 kN along the bar, faster near the tip where the load is larger; u(x) is a cubic, which the guess contains.",
-                  "Load meningkat dari 0 di support kepada 6 kN m<sup>−1</sup> di hujung, jumlahnya 6 kN, jadi support membawa 4 + 6 = 10 kN. Axial force jatuh dari 10 kN kepada 4 kN di sepanjang bar, lebih cepat dekat hujung di mana load lebih besar; u(x) ialah kubik, yang terkandung dalam guess.")
+                  "Load meningkat dari 0 di support kepada 6 kN m<sup>−1</sup> di hujung, jumlahnya 6 kN, jadi support membawa 4 + 6 = 10 kN. Axial force jatuh dari 10 kN kepada 4 kN di sepanjang bar, lebih cepat berhampiran hujung, tempat load lebih besar; u(x) ialah kubik, yang terkandung dalam guess.")
             + PLAN("u(0) = 0 → EA u′(L) = P → R(x) → R(L/3) = R(2L/3) = 0 → 4 × 4 → solve → exact solution.")
             + XSTEP(1, "(a) The guess and its residual", "(a) Guess dan residual-nya", 4, A.eq("x2c_data") + P("R(x) = EA(2a<sub>3</sub> + 6a<sub>4</sub>x) + 6x/2 = 1000(2a<sub>3</sub> + 6a<sub>4</sub>x) + 3x.", "R(x) = EA(2a<sub>3</sub> + 6a<sub>4</sub>x) + 6x/2 = 1000(2a<sub>3</sub> + 6a<sub>4</sub>x) + 3x."))
             + XSTEP(2, "(a) Four equations", "(a) Empat persamaan", 6, A.eq("x2c_eqs") + P("In matrix form [k]{a} = {r}: rows (1, 0, 0, 0 | 0), (0, 1000, 4000, 12 000 | 4), (0, 0, 2000, 4000 | −2), (0, 0, 2000, 8000 | −4).", "Dalam bentuk matrix [k]{a} = {r}: baris (1, 0, 0, 0 | 0), (0, 1000, 4000, 12 000 | 4), (0, 0, 2000, 4000 | −2), (0, 0, 2000, 8000 | −4)."))
             + XSTEP(3, "(b) Solution", "(b) Penyelesaian", 4, P("Subtracting the third equation from the fourth: 4000a<sub>4</sub> = −2.", "Menolak persamaan ketiga daripada keempat: 4000a<sub>4</sub> = −2.") + A.eq("x2c_sol") + A.eq("x2c_u")
                     + CHK("Support force EA u′(0) = 1000(0.010) = 10 kN = 4 + 6 ✓"))
-            + XSTEP(4, "(c) Exact solution", "(c) Penyelesaian tepat", 4, A.eq("x2c_exact")
+            + XSTEP(4, "(c) Exact solution", "(c) Penyelesaian tepat", 6, A.eq("x2c_exact")
+                    + P("Collocation is exact because the cubic guess contains the exact cubic: the residual is then linear in x, and a straight line that is zero at two points is zero everywhere.", "Collocation tepat kerana guess kubik mengandungi penyelesaian tepat yang kubik: residual menjadi linear dalam x, dan garis lurus yang sifar pada dua titik adalah sifar di mana-mana.")
                     + ANS("a<sub>1</sub> = 0, a<sub>2</sub> = 0.010, a<sub>3</sub> = 0, a<sub>4</sub> = −5 × 10<sup>−4</sup>; u(L) = 0.016 m, identical to the exact solution."))
             + INTERP("Collocation is exact here, and the reason is not luck: the exact solution is a cubic, the guess is a cubic, so the residual is linear in x, and a straight line that is zero at two points is zero everywhere. With a quadratic guess the residual would be 2EAa<sub>3</sub> + 3x, which cannot vanish everywhere, and the answer would depend on where the single point is put. That is the general lesson of §4: collocation is exact only when the guess can hold the exact solution.",
-                     "Collocation tepat di sini, dan sebabnya bukan nasib: penyelesaian tepat ialah kubik, guess ialah kubik, jadi residual linear dalam x, dan garis lurus yang sifar pada dua titik adalah sifar di mana-mana. Dengan guess kuadratik, residual menjadi 2EAa<sub>3</sub> + 3x, yang tidak boleh hilang di mana-mana, dan jawapannya bergantung pada kedudukan titik tunggal itu. Itulah pengajaran umum §4: collocation tepat hanya apabila guess dapat memuatkan penyelesaian tepat.")
-            + SCHEME([("Residual R(x) of the cubic guess", "Residual R(x) bagi guess kubik", 4), ("Two boundary rows and two collocation rows in matrix form", "Dua baris sempadan dan dua baris collocation dalam bentuk matrix", 6), ("Solution and the support-force check", "Penyelesaian dan semakan force pada support", 4), ("Exact solution and the reason they agree", "Penyelesaian tepat dan sebab kedua-duanya sama", 6)], 20))
+                     "Collocation tepat di sini, dan sebabnya bukan nasib: penyelesaian tepat ialah kubik, guess ialah kubik, jadi residual linear dalam x, dan garis lurus yang sifar pada dua titik adalah sifar di mana-mana. Dengan guess kuadratik, residual menjadi 2EAa<sub>3</sub> + 3x, yang tidak boleh menjadi sifar di seluruh bar, dan jawapannya bergantung pada kedudukan titik tunggal itu. Itulah pengajaran umum §4: collocation tepat hanya apabila guess dapat memuatkan penyelesaian tepat.")
+            + SCHEME([("Residual R(x) of the cubic guess", "Residual R(x) bagi guess kubik", 4), ("Two boundary rows and two collocation rows in matrix form", "Dua baris boundary condition dan dua baris collocation dalam bentuk matrix", 6), ("Solution and the support-force check", "Penyelesaian dan semakan force pada support", 4), ("Exact solution and the reason they agree", "Penyelesaian tepat dan sebab kedua-duanya sama", 6)], 20))
     X.append(("y2", "Collocation with a cubic guess", "Collocation dengan guess kubik", body))
 
     # ---- Example 3: collocation vs weighted residual, parabolic load ----
@@ -520,7 +523,7 @@ def examples(A):
          '(a) solve by collocation at x = L/2, (b) solve by the weighted residual with the weight 1, (c) compare the tip displacement and the support force with the exact solution, and explain which method keeps the bar in equilibrium.</div>')
     body = (head + q
             + PIC("The load is concentrated near the tip: its resultant is q<sub>0</sub>L/3 = 3.33 kN, acting at 3L/4 from the support. The exact u is a quartic, so a quadratic guess cannot represent it; both answers will be approximate. A method that respects overall equilibrium must still give the support force 13.33 kN.",
-                  "Load tertumpu dekat hujung: paduannya q<sub>0</sub>L/3 = 3.33 kN, bertindak pada 3L/4 dari support. u tepat ialah kuartik, jadi guess kuadratik tidak dapat mewakilinya; kedua-dua jawapan akan approximate. Kaedah yang menghormati equilibrium keseluruhan mesti tetap memberi force pada support 13.33 kN.")
+                  "Load tertumpu dekat hujung: paduannya q<sub>0</sub>L/3 = 3.33 kN, bertindak pada 3L/4 dari support. u tepat ialah kuartik, jadi guess kuadratik tidak dapat mewakilinya; kedua-dua jawapan akan approximate. Kaedah yang mematuhi equilibrium keseluruhan mesti tetap memberi force pada support 13.33 kN.")
             + PLAN("Shared rows: a<sub>1</sub> = 0, EA(a<sub>2</sub> + 2a<sub>3</sub>L) = P → (a) R(L/2) = 0 → (b) ∫R dx = 0 → exact solution → compare.")
             + XSTEP(1, "The shared equations", "Persamaan yang dikongsi", 3, A.eq("b_para_load") + P("u(0) = 0 gives a<sub>1</sub> = 0; EA u′(L) = P gives a<sub>2</sub> = P/EA − 2a<sub>3</sub>L.", "u(0) = 0 memberi a<sub>1</sub> = 0; EA u′(L) = P memberi a<sub>2</sub> = P/EA − 2a<sub>3</sub>L."))
             + XSTEP(2, "(a) Collocation at L/2", "(a) Collocation pada L/2", 4, P("R(L/2) = 2EAa<sub>3</sub> + q<sub>0</sub>/4 = 0:", "R(L/2) = 2EAa<sub>3</sub> + q<sub>0</sub>/4 = 0:") + A.eq("x3_colloc"))
@@ -530,8 +533,8 @@ def examples(A):
             + XSTEP(5, "(c) Why", "(c) Mengapa", 4, A.eq("b_react") + P("The weight 1 turns the residual equation into overall equilibrium, so the support force is exact for any guess; collocation at one point has no such property.", "Weight 1 menukar persamaan residual kepada equilibrium keseluruhan, jadi force pada support tepat bagi sebarang guess; collocation pada satu titik tiada sifat sebegitu."))
             + A.fig("fig_para_u", "Example 3: displacement and axial force by the two methods.", "Contoh 3: displacement dan axial force melalui dua kaedah.", 560)
             + INTERP("Both methods replace the curved force diagram by a straight line, the best a quadratic u can do, but they place it differently. Collocation pins the line to the exact slope at mid-length only; the weighted residual makes the residual’s area vanish, so the line starts at the exact support force. Adding the weight x (a cubic guess) would also make the tip displacement exact, since ∫x R dx = 0 is the moment balance about the support. This is the property the finite element method inherits from the weighted residual.",
-                     "Kedua-dua kaedah menggantikan rajah force yang melengkung dengan garis lurus, yang terbaik boleh dibuat oleh u kuadratik, tetapi meletakkannya secara berbeza. Collocation hanya menyematkan garis itu pada cerun tepat di tengah panjang; weighted residual menjadikan luas residual sifar, jadi garis itu bermula pada force support yang tepat. Menambah weight x (guess kubik) juga akan menjadikan tip displacement tepat, kerana ∫x R dx = 0 ialah keseimbangan moment tentang support. Inilah sifat yang diwarisi finite element method daripada weighted residual.")
-            + SCHEME([("Shared boundary equations", "Persamaan sempadan yang dikongsi", 3), ("Collocation a<sub>3</sub>, a<sub>2</sub>", "Collocation a<sub>3</sub>, a<sub>2</sub>", 4), ("Weighted residual a<sub>3</sub>, a<sub>2</sub>", "Weighted residual a<sub>3</sub>, a<sub>2</sub>", 4),
+                     "Kedua-dua kaedah menggantikan rajah force yang melengkung dengan garis lurus, yang terbaik boleh dibuat oleh u kuadratik, tetapi meletakkannya secara berbeza. Collocation hanya menyematkan garis itu pada cerun tepat di tengah panjang; weighted residual menjadikan luas residual sifar, jadi garis itu bermula pada force support yang tepat. Menambah weight x (guess kubik) juga akan menjadikan tip displacement tepat, kerana ∫x R dx = 0 ialah keseimbangan moment terhadap support. Inilah sifat yang diwarisi finite element method daripada weighted residual.")
+            + SCHEME([("Shared boundary equations", "Persamaan boundary condition yang dikongsi", 3), ("Collocation a<sub>3</sub>, a<sub>2</sub>", "Collocation a<sub>3</sub>, a<sub>2</sub>", 4), ("Weighted residual a<sub>3</sub>, a<sub>2</sub>", "Weighted residual a<sub>3</sub>, a<sub>2</sub>", 4),
                       ("Exact solution, tip errors and support forces", "Penyelesaian tepat, ralat hujung dan force pada support", 5), ("The weight-1 equilibrium argument", "Hujah equilibrium weight 1", 4)], 20))
     X.append(("y3", "Collocation against the weighted residual", "Collocation berbanding weighted residual", body))
     return X

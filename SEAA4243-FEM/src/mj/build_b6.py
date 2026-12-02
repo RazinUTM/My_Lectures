@@ -272,9 +272,9 @@ cases = table(["Ends (node 1, last node)", "Characteristic equation", "K = π/z<
                ["fixed–free", "cos z = 0", "2", "4112.34", "4112.34"],
                ["fixed–pinned", "tan z = z", "0.6992", "33&nbsp;651.2", "33&nbsp;655.8"],
                ["fixed–fixed", "2(1 − cos z) − z sin z = 0", "0.5", "65&nbsp;797.4", "65&nbsp;831.1"]], [24, 30, 14, 16, 16], size=24)
-D.content("cases", "Block 5 · the effective length", "L<sub>e</sub> = KL: the length of the equivalent pinned column",
+D.content("cases", "Block 5 · the effective length", "L<sub>eff</sub> = KL: the length of the equivalent pinned column",
           row(D.eqpanel("k_euler", pad=TIGHT),
-              callout("L<sub>e</sub> is the distance between the inflection points of the mode, where M = EI w″ = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load.", "why", 26), gap=24, align="stretch")
+              callout("L<sub>eff</sub> is the distance between the inflection points of the mode, where M = EI w″ = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load.", "why", 26), gap=24, align="stretch")
           + row(col(cases, D.p("z = kL = L√(P/EI); EI and L of Worked Example 5.2. Design tables round K = 0.6992 to 0.7 (33&nbsp;570.1 kN, 0.24% lower).", 24, MUTED), gap=16, extra="flex:1"),
                 figbox(D.fig("fig_cases", width=800)), gap=28, align="start"),
           notes="Solving (5.71) with the conditions of each pair of ends (fixed: w = w' = 0; pinned: w = w'' = 0; free: w'' = 0 and EI w''' + P w' = 0) gives a characteristic equation in z; its first root sets K. "
@@ -288,19 +288,19 @@ D.content("conv", "Block 5 · convergence · table: pinned–pinned", "Halve the
                 "so every FE load is an upper bound and the loads converge from above. Higher modes have more half-waves to fit: a rule of thumb from these numbers is two elements per half-wave for about 1%. "
                 "Ask: a student reports a two-element load below Euler's. What went wrong? (A slip: most often the sign of P or a wrong kG entry.)")
 D.activity("exit", 5, 5, "individual · exit ticket", "Effective lengths",
-           D.card(D.h3("Four columns, each EI = 20&nbsp;000 kN m² and L = 3 m") + D.ul(["(a) Give K and L<sub>e</sub> for pinned–pinned, fixed–free, fixed–pinned and fixed–fixed.",
+           D.card(D.h3("Four columns, each EI = 20&nbsp;000 kN m² and L = 3 m") + D.ul(["(a) Give K and L<sub>eff</sub> for pinned–pinned, fixed–free, fixed–pinned and fixed–fixed.",
                                                                                    "(b) Find P<sub>cr</sub> of the fixed–free column. How many times larger is the fixed–fixed one?",
                                                                                    "(c) Two elements give 16&nbsp;573 kN for a column whose Euler load is 16&nbsp;449 kN. Can a finer mesh give less than 16&nbsp;449 kN? Why?"], 30, gap=12), extra="width:1050px"),
-           D.card(D.h3("Hint") + D.p("L<sub>e</sub> is the distance between inflection points (M = 0). P<sub>cr</sub> = π²EI/(KL)² ∝ 1/K². Name and matric number on the sheet: for feedback, not marks.", 28), extra="flex:1"),
+           D.card(D.h3("Hint") + D.p("L<sub>eff</sub> is the distance between inflection points (M = 0). P<sub>cr</sub> = π²EI/(KL)² ∝ 1/K². Name and matric number on the sheet: for feedback, not marks.", 28), extra="flex:1"),
            "Five minutes.",
-           notes="Answers: (a) K = 1, 2, 0.699 (0.7 in design) and 0.5; Le = 3, 6, 2.10 and 1.5 m. "
+           notes="Answers: (a) K = 1, 2, 0.699 (0.7 in design) and 0.5; Leff = 3, 6, 2.10 and 1.5 m. "
                  "(b) fixed-free Pcr = pi^2 (20 000)/6^2 = 5483 kN; fixed-fixed is 16 times larger, 87 730 kN (fe_buckling.exact_loads). "
                  "(c) No: the Hermite FE loads converge from above (an upper bound), with error proportional to h^4; the assumed cubic shapes make the model stiffer.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: free vibration, the other eigenproblem",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = {0}: |[K] − P[" + KG + "]| = 0 for a non-trivial {D}; one dof of each mode set to 1.", "EI w⁗ + P w″ = q (5.70); buckling: EI w⁗ + P w″ = 0 (5.71).",
                                                               "[" + kG + "] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip.", "Worked Example 5.2: P<sub>1</sub> = 16&nbsp;573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699, 0.5."], 28, gap=10))
                   + D.eqpanel("k_next", maxw=820, pad=TIGHT, bg=WHITE),
-                  col(D.card(D.h3("Before vibration") + D.ul(["Assignment 3, released today.", "Exercises on this part’s page (new numbers each attempt).", "Buckling Explorer tasks 1–4.", "Read text §5.3–§5.4."], 28, gap=10)),
+                  col(D.card(D.h3("Before vibration") + D.ul(["Assignment 3, released today.", "Exercises on this part’s page (new numbers each attempt).", "Buckling Explorer tasks 1–4.", "Read text §5.3–§5.4 and §5.6 (pp. 154–171 and 182–192)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),
                   lw=940),
           notes="Close on time. Next week the same eigenproblem with the mass matrix in place of [KG] and omega squared in place of P. Assignment 3 is released today; the test is in Week 7.")

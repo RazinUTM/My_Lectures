@@ -70,7 +70,7 @@ EQS = [
  ("k_we_euler", r"P_{cr}=\frac{\pi^2EI}{L^2}=\frac{\pi^2(26\,666.7)}{4^2}=16\,449.3\ \mathrm{kN}\qquad P_1=16\,573.1\ \mathrm{kN}\ \ (+0.75\%)"),
 
  # ---------------- n6: Euler, effective length, convergence -------------------------------------------------
- ("k_euler", r"P_{cr}=\frac{\pi^2EI}{(KL)^2},\qquad L_{e}=KL\ \ \text{(effective length)}"),
+ ("k_euler", r"P_{cr}=\frac{\pi^2EI}{(KL)^2},\qquad L_{eff}=KL\ \ \text{(effective length)}"),
  ("k_conv", r"\begin{array}{c|c|c}\text{elements}&(P_1^{FE}-P_1)/P_1&\text{ratio}\\\hline 1&2.16\times10^{-1}&\\ 2&7.52\times10^{-3}&28.7\\ 4&5.12\times10^{-4}&14.7\\ 8&3.28\times10^{-5}&15.6\\ 16&2.06\times10^{-6}&15.9\end{array}"),
  ("k_h4", r"\text{error}\ \propto\ h^{4}:\ \ \text{halve }h,\ \text{error}\div2^4=16;\qquad P^{FE}_n\ \geq\ P_n"),
  ("k_next", r"\text{Week 7:}\quad \big([K]-\omega^2[M]\big)\{D\}=\{0\},\quad [M]\ \text{in place of}\ [K_G]"),

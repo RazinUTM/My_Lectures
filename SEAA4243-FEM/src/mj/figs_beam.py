@@ -123,21 +123,27 @@ rep.append(fig_supports())
 
 
 # ---- 3 · Worked Example 3.1 (text Fig. 3.7) with the two-element mesh ------------------------------
-def fig_we():
-    fig, ax = plt.subplots(figsize=(7.6, 3.0))
+def fig_we(f=1.0):
+    """f < 1 draws a slide variant <name>_s: the same drawing on a smaller canvas, so the text is larger relative to it;
+    the node circles and element boxes grow by 1/f so that they still hold their numbers"""
+    sfx = "" if f == 1.0 else "_s"
+    g = 1.0 / f   # size of the circles and boxes that hold text
+    fig, ax = plt.subplots(figsize=(7.6 * f, 3.0 * f))
     ax.set_xlim(-0.7, 7.4); ax.set_ylim(-1.45, 1.45); ax.set_aspect("equal"); ax.axis("off")
     s = 1.45   # drawing units per metre
     wall(ax, 0, -0.55, 0.55); beam_body(ax, 0, 4 * s)
     udl_down(ax, 0.05, 4 * s - 0.05, 0.62, 0.1, n=11)
     ax.text(2 * s, 0.7, r"$2\ \mathrm{kN\,m^{-1}}$", ha="center", va="bottom", fontsize=15, color=TEAL)
     arrow(ax, (4 * s, 1.25), (4 * s, 0.1), color=MAROON, lw=3, ms=18); ax.text(4 * s + 0.15, 1.0, r"$5\ \mathrm{kN}$", ha="left", va="center", fontsize=15, color=MAROON)
+    yn = -0.45 if f == 1.0 else -0.55
     for k, xn in enumerate([0, 2 * s, 4 * s]):
-        node(ax, xn, -0.45, str(k + 1), r=0.17, fontsize=11, color=MAROON)
+        node(ax, xn, yn, str(k + 1), r=0.17 * g, fontsize=11, color=MAROON)
     for e, xm in ((1, 1 * s), (2, 3 * s)):
-        ax.add_patch(Rectangle((xm - 0.16, -0.62), 0.32, 0.32, facecolor=LIGHT, edgecolor=NAVY, lw=1.3))
-        ax.text(xm, -0.46, str(e), ha="center", va="center", fontsize=12, color=NAVY)
-    dim(ax, (0, -0.95), (4 * s, -0.95), r"$L=4\ \mathrm{m}$", fontsize=15)
-    return save_svg(fig, OUT / "fig_we.svg", "fig_we", "Worked Example 3.1: cantilever 4 m long fixed at the left, uniform load 2 kN/m down and 5 kN down at the free end, meshed with two elements of 2 m (nodes 1, 2, 3)")
+        ax.add_patch(Rectangle((xm - 0.16 * g, yn - 0.01 - 0.16 * g), 0.32 * g, 0.32 * g, facecolor=LIGHT, edgecolor=NAVY, lw=1.3))
+        ax.text(xm, yn - 0.01, str(e), ha="center", va="center", fontsize=12, color=NAVY)
+    yd = -0.95 if f == 1.0 else -1.25
+    dim(ax, (0, yd), (4 * s, yd), r"$L=4\ \mathrm{m}$", fontsize=15)
+    return save_svg(fig, OUT / f"fig_we{sfx}.svg", f"fig_we{sfx}", "Worked Example 3.1: cantilever 4 m long fixed at the left, uniform load 2 kN/m down and 5 kN down at the free end, meshed with two elements of 2 m (nodes 1, 2, 3)")
 
 
 rep.append(fig_we())
@@ -184,10 +190,13 @@ rep.append(fig_dofs())
 
 
 # ---- 6 · Hermite shape functions (text Fig. 3.3) ------------------------------------------------------------
-def fig_hermite():
+def fig_hermite(f=1.0):
+    """f < 1 draws a slide variant <name>_s: a smaller canvas with larger node numbers and slope labels"""
+    sfx = "" if f == 1.0 else "_s"
+    fn, fsl, rn = (9, 12, 0.055) if f == 1.0 else (12, 12, 0.105)   # node-number size, slope-label size, node radius
     xs = np.linspace(0, 1, 201); N = fb.shape(1.0, xs); dN = fb.shape(1.0, np.array([0.0, 1.0]), 1)
     labs = [r"$N_1$", r"$N_2\ (\times L)$", r"$N_3$", r"$N_4\ (\times L)$"]
-    fig, axs = plt.subplots(1, 4, figsize=(11.6, 2.9))
+    fig, axs = plt.subplots(1, 4, figsize=(11.6 * f, 2.9 * f))
     for i, ax in enumerate(axs):
         ax.axhline(0, color=INK, lw=1)
         ax.fill_between(xs, 0, N[i], color=FILL, alpha=0.9, lw=0)
@@ -196,12 +205,14 @@ def fig_hermite():
             yn = 1.0 if (i == 0 and xn == 0) or (i == 2 and xn == 1) else 0.0
             if abs(t) > 1e-9:   # slope 1 at the node: draw the tangent
                 ax.plot([xn - 0.18, xn + 0.18], [yn - 0.18 * t, yn + 0.18 * t], color=TEAL, lw=2.2)
-                ax.text(xn + (0.06 if xn == 0 else -0.06), 0.42, r"slope 1", ha="left" if xn == 0 else "right", va="center", fontsize=12, color=TEAL)
+                ax.text(xn + (0.06 if xn == 0 else -0.06), 0.42, r"slope 1", ha="left" if xn == 0 else "right", va="center", fontsize=fsl, color=TEAL)
         for k, xn in enumerate((0, 1)):
-            node(ax, xn, 0, str(k + 1), r=0.055, fontsize=9, color=NAVY)
+            node(ax, xn, 0, str(k + 1), r=rn, fontsize=fn, color=NAVY)
         ax.text(0.5, 1.22, labs[i], ha="center", va="bottom", fontsize=16, color=INK)
         ax.set_xlim(-0.22, 1.22); ax.set_ylim(-0.32, 1.42); ax.axis("off")
-    return save_svg(fig, OUT / "fig_hermite.svg", "fig_hermite", "Hermite shape functions of the beam element: N1 is 1 at node 1 with zero slope at both nodes; N2 is zero at both nodes with slope 1 at node 1; N3 is 1 at node 2; N4 has slope 1 at node 2")
+    if f != 1.0:
+        fig.subplots_adjust(wspace=0.12)
+    return save_svg(fig, OUT / f"fig_hermite{sfx}.svg", f"fig_hermite{sfx}", "Hermite shape functions of the beam element: N1 is 1 at node 1 with zero slope at both nodes; N2 is zero at both nodes with slope 1 at node 1; N3 is 1 at node 2; N4 has slope 1 at node 2")
 
 
 rep.append(fig_hermite())
@@ -294,40 +305,56 @@ rep.append(fig_eqload())
 
 
 # ---- 9 · local and global numbering of two beam elements (text Fig. 3.5) ---------------------------------------
-def fig_assembly():
-    fig, ax = plt.subplots(figsize=(8.6, 4.4))
-    ax.set_xlim(-0.8, 9.2); ax.set_ylim(-3.6, 1.5); ax.set_aspect("equal"); ax.axis("off")
+def fig_assembly(f=1.0):
+    """f < 1 draws a slide variant <name>_s: a smaller canvas, the elements spread further apart so that the larger
+    labels do not collide, the node circles and element boxes grown to hold their numbers, and the words local and
+    global moved above and below the drawing to keep it narrow"""
+    sfx = "" if f == 1.0 else "_s"
+    sl = f != 1.0
+    g = 1.0 / f if sl else 1.0                       # size of the circles and boxes that hold text
+    fd = 17 if sl else 14                             # size of the dof labels d, D
+    fn = 12 if sl else 11                             # size of the node numbers
+    a = 0.85 if sl else 0.0                           # extra space between the two local elements
+    Le = 3.5 if sl else 3.0                           # drawn length of an element
+    xr = 2 * Le + 1.6 + 2 * a + 1.15 if sl else 9.2   # right edge of the drawing
+    yb, yt = (-4.3, 2.0) if sl else (-3.6, 1.5)       # bottom and top of the drawing
+    fig, ax = plt.subplots(figsize=((xr + 0.8) * 0.86 * f, (yt - yb) * 0.86 * f) if sl else (8.6, 4.4))
+    ax.set_xlim(-0.8, xr); ax.set_ylim(yb, yt); ax.set_aspect("equal"); ax.axis("off")
+    ya = 0.85 + 0.25 * sl                             # length of the deflection arrows
+    rc = 0.32 + 0.12 * sl                             # radius of the rotation arcs
+
+    def dofs(xn, y, lw_, lt, nl, ncol):
+        arrow(ax, (xn, y + 0.12), (xn, y + ya), color=MAROON, lw=2, ms=12)
+        ax.text(xn - 0.08 - 0.04 * sl, y + ya + 0.07, lw_, ha="right", va="center", fontsize=fd, color=MAROON)
+        couple(ax, xn, y, r=rc, ccw=True, color=TEAL, ms=11)
+        ax.text(xn + rc + 0.06, y + rc + 0.06, lt, ha="left", va="center", fontsize=fd, color=TEAL)
+        node(ax, xn, y, nl, r=0.16 * g * fn / 11, fontsize=fn, color=ncol)
+
+    def ebox(xm, y, e):
+        ax.add_patch(Rectangle((xm - 0.17 * g, y - 0.45 - 0.17 * g), 0.34 * g, 0.34 * g, facecolor=LIGHT, edgecolor=NAVY, lw=1.4))
+        ax.text(xm, y - 0.45, str(e), ha="center", va="center", fontsize=13, color=NAVY)
 
     def el(x0, x1, y, labs, e, nodelabs):
         ax.plot([x0, x1], [y, y], color=NAVY, lw=4, alpha=0.6)
-        xm = (x0 + x1) / 2
-        ax.add_patch(Rectangle((xm - 0.17, y - 0.62), 0.34, 0.34, facecolor=LIGHT, edgecolor=NAVY, lw=1.4))
-        ax.text(xm, y - 0.45, str(e), ha="center", va="center", fontsize=13, color=NAVY)
+        ebox((x0 + x1) / 2, y - 0.15 * sl, e)
         for (xn, (lw_, lt), nl) in zip((x0, x1), labs, nodelabs):
-            arrow(ax, (xn, y + 0.12), (xn, y + 0.85), color=MAROON, lw=2, ms=12)
-            ax.text(xn - 0.08, y + 0.92, lw_, ha="right", va="center", fontsize=14, color=MAROON)
-            couple(ax, xn, y, r=0.32, ccw=True, color=TEAL, ms=11)
-            ax.text(xn + 0.38, y + 0.38, lt, ha="left", va="center", fontsize=14, color=TEAL)
-            node(ax, xn, y, nl, r=0.16, fontsize=11, color=NAVY)
+            dofs(xn, y, lw_, lt, nl, NAVY)
 
-    el(0, 3.0, 0.2, [(r"$d^1_1$", r"$d^1_2$"), (r"$d^1_3$", r"$d^1_4$")], 1, ["1", "2"])
-    el(4.6, 7.6, 0.2, [(r"$d^2_1$", r"$d^2_2$"), (r"$d^2_3$", r"$d^2_4$")], 2, ["1", "2"])
-    ax.text(3.8, 0.2, "+", ha="center", va="center", fontsize=22, color=INK)
-    ax.text(8.25, 0.2, "local", ha="left", va="center", fontsize=14, color=GREY)
-    ax.text(3.8, -1.0, r"$\Downarrow$", ha="center", va="center", fontsize=22, color=INK)
-    y = -2.6
-    ax.plot([0.8, 6.8], [y, y], color=NAVY, lw=4, alpha=0.6)
-    for xm, e in ((2.3, 1), (5.3, 2)):
-        ax.add_patch(Rectangle((xm - 0.17, y - 0.62), 0.34, 0.34, facecolor=LIGHT, edgecolor=NAVY, lw=1.4))
-        ax.text(xm, y - 0.45, str(e), ha="center", va="center", fontsize=13, color=NAVY)
-    for xn, (lw_, lt), nl in zip((0.8, 3.8, 6.8), [(r"$D_1$", r"$D_2$"), (r"$D_3$", r"$D_4$"), (r"$D_5$", r"$D_6$")], ["1", "2", "3"]):
-        arrow(ax, (xn, y + 0.12), (xn, y + 0.85), color=MAROON, lw=2, ms=12)
-        ax.text(xn - 0.08, y + 0.92, lw_, ha="right", va="center", fontsize=14, color=MAROON)
-        couple(ax, xn, y, r=0.32, ccw=True, color=TEAL, ms=11)
-        ax.text(xn + 0.38, y + 0.38, lt, ha="left", va="center", fontsize=14, color=TEAL)
-        node(ax, xn, y, nl, r=0.16, fontsize=11, color=MAROON)
-    ax.text(8.25, y, "global", ha="left", va="center", fontsize=14, color=GREY)
-    return save_svg(fig, OUT / "fig_assembly.svg", "fig_assembly", "Two beam elements, each with local dofs d1 to d4, joined at global node 2: the global dofs are D1, D2 at node 1, D3, D4 at node 2 (shared) and D5, D6 at node 3")
+    c = Le + 0.8 + a                                  # centre line: the + sign, the arrow and the shared node
+    el(0, Le, 0.2, [(r"$d^1_1$", r"$d^1_2$"), (r"$d^1_3$", r"$d^1_4$")], 1, ["1", "2"])
+    el(Le + 1.6 + 2 * a, 2 * Le + 1.6 + 2 * a, 0.2, [(r"$d^2_1$", r"$d^2_2$"), (r"$d^2_3$", r"$d^2_4$")], 2, ["1", "2"])
+    ax.text(c, 0.2, "+", ha="center", va="center", fontsize=22, color=INK)
+    ax.text(c, 1.62, "local", ha="center", va="center", fontsize=14, color=GREY) if sl else ax.text(8.25, 0.2, "local", ha="left", va="center", fontsize=14, color=GREY)
+    ax.text(c, -1.0 - 0.2 * sl, r"$\Downarrow$", ha="center", va="center", fontsize=22, color=INK)
+    y = -2.6 - 0.4 * sl
+    xg = [c - Le, c, c + Le]
+    ax.plot([xg[0], xg[2]], [y, y], color=NAVY, lw=4, alpha=0.6)
+    for xm, e in (((xg[0] + xg[1]) / 2, 1), ((xg[1] + xg[2]) / 2, 2)):
+        ebox(xm, y - 0.15 * sl, e)
+    for xn, (lw_, lt), nl in zip(xg, [(r"$D_1$", r"$D_2$"), (r"$D_3$", r"$D_4$"), (r"$D_5$", r"$D_6$")], ["1", "2", "3"]):
+        dofs(xn, y, lw_, lt, nl, MAROON)
+    ax.text(c, y - 0.78, "global", ha="center", va="center", fontsize=14, color=GREY) if sl else ax.text(8.25, y, "global", ha="left", va="center", fontsize=14, color=GREY)
+    return save_svg(fig, OUT / f"fig_assembly{sfx}.svg", f"fig_assembly{sfx}", "Two beam elements, each with local dofs d1 to d4, joined at global node 2: the global dofs are D1, D2 at node 1, D3, D4 at node 2 (shared) and D5, D6 at node 3")
 
 
 rep.append(fig_assembly())
@@ -482,7 +509,8 @@ def fig_y2_M():
 rep.append(fig_y2()); rep.append(fig_y2_M())
 
 # slide variants for the deck (build_b3.py): larger text when projected
-rep += [fig_slice(0.66), fig_supports(0.58), fig_interp(0.62), fig_eqload(0.68), fig_we_MV(0.64)]
+rep += [fig_slice(0.66), fig_supports(0.58), fig_interp(0.62), fig_eqload(0.68), fig_we_MV(0.64),
+        fig_we(0.6), fig_hermite(0.7), fig_assembly(0.5)]
 
 for r in rep:
     print(r)

@@ -17,7 +17,7 @@ PART = {
     "sub": ("The Euler–Bernoulli beam element: the beam ODE from equilibrium, Hermite shape functions with a deflection and a rotation at each node, Galerkin with two integrations by parts, "
             "the 4 × 4 [k] and the consistent loads, assembly and supports, and the text’s worked example solved, with M and V recovered from the end forces.",
             "Euler–Bernoulli beam element: beam ODE daripada equilibrium, Hermite shape function dengan satu deflection dan satu rotation pada setiap node, Galerkin dengan dua kali integration by parts, "
-            "[k] 4 × 4 dan consistent load, assembly dan support, serta contoh bekerja dalam teks diselesaikan, dengan M dan V diperoleh daripada end force."),
+            "[k] 4 × 4 dan consistent load, assembly dan support, serta worked example dalam teks diselesaikan, dengan M dan V diperoleh daripada end force."),
     "pdf": "pdf/beam-slides.pdf",
     "lab": {"id": "beam", "file": "../labs/beam.html", "name": "Beam Explorer", "inclass": "we"},
     "minutes": {"n1": 10, "n2": 9, "n3": 11, "n4": 9, "n5": 11, "n6": 9},
@@ -36,7 +36,8 @@ PART = {
     "inclass_n": ("3 h · 5 activities", "3 jam · 5 aktiviti"),
     "inclass": [("A1 the four conditions of a beam · A2 Hermite shape functions at a point", "A1 empat condition bagi beam · A2 Hermite shape function pada satu titik"),
                 ("A3 [k] and {q} of one element · A4 Worked Example 3.1 by hand", "A3 [k] dan {q} bagi satu element · A4 Worked Example 3.1 secara tangan"),
-                ("A5 a simply supported beam, one element (exit ticket)", "A5 simply supported beam, satu element (exit ticket)")],
+                ("A5 a simply supported beam, one element (exit ticket)", "A5 simply supported beam, satu element (exit ticket)"),
+                ("Software application: Worked Example 3.1 in fe_beam.py, 2 → 8 elements", "Aplikasi perisian: Worked Example 3.1 dalam fe_beam.py, 2 → 8 element")],
     "recall_title": ("Recall from the bar (Weeks 1–2)", "Ingat semula bar (Minggu 1–2)"),
 }
 
@@ -91,8 +92,8 @@ def notes(A):
         + NOTE("Signs in this course and in the text", "Tanda dalam kursus ini dan dalam teks",
                "This course takes w, q and point loads positive up, rotations and couples positive anticlockwise, M sagging positive and V = dM/dx, as the code <code>fe_beam.py</code> and the Beam Explorer do. "
                "The text draws w and q downward (Fig. 3.1), so its (3.6) and (3.9) carry one minus sign each; the two signs cancel, and the beam ODE (3.10) is the same. The worked example of the text uses the up convention: q = −2 kN m<sup>−1</sup>, P = −5 kN.",
-               "Kursus ini mengambil w, q dan point load positif ke atas, rotation dan couple positif lawan jam, M sagging positif dan V = dM/dx, seperti kod <code>fe_beam.py</code> dan Beam Explorer. "
-               "Teks melukis w dan q ke bawah (Rajah 3.1), jadi (3.6) dan (3.9) dalam teks masing-masing membawa satu tanda negatif; kedua-dua tanda itu saling membatalkan, dan beam ODE (3.10) adalah sama. Contoh bekerja dalam teks menggunakan konvensyen ke atas: q = −2 kN m<sup>−1</sup>, P = −5 kN.")
+               "Kursus ini mengambil w, q dan point load positif ke atas, rotation dan couple positif lawan arah jam, M sagging positif dan V = dM/dx, seperti kod <code>fe_beam.py</code> dan Beam Explorer. "
+               "Teks melukis w dan q ke bawah (Rajah 3.1), jadi (3.6) dan (3.9) dalam teks masing-masing membawa satu tanda negatif; kedua-dua tanda itu saling membatalkan, dan beam ODE (3.10) adalah sama. Worked example dalam teks menggunakan konvensyen ke atas: q = −2 kN m<sup>−1</sup>, P = −5 kN.")
         + A.eq("e_text_signs")
         + H3("Four boundary quantities, four conditions", "Empat boundary quantity, empat condition")
         + SB(P("Each derivative of w has a physical meaning, and the last one is the load:", "Setiap derivative bagi w mempunyai makna fizikal, dan yang terakhir ialah load:"))
@@ -104,9 +105,9 @@ def notes(A):
         + OK("Pair each essential quantity with its natural partner", "Pasangkan setiap kuantiti essential dengan pasangan natural-nya",
              "w pairs with V, and θ with M. At an end one of each pair is known, never both: a fixed end knows w and θ (the reactions V and M are unknown), a pin or roller knows w and M = 0, a free end knows V and M (the applied load, or zero). "
              "Each pair gives one condition, so every end gives two.",
-             "w berpasangan dengan V, dan θ dengan M. Pada satu hujung, satu daripada setiap pasangan diketahui, tidak pernah kedua-duanya: hujung fixed mengetahui w dan θ (reaction V dan M tidak diketahui), pin atau roller mengetahui w dan M = 0, hujung bebas mengetahui V dan M (load yang dikenakan, atau sifar). "
+             "w berpasangan dengan V, dan θ dengan M. Pada satu hujung, satu daripada setiap pasangan diketahui, bukan kedua-duanya sekali: hujung fixed mengetahui w dan θ (reaction V dan M tidak diketahui), pin atau roller mengetahui w dan M = 0, hujung bebas mengetahui V dan M (load yang dikenakan, atau sifar). "
              "Setiap pasangan memberi satu condition, jadi setiap hujung memberi dua.")
-        + H3("The exact solution of the worked example", "Penyelesaian tepat bagi contoh bekerja")
+        + H3("The exact solution of the worked example", "Penyelesaian tepat bagi worked example")
         + SB(P("Worked Example 3.1 (text §3.8) runs through this week: a cantilever with a uniform load and a point load at its free end.", "Worked Example 3.1 (teks §3.8) digunakan sepanjang minggu ini: sebuah cantilever dengan load seragam dan point load di hujung bebasnya."))
         + A.fig("fig_we", "Worked Example 3.1 with the two-element mesh used in §5 (text Fig. 3.7).", "Worked Example 3.1 dengan mesh dua element yang digunakan dalam §5 (teks Rajah 3.7).", 520)
         + A.eq("e_we_data")
@@ -121,7 +122,7 @@ def notes(A):
              "Statik: dinding membawa keseluruhan load, B<sub>1</sub> = 5 + 2(4) = 13 kN, dan moment-nya, B<sub>2</sub> = 5(4) + 2(4)²/2 = 36 kN m. Hujung: M(4) = 0 dan V(4) = 5 kN, iaitu tip load. Logik: hujung bergerak 6.4 mm ke bawah, 1/625 daripada rentang.")
         + KP([("dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q, (3.10).", "dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q, (3.10)."),
               ("Four conditions, two per end: w or V, and θ or M. w, θ essential; V, M natural.", "Empat condition, dua setiap hujung: w atau V, dan θ atau M. w, θ essential; V, M natural."),
-              ("Worked example: w(4) = −6.402 × 10<sup>−3</sup> m, M = −36 + 13x − x², V = 13 − 2x; B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m.", "Contoh bekerja: w(4) = −6.402 × 10<sup>−3</sup> m, M = −36 + 13x − x², V = 13 − 2x; B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m.")])
+              ("Worked example: w(4) = −6.402 × 10<sup>−3</sup> m, M = −36 + 13x − x², V = 13 − 2x; B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m.", "Worked example: w(4) = −6.402 × 10<sup>−3</sup> m, M = −36 + 13x − x², V = 13 − 2x; B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m.")])
         + QC("q1", "A propped cantilever is fixed at x = 0 and rests on a roller at x = L. Which four conditions apply?", "Sebuah propped cantilever adalah fixed pada x = 0 dan terletak di atas roller pada x = L. Empat condition manakah yang terpakai?",
              [("a", "w(0) = 0, θ(0) = 0, w(L) = 0, M(L) = 0", "w(0) = 0, θ(0) = 0, w(L) = 0, M(L) = 0"), ("b", "w(0) = 0, θ(0) = 0, w(L) = 0, θ(L) = 0", "w(0) = 0, θ(0) = 0, w(L) = 0, θ(L) = 0"), ("c", "w(0) = 0, M(0) = 0, w(L) = 0, M(L) = 0", "w(0) = 0, M(0) = 0, w(L) = 0, M(L) = 0")],
              "a", "The fixed end holds both w and θ; the roller holds w but lets the beam rotate freely, so the moment there is zero. Three essential conditions and one natural one: four in all.",
@@ -155,10 +156,10 @@ def notes(A):
         + SB(P("Why not use linear elements, as for the bar? The weak form of §3 contains d²w/dx², the curvature. A linear w has zero curvature inside every element and a kink at every node, so the bending energy that builds [k] would see only the kinks: a linear element cannot work for a beam.",
                "Mengapa tidak menggunakan linear element, seperti bar? Weak form dalam §3 mengandungi d²w/dx², iaitu curvature. w linear mempunyai curvature sifar di dalam setiap element dan bengkokan tajam di setiap node, jadi bending energy yang membina [k] hanya melihat bengkokan tajam itu: linear element tidak boleh digunakan untuk beam."))
         + A.eq("e_linfail")
-        + A.fig("fig_interp", "Two elements on the worked example: Hermite against linear interpolation of the same nodal values.", "Dua element pada contoh bekerja: interpolation Hermite berbanding linear bagi nilai nodal yang sama.", 680)
+        + A.fig("fig_interp", "Two elements on the worked example: Hermite against linear interpolation of the same nodal values.", "Dua element pada worked example: interpolation Hermite berbanding linear bagi nilai nodal yang sama.", 680)
         + SB(P("On the worked example with two elements the Hermite field lies on the exact curve: between the nodes it misses only the quartic part of the exact w, by 3.13 × 10<sup>−6</sup> m against a tip deflection of 6.40 × 10<sup>−3</sup> m. "
                "Straight lines through the same nodal values are off by 4.56 × 10<sup>−4</sup> m, and their slope jumps at node 2 from −1.050 × 10<sup>−3</sup> to −2.151 × 10<sup>−3</sup>, where both Hermite elements share θ<sub>2</sub> = −1.825 × 10<sup>−3</sup>.",
-               "Pada contoh bekerja dengan dua element, field Hermite terletak pada lengkung tepat: di antara node ia hanya tersasar bahagian kuartik w tepat, sebanyak 3.13 × 10<sup>−6</sup> m berbanding tip deflection 6.40 × 10<sup>−3</sup> m. "
+               "Pada worked example dengan dua element, field Hermite terletak pada lengkung tepat: di antara node ia hanya tidak dapat mewakili bahagian kuartik w tepat, dan tersasar sebanyak 3.13 × 10<sup>−6</sup> m berbanding tip deflection 6.40 × 10<sup>−3</sup> m. "
                "Garis lurus melalui nilai nodal yang sama tersasar 4.56 × 10<sup>−4</sup> m, dan slope-nya melompat di node 2 daripada −1.050 × 10<sup>−3</sup> kepada −2.151 × 10<sup>−3</sup>, sedangkan kedua-dua element Hermite berkongsi θ<sub>2</sub> = −1.825 × 10<sup>−3</sup>."))
         + A.eq("e_interp_err")
         + TRY("c1")
@@ -197,7 +198,7 @@ def notes(A):
                "Also, after (3.30) the text says “the right side of Eq. (3.30)”: it means (3.28).",
                "Dengan (3.11), boundary term mesti dibaca +N<sub>i</sub>|<sub>L</sub>V<sub>L</sub> + N<sub>i</sub>|<sub>0</sub>V<sub>0</sub> − N<sub>i</sub>′|<sub>L</sub>M<sub>L</sub> − N<sub>i</sub>′|<sub>0</sub>M<sub>0</sub>. (3.26) betul. "
                "(3.27) tertinggal tanda negatif di dalam kurungan dan mencetak −(N<sub>i</sub>|<sub>L</sub>V<sub>L</sub> − N<sub>i</sub>|<sub>0</sub>V<sub>0</sub>), jadi term V<sub>L</sub>-nya bertanda salah. (3.28) mengekalkan kesilapan itu dan juga mencetak +N<sub>i</sub>′|<sub>L</sub>M<sub>L</sub> sedangkan −N<sub>i</sub>′|<sub>L</sub>M<sub>L</sub> yang betul; term −N<sub>i</sub>′|<sub>0</sub>M<sub>0</sub>-nya betul. "
-               "(3.31) mempunyai kedua-dua term moment yang betul, dan bagi i = 4 kesilapan V<sub>L</sub> tidak memberi kesan kerana N<sub>4</sub>|<sub>L</sub> = 0, jadi (3.32), (3.33) dan contoh bekerja adalah betul. Semak: dalam Worked Example 3.1, b<sub>3</sub> bagi element 2 ialah −5 kN, iaitu V<sub>L</sub> dalam (3.51a). "
+               "(3.31) mempunyai kedua-dua term moment yang betul, dan bagi i = 4 kesilapan V<sub>L</sub> tidak memberi kesan kerana N<sub>4</sub>|<sub>L</sub> = 0, jadi (3.32), (3.33) dan worked example adalah betul. Semak: dalam Worked Example 3.1, b<sub>3</sub> bagi element 2 ialah −5 kN, iaitu V<sub>L</sub> dalam (3.51a). "
                "Selain itu, selepas (3.30) teks menyebut “the right side of Eq. (3.30)”: maksudnya (3.28).")
         + H3("The nodal values pick the boundary terms", "Nilai nodal memilih boundary term")
         + SB(P("Now let the table (3.29)–(3.30) decide what survives. For i = 4 only dN<sub>4</sub>/dx at x = L is not zero:", "Sekarang biarkan jadual (3.29)–(3.30) menentukan apa yang kekal. Bagi i = 4 hanya dN<sub>4</sub>/dx pada x = L yang bukan sifar:"))
@@ -207,7 +208,7 @@ def notes(A):
         + OK("What b<sub>i</sub> means", "Maksud b<sub>i</sub>",
              "b<sub>1</sub> and b<sub>3</sub> are the forces applied to the element at its ends (up +), b<sub>2</sub> and b<sub>4</sub> the couples (anticlockwise +): the directions of the dofs. At a free end they are the applied loads, at a support the reactions, and at a node shared by two elements the b’s of the two elements cancel on assembly (the text writes them as 0 from the start). "
              "With the internal M (sagging +) and V of this course, b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L).",
-             "b<sub>1</sub> dan b<sub>3</sub> ialah force yang dikenakan pada element di hujungnya (ke atas +), b<sub>2</sub> dan b<sub>4</sub> ialah couple (lawan jam +): arah dof. Pada hujung bebas ia ialah load yang dikenakan, pada support ia ialah reaction, dan pada node yang dikongsi dua element, b bagi kedua-dua element saling membatalkan semasa assembly (teks menulisnya sebagai 0 dari awal). "
+             "b<sub>1</sub> dan b<sub>3</sub> ialah force yang dikenakan pada element di hujungnya (ke atas +), b<sub>2</sub> dan b<sub>4</sub> ialah couple (lawan arah jam +): arah dof. Pada hujung bebas ia ialah load yang dikenakan, pada support ia ialah reaction, dan pada node yang dikongsi dua element, b bagi kedua-dua element saling membatalkan semasa assembly (teks menulisnya sebagai 0 dari awal). "
              "Dengan M (sagging +) dan V dalaman kursus ini, b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L).")
         + KP([("Galerkin: weight the residual with N<sub>i</sub>, integrate, integrate by parts twice.", "Galerkin: darab residual dengan N<sub>i</sub>, integrate, integration by parts dua kali."),
               ("First IBP brings out the end shears, the second the end moments; both derivatives become second order.", "IBP pertama mengeluarkan end shear, yang kedua end moment; kedua-dua derivative menjadi peringkat kedua."),
@@ -237,7 +238,7 @@ def notes(A):
         + OK("Checks on [k]", "Semakan ke atas [k]",
              "[k] is symmetric, as Bubnov–Galerkin always gives. And a rigid-body motion needs no force: lifting the whole element (d = 1, 0, 1, 0) or turning it about node 1 (d = 0, 1, L, 1) must give zero nodal forces. "
              "You have met the entries in structural analysis: 4EI/L and 2EI/L are the near-end and far-end moments of the slope-deflection method for a unit rotation (hence the carry-over factor 1/2), 12EI/L³ and 6EI/L² the sway terms.",
-             "[k] adalah simetri, seperti yang sentiasa diberi oleh Bubnov–Galerkin. Dan rigid-body motion tidak memerlukan force: menaikkan seluruh element (d = 1, 0, 1, 0) atau memutarkannya di sekitar node 1 (d = 0, 1, L, 1) mesti memberi nodal force sifar. "
+             "[k] adalah simetri, seperti yang sentiasa diberi oleh Bubnov–Galerkin. Dan rigid-body motion tidak memerlukan force: menaikkan seluruh element (d = 1, 0, 1, 0) atau memutarkannya terhadap node 1 (d = 0, 1, L, 1) mesti memberi nodal force sifar. "
              "Anda pernah bertemu entri ini dalam analisis struktur: 4EI/L dan 2EI/L ialah moment hujung dekat dan hujung jauh dalam slope-deflection method bagi satu unit rotation (maka carry-over factor ialah 1/2), 12EI/L³ dan 6EI/L² ialah term sway.")
         + A.eq("e_rigid")
         + H3("Equivalent nodal loads", "Equivalent nodal load")
@@ -251,7 +252,7 @@ def notes(A):
         + A.eq("e_qpoint")
         + OK("Check every load vector", "Semak setiap load vector",
              "Because the shape functions reproduce any straight line exactly, the nodal forces add up to the total load and, with the couples, reproduce its moment about node 1:",
-             "Oleh kerana shape function menghasilkan semula sebarang garis lurus dengan tepat, nodal force berjumlah kepada jumlah load dan, bersama couple, menghasilkan semula moment-nya tentang node 1:")
+             "Oleh kerana shape function menghasilkan semula sebarang garis lurus dengan tepat, jumlah nodal force sama dengan jumlah load dan, bersama couple, menghasilkan semula moment-nya terhadap node 1:")
         + A.eq("e_qcheck")
         + KP([("[k] = (EI/L³)[12 6L −12 6L; 6L 4L² −6L 2L²; −12 −6L 12 −6L; 6L 2L² −6L 4L²], (3.43).", "[k] = (EI/L³)[12 6L −12 6L; 6L 4L² −6L 2L²; −12 −6L 12 −6L; 6L 2L² −6L 4L²], (3.43)."),
               ("Uniform q: {qL/2, qL²/12, qL/2, −qL²/12}; point load: q<sub>i</sub> = P N<sub>i</sub>(a), {P/2, PL/8, P/2, −PL/8} at mid-length.", "q seragam: {qL/2, qL²/12, qL/2, −qL²/12}; point load: q<sub>i</sub> = P N<sub>i</sub>(a), {P/2, PL/8, P/2, −PL/8} di tengah panjang."),
@@ -259,14 +260,14 @@ def notes(A):
         + QC("q4", "An element 3 m long carries a uniform load q = −10 kN m<sup>−1</sup> (down). What is q<sub>4</sub>?", "Satu element sepanjang 3 m membawa load seragam q = −10 kN m<sup>−1</sup> (ke bawah). Berapakah q<sub>4</sub>?",
              [("a", "+7.5 kN m", "+7.5 kN m"), ("b", "−7.5 kN m", "−7.5 kN m"), ("c", "+15 kN m", "+15 kN m")],
              "a", "q<sub>4</sub> = −qL²/12 = −(−10)(9)/12 = +7.5 kN m, anticlockwise at node 2, while q<sub>2</sub> = −7.5 kN m is clockwise at node 1. A clamp under the same downward load would apply the opposite couples (anticlockwise at the left end): {q} is the fixed-end moments with the sign reversed.",
-             "q<sub>4</sub> = −qL²/12 = −(−10)(9)/12 = +7.5 kN m, lawan jam di node 2, manakala q<sub>2</sub> = −7.5 kN m ikut jam di node 1. Clamp di bawah load ke bawah yang sama akan mengenakan couple yang bertentangan (lawan jam di hujung kiri): {q} ialah fixed-end moment dengan tanda diterbalikkan.")
+             "q<sub>4</sub> = −qL²/12 = −(−10)(9)/12 = +7.5 kN m, lawan arah jam di node 2, manakala q<sub>2</sub> = −7.5 kN m ikut arah jam di node 1. Clamp di bawah load ke bawah yang sama akan mengenakan couple yang bertentangan (lawan arah jam di hujung kiri): {q} ialah fixed-end moment dengan tanda diterbalikkan.")
     )
     S.append(("n4", "The element stiffness matrix and the load vector", "Element stiffness matrix dan load vector", body))
 
     # ---- n5 --------------------------------------------------------------
     body = (
         P("A beam of several elements is assembled as the bar was, now with two dofs per node. Number the nodes from 1, left to right; node n carries D<sub>2n−1</sub> = w<sub>n</sub> and D<sub>2n</sub> = θ<sub>n</sub>, and a superscript names the element:",
-          "Beam dengan beberapa element di-assemble seperti bar, kini dengan dua dof setiap node. Nomborkan node bermula 1, dari kiri ke kanan; node n membawa D<sub>2n−1</sub> = w<sub>n</sub> dan D<sub>2n</sub> = θ<sub>n</sub>, dan superscript menamakan element:")
+          "Beam dengan beberapa element di-assemble seperti bar, kini dengan dua dof setiap node. Nomborkan node bermula daripada 1, dari kiri ke kanan; node n membawa D<sub>2n−1</sub> = w<sub>n</sub> dan D<sub>2n</sub> = θ<sub>n</sub>, dan superscript menamakan element:")
         + A.fig("fig_assembly", "Local and global numbering of two beam elements (text Fig. 3.5).", "Penomboran tempatan dan global bagi dua beam element (teks Rajah 3.5).", 520)
         + A.eq("e_KDR", "(3.49)")
         + SB(P("Element 1 owns D<sub>1</sub> … D<sub>4</sub> and element 2 owns D<sub>3</sub> … D<sub>6</sub>, so the 2 × 2 block of the shared node receives both:", "Element 1 memiliki D<sub>1</sub> … D<sub>4</sub> dan element 2 memiliki D<sub>3</sub> … D<sub>6</sub>, jadi blok 2 × 2 bagi node yang dikongsi menerima kedua-duanya:"))
@@ -279,7 +280,7 @@ def notes(A):
         + H3("Supports", "Support")
         + SB(P("A support prescribes dofs (Fig. 3.6, (3.50)): a fixed end D<sub>2n−1</sub> = D<sub>2n</sub> = 0, a pin or roller D<sub>2n−1</sub> = 0 only. As for the bar, a known dof is imposed by striking its row and column (its column times the value moves to the right first if the value is not zero). "
                "After the solution the struck rows give the reactions B, a force at a held deflection and a couple at a held rotation.",
-               "Support menetapkan dof (Rajah 3.6, (3.50)): hujung fixed D<sub>2n−1</sub> = D<sub>2n</sub> = 0, pin atau roller D<sub>2n−1</sub> = 0 sahaja. Seperti bar, dof yang diketahui dikenakan dengan membuang baris dan lajurnya (lajurnya didarab nilai itu berpindah ke kanan dahulu jika nilainya bukan sifar). "
+               "Support menetapkan dof (Rajah 3.6, (3.50)): hujung fixed D<sub>2n−1</sub> = D<sub>2n</sub> = 0, pin atau roller D<sub>2n−1</sub> = 0 sahaja. Seperti bar, dof yang diketahui dikenakan dengan membuang baris dan lajurnya (hasil darab lajurnya dengan nilai itu dipindahkan ke kanan dahulu jika nilainya bukan sifar). "
                "Selepas penyelesaian, baris yang dibuang memberi reaction B, iaitu force pada deflection yang ditahan dan couple pada rotation yang ditahan."))
         + H3("Worked Example 3.1 with two elements", "Worked Example 3.1 dengan dua element")
         + STEP("Element matrices and loads", "Element matrix dan load",
@@ -320,7 +321,7 @@ def notes(A):
         + SB(P("The FE field also gives a moment and a shear, from the second and third derivatives of the cubic:", "Field FE juga memberi moment dan shear, daripada second dan third derivative bagi cubic:"))
         + A.eq("e_feMV") + A.eq("e_we_feMV")
         + SB(P("The exact w of a uniform load is a quartic and the element’s w is a cubic, so the field’s moment is a straight line where the exact moment is a parabola: right on average, wrong at the element ends, where design needs it. The error at the wall is exactly the fixed-end moment of the element’s load:",
-               "w tepat bagi load seragam ialah kuartik dan w element ialah cubic, jadi moment field ialah garis lurus sedangkan moment tepat ialah parabola: betul secara purata, salah di hujung element, iaitu tempat yang diperlukan untuk reka bentuk. Ralat di dinding tepat sama dengan fixed-end moment bagi load element itu:"))
+               "w tepat bagi load seragam ialah kuartik dan w element ialah cubic, jadi moment field ialah garis lurus sedangkan moment tepat ialah parabola: betul secara purata, salah di hujung element, iaitu tempat nilai moment diperlukan untuk reka bentuk. Ralat di dinding tepat sama dengan fixed-end moment bagi load element itu:"))
         + A.eq("e_Merr")
         + SB(P("The end forces are exact because they come from the equilibrium of each element with its consistent loads, not from differentiating w. Between the nodes, the statics of the element from its node 1 gives the exact M and V everywhere:",
                "End force adalah tepat kerana ia datang daripada equilibrium setiap element dengan consistent load-nya, bukan daripada membezakan w. Di antara node, statik element dari node 1-nya memberi M dan V yang tepat di mana-mana:"))
@@ -338,7 +339,7 @@ def notes(A):
         + KP([("{b}<sup>e</sup> = [k]<sup>e</sup>{d}<sup>e</sup> − {q}<sup>e</sup>: b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L), exact.", "{b}<sup>e</sup> = [k]<sup>e</sup>{d}<sup>e</sup> − {q}<sup>e</sup>: b<sub>1</sub> = V(0), b<sub>2</sub> = −M(0), b<sub>3</sub> = −V(L), b<sub>4</sub> = M(L), tepat."),
               ("EI w″ is linear and EI w‴ constant in an element: −35.33 and 11 at the wall against −36 kN m and 13 kN.", "EI w″ linear dan EI w‴ malar dalam element: −35.33 dan 11 di dinding berbanding −36 kN m dan 13 kN."),
               ("The error of EI w″ at an element end is the fixed-end moment qL<sub>e</sub>²/12 in size; it falls as L<sub>e</sub>².", "Ralat EI w″ di hujung element ialah sebesar fixed-end moment qL<sub>e</sub>²/12; ia berkurang mengikut L<sub>e</sub>².")])
-        + QC("q6", "With two elements, EI w″ of element 1 at the wall of the worked example is −35.33 kN m. Which moment do you report there?", "Dengan dua element, EI w″ bagi element 1 di dinding contoh bekerja ialah −35.33 kN m. Moment manakah yang anda laporkan di situ?",
+        + QC("q6", "With two elements, EI w″ of element 1 at the wall of the worked example is −35.33 kN m. Which moment do you report there?", "Dengan dua element, EI w″ bagi element 1 di dinding dalam worked example ialah −35.33 kN m. Moment manakah yang anda laporkan di situ?",
              [("a", "−36 kN m, from −b<sup>1</sup><sub>2</sub>", "−36 kN m, daripada −b<sup>1</sup><sub>2</sub>"), ("b", "−35.33 kN m", "−35.33 kN m"), ("c", "Their average, −35.67 kN m", "Puratanya, −35.67 kN m")],
              "a", "The end force b<sup>1</sup><sub>2</sub> = 36 kN m comes from the equilibrium of element 1 and is exact on any mesh; EI w″ is 0.67 kN m = |q|L<sub>e</sub>²/12 off.",
              "End force b<sup>1</sup><sub>2</sub> = 36 kN m datang daripada equilibrium element 1 dan tepat pada sebarang mesh; EI w″ tersasar 0.67 kN m = |q|L<sub>e</sub>²/12.")
@@ -376,10 +377,10 @@ QUICK = [
         "q<sub>2</sub> = P N<sub>2</sub>(L/2) = P(L/8): the size of the fixed-end moment of a central point load (with the opposite sign, as for a uniform load). PL/12 belongs to a uniform load, q L × L/12.",
         "q<sub>2</sub> = P N<sub>2</sub>(L/2) = P(L/8): magnitud fixed-end moment bagi point load di tengah (dengan tanda bertentangan, seperti load seragam). PL/12 milik load seragam, q L × L/12."),
     MCQ("a5", "How do the two-element nodal deflections of Worked Example 3.1 compare with the exact solution (3.52)?", "Bagaimanakah deflection nodal dua element dalam Worked Example 3.1 berbanding dengan penyelesaian tepat (3.52)?",
-        [("a", "Equal at the nodes", "Sama pada node"), ("b", "About 5% low", "Lebih kurang 5% rendah"), ("c", "Exact only at the tip", "Tepat hanya di hujung")], "a",
+        [("a", "Equal at the nodes", "Sama pada node"), ("b", "About 5% low", "Lebih kurang 5% lebih rendah"), ("c", "Exact only at the tip", "Tepat hanya di hujung")], "a",
         "For constant EI, Hermite elements with consistent loads give exact nodal deflections and rotations: −2.101 and −6.402 × 10<sup>−3</sup> m at x = 2 and 4 m, as (3.52). Between the nodes the cubic misses the quartic by at most 3.13 μm.",
         "Bagi EI malar, element Hermite dengan consistent load memberi deflection dan rotation nodal yang tepat: −2.101 dan −6.402 × 10<sup>−3</sup> m pada x = 2 dan 4 m, seperti (3.52). Di antara node, cubic tersasar daripada kuartik paling banyak 3.13 μm."),
-    MCQ("a6", "With two elements, EI w″ at the wall of the worked example is −35.33 kN m against the exact −36 kN m. Which statement is right?", "Dengan dua element, EI w″ di dinding contoh bekerja ialah −35.33 kN m berbanding −36 kN m yang tepat. Pernyataan manakah yang betul?",
+    MCQ("a6", "With two elements, EI w″ at the wall of the worked example is −35.33 kN m against the exact −36 kN m. Which statement is right?", "Dengan dua element, EI w″ di dinding dalam worked example ialah −35.33 kN m berbanding −36 kN m yang tepat. Pernyataan manakah yang betul?",
         [("a", "The error, |q|L<sub>e</sub>²/12, falls as the square of the element size; −b<sup>1</sup><sub>2</sub> = −36 kN m on every mesh", "Ralat, |q|L<sub>e</sub>²/12, berkurang mengikut kuasa dua saiz element; −b<sup>1</sup><sub>2</sub> = −36 kN m pada setiap mesh"),
          ("b", "EI w″ is exact and −b<sup>1</sup><sub>2</sub> approximate", "EI w″ tepat dan −b<sup>1</sup><sub>2</sub> approximate"), ("c", "Both become exact with three elements", "Kedua-duanya menjadi tepat dengan tiga element")], "a",
         "Three elements give −35.70, four −35.83, eight −35.96 kN m: the error qL<sub>e</sub>²/12 quarters each time the elements are halved, but never vanishes. The end force is exact from the start.",
@@ -416,7 +417,7 @@ EX_JS = r"""
   EX.define("b1", {
     gen: function(r){ var L=pick(r,[3,4,6,8]); return {L:L, a:L*pick(r,[0.25,0.5,0.75]), P:pick(r,[-10,-20,-30,-40])}; },
     text: function(P){ return bi("A beam element of length L = "+N(P.L)+" m carries a point load P = "+N(P.P)+" kN (down) at x = a = "+N(P.a)+" m from node 1. Find its consistent nodal loads q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, q<sub>4</sub> (forces up +, couples anticlockwise +).",
-                                   "Satu beam element sepanjang L = "+N(P.L)+" m membawa point load P = "+N(P.P)+" kN (ke bawah) pada x = a = "+N(P.a)+" m dari node 1. Cari consistent nodal load q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, q<sub>4</sub> (force ke atas +, couple lawan jam +)."); },
+                                   "Satu beam element sepanjang L = "+N(P.L)+" m membawa point load P = "+N(P.P)+" kN (ke bawah) pada x = a = "+N(P.a)+" m dari node 1. Cari consistent nodal load q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, q<sub>4</sub> (force ke atas +, couple lawan arah jam +)."); },
     fields: [{id:"q1", label:["q<sub>1</sub>","q<sub>1</sub>"], unit:"kN", fn:function(P){ return P.P*Na(P)[0]; }, atol:0.01, rtol:0.006},
              {id:"q2", label:["q<sub>2</sub>","q<sub>2</sub>"], unit:"kN m", fn:function(P){ return P.P*Na(P)[1]; }, atol:0.01, rtol:0.006},
              {id:"q3", label:["q<sub>3</sub>","q<sub>3</sub>"], unit:"kN", fn:function(P){ return P.P*Na(P)[2]; }, atol:0.01, rtol:0.006},
@@ -457,7 +458,7 @@ EX_JS = r"""
             function(P){ return bi("The 2 × 2 solves to the exact tip values w<sub>2</sub> = qL⁴/8EI + PL³/3EI, θ<sub>2</sub> = qL³/6EI + PL²/2EI. Reactions from rows 1, 2: B<sub>1</sub> = k<sub>13</sub>w<sub>2</sub> + k<sub>14</sub>θ<sub>2</sub> − qL/2, B<sub>2</sub> = k<sub>23</sub>w<sub>2</sub> + k<sub>24</sub>θ<sub>2</sub> − qL²/12; check them by statics.",
                                    "Sistem 2 × 2 memberi nilai hujung yang tepat w<sub>2</sub> = qL⁴/8EI + PL³/3EI, θ<sub>2</sub> = qL³/6EI + PL²/2EI. Reaction daripada baris 1, 2: B<sub>1</sub> = k<sub>13</sub>w<sub>2</sub> + k<sub>14</sub>θ<sub>2</sub> − qL/2, B<sub>2</sub> = k<sub>23</sub>w<sub>2</sub> + k<sub>24</sub>θ<sub>2</sub> − qL²/12; semak dengan statik."); }],
     solution: function(P){ var c=cant(P), L=P.L, EI=c.EI;
-      return H()+"<p class=\"num\">EI = "+fmt(EI,0)+" kN m²; 12EI/L³ = "+fmt(12*EI/(L*L*L),2)+", 6EI/L² = "+fmt(6*EI/(L*L),2)+", 4EI/L = "+fmt(4*EI/L,2)+"<br>w<sub>2</sub> = "+fmt(c.w*1000,4)+" mm, θ<sub>2</sub> = "+fmt(c.t*1000,4)+" × 10⁻³ rad<br>B<sub>1</sub> = −(qL + P) = "+fmt(c.B1,3)+" kN<br>B<sub>2</sub> = −(qL²/2 + PL) = "+fmt(c.B2,3)+" kN m ("+bi("anticlockwise, the wall holds the beam up","lawan jam, dinding menahan beam ke atas")+")</p>"; }
+      return H()+"<p class=\"num\">EI = "+fmt(EI,0)+" kN m²; 12EI/L³ = "+fmt(12*EI/(L*L*L),2)+", 6EI/L² = "+fmt(6*EI/(L*L),2)+", 4EI/L = "+fmt(4*EI/L,2)+"<br>w<sub>2</sub> = "+fmt(c.w*1000,4)+" mm, θ<sub>2</sub> = "+fmt(c.t*1000,4)+" × 10⁻³ rad<br>B<sub>1</sub> = −(qL + P) = "+fmt(c.B1,3)+" kN<br>B<sub>2</sub> = −(qL²/2 + PL) = "+fmt(c.B2,3)+" kN m ("+bi("anticlockwise, the wall holds the beam up","lawan arah jam, dinding menahan beam ke atas")+")</p>"; }
   });
   // b4: propped cantilever, one element: only theta2 is free
   function prop(P){ var EI=P.E*P.I, L=P.L, t=-P.q*Math.pow(L,3)/(48*EI); return {EI:EI, t:t, B3:-3*P.q*L/8, B2:-P.q*L*L/8, Mh:-2*EI/L*t}; }
@@ -489,22 +490,22 @@ CALC = [
 LAB_TASKS = [
     ("c1", ("Tab 1: Take 2 elements and switch between Linear (w only) and Hermite (w and θ). What happens to the slope at node 2, and how large is the error in w between the nodes?",
             "Tab 1: Ambil 2 element dan tukar antara Linear (w sahaja) dan Hermite (w dan θ). Apakah yang berlaku kepada slope di node 2, dan berapa besar ralat w di antara node?"),
-           ("detected when the worked example’s cantilever has been interpolated both as Linear and as Hermite with 2 elements", "dikesan apabila cantilever contoh bekerja telah di-interpolate sebagai Linear dan sebagai Hermite dengan 2 element")),
+           ("detected when the worked example’s cantilever has been interpolated both as Linear and as Hermite with 2 elements", "dikesan apabila cantilever worked example telah di-interpolate sebagai Linear dan sebagai Hermite dengan 2 element")),
     ("we", ("Tab 2: Press Worked Example 3.1 (cantilever, two elements). Read D<sub>3</sub> … D<sub>6</sub>, the reactions B<sub>1</sub>, B<sub>2</sub> and the end forces {b} of both elements.",
             "Tab 2: Tekan Worked Example 3.1 (cantilever, dua element). Baca D<sub>3</sub> … D<sub>6</sub>, reaction B<sub>1</sub>, B<sub>2</sub> dan end force {b} bagi kedua-dua element."),
            ("detected when the Worked Example 3.1 button is pressed", "dikesan apabila butang Worked Example 3.1 ditekan")),
     ("recover", ("Tab 2: Stay on the worked example and plot M(x). Compare EI w″ at the wall with the exact −36 kN m and with the end moment from {b}. Then refine: how many elements until EI w″ at the wall is within 1%?",
-                 "Tab 2: Kekal pada contoh bekerja dan plot M(x). Bandingkan EI w″ di dinding dengan −36 kN m yang tepat dan dengan end moment daripada {b}. Kemudian perhalusi: berapa element sehingga EI w″ di dinding berada dalam lingkungan 1%?"),
-                ("detected when M(x) is plotted for the worked example and EI w″ at the wall is within 1% of the exact moment", "dikesan apabila M(x) diplot bagi contoh bekerja dan EI w″ di dinding berada dalam lingkungan 1% daripada moment tepat")),
+                 "Tab 2: Kekal pada worked example dan plot M(x). Bandingkan EI w″ di dinding dengan −36 kN m yang tepat dan dengan end moment daripada {b}. Kemudian perhalusi: berapa element sehingga EI w″ di dinding berada dalam lingkungan 1%?"),
+                ("detected when M(x) is plotted for the worked example and EI w″ at the wall is within 1% of the exact moment", "dikesan apabila M(x) diplot bagi worked example dan EI w″ di dinding berada dalam lingkungan 1% daripada moment tepat")),
     ("assem", ("Tab 3: Two elements, the worked example: press Next until the solve step. Which cells does element 2 add to? What are K<sub>33</sub>, K<sub>34</sub>, K<sub>44</sub>, and what do the struck rows 1 and 2 give?",
-               "Tab 3: Dua element, contoh bekerja: tekan Next sehingga langkah solve. Sel yang mana ditambah oleh element 2? Berapakah K<sub>33</sub>, K<sub>34</sub>, K<sub>44</sub>, dan apakah yang diberi oleh baris 1 dan 2 yang dibuang?"),
-              ("detected when the solve step is reached with Next for two elements and the worked-example data", "dikesan apabila langkah solve dicapai dengan Next bagi dua element dan data contoh bekerja")),
+               "Tab 3: Dua element, worked example: tekan Next sehingga langkah solve. Sel yang mana ditambah oleh element 2? Berapakah K<sub>33</sub>, K<sub>34</sub>, K<sub>44</sub>, dan apakah yang diberi oleh baris 1 dan 2 yang dibuang?"),
+              ("detected when the solve step is reached with Next for two elements and the worked-example data", "dikesan apabila langkah solve dicapai dengan Next bagi dua element dan data worked example")),
 ]
 
 GLOSSARY = [
     ("Euler–Bernoulli beam", "A beam whose plane sections stay plane and normal to the axis: slope = rotation, no shear deformation, no axial force.", "Beam yang keratan satahnya kekal satah dan normal kepada paksi: slope = rotation, tiada shear deformation, tiada axial force."),
     ("deflection w(x)", "The transverse displacement of the beam axis; up positive in this course.", "Displacement melintang paksi beam; positif ke atas dalam kursus ini."),
-    ("rotation θ", "θ = dw/dx, the slope of the axis and the rotation of the section; anticlockwise positive.", "θ = dw/dx, slope paksi dan rotation keratan; positif lawan jam."),
+    ("rotation θ", "θ = dw/dx, the slope of the axis and the rotation of the section; anticlockwise positive.", "θ = dw/dx, slope paksi dan rotation keratan; positif lawan arah jam."),
     ("bending moment M", "M = EI d²w/dx², sagging positive; dM/dx = V.", "M = EI d²w/dx², sagging positif; dM/dx = V."),
     ("shear force V", "V = dM/dx = EI d³w/dx³; dV/dx = q.", "V = dM/dx = EI d³w/dx³; dV/dx = q."),
     ("flexural stiffness EI", "Young’s modulus times the second moment of area of the section (kN m²).", "Young’s modulus didarab second moment of area keratan (kN m²)."),
@@ -550,7 +551,7 @@ EXAMPLES_INTRO = (
     + '<tr><td>' + B("Derive and solve exactly", "Terbit dan selesaikan secara tepat") + '</td><td>' + B("A beam, its supports and loads; wanted: the ODE, the four conditions, w(x), M(x), V(x).", "Beam, support dan load-nya; dikehendaki: ODE, empat condition, w(x), M(x), V(x).") + '</td><td>' + B("Slice, ΣF<sub>y</sub>, ΣM, M = EI w″, integrate four times. Trap: a deflection condition at a free end, where V and M are known instead.", "Hirisan, ΣF<sub>y</sub>, ΣM, M = EI w″, integrate empat kali. Perangkap: condition deflection pada hujung bebas, sedangkan V dan M yang diketahui di situ.") + '</td></tr>'
     + '<tr><td>' + B("Shape functions and loads", "Shape function dan load") + '</td><td>' + B("The cubic and the dofs; wanted: N<sub>i</sub>, an entry of [k], {q} for a uniform or point load.", "Cubic dan dof; dikehendaki: N<sub>i</sub>, satu entri [k], {q} bagi load seragam atau point load.") + '</td><td>' + B("Four nodal conditions, collect the d<sub>i</sub>, check (3.29)–(3.30); q<sub>i</sub> = ∫ qN<sub>i</sub> dx and the total-load check. Trap: the two couples of a uniform load given the same sign.", "Empat nodal condition, kumpulkan d<sub>i</sub>, semak (3.29)–(3.30); q<sub>i</sub> = ∫ qN<sub>i</sub> dx dan semakan jumlah load. Perangkap: dua couple bagi load seragam diberi tanda yang sama.") + '</td></tr>'
     + '<tr><td>' + B("Assemble and solve", "Assemble dan selesaikan") + '</td><td>' + B("A beam of one to three elements; wanted: D, reactions, end forces, M at a support or under a load.", "Beam satu hingga tiga element; dikehendaki: D, reaction, end force, M di support atau di bawah load.") + '</td><td>' + B("D<sub>2n−1</sub>, D<sub>2n</sub> per node; [K], {R}; strike the held dofs; struck rows for B; {b} = [k]{d} − {q}; statics inside an element. Trap: M from EI w″ at a support.", "D<sub>2n−1</sub>, D<sub>2n</sub> setiap node; [K], {R}; buang dof yang ditahan; baris yang dibuang untuk B; {b} = [k]{d} − {q}; statik di dalam element. Perangkap: M daripada EI w″ di support.") + '</td></tr></table></div>'
-    + P("Units follow the text: kN and m, so EI is in kN m², w in m and θ in rad. Signs: w, loads and forces up +, rotations and couples anticlockwise +, M sagging +.", "Unit mengikut teks: kN dan m, jadi EI dalam kN m², w dalam m dan θ dalam rad. Tanda: w, load dan force ke atas +, rotation dan couple lawan jam +, M sagging +.", "lead")
+    + P("Units follow the text: kN and m, so EI is in kN m², w in m and θ in rad. Signs: w, loads and forces up +, rotations and couples anticlockwise +, M sagging +.", "Unit mengikut teks: kN dan m, jadi EI dalam kN m², w dalam m dan θ dalam rad. Tanda: w, load dan force ke atas +, rotation dan couple lawan arah jam +, M sagging +.", "lead")
     + '</div>')
 
 
@@ -577,7 +578,7 @@ def examples(A):
             + INTERP("The nodal values are exact even with a load inside the element, because the consistent loads P N<sub>i</sub>(a) do the same work as the point load in any Hermite motion of the element. Between the nodes the element has only a cubic, which cannot bend sharply under the load; that is why w<sub>h</sub> and EI w<sub>h</sub>″ are poor there. "
                      "Two remedies: put a node under every point load (then two elements give the exact answer at the load), or keep the nodal values and recover w and M by statics from {b}, as fe_beam.recover does.",
                      "Nilai nodal adalah tepat walaupun terdapat load di dalam element, kerana consistent load P N<sub>i</sub>(a) melakukan kerja yang sama dengan point load dalam sebarang gerakan Hermite element itu. Di antara node, element hanya mempunyai cubic, yang tidak dapat membengkok dengan tajam di bawah load; sebab itulah w<sub>h</sub> dan EI w<sub>h</sub>″ kurang tepat di situ. "
-                     "Dua penyelesaian: letakkan node di bawah setiap point load (dua element kemudian memberi jawapan tepat di tempat load), atau kekalkan nilai nodal dan peroleh semula w dan M melalui statik daripada {b}, seperti yang dilakukan oleh fe_beam.recover.")
+                     "Dua cara untuk mengatasinya: letakkan node di bawah setiap point load (dua element kemudian memberi jawapan tepat di tempat load), atau kekalkan nilai nodal dan peroleh semula w dan M melalui statik daripada {b}, seperti yang dilakukan oleh fe_beam.recover.")
             + SCHEME([("N<sub>i</sub>(a) with both checks", "N<sub>i</sub>(a) dengan kedua-dua semakan", 4), ("{q} = P{N(a)} and the total-load check", "{q} = P{N(a)} dan semakan jumlah load", 4), ("[k], condensation and θ<sub>1</sub>, θ<sub>2</sub>", "[k], condensation dan θ<sub>1</sub>, θ<sub>2</sub>", 5),
                       ("B<sub>1</sub>, B<sub>3</sub> from the struck rows with the check", "B<sub>1</sub>, B<sub>3</sub> daripada baris yang dibuang dengan semakan", 3), ("w and M under the load, field against statics", "w dan M di bawah load, field berbanding statik", 4)], 20))
     X.append(("y1", "A point load inside one element", "Point load di dalam satu element", body))
@@ -601,7 +602,7 @@ def examples(A):
                     + ANS("θ<sub>2</sub> = 1.5625 × 10<sup>−4</sup> rad, w<sub>3</sub> = −0.354 mm, θ<sub>3</sub> = −3.4375 × 10<sup>−4</sup> rad; B<sub>1</sub> = 31.5 kN, B<sub>2</sub> = 27.5 kN m (anticlockwise), B<sub>3</sub> = 38.5 kN; M = −27.5 kN m at the wall, −20 kN m over the roller, 13.84 kN m sagging at 2.625 m."))
             + INTERP("θ<sub>2</sub> is positive: the span load turns the roller section anticlockwise (+7.81 × 10<sup>−4</sup> rad on its own); the overhang load turns it back clockwise (−6.25 × 10<sup>−4</sup> rad on its own), but less. One element per span gives exact nodal values and exact end forces, but its own field is poor inside the loaded span: EI w″ is the straight line from −2.5 to 5.0 kN m, nowhere near the parabola, and w<sub>h</sub> at mid-span is −0.098 mm against the exact −0.586 mm. "
                      "In the unloaded overhang the field is exact, because there the exact w is itself a cubic. Report the moment diagram from {b}; check it by statics: the overhang alone gives −20 kN m at the roller.",
-                     "θ<sub>2</sub> positif: load rentang memutarkan keratan di roller lawan jam (+7.81 × 10<sup>−4</sup> rad dengan sendirinya); load overhang memutarkannya kembali ikut jam (−6.25 × 10<sup>−4</sup> rad dengan sendirinya), tetapi kurang. Satu element setiap rentang memberi nilai nodal dan end force yang tepat, tetapi field-nya sendiri kurang tepat di dalam rentang yang dibebani: EI w″ ialah garis lurus dari −2.5 hingga 5.0 kN m, jauh daripada parabola, dan w<sub>h</sub> di tengah rentang ialah −0.098 mm berbanding −0.586 mm yang tepat. "
+                     "θ<sub>2</sub> positif: load rentang memutarkan keratan di roller lawan arah jam (+7.81 × 10<sup>−4</sup> rad jika bertindak bersendirian); load overhang memutarkannya kembali ikut arah jam (−6.25 × 10<sup>−4</sup> rad jika bertindak bersendirian), tetapi kurang. Satu element setiap rentang memberi nilai nodal dan end force yang tepat, tetapi field-nya sendiri kurang tepat di dalam rentang yang dibebani: EI w″ ialah garis lurus dari −2.5 hingga 5.0 kN m, jauh daripada parabola, dan w<sub>h</sub> di tengah rentang ialah −0.098 mm berbanding −0.586 mm yang tepat. "
                      "Dalam overhang tanpa load, field adalah tepat, kerana di situ w tepat itu sendiri ialah cubic. Laporkan rajah moment daripada {b}; semak dengan statik: overhang sahaja memberi −20 kN m di roller.")
             + SCHEME([("[k]<sup>1</sup>, [k]<sup>2</sup> and {q}<sup>1</sup>", "[k]<sup>1</sup>, [k]<sup>2</sup> dan {q}<sup>1</sup>", 4), ("[K] with the node-2 block, {R} with P at R<sub>5</sub>", "[K] dengan blok node 2, {R} dengan P pada R<sub>5</sub>", 5), ("Condensation and D<sub>4</sub>, D<sub>5</sub>, D<sub>6</sub> with a check", "Condensation dan D<sub>4</sub>, D<sub>5</sub>, D<sub>6</sub> dengan semakan", 4),
                       ("B<sub>1</sub>, B<sub>2</sub>, B<sub>3</sub> with the equilibrium checks", "B<sub>1</sub>, B<sub>2</sub>, B<sub>3</sub> dengan semakan equilibrium", 4), ("{b} and the moment diagram with M<sub>max</sub>", "{b} dan rajah moment dengan M<sub>max</sub>", 3)], 20))

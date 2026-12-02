@@ -172,15 +172,26 @@ def fig_para_u():
 rep.append(fig_para_u())
 
 
-def shape_panel(ax, xs, ys, xnodes, idx, label):
-    ax.axhline(0, color=INK, lw=1)
+def shape_panel(ax, xs, ys, xnodes, idx, label, F=1.0, slide=False):
+    if slide:
+        ax.plot([-0.08, 1.08], [0, 0], color=INK, lw=1)
+    else:
+        ax.axhline(0, color=INK, lw=1)
     ax.fill_between(xs, 0, ys, color=FILL, alpha=0.9, lw=0)
     ax.plot(xs, ys, color=MAROON, lw=2.6)
     for k, xn in enumerate(xnodes):
-        node(ax, xn, 0, str(k + 1), r=0.07, fontsize=11, color=NAVY)
+        if slide:   # a marker in points stays round on the short, wide canvas
+            ax.plot([xn], [0], "o", ms=17, mfc=LIGHT, mec=NAVY, mew=2.0, zorder=5)
+            ax.text(xn, 0, str(k + 1), ha="center", va="center", fontsize=11 * F, color=NAVY, fontweight="bold", zorder=6)
+        else:
+            node(ax, xn, 0, str(k + 1), r=0.07, fontsize=11 * F, color=NAVY)
     ax.plot([xnodes[idx], xnodes[idx]], [0, 1], color=GREY, lw=1, ls="--")
-    ax.text(xnodes[idx] + (0.05 if xnodes[idx] < 0.9 else -0.05), 1.04, r"$1$", ha="left" if xnodes[idx] < 0.9 else "right", va="bottom", fontsize=13, color=INK)
-    ax.text(0.5, 1.22, label, ha="center", va="bottom", fontsize=16, color=INK)
+    ax.text(xnodes[idx] + (0.05 if xnodes[idx] < 0.9 else -0.05), 1.04, r"$1$", ha="left" if xnodes[idx] < 0.9 else "right", va="bottom", fontsize=13 * F, color=INK)
+    if slide:   # label beside the panel, clear of the "1" over the mid-node; short, wide canvas
+        ax.text(-0.12, 0.55, label, ha="right", va="center", fontsize=16 * F, color=INK)
+        ax.set_xlim(-0.45, 1.1); ax.set_ylim(-0.3, 1.32); ax.axis("off")
+        return
+    ax.text(0.5, 1.22, label, ha="center", va="bottom", fontsize=16 * F, color=INK)
     ax.set_xlim(-0.1, 1.1); ax.set_ylim(-0.32, 1.42); ax.set_aspect(0.55); ax.axis("off")
 
 
@@ -195,16 +206,20 @@ def fig_shape_lin():
 rep.append(fig_shape_lin())
 
 
-def fig_shape_quad():
+def fig_shape_quad(slide=False):
+    """slide=True: a short canvas with larger lettering for the 1920 x 1080 deck (fig_shape_quad_s)"""
     xs = np.linspace(0, 1, 101)
     N = fb.shape_quadratic(1.0, xs)
-    fig, axs = plt.subplots(1, 3, figsize=(10.5, 2.8))
+    F = 1.3 if slide else 1.0
+    fig, axs = plt.subplots(1, 3, figsize=(12.5, 1.5) if slide else (10.5, 2.8))
     for i, lab in enumerate([r"$N_1$", r"$N_2$", r"$N_3$"]):
-        shape_panel(axs[i], xs, N[i], [0, 0.5, 1], i, lab)
-    return save_svg(fig, OUT / "fig_shape_quad.svg", "fig_shape_quad", "Quadratic shape functions on nodes at 0, L/2 and L: each equals 1 at its own node and 0 at the other two; the end functions dip below zero")
+        shape_panel(axs[i], xs, N[i], [0, 0.5, 1], i, lab, F, slide)
+    nm = "fig_shape_quad_s" if slide else "fig_shape_quad"
+    return save_svg(fig, OUT / f"{nm}.svg", nm, "Quadratic shape functions on nodes at 0, L/2 and L: each equals 1 at its own node and 0 at the other two; the end functions dip below zero")
 
 
 rep.append(fig_shape_quad())
+rep.append(fig_shape_quad(slide=True))
 
 
 def fig_eqload():

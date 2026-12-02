@@ -41,7 +41,7 @@ D.add("cover",
 
 compare = table(["", "Beam (Week 3)", "Truss member (Week 4)", "Frame member (today)"],
                 [["Carries", "V and M", "N only", "N, V and M"],
-                 ["Dofs per node", "two: v, θ", "two: U<sub>x</sub>, U<sub>y</sub>", "three: D<sub>x</sub>, D<sub>y</sub>, θ"],
+                 ["Dofs per node", "two: w, θ", "two: U<sub>x</sub>, U<sub>y</sub>", "three: D<sub>x</sub>, D<sub>y</sub>, θ"],
                  ["Element matrix", "(EI/L³)[12 6L …], 4 × 4", "[T]<sup>T</sup>[k′][T], 4 × 4", "[T]<sup>T</sup>[k′][T], 6 × 6"],
                  ["Loads", "q(x) along it, nodal P and M", "at the joints only", "along the members and at the joints"]], [20, 25, 27, 28], size=24)
 D.content("recap", "Recap · Weeks 3 and 4", "The beam bent; the truss member turned. Today a member does both",
@@ -62,7 +62,7 @@ D.content("map", "Course map · the first half", "Week 5: the bar and the beam b
           f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
           + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems: the bar and the beam from their ODEs. Today both are reused unchanged.", 28), extra="flex:1"),
                 D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Truss, frame, buckling and vibration. Today: the plane frame, the element every later week builds on.", 28), extra="flex:1"),
-                D.card(D.h3("Assessment on this block") + D.p("Assignment 2 (Week 4, due soon) · <b>Assignment 3 (released next week)</b> · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
+                D.card(D.h3("Assessment on this block") + D.p("Assignment 1 (Week 2) · Assignment 2 (Week 4, due soon) · <b>Assignment 3 (released next week)</b> · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
           notes="One minute. Week 4 turned the bar; today the beam joins it. Week 6 (buckling) adds a geometric stiffness to this same element, and Week 7 (vibration) a mass matrix. "
                 "So the frame element of today is the element of the rest of CLO2. Remind students about Assignment 2 and that Assignment 3 comes next week.")
 
@@ -88,7 +88,7 @@ D.divider("d1", "1", "Bar plus beam: the beam-column element", "Three dofs per n
           "Block 1 · 0:00 – 0:35", section="Block 1: the plane frame, the beam-column element, [k'] in local axes, member loads and the data of Worked Example 4.2",
           notes="Thirty-five minutes, one activity. Nothing new is derived: the bar of Week 2 and the beam of Week 3 are placed in one 6 x 6 matrix.")
 D.content("frame", "Block 1 · plane frames", "Rigid joints, loads along the members: N, V and M in every member",
-          row(figbox(D.fig("fig_typical", width=480)), figbox(D.fig("fig_bc", width=600)),
+          row(figbox(D.fig("fig_typical_s", width=500)), figbox(D.fig("fig_bc_s", width=580)),
               col(D.card(D.h3("Plane frame") + D.p("Straight members in one plane, joined by rigid joints that keep the angle between them. Loads at the joints and along the members.", 27)),
                   D.p("Text Fig. 4.7 (left) and Fig. 4.8 (right).", 24, MUTED), gap=16, extra="flex:1"),
               gap=28, align="center")
@@ -134,7 +134,7 @@ D.activity("act1", 1, 6, "pairs · [k′] and {q′} of one member", "Write [k�
                  "{q'} = {0, qL/2, qL^2/12, 0, qL/2, -qL^2/12} = {0, -36, -36, 0, -36, 36} (kN, kN m). Rigid-body motions: slide along x', slide along y', rotate about a node (rank 3). "
                  "This member is the beam of Example 2 on the page.")
 D.content("we-data", "Block 1 · Worked Example 4.2", "An L-frame: a pinned column and a clamped beam",
-          row(figbox(D.fig("fig_we", width=600)),
+          row(figbox(D.fig("fig_we_s", width=640)),
               col(D.eqpanel("f_we_coef", maxw=880, pad=TIGHT), D.eqpanel("f_we_q", maxw=820, bg=WHITE, pad=TIGHT), gap=20, extra="flex:1"),
               gap=28, align="center")
           + row(D.eqpanel("f_we_r", maxh=220, pad=TIGHT),
@@ -200,10 +200,10 @@ D.divider("d3", "3", "Assembly, supports and Worked Example 4.2", "Each element 
           "Block 3 · 1:05 – 2:05", section="Block 3: the dof map, assembled [K] and {R}, pin and fixed supports, solving Worked Example 4.2 and the reactions",
           notes="Sixty minutes with the break: twenty before it on assembly and supports, thirty after it on solving Worked Example 4.2 (Activity 3, ten minutes).")
 D.content("assem", "Block 3 · assembly by dof numbers", "Node 2 is shared: only rows and columns 4, 5, 6 get two parts",
-          two_col(D.eqpanel("f_we_map", colw=1060, pad=TIGHT)
+          two_col(D.eqpanel("f_we_map", colw=1000, pad=TIGHT)
                   + D.panel(D.eq("f_K44", maxh=220), None, bg=AMBER_PALE, border=AMBER, pad=TIGHT)
                   + callout("K<sub>44</sub> = 2.56 + 2000: the column’s sideways bending adds to the beam’s axial stiffness. The beam, braced by the clamp, holds the knee against sway.", "why", 25),
-                  figbox(D.fig("fig_Kmap", height=580)), lw=1060),
+                  figbox(D.fig("fig_Kmap_s", width=580)), lw=1000),
           notes="Element 1 runs 1 -> 2: its local 1 to 6 become global 1 to 6. Element 2 runs 2 -> 3: local 1 to 6 become global 4 to 9. "
                 "The map colours each cell by the element that fills it; the 3 x 3 block at dofs 4, 5, 6 is the overlap. The struck rows and columns (1, 2, 7, 8, 9) are the supports, next slide.")
 D.content("supp", "Block 3 · the load vector and the supports", "Loads into {R}, and the supports that strike rows",
@@ -265,7 +265,7 @@ D.activity("act4", 4, 8, "pairs · end forces of the beam", "Element 2 of Worked
                  "b'2 = 5.00e3(-5.262e-6) + 10.0e3(-1.554e-4) + 10 = 8.42 kN; b'3 = 10.0e3(-5.262e-6) + 26.7e3(-1.554e-4) + 6.67 = 2.47 kN m. "
                  "Knee: N = -10.49 kN (compression), V = 8.42 kN, M = -2.47 kN m (hogging). V = 0 at x = 8.42/5 = 1.684 m; M = -2.47 + 8.42(1.684) - 2.5(1.684)^2 = 4.62 kN m (sagging).")
 D.content("we-nvm", "Activity 4 · answer, and the diagrams", "Both members in compression; the clamp moment governs",
-          row(figbox(D.fig("fig_we_NVM", width=740)),
+          row(figbox(D.fig("fig_we_NVM_s", width=760)),
               D.eqpanel("f_we_b2", "(4.72)", maxh=260, pad=TIGHT), gap=24, align="center", extra="justify-content:center")
           + row(D.panel(D.eq("f_we_beam", maxw=840), None, bg=AMBER_PALE, border=AMBER, pad=TIGHT),
                 callout("Rigid knee: b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = −2.47 + 2.47 = 0, so both members carry M = −2.47 kN m there. Column: N = −8.42 kN, M from 0 at the pin.", "ok", 24), gap=24, align="center"),

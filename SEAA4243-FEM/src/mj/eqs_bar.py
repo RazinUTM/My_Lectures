@@ -30,7 +30,7 @@ EQS = [
  ("b_kmat", r"\begin{bmatrix}1&0&0&0&0\\0&EA&2EAL&3EAL^2&4EAL^3\\0&0&2EA&6EA\big(\tfrac{L}{3}\big)&12EA\big(\tfrac{L}{3}\big)^2\\0&0&2EA&6EA\big(\tfrac{L}{2}\big)&12EA\big(\tfrac{L}{2}\big)^2\\0&0&2EA&6EA\big(\tfrac{2L}{3}\big)&12EA\big(\tfrac{2L}{3}\big)^2\end{bmatrix}\begin{Bmatrix}a_1\\a_2\\a_3\\a_4\\a_5\end{Bmatrix}=\begin{Bmatrix}0\\P\\-q\\-q\\-q\end{Bmatrix}"),
  ("b_kur", r"[k]\{u\}=\{r\}\qquad\text{or}\qquad k_{ij}\,u_j=r_i"),
  ("b_we11_k", r"\begin{bmatrix}1&0&0&0&0\\0&8.00{\times}10^{6}&8.00{\times}10^{7}&6.00{\times}10^{8}&4.00{\times}10^{9}\\0&0&1.60{\times}10^{7}&8.00{\times}10^{7}&2.67{\times}10^{8}\\0&0&1.60{\times}10^{7}&1.20{\times}10^{8}&6.00{\times}10^{8}\\0&0&1.60{\times}10^{7}&1.60{\times}10^{8}&1.07{\times}10^{9}\end{bmatrix}\begin{Bmatrix}a_1\\a_2\\a_3\\a_4\\a_5\end{Bmatrix}=\begin{Bmatrix}0\\10\\-2\\-2\\-2\end{Bmatrix}"),
- ("b_we11_a", r"a_1=0,\quad a_2=2.5\times10^{-6},\quad a_3=-1.25\times10^{-7},\quad a_4=a_5=0\qquad\Rightarrow\qquad u_n=2.5\times10^{-6}\,x-1.25\times10^{-7}\,x^2"),
+ ("b_we11_a", r"\begin{gathered}a_1=0,\quad a_2=2.5\times10^{-6},\quad a_3=-1.25\times10^{-7},\quad a_4=a_5=0\\ \Rightarrow\quad u_n=2.5\times10^{-6}\,x-1.25\times10^{-7}\,x^2\end{gathered}"),
  # weighted residual
  ("b_area", r"\int_0^L R(x)\,dx=0"),
  ("b_wrm_w", r"\int_0^L 1\cdot R\,dx=0,\qquad \int_0^L x\,R\,dx=0,\qquad \int_0^L x^2R\,dx=0"),
@@ -77,7 +77,7 @@ EQS = [
  ("g_assem", r"\begin{bmatrix}k^1_{11}&k^1_{12}&0\\k^1_{21}&k^1_{22}+k^2_{11}&k^2_{12}\\0&k^2_{21}&k^2_{22}\end{bmatrix}\begin{Bmatrix}U_1\\U_2\\U_3\end{Bmatrix}=\begin{Bmatrix}r^1_1\\r^1_2+r^2_1\\r^2_2\end{Bmatrix}"),
  ("g_KUR", r"[K]\{U\}=\{R\}"),
  ("g_rowcol", r"\begin{bmatrix}a_1&a_2&a_3\\b_1&b_2&b_3\\c_1&c_2&c_3\end{bmatrix}\begin{Bmatrix}U\\\hat V\\W\end{Bmatrix}=\begin{Bmatrix}d\\e\\f\end{Bmatrix}\ \ \Rightarrow\ \ \begin{bmatrix}a_1&a_3\\c_1&c_3\end{bmatrix}\begin{Bmatrix}U\\W\end{Bmatrix}=\begin{Bmatrix}d-a_2\hat V\\f-c_2\hat V\end{Bmatrix}"),
- ("g_react", r"B_1=K_{1j}\,U_j-R_1\qquad\text{(the struck row, evaluated after the solution)}"),
+ ("g_react", r"B_1=K_{1j}\,U_j-R_1\qquad\text{(the struck row, after the solution; }R_1\text{ = known load at node 1, without }B_1\text{)}"),
  ("g_endforce", r"\{b\}^e=[k]^e\{u\}^e-\{q\}^e,\qquad \sigma^e=E\,\frac{u_2-u_1}{L_e}\ \text{(constant in a linear element)}"),
  # Worked Example 2.1
  ("g_we_k", r"[k]^1=[k]^2=\frac{EA}{L_e}\begin{bmatrix}1&-1\\-1&1\end{bmatrix}=\begin{bmatrix}3.2&-3.2\\-3.2&3.2\end{bmatrix}\times10^{6},\qquad \frac{qL_e}{2}=\frac{2(2.5)}{2}=2.5\ \mathrm{kN}"),

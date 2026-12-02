@@ -189,7 +189,7 @@ EQS = [
  ("f_we_kg1L", khalves("[k]^1", kg1)[0]), ("f_we_kg1R", khalves("[k]^1", kg1)[1]),
  ("f_r57", r"\{r\}^1=[T]^T\{r'\}^1=\begin{Bmatrix}c\,b'^1_1-s\,b'^1_2\\s\,b'^1_1+c\,b'^1_2\\0\\0\\0\\0\end{Bmatrix}=\begin{Bmatrix}-b'^1_2\\b'^1_1\\0\\0\\0\\0\end{Bmatrix}=\begin{Bmatrix}B_1\\B_2\\0\\0\\0\\0\end{Bmatrix}"),
  ("f_gload", r"\begin{gathered}\text{load per metre of member } (w_x,\ w_y)\ \text{in global axes:}\\[2pt] q=-s\,w_x+c\,w_y\ \ (\text{across}),\qquad q_x=c\,w_x+s\,w_y\ \ (\text{along})\end{gathered}"),
- ("f_gload_r", r"\begin{gathered}\{r\}=[T]^T\{q'\}:\\[2pt] r_1=r_4=\frac{w_xL}{2},\qquad r_2=r_5=\frac{w_yL}{2},\qquad r_3=-r_6=\frac{qL^2}{12}\end{gathered}"),
+ ("f_gload_r", r"\begin{gathered}\{q\}=[T]^T\{q'\}:\\[2pt] q_1=q_4=\frac{w_xL}{2},\qquad q_2=q_5=\frac{w_yL}{2},\qquad q_3=-q_6=\frac{qL^2}{12}\end{gathered}"),
 
  # ---------------- n4: assembly, supports, solution, reactions ------------------------------------
  ("f_we_map", r"\begin{aligned}\text{element 1 } (1\to2):&\quad \{d\}^1\to\{1,\,2,\,3,\,4,\,5,\,6\}\\ \text{element 2 } (2\to3):&\quad \{d\}^2\to\{4,\,5,\,6,\,7,\,8,\,9\}\end{aligned}"),
@@ -265,7 +265,7 @@ EQS = [
   % (g3(X3["c"][0], 1), g3(X3["s"][0], 1))),
  ("x3_load", r"\begin{aligned}&w_x=0,\quad w_y=-6\ \mathrm{kN\,m^{-1}}:\\ &q=-s\,w_x+c\,w_y=%s\ \mathrm{kN\,m^{-1}}\ \ (\text{across})\\ &q_x=c\,w_x+s\,w_y=%s\ \mathrm{kN\,m^{-1}}\ \ (\text{along})\end{aligned}"
   % (g3(x3ll[1]), g3(x3ll[2]))),
- ("x3_q", r"\begin{gathered}\{q'\}=\{%s,\ %s,\ %s,\ %s,\ %s,\ %s\}^T\\[2pt] \{r\}=[T]^T\{q'\}=\{%s,\ %s,\ %s,\ %s,\ %s,\ %s\}^T\end{gathered}"
+ ("x3_q", r"\begin{gathered}\{q'\}=\{%s,\ %s,\ %s,\ %s,\ %s,\ %s\}^T\\[2pt] \{q\}=[T]^T\{q'\}=\{%s,\ %s,\ %s,\ %s,\ %s,\ %s\}^T\end{gathered}"
   % tuple(g3(v) if abs(v) > 1e-9 else "0" for v in list(X3["q_loc"][0]) + list(X3["q_glob"][0]))),
  ("x3_solve", r"\begin{gathered}D_1=\dots=D_5=0:\qquad k_{66}\,D_6=R_6\\[2pt] \frac{4EI}{L}\,D_6=%s\times10^{3}\,D_6=%s\quad\Rightarrow\quad D_6=%s\ \mathrm{rad}\end{gathered}"
   % (g3(X3["k"][0][5, 5] / 1e3), g3(X3["R"][5]), sci(X3["D"][5]))),
@@ -277,7 +277,7 @@ EQS = [
   % (g3(-X3["b_loc"][0][0]), g3(-x3ll[2]), g3(X3["b_loc"][0][1]), g3(-x3ll[1]), g3(-X3["b_loc"][0][2]), g3(X3["b_loc"][0][1]), g3(-x3ll[1] / 2), f"{x3xm:.3f}", f"{x3Mm:.4f}")),
  ("x3_classic", r"\begin{aligned}&\text{propped cantilever with } |q|=4.8\ \mathrm{kN\,m^{-1}}:\\ &M_A=-\tfrac18|q|L^2=%s,\qquad R_{B}=\tfrac38|q|L=%s\\ &M_{\max}=\tfrac{9}{128}|q|L^2=%s\end{aligned}"
   % (g3(x3pc["MA"]), g3(x3pc["RB"]), f"{x3pc['Mmax']:.4f}")),
- ("d_pipeline", r"\begin{gathered}{[k']},\ \{q'\}\ \to\ [T]\ \to\ [k]=[T]^T[k'][T],\ \{r\}=[T]^T\{q'\}\ \to\ \text{assemble}\\ \to\ \text{strike supports}\ \to\ \{D\}\ \to\ B\ \to\ \{d'\},\ \{b'\}\ \to\ N,\,V,\,M\end{gathered}"),
+ ("d_pipeline", r"\begin{gathered}{[k']},\ \{q'\}\ \to\ [T]\ \to\ [k]=[T]^T[k'][T],\ \{q\}=[T]^T\{q'\}\ \to\ \text{assemble}\\ \to\ \text{strike supports}\ \to\ \{D\}\ \to\ B\ \to\ \{d'\},\ \{b'\}\ \to\ N,\,V,\,M\end{gathered}"),
 ]
 
 

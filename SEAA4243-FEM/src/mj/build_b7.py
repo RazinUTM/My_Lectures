@@ -68,7 +68,7 @@ outs = ["Explain free vibration as an eigenproblem, write ([K] − ω²[M]){D} =
         "Assemble [K] and [M] of beams and frames, find frequencies and modes, and judge them against exact values and convergence."]
 D.content("outcomes", "Learning outcomes · today", "By the end of this session you should be able to",
           col(*[D.step(i + 1, o, 32) for i, o in enumerate(outs)], gap=22)
-          + callout("All four are in the text, §5.1–§5.4 and §5.6 (pp. 151–170 and 182–191), with Worked Examples 5.1 and 5.3. The Test this week covers Weeks 1–7.", "why"),
+          + callout("All four are in the text, §5.1–§5.4 and §5.6 (pp. 151–172 and 182–192), with Worked Examples 5.1 and 5.3. The Test this week covers Weeks 1–7.", "why"),
           notes="Read the outcomes. Outcome 1 is block 1; outcome 2 is block 2; outcome 3 is block 3; outcome 4 is blocks 4 and 5. Block 5 ends with the revision for the Test.")
 
 blocks = [("0:00", "Free vibration", 20, "A1 · 5 min", False), ("0:20", "Equations of motion", 30, "A2 · 8 min", False), ("0:50", "Galerkin, [m]", 35, "A3 · 6 min", False),
@@ -282,7 +282,7 @@ D.content("conv", "Block 5 · convergence", "Halve h: error ÷16 for the beam, �
                 "The ratio column tends to 16 = 2^4 for the Hermite beam and 4 = 2^2 for the linear bar, as for the buckling loads of Week 6. "
                 "With the consistent mass, finite element frequencies are upper bounds. The lumped mass, not used in the text, comes from below for the bar (620.79 rad/s with two elements against 637.04), so a coarse model can look better than it is. "
                 "Rule of thumb from these numbers: higher modes need more elements, about two per half-wave for 1%.")
-D.content("frame", "Block 5 · the plane frame", "The frame mass: bar plus beam, turned with the [T] of Week 4",
+D.content("frame", "Block 5 · the plane frame", "The frame mass: bar plus beam, turned with the 6 × 6 [T] of Week 5",
           two_col(D.eqpanel("v_mframe", "(5.90)", maxh=240, pad=TIGHT)
                   + D.eqpanel("v_transform", "(5.91)–(5.94)", maxh=120, pad=TIGHT)
                   + callout("Bar (5.23) × 420/6 in the axial dofs 1, 4; beam (5.49) in dofs 2, 3, 5, 6. Both sets add up to 420/420: a rigid move carries ρAL at any angle β, so [T]<sup>T</sup>[m′][T] stays a proper mass matrix.", "ok", 25),
@@ -305,7 +305,7 @@ D.content("we53", "Block 5 · Worked Example 5.3 · results", "Twelve free dofs;
 review = table(["Week", "Element and equation", "Element matrices", "System and results"],
                [["1–2", "Bar: EA u″ = −q (2.8); WRM, Galerkin", "[k] = (EA/L)[1 −1; −1 1]; consistent {r}", "[K]{U} = {R}; reactions; σ = EΔu/L"],
                 ["3", "Beam: EI w⁗ = q; Hermite, 4 dofs", "[k] (3.43); consistent loads of q", "[K]{D} = {R}; M = EI w″, V = dM/dx"],
-                ["4", "Truss: the bar at an angle β", "[k] = [T]<sup>T</sup>[k′][T], 4 × 4", "member force from the local {d′}"],
+                ["4", "Truss: the bar at an angle β", "[k] = [T]<sup>T</sup>[k′][T], 4 × 4", "member force N = b′<sub>2</sub> from the local {u′}"],
                 ["5", "Frame: beam-column, 6 dofs", "[k′] (4.43), [T] (4.51)", "N, V, M of each element"],
                 ["6", "Buckling: EI w⁗ + P w″ = 0", "[k], [" + kG + "] (5.82)", "([K] − P[" + KG + "]){D} = 0; P<sub>cr</sub> = π²EI/(KL)²"],
                 ["7", "Vibration: EI w⁗ + ρA ẅ = 0, EA u″ − ρA ü = 0", "[k], [m] (5.23), (5.49), (5.90)", "([K] − ω²[M]){D} = 0; ω = √λ, f = ω/2π"]],
@@ -327,7 +327,7 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Weeks 1–7 in four quest
            "Five minutes.",
            notes="Answers (fe_vibration.k_bar, m_bar, bar_vibration(1, ...)): (a) [k] = 2 x 10^5 [1 -1; -1 1] kN/m; [m] = [2 1; 1 2] t (rho A L/6 = 1 t). "
                  "(b) lambda = 2e5/2 = 1.0 x 10^5 s^-2, omega = 316.2 rad/s, f = 50.3 Hz (the closed form 3E/(rho L^2) gives the same). "
-                 "(c) [T] of Week 4 (4.51): [m] = [T]^T[m'][T], as for [k]. "
+                 "(c) the 6 x 6 [T] of Week 5 (4.51): [m] = [T]^T[m'][T], as for [k]. "
                  "(d) Above, both: an assumed shape is stiffer than the real one; with the consistent mass the frequencies converge from above, with error proportional to h^4 for Hermite elements.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "After the break: two-dimensional heat transfer",
           two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = 0, inertia instead: ([K] − ω²[M]){D} = 0, λ = ω², f = ω/2π.", "EA u″ − ρA ü = −q (5.10); EI w⁗ + ρA ẅ = q (5.36).",

@@ -134,7 +134,7 @@ def vudl(ax, x0, x1, ytop, ybase, ncount=9, color=TEAL):
         arrow(ax, (xx, ytop + ybase(xx)), (xx, ybase(xx) + 0.05), color=color, lw=1.4, ms=9)
 
 
-def dofs3(ax, x, y, lx, ly, lt, ln=0.62, fs=13, color=TEAL, off=0.18, r=0.36, t0=20, t1=250, lt_at=None, sx=0.0, sy=0.0):
+def dofs3(ax, x, y, lx, ly, lt, ln=0.62, fs=13, color=TEAL, off=0.18, r=0.36, t0=20, t1=250, lt_at=None, sx=0.0, sy=0.0, lo=0.34):
     """global dofs at a node: x arrow, y arrow and an anticlockwise rotation, labelled; sx shifts the y arrow
     sideways and sy the x arrow up or down (where an arrow would lie on a member)"""
     arrow(ax, (x + off, y + sy), (x + off + ln, y + sy), color=color, lw=1.7, ms=12)
@@ -143,7 +143,7 @@ def dofs3(ax, x, y, lx, ly, lt, ln=0.62, fs=13, color=TEAL, off=0.18, r=0.36, t0
     ax.text(x + sx, y + off + ln + 0.06, ly, ha="center", va="bottom", fontsize=fs, color=color)
     couple(ax, x, y, r=r, color=color, t0=t0, t1=t1)
     a = np.radians(lt_at if lt_at is not None else (t0 + t1) / 2)
-    ax.text(x + (r + 0.34) * np.cos(a), y + (r + 0.34) * np.sin(a), lt, ha="center", va="center", fontsize=fs, color=color)
+    ax.text(x + (r + lo) * np.cos(a), y + (r + lo) * np.sin(a), lt, ha="center", va="center", fontsize=fs, color=color)
 
 
 def diagram(ax, res, e, f, scale, fill, edge, side=-1, labels=(), fs=11, fmt="{:.2f}", n=81, lab_off=0.18, z=1):
@@ -609,6 +609,164 @@ def fig_x3():
 
 
 rep.append(fig_x3())
+
+
+# ---- slide variants for the deck (build_b5.py) ----------------------------------------------------
+# The same drawings with lettering about twice as large relative to the figure, so that the smallest label is
+# at least ~22 px on the 1920 px slide (the deck text is 24-28 px). The page keeps the originals above.
+SFS = 22      # slide label size (pt); the deck shows these figures at about 1:1
+
+
+def fig_typical_s():
+    fig, ax = plt.subplots(figsize=(7.4, 5.6))
+    ax.set_xlim(-4.4, 8.4); ax.set_ylim(-1.6, 8.2); ax.set_aspect("equal"); ax.axis("off")
+    pts = {"leg": (-2.6, 0), "b": (0, 3.2), "c": (0, 6.2), "m0": (3, 0), "m1": (3, 3.2), "m2": (3, 6.2),
+           "d": (6, 0), "e": (6, 3.2), "f": (6, 6.2)}
+    for p, q in (("leg", "b"), ("b", "c"), ("b", "m1"), ("m1", "e"), ("c", "m2"), ("m2", "f"),
+                 ("m0", "m1"), ("m1", "m2"), ("d", "e"), ("e", "f")):
+        member(ax, pts[p], pts[q], lw=6)
+    for k in ("b", "c", "m1", "m2", "e", "f"):
+        x, y = pts[k]
+        ax.add_patch(Rectangle((x - 0.2, y - 0.2), 0.4, 0.4, facecolor=NAVY, edgecolor=NAVY, lw=1.0, zorder=5))
+    fixed(ax, -2.6, -0.03, s=0.6); roller(ax, 3, -0.02, s=0.42); pin(ax, 6, -0.02, s=0.42)
+    xs = np.linspace(0.0, 6.0, 9); hs = 0.35 + 0.6 * np.sin(np.pi * xs / 6)
+    ax.plot(xs, 6.3 + hs, color=TEAL, lw=2.0)
+    for xx, hv in zip(xs, hs):
+        arrow(ax, (xx, 6.3 + hv), (xx, 6.35), color=TEAL, lw=1.8, ms=13)
+    ax.text(3.0, 7.3, r"$q(x)$", ha="center", va="bottom", fontsize=SFS + 2, color=TEAL)
+    arrow(ax, (-1.9, 6.2), (-0.25, 6.2), color=MAROON, lw=3.0, ms=20); ax.text(-2.05, 6.2, r"$P_2$", ha="right", va="center", fontsize=SFS + 2, color=MAROON)
+    arrow(ax, (-1.9, 3.2), (-0.25, 3.2), color=MAROON, lw=3.0, ms=20); ax.text(-2.05, 3.2, r"$P_1$", ha="right", va="center", fontsize=SFS + 2, color=MAROON)
+    ax.text(-0.75, 1.15, "inclined\nmember", ha="left", va="center", fontsize=SFS, color=INK, linespacing=1.0)
+    ax.add_patch(Rectangle((-4.3, 7.62), 0.4, 0.4, facecolor=NAVY, edgecolor=NAVY, lw=1.0))
+    ax.text(-3.7, 7.82, "rigid joint", ha="left", va="center", fontsize=SFS, color=INK)
+    ax.text(-2.6, -0.65, "fixed", ha="center", va="top", fontsize=SFS, color=INK)
+    ax.text(3.0, -0.95, "roller", ha="center", va="top", fontsize=SFS, color=INK)
+    ax.text(6.0, -0.95, "pin", ha="center", va="top", fontsize=SFS, color=INK)
+    return save_svg(fig, OUT / "fig_typical_s.svg", "fig_typical_s", "A plane frame after text Fig. 4.7: rigid joints, an inclined leg clamped at its foot, a middle column on a roller and a right column on a pin, with a distributed load q(x) on the roof beam and two lateral loads P1 and P2")
+
+
+def fig_bc_s():
+    fig, ax = plt.subplots(figsize=(8.4, 6.4))
+    ax.set_xlim(-1.2, 9.4); ax.set_ylim(-1.0, 7.0); ax.set_aspect("equal"); ax.axis("off")
+    L = 5.0; x0 = 1.6
+    def body(y, fc):
+        ax.add_patch(Rectangle((x0, y - 0.11), L, 0.22, facecolor=fc, edgecolor=NAVY, lw=1.8, zorder=2))
+        for xx, lab in ((x0, "1"), (x0 + L, "2")):
+            jnode(ax, xx, y, lab, r=0.24, fs=16)
+    def ax_arrow(xx, y, lab):
+        arrow(ax, (xx + 0.3, y + 0.55), (xx + 1.2, y + 0.55), color=GREEN, lw=2.2, ms=16); ax.text(xx + 1.27, y + 0.55, lab, va="center", fontsize=SFS, color=GREEN)
+    def tr_arrow(xx, y, lab, ha):
+        arrow(ax, (xx, y + 0.28), (xx, y + 1.15), color=TEAL, lw=2.2, ms=16)
+        ax.text(xx + (0.1 if ha == "left" else -0.1), y + 1.2, lab, ha=ha, va="bottom", fontsize=SFS, color=TEAL)
+    def rot(xx, y, lab):
+        couple(ax, xx, y, r=0.52, color=MAROON, lw=2.2, ms=16, t0=-60, t1=150)
+        ax.text(xx + 0.7, y - 0.55, lab, ha="left", va="center", fontsize=SFS, color=MAROON)
+    y = 6.0; body(y, "#E4EBF3")
+    ax_arrow(x0, y, r"$d^\prime_1$"); ax_arrow(x0 + L, y, r"$d^\prime_4$")
+    ax.text(x0 - 0.4, y, "bar", ha="right", va="center", fontsize=SFS, color=INK)
+    ax.text(x0 + L / 2, 5.0, "+", ha="center", va="center", fontsize=30, color=INK)
+    y = 3.5; body(y, "#E4EBF3")
+    tr_arrow(x0, y, r"$d^\prime_2$", "left"); rot(x0, y, r"$d^\prime_3$")
+    tr_arrow(x0 + L, y, r"$d^\prime_5$", "left"); rot(x0 + L, y, r"$d^\prime_6$")
+    ax.text(x0 - 0.4, y, "beam", ha="right", va="center", fontsize=SFS, color=INK)
+    ax.text(x0 + L / 2, 2.35, r"$\Downarrow$", ha="center", va="center", fontsize=30, color=INK)
+    y = 0.6; body(y, FILL)
+    for xx, la, lv, lt in ((x0, r"$d^\prime_1$", r"$d^\prime_2$", r"$d^\prime_3$"), (x0 + L, r"$d^\prime_4$", r"$d^\prime_5$", r"$d^\prime_6$")):
+        ax_arrow(xx, y, la); tr_arrow(xx, y, lv, "right"); rot(xx, y, lt)
+    ax.text(x0 - 0.4, y - 0.05, "beam-\ncolumn", ha="right", va="center", fontsize=SFS, color=INK, linespacing=1.0)
+    ax.text(x0 + L / 2, -0.55, "6 dofs: bar + beam", ha="center", va="center", fontsize=SFS, color=INK)
+    return save_svg(fig, OUT / "fig_bc_s.svg", "fig_bc_s", "The bar element (axial dofs d'1 and d'4) plus the beam element (transverse dofs d'2, d'5 and rotations d'3, d'6) make the beam-column element with three dofs at each node")
+
+
+def fig_we_s():
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 5.6))
+    ax = axs[0]; ax.set_xlim(-2.4, 5.4); ax.set_ylim(-2.0, 7.0); ax.set_aspect("equal"); ax.axis("off")
+    member(ax, (0, 0), (0, 5), lw=6); member(ax, (0, 5), (4, 5), lw=6)
+    pin(ax, 0, -0.14, s=0.42); fixed(ax, 4.12, 5, side="right", s=0.7)
+    ax.add_patch(Circle((0, 0), 0.13, facecolor=LIGHT, edgecolor=NAVY, lw=1.8, zorder=5))
+    vudl(ax, 0.05, 3.95, 0.8, lambda x: 5.1 + 0 * x, ncount=7)
+    ax.text(2.0, 6.15, r"$5\ \mathrm{kN/m}$", ha="center", va="bottom", fontsize=SFS, color=TEAL)
+    arrow(ax, (-2.1, 5), (-0.16, 5), color=MAROON, lw=3.0, ms=20); ax.text(-2.3, 5.25, r"$10\ \mathrm{kN}$", ha="left", va="bottom", fontsize=SFS, color=MAROON)
+    dim(ax, (0, -1.3), (4, -1.3), r"$4\ \mathrm{m}$", fontsize=SFS)
+    dim(ax, (-1.3, 0), (-1.3, 5), r"$5\ \mathrm{m}$", side="left", fontsize=SFS)
+    ax.text(2.6, 0.2, "pin at 1\nfixed at 3", ha="center", va="center", fontsize=SFS, color=INK, linespacing=1.05)
+    ax = axs[1]; ax.set_xlim(-2.2, 6.4); ax.set_ylim(-2.0, 7.0); ax.set_aspect("equal"); ax.axis("off")
+    member(ax, (0, 0), (0, 5), lw=4); member(ax, (0, 5), (4, 5), lw=4)
+    jnode(ax, 0, 0, "1", r=0.3, fs=17); jnode(ax, 0, 5, "2", r=0.3, fs=17); jnode(ax, 4, 5, "3", r=0.3, fs=17)
+    ebox(ax, 0.55, 2.5, "1", fs=SFS); ebox(ax, 2.0, 4.3, "2", fs=SFS)
+    kw = dict(ln=0.95, fs=SFS, off=0.32, r=0.6, lo=0.62)
+    dofs3(ax, 0, 0, r"$D_1$", r"$D_2$", r"$D_3$", t0=195, t1=345, lt_at=240, sx=-0.6, **kw)
+    dofs3(ax, 0, 5, r"$D_4$", r"$D_5$", r"$D_6$", t0=100, t1=245, lt_at=175, sy=0.6, **kw)
+    dofs3(ax, 4, 5, r"$D_7$", r"$D_8$", r"$D_9$", t0=200, t1=340, lt_at=270, **kw)
+    return save_svg(fig, OUT / "fig_we_s.svg", "fig_we_s", "Worked Example 4.2: a 5 m column pinned at node 1 and a 4 m beam fixed at node 3, with 10 kN sideways at the knee and 5 kN/m down on the beam; nodes 1, 2, 3 carry the dofs D1 to D9")
+
+
+def fig_Kmap_s():
+    """the blocks of the assembled [K], with only the four shared-dof values written in (the equation panel lists them)"""
+    K = R["K"]; n = 9
+    fs = 16     # shown at about 1.4:1 in the deck, so 16 pt is about 22 px
+    fig, ax = plt.subplots(figsize=(7.0, 8.0))
+    ax.set_xlim(-0.85, n + 0.05); ax.set_ylim(n + 1.75, -0.85); ax.set_aspect("equal"); ax.axis("off")
+    struck = {1, 2, 7, 8, 9}
+    show = {(3, 3), (4, 4), (5, 5), (4, 5), (5, 4)}
+    for r in range(n):
+        for cc in range(n):
+            in1 = r < 6 and cc < 6; in2 = r >= 3 and cc >= 3
+            fc = "#FFFFFF"
+            if in1 and in2: fc = "#D8C8E8"
+            elif in1: fc = "#CFE0F0"
+            elif in2: fc = "#F6E2B5"
+            ax.add_patch(Rectangle((cc, r), 1, 1, facecolor=fc, edgecolor="#AEB8C6", lw=0.8, zorder=1))
+            if (r, cc) in show:
+                v = K[r, cc] / 1e3
+                v = round(v) if abs(v) >= 1000 else float(f"{v:.3g}")
+                t = f"{v:.0f}" if abs(v) >= 100 else f"{v:.1f}"
+                ax.text(cc + 0.5, r + 0.5, t, ha="center", va="center", fontsize=fs - 1, color=INK, zorder=3)
+    for k in struck:
+        ax.add_patch(Rectangle((-0.02, k - 1), n + 0.04, 1, facecolor="#8A94A6", alpha=0.28, lw=0, zorder=2))
+        ax.add_patch(Rectangle((k - 1, -0.02), 1, n + 0.04, facecolor="#8A94A6", alpha=0.28, lw=0, zorder=2))
+    for k in range(n):
+        colr = MAROON if (k + 1) not in struck else GREY
+        ax.text(k + 0.5, -0.4, str(k + 1), ha="center", va="center", fontsize=fs, color=colr)
+        ax.text(-0.4, k + 0.5, str(k + 1), ha="center", va="center", fontsize=fs, color=colr)
+    ax.add_patch(Rectangle((0, 0), 6, 6, fill=False, edgecolor=TEAL, lw=2.6, zorder=4))
+    ax.add_patch(Rectangle((3, 3), 6, 6, fill=False, edgecolor="#B07A10", lw=2.6, ls="--", zorder=4))
+    for x, y, lab, fc, al in ((0.0, n + 0.3, "element 1", "#CFE0F0", 1.0), (4.6, n + 0.3, "element 2", "#F6E2B5", 1.0),
+                              (0.0, n + 1.05, "both", "#D8C8E8", 1.0), (4.6, n + 1.05, "struck", "#8A94A6", 0.28)):
+        ax.add_patch(Rectangle((x, y), 0.55, 0.55, facecolor=fc, edgecolor="#AEB8C6", lw=0.8, alpha=al))
+        ax.text(x + 0.75, y + 0.28, lab, va="center", fontsize=fs, color=INK)
+    return save_svg(fig, OUT / "fig_Kmap_s.svg", "fig_Kmap_s", "The 9 by 9 assembled stiffness matrix of Worked Example 4.2 by blocks: element 1 fills rows and columns 1 to 6, element 2 fills 4 to 9, and they add at node 2; the shared entries are K44 = 2003, K55 = 1605, K66 = 48.0 and K56 = 10.0 (times 1000); rows and columns 1, 2, 7, 8 and 9 are struck by the supports")
+
+
+def fig_we_NVM_s():
+    fig, axs = plt.subplots(1, 3, figsize=(10.4, 4.4), gridspec_kw={"width_ratios": [1.25, 1, 1]})
+    for ax in axs:
+        ax.set_aspect("equal"); ax.axis("off")
+    fs = SFS
+    ax = axs[0]; ax.set_xlim(-1.4, 4.9); ax.set_ylim(-0.3, 7.4)
+    frame_lines(ax, R, lw=3.4)
+    ms = 0.12
+    diagram(ax, R, 1, Mf(R, 1), ms, MFILL, MAROON, side=-1, labels=[])
+    diagram(ax, R, 2, Mf(R, 2), ms, MFILL, MAROON, side=-1, labels=[(0.0, "right", "bottom", -0.08, 0.1), (xm2, "center", "top", 0.0, -0.12), (4.0, "right", "bottom", -0.15, 0.08)], fs=fs)
+    ax.text(-1.3, 7.3, r"$M$ (kN m)", va="top", fontsize=fs, color=INK)
+    ax = axs[1]; ax.set_xlim(-1.6, 4.6); ax.set_ylim(-0.3, 7.4)
+    frame_lines(ax, R, lw=3.4)
+    vs = 0.06
+    diagram(ax, R, 1, Vf(R, 1), vs * 3, VFILL, TEAL, side=1, labels=[(2.5, "right", "center", -0.15, 0.0)], fmt="{:.2f}", fs=fs)
+    diagram(ax, R, 2, Vf(R, 2), vs, VFILL, TEAL, side=1, labels=[(0.0, "left", "bottom", 0.05, 0.05), (4.0, "right", "top", -0.05, -0.08)], fs=fs)
+    ax.text(-1.5, 7.3, r"$V$ (kN)", va="top", fontsize=fs, color=INK)
+    ax.text(0.3, 0.2, "column × 3", va="bottom", fontsize=fs, color=GREY)
+    ax = axs[2]; ax.set_xlim(-1.6, 4.6); ax.set_ylim(-0.3, 7.4)
+    frame_lines(ax, R, lw=3.4)
+    ns = 0.05
+    diagram(ax, R, 1, Nf(R, 1), ns, NFILL, GREEN, side=1, labels=[(2.5, "left", "center", 0.12, 0.0)], fs=fs)
+    diagram(ax, R, 2, Nf(R, 2), ns, NFILL, GREEN, side=1, labels=[(2.0, "center", "top", 0.0, -0.1)], fs=fs)
+    ax.text(-1.5, 7.3, r"$N$ (kN)", va="top", fontsize=fs, color=INK)
+    fig.tight_layout(w_pad=0.3)
+    return save_svg(fig, OUT / "fig_we_NVM_s.svg", "fig_we_NVM_s", "Worked Example 4.2: bending moment 0 at the pin, -2.47 kN m at the knee in both members, 4.62 kN m sagging at 1.684 m along the beam and -8.79 kN m at the clamp; shear -0.49 kN in the column and 8.42 to -11.58 kN along the beam; axial force -8.42 kN in the column and -10.49 kN in the beam")
+
+
+rep += [fig_typical_s(), fig_bc_s(), fig_we_s(), fig_Kmap_s(), fig_we_NVM_s()]
 
 for r in rep:
     print(r)

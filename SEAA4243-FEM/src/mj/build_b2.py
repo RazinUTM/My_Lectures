@@ -10,7 +10,7 @@ decklocal.prepare(ROOT)
 eq_rep = {x["name"]: x for x in json.loads((HERE / "eqs_bar" / "_report.json").read_text())}
 D = Deck(ROOT, "FEM — 1D Bar Element (Part 2)", "SEAA 4243 · 1D Bar Element — Part 2", HERE / "eqs_bar", HERE / "figs_bar", eq_rep)
 LABS["bar"] = (PAGES + "bar.html", "Bar Explorer")
-TEXT = "Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 — §2.3–§2.10"
+TEXT = "Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018 — §2.3–§2.11"
 
 D.add("cover",
       f'<div style="display:flex;flex-direction:column;gap:28px;flex:1;justify-content:center">'
@@ -32,6 +32,17 @@ D.content("recap", "Recap · Bar Part 1", "Last week in one slide",
                   D.card(D.h3("Three things still missing") + D.ul(["One polynomial for the whole bar", "Constants a<sub>i</sub> with no meaning", "Boundary conditions satisfied by hand"], 30, gap=10))
                   + callout("Today’s Galerkin element fixes all three.", "why"), lw=820),
           notes="Two minutes. Ask a student to state the pipeline in words.")
+weeks = [("1", "Bar 1", "ODE · collocation · WRM", False), ("2", "Bar 2", "Galerkin · [k] · Asg 1", True), ("3", "Beam", "Euler–Bernoulli · 4 dofs", False),
+         ("4", "Truss", "transformation · Asg 2", False), ("5", "Frame", "beam-column element", False), ("6", "Buckling", "eigenproblem · Asg 3", False), ("7", "Vibration", "[m] · frequencies · Test", False)]
+cells = "".join(f'<div style="flex:1;background:{AMBER if now else WHITE};border:1px solid {HAIR};border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:8px">'
+                f'<p style="font-size:24px;font-weight:600;letter-spacing:2px;color:{MAROON}">{w}</p><p style="font-size:28px;font-weight:600;line-height:1.2;color:{DARK}">{t}</p>'
+                f'<p style="font-size:24px;line-height:1.3;color:{BODY}">{s}</p></div>' for w, t, s, now in weeks)
+D.content("map", "Course map · the first half", "Week 2: the finite element method itself, on the bar of Week 1",
+          f'<div style="display:flex;flex-direction:row;gap:14px">{cells}</div>'
+          + row(D.card(D.h3("CLO1 · Weeks 1–3") + D.p("Formulate 1D finite element problems and solve by hand calculation and computer software. Today: the Galerkin bar element.", 28), extra="flex:1"),
+                D.card(D.h3("CLO2 · Weeks 4–7") + D.p("Apply the 1D formulation to truss, frame, buckling and vibration problems.", 28), extra="flex:1"),
+                D.card(D.h3("Assessment on this block") + D.p("<b>Assignment 1 (released today)</b> · Assignment 2 (Week 4) · Assignment 3 (Week 6) · Test (Week 7).", 28), extra="flex:1"), align="stretch"),
+          notes="One minute on the map. Assignment 1 is released today.")
 outs = ["Derive linear and quadratic shape functions and check the Kronecker delta and partition of unity.",
         "Apply Galerkin and integration by parts to obtain k<sub>ij</sub>u<sub>j</sub> = q<sub>i</sub> + b<sub>i</sub>, and read the boundary terms as the natural conditions.",
         "Evaluate [k] and the equivalent nodal loads of linear and quadratic bar elements.",
@@ -41,7 +52,7 @@ D.content("outcomes", "Learning outcomes · today", "By the end of this session 
           + callout("Assignment 1 (released today) is a hand calculation along exactly these steps.", "ok"),
           notes="Read the outcomes.")
 blocks = [("0:00", "Galerkin", 15, "", False), ("0:15", "Shape functions", 25, "A1 · 5 min", False), ("0:40", "Integration by parts", 30, "A2 · 6 min", False), ("1:10", "[k] and {r}", 15, "", False),
-          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {r} (cont.)", 15, "A3 · 6 min", False), ("1:50", "Assembly, support", 25, "", False), ("2:15", "Worked Example 2.1", 45, "A4 + QR + exit", False)]
+          ("1:25", "Break", 10, "", True), ("1:35", "[k] and {r} (cont.)", 15, "A3", False), ("1:50", "Assembly, support", 25, "", False), ("2:15", "Worked Example 2.1", 45, "A4 + QR + exit", False)]
 D.content("session", "Session map · 180 minutes", "Eight blocks, five short activities, one break", session_map(blocks)
           + row(D.card(D.h3("Bring") + D.ul(["Calculator, pen, the text open at §2.4.", "A phone for the QR Explorer.", "Your notes from Part 1."], 28), extra="flex:1"),
                 D.card(D.h3("After class") + D.ul(["Exercises on this part’s page.", "Assignment 1.", "Python or MATLAB check of your hand solution."], 28), extra="flex:1"), align="stretch"))
@@ -66,8 +77,8 @@ D.content("lin", "Block 2 · the linear element", "Evaluate at the nodes, solve 
                   figbox(D.fig("fig_shape_lin", width=700)), lw=900),
           notes="Do the derivation on the board; it is the exam pattern.")
 D.content("quad", "Block 2 · the quadratic element", "Three nodes, three constants",
-          D.eqpanel("g_quad_nodes", "(2.17)", maxw=1500, maxh=70) + D.eqpanel("g_quad_coef", "(2.18)", maxw=1300, maxh=80)
-          + row(D.eqpanel("g_quad_N", "(2.20)", maxw=760, maxh=90), figbox(D.fig("fig_shape_quad", width=560)), gap=24),
+          D.eqpanel("g_quad_nodes", "(2.17)", maxw=1500, maxh=62) + D.eqpanel("g_quad_coef", "(2.18)", maxw=1300, maxh=72)
+          + D.eqpanel("g_quad_N", "(2.20)", maxw=1336, maxh=86) + figbox(D.fig("fig_shape_quad_s", width=1000)),
           notes="The end functions dip below zero between the nodes; the mid-node function peaks at 1.")
 D.content("props", "Block 2 · two checks", "Kronecker delta and partition of unity",
           D.eqpanel("g_kron", maxw=1300)
@@ -157,8 +168,11 @@ D.activity("act4", 4, 8, "pairs · finish the example", "Reaction, end forces an
            "Eight minutes.", notes="Answer on the next slide.")
 D.content("we-b", "Activity 4 · answer", "Exact nodal values and end forces; element forces exact at midpoints",
           D.eqpanel("g_we_B", "(2.64)", maxw=1300, maxh=70) + D.eqpanel("g_we_b", "(2.67)–(2.68)", maxw=1500, maxh=120)
-          + row(D.eqpanel("g_we_sig", maxw=760, maxh=70), figbox(D.fig("fig_we21", width=600)), gap=20),
+          + D.eqpanel("g_we_sig", maxw=1500, maxh=80),
           notes="Key point: recover reactions and member-end forces from {b}, not from EA du/dx.")
+D.content("we-c", "Activity 4 · answer", "Two linear elements against the exact solution",
+          figbox(D.fig("fig_we21", width=1300)),
+          notes="Left: the nodal displacements lie on the exact curve. Right: EA du/dx is constant in each element, 17.5 and 12.5 kN, exact only at the midpoints; the end forces 20, 15 and 10 kN from {b} lie on the exact line.")
 D.content("we-q", "Block 6 · two quadratic elements", "Exact everywhere: the exact u is a quadratic",
           D.eqpanel("g_we_q", "(2.71)–(2.72)", maxw=1500) + D.eqpanel("g_we_qU", maxw=1500, bg=WHITE)
           + row(D.card(D.h3("Linear elements") + D.p("Nodal u exact for constant EA, any load; u straight between nodes; force constant per element.", 28), extra="flex:1"),

@@ -302,8 +302,10 @@ def fig_conv(slide=False):
     ax.semilogx(nes, w2, "o-", color=MAROON, lw=2.2, ms=7, label="FE, mode 2")
     ax.axhline(ex[1], color=GREY, lw=1.6, ls=(0, (4, 3)), label=rf"exact {ex[1]:.2f}")
     for ne, w in zip(nes, w2):
-        if ne >= 2:
-            ax.text(ne, w + (2.2 if not slide or ne in (2, 8) else 6.0), f"{w:.2f}", ha="center", va="bottom", fontsize=12 * F, color=MAROON)
+        if ne == 2:
+            ax.text(1.88, w - 0.3, f"{w:.2f}", ha="right", va="bottom", fontsize=12 * F, color=MAROON)
+        elif ne > 2:
+            ax.text(ne, w + (2.2 if not slide or ne == 8 else 6.0), f"{w:.2f}", ha="center", va="bottom", fontsize=12 * F, color=MAROON)
     curve_axes(ax, "number of elements", r"$\omega_2$ (rad/s)", F)
     ax.set_xticks(nes); ax.set_xticklabels([str(n) for n in nes]); ax.minorticks_off()
     ax.set_ylim(125, 150); ax.legend(frameon=False, fontsize=12.5 * F, loc="upper right")

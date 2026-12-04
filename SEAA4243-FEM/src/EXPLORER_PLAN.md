@@ -86,6 +86,38 @@ triangular, parabolic, sine as in the Bar Explorer.
 | `bar-weak` | 2 | Notes §3–§4 | Integration by parts with numbers: the boundary term, the stiffness term and the load term of one element. Clicks a cell of [k] to see N′ᵢ EA N′ⱼ and its area, and a row of {q} to see Nᵢ q and its area; linear and quadratic elements. |
 | `bar-exact` | 3 | Notes §6 | Three questions: why the nodes are exact (the Green’s function is in the mesh), where the element force is best (Gauss points), and what happens when EA varies inside an element (a tapered bar; exactness lost, and recovered with the exact shape functions). |
 
+## As built (4 Dec 2026)
+
+| id | Name | Views | Tasks |
+|---|---|---|---|
+| `bar-slice` | Slice Explorer | One slice · From force to displacement | `cut`, `limit`, `sum`, `ode` |
+| `bar-knob` | Residual Explorer | one view | `area`, `point`, `lsq`, `two` |
+| `bar-weights` | Weights Explorer | one view | `equil`, `tip`, `gauss`, `race` |
+| `bar-nodes` | Node Balance Explorer | one view | `one`, `couple`, `energy`, `we21` |
+| `bar-weak` | Weak Form Explorer | five steps | `k12`, `k22`, `tri`, `ends` |
+| `bar-exact` | Why-Exact Explorer | Nodes · Element force · EA varies | `green`, `gauss`, `taper`, `spring` |
+
+Where the numbers changed the specification:
+
+- `bar-knob`: least squares gives the same a₃ as the weight 1 for every load, since ∂R/∂a₃ is a constant; with the
+  parabolic load no a₃ makes both the support force (needs EA·a₃ = −0.3333) and the tip displacement (−0.5) exact.
+- `bar-weights`: the equations are solved in s = x/L, because the raw monomial system at L = 5 m loses digits by
+  degree 6. Collocation at Gauss points equals the moments method exactly when the degree of the load is at most
+  n − 1 (triangular from n = 2, parabolic from n = 3), not at parabolic n = 2. Moments and subdomain also give the
+  exact tip displacement for the sine load, by symmetry; only weak-form Galerkin does so for every load and degree.
+- `bar-weak`: step 1 shows the residual of the element’s own u = ΣNⱼuⱼ, since the exact u has none. For quadratic
+  elements the exact nodal displacements satisfy [k]{u} = {q} + {b} for the uniform and triangular loads only
+  (parabolic: 0.056 kN out; sine: 0.24 kN); the Explorer shows the gap.
+- `bar-exact`: the taper task uses β = 0.75. With β = 0.5 and the text’s uniform load, F = 20 − 2x is proportional to
+  A(x), u is a straight line and every element is exact; that coincidence closes the task. Observed orders: linear
+  elements, sine load, EA du/dx 1.00 at the element ends and 1.99 at the midpoints; quadratic 2.00 and 3.00.
+- `bar-nodes`: sweeps until the largest out-of-balance force is below 1% of the total load: 1, 8, 15, 25 for one to
+  four elements.
+
+Not done in the pilot: the layered Explorers are not on the course home, in the QR posters, in the decks or in Dr RJ’s
+manifest; the core Explorers are still English only; the task recipes of the test set the Explorer’s state directly
+(real clicks and drags were checked by hand while building, not by the suite).
+
 ## Test
 
 ```bash

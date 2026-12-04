@@ -24,7 +24,8 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 const REF = JSON.parse(fs.readFileSync(path.join(SITE, 'src/mj/labs/ref/layers_ref.json'), 'utf8'));
 
 /* hook: the Explorer's read-only test object; tabs: its tab ids (none: a single view);
-   recipe: for each task, the states (hook.set) that the student would reach by hand, in order */
+   recipe: for each task, the states (hook.set) that the student would reach by hand, in order;
+   a step that is only { tab } follows the Explorer's own tab link */
 const LABS = JSON.parse(fs.readFileSync(path.join(__dirname, 'functest_layers.json'), 'utf8'));
 const PAGES = { '1d-01-bar-1': ['bar-slice', 'bar-knob', 'bar-weights'], '1d-02-bar-2': ['bar-nodes', 'bar-weak', 'bar-exact'] };
 
@@ -93,7 +94,7 @@ const canvasesDrawn = pg => pg.evaluate(() => Array.from(document.querySelectorA
     check((await pg.evaluate(() => document.querySelectorAll('.tasks li.done').length)) === 0, `${id}: nothing ticked before the student acts`);
     await pg.mouse.click(4, 4);   /* a real action: milestones count only after one */
     for (const t of tasks) {
-      for (const st of (L.recipe[t.id] || [])) { await pg.evaluate(([h, st]) => { if (st.tab) location.hash = st.tab; else window[h].set(st); }, [L.hook, st]); await pg.waitForTimeout(120); }
+      for (const st of (L.recipe[t.id] || [])) { await pg.evaluate(([h, st]) => { if (st.tab && Object.keys(st).length === 1) location.hash = st.tab; else window[h].set(st); }, [L.hook, st]); await pg.waitForTimeout(120); }
       check(await pg.evaluate(t => document.querySelector(`.tasks li[data-ms="${t}"]`).classList.contains('done'), t.id), `${id}: task ${t.id} ticks`);
     }
     await pg.click('#k-lang'); await pg.waitForTimeout(150);
@@ -122,7 +123,7 @@ const canvasesDrawn = pg => pg.evaluate(() => Array.from(document.querySelectorA
       check((await pg.getAttribute('#labown', 'href')).endsWith(`labs/${id}.html`), `${slug}: “own tab” link follows to ${id}`);
       if (fr) {
         const L = LABS[id], first = Object.keys(L.recipe)[0];
-        await fr.click('h1'); for (const st of L.recipe[first]) { await fr.evaluate(([h, st]) => { if (st.tab) location.hash = st.tab; else window[h].set(st); }, [L.hook, st]); await pg.waitForTimeout(150); }
+        await fr.click('h1'); for (const st of L.recipe[first]) { await fr.evaluate(([h, st]) => { if (st.tab && Object.keys(st).length === 1) location.hash = st.tab; else window[h].set(st); }, [L.hook, st]); await pg.waitForTimeout(150); }
         await pg.waitForTimeout(300);
         const n = await pg.innerText(`#xshelf .xcard[data-xlab="${id}"] .xn`);
         check(/^[1-9]\d*\/\d+$/.test(n), `${slug}: a task done in ${id} shows on its card (${n})`);

@@ -179,9 +179,11 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
 @media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
 /* symbols keep their case: a₃ is not A₃ */
 .controls h3, .ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
 
 .eqn { white-space: normal; overflow-wrap: anywhere; }
-.eqn .ln { display: block; white-space: nowrap; overflow-x: auto; }
+.eqn .ln { display: block; padding-left: 1.2em; text-indent: -1.2em; }
 .cellrow { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: flex-start; }
 table.cells td.tot { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 </style>
@@ -1096,7 +1098,7 @@ var K = (function () {
         tr.appendChild(td); }); tb.appendChild(tr); });
       var w = UI.el("div", { class: "table-wrap" }); w.appendChild(tb); blk.appendChild(w); cells.appendChild(blk);
     }
-    var gA, kf = 1e6;
+    var gA, kf = 1e6, k6 = function (v) { return K.num(zs(v, b.EA) / kf, 4) + "×10⁶"; };
 
     if (S.step === "s1") {
       /* the residual of the element's own interpolation u = Σ Nⱼuⱼ through the exact nodal values */
@@ -1126,8 +1128,8 @@ var K = (function () {
         "[N" + si + "·EA u′]ₓ₁ˣ² − ∫ N′" + si + "·EA u′ dx + ∫ N" + si + " q dx = <span class='hl'>" + K.fix(zs(p.bnd, sc), 2) + "</span> + <span class='hl2'>" + K.fix(zs(p.stf, sc), 2) + "</span> + <span class='hl2'>" + K.fix(zs(p.lod, sc), 2) + "</span> = " + K.fix(zs(p.bnd + p.stf + p.lod, sc), 2) + " kN"]);
       UI.$("#capA").textContent = t("EA u′ = F(x), the exact axial force; the boundary term takes it at the two ends of the element", "EA u′ = F(x), axial force yang tepat; boundary term mengambilnya pada dua hujung element");
       gA = K.chart(UI.$("#plotA"), { x: [0, b.L], xlabel: "x (m)", ylabel: "F(x) = EA u′", unit: "kN", h: 230, bands: [{ x0: E.x1, x1: E.x2, color: UI.css("--task-line"), alpha: 0.35 }],
-        lines: [{ f: b.F, color: ink, lw: 2.6 }], dots: [{ x: E.x1, y: b.F(E.x1), color: acc, label: "F(x₁) = " + K.fix(b.F(E.x1), 2), at: E.x1 < 0.3 * b.L ? "right" : "above", force: true }, { x: E.x2, y: b.F(E.x2), color: acc, label: "F(x₂) = " + K.fix(b.F(E.x2), 2), at: E.x2 > 0.75 * b.L ? "left" : "above", force: true }] });
-      UI.$("#noteA").textContent = t("shaded band: the element · dots: the forces at its two ends", "jalur berlorek: element · titik: force pada dua hujungnya");
+        lines: [{ f: b.F, color: ink, lw: 2.6 }], dots: [{ x: E.x1, y: b.F(E.x1), color: acc }, { x: E.x2, y: b.F(E.x2), color: acc }] });
+      UI.$("#noteA").textContent = t("shaded band: the element · dots: the forces at its two ends, F(x₁) = ", "jalur berlorek: element · titik: force pada dua hujungnya, F(x₁) = ") + K.fix(b.F(E.x1), 2) + t(" kN and F(x₂) = ", " kN dan F(x₂) = ") + K.fix(b.F(E.x2), 2) + " kN";
       UI.$("#capT").textContent = t("The three terms for each weight (kN), with the exact u", "Tiga term bagi setiap weight (kN), dengan u yang tepat");
       var tb = K.table(tab, ["i", t("boundary [Nᵢ·EA u′]", "boundary [Nᵢ·EA u′]"), "− ∫N′ᵢ·EA u′ dx", "∫Nᵢ q dx", t("sum", "jumlah")], E.parts.map(function (r, k) {
         return { cls: "pick" + (k === i ? " sel" : ""), cells: [String(k + 1), K.fix(zs(r.bnd, sc), 3), K.fix(zs(r.stf, sc), 3), K.fix(zs(r.lod, sc), 3), K.fix(zs(r.bnd + r.stf + r.lod, sc), 3)] }; }));
@@ -1139,11 +1141,11 @@ var K = (function () {
       var kij = E.k[i][j], integrand = function (x) { return b.EA * dNi(x) * dNj(x); };
       UI.$("#st-h").textContent = t("Step 3 · Put in u = Σ Nⱼuⱼ: each cell of [k] is an area", "Langkah 3 · Masukkan u = Σ Nⱼuⱼ: setiap sel [k] ialah satu luas");
       eq.innerHTML = ln(["∫ N′ᵢ·EA u′ dx = Σⱼ (∫ N′ᵢ EA N′ⱼ dx) uⱼ = Σⱼ kᵢⱼ uⱼ",
-        "k" + si + sj + " = ∫ N′" + si + " EA N′" + sj + " dx = <span class='hl'>" + K.num(zs(kij, b.EA), 4) + "</span> kN/m" + (o === 1 ? " &nbsp; (2.41a): (EA/Lₑ)[1 −1; −1 1], EA/Lₑ = " + K.num(b.EA / Le, 4) : " &nbsp; (2.41b): (EA/3Lₑ)[7 −8 1; −8 16 −8; 1 −8 7], EA/3Lₑ = " + K.num(b.EA / (3 * Le), 4))]);
+        "k" + si + sj + " = ∫ N′" + si + " EA N′" + sj + " dx = <span class='hl'>" + k6(kij) + "</span> kN/m", (o === 1 ? "(2.41a): (EA/Lₑ)[1 −1; −1 1], EA/Lₑ = " + k6(b.EA / Le) : "(2.41b): (EA/3Lₑ)[7 −8 1; −8 16 −8; 1 −8 7], EA/3Lₑ = " + k6(b.EA / (3 * Le))) + " kN/m"]);
       UI.$("#capA").textContent = t("The two factors: N′", "Dua faktor: N′") + si + (i === j ? "" : t(" and N′", " dan N′") + sj);
       gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N′", unit: "1/m", h: 190, lines: [{ f: dNi, color: teal, lw: 2.6 }].concat(i === j ? [] : [{ f: dNj, color: ink, lw: 2.4, dash: [7, 5] }]) });
       UI.$("#noteA").textContent = t("blue: N′", "biru: N′") + si + (i === j ? "" : t(" · dark dashed: N′", " · gelap putus-putus: N′") + sj);
-      UI.$("#capB").textContent = t("EA·N′", "EA·N′") + si + "·N′" + sj + t("; the shaded area is k", "; luas berlorek ialah k") + si + sj + " = " + K.num(zs(kij, b.EA), 4) + " kN/m";
+      UI.$("#capB").textContent = t("EA·N′", "EA·N′") + si + "·N′" + sj + t("; the shaded area is k", "; luas berlorek ialah k") + si + sj + " = " + k6(kij) + " kN/m";
       K.chart(UI.$("#plotB"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "EA·N′" + si + "·N′" + sj, unit: "kN/m²", h: 200, fills: [{ f: integrand }], lines: [{ f: integrand, color: acc, lw: 2.4 }] });
       UI.$("#noteB").textContent = t("red area positive, blue area negative", "luas merah positif, luas biru negatif");
       UI.$("#capT").textContent = t("[k] (×10⁶ kN/m): click a cell", "[k] (×10⁶ kN/m): klik satu sel");
@@ -1153,7 +1155,8 @@ var K = (function () {
       say.innerHTML = "<p>" + (i === j
         ? t("A diagonal cell is the area under EA(N′" + si + ")², never negative: pushing a node always needs a force in the same direction.", "Sel diagonal ialah luas di bawah EA(N′" + si + ")², tidak pernah negatif: menolak satu node sentiasa memerlukan force pada arah yang sama.")
         : (kij < 0 ? t("N′" + si + " and N′" + sj + " have opposite signs over most of the element, so the area is negative.", "N′" + si + " dan N′" + sj + " berlawanan tanda pada kebanyakan bahagian element, jadi luasnya negatif.") : t("The positive part of the area outweighs the negative part here, so this cell is positive.", "Bahagian positif luas itu melebihi bahagian negatif di sini, jadi sel ini positif."))) + "</p><p>" +
-        t("k" + si + sj + " = k" + sj + si + ": the same two factors in either order, so [k] is symmetric. Each row adds to zero: a rigid-body shift of the element needs no force.", "k" + si + sj + " = k" + sj + si + ": dua faktor yang sama dalam mana-mana susunan, jadi [k] simetri. Setiap baris berjumlah sifar: anjakan rigid-body element tidak memerlukan force.") + "</p>";
+        (i === j ? "" : t("k" + si + sj + " = k" + sj + si + ": the same two factors in either order, so [k] is symmetric. ", "k" + si + sj + " = k" + sj + si + ": dua faktor yang sama dalam mana-mana susunan, jadi [k] simetri. ")) +
+        t("Each row of [k] adds to zero: moving every node by the same amount (a rigid-body shift) stretches nothing and needs no force.", "Setiap baris [k] berjumlah sifar: menggerakkan semua node sebanyak nilai yang sama (rigid-body shift) tidak meregangkan apa-apa dan tidak memerlukan force.") + "</p>";
     } else if (S.step === "s4") {
       var prod = function (x) { return Ni(x) * b.q(x); }, tot = E.q.reduce(function (a, v) { return a + v; }, 0);
       UI.$("#st-h").textContent = t("Step 4 · The load vector: each row of {q} is an area", "Langkah 4 · Load vector: setiap baris {q} ialah satu luas");
@@ -1176,7 +1179,7 @@ var K = (function () {
       eq.innerHTML = ln(["Σⱼ kᵢⱼ uⱼ = qᵢ + bᵢ &nbsp;→&nbsp; {b} = [k]{u} − {q} &nbsp; (2.67)", t("with the exact nodal displacements: largest |bᵢ − end force| = ", "dengan nodal displacement yang tepat: |bᵢ − end force| terbesar = ") + "<span class='hl'>" + K.fix(zs(gap, sc5), 4) + "</span> kN"]);
       UI.$("#capA").textContent = t("The exact u(x) on the element, and the nodal values put into [k]{u}", "u(x) yang tepat pada element, dan nilai node yang dimasukkan ke dalam [k]{u}");
       gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "u(x)", unit: "×10⁻⁶ m", h: 210, yzero: false, lines: [{ f: function (x) { return b.u(x) * 1e6; }, color: ink, lw: 2.6 }],
-        dots: E.xn.map(function (x, a) { return { x: x, y: E.u[a] * 1e6, color: acc, label: "u" + K.sub(a + 1), at: a === 0 ? "right" : a === n - 1 ? "left" : "below", force: true }; }) });
+        dots: E.xn.map(function (x, a) { return { x: x, y: E.u[a] * 1e6, color: acc, label: "u" + K.sub(a + 1), at: a === 0 ? "above" : "below", force: true }; }) });
       UI.$("#noteA").textContent = t("dark: exact u(x) · red dots: its values at the element’s nodes", "gelap: u(x) tepat · titik merah: nilainya pada node element");
       UI.$("#capT").textContent = t("Row by row (kN), with the exact nodal u", "Baris demi baris (kN), dengan nodal u yang tepat");
       K.table(tab, ["i", "u (×10⁻⁶ m)", "Σ kᵢⱼuⱼ", "qᵢ", "bᵢ = Σ kᵢⱼuⱼ − qᵢ", t("end force", "end force"), t("difference", "beza")], E.b.map(function (v, a) {

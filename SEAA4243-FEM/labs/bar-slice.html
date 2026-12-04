@@ -179,6 +179,8 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
 @media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
 /* symbols keep their case: a₃ is not A₃ */
 .controls h3, .ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
 
 .eqn .f1 { color: var(--accent); font-weight: 600; } .eqn .f2 { color: var(--teal); font-weight: 600; }
 .ro.c1 .v { color: var(--accent); } .ro.c2 .v { color: var(--teal); }
@@ -231,7 +233,7 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
         <div class="blk"><p class="sub" data-bm="F yang digunakan dalam setiap slice">The F used in each slice</p>
           <div class="canvas-wrap"><canvas id="cvB2" aria-label="Axial force along the bar: exact, and the constant value used in each slice"></canvas></div>
           <p class="cv-note" id="noteB2"></p></div>
-        <div class="blk"><p class="sub" data-bm="Tip displacement melawan bilangan slice">Tip displacement against the number of slices</p><div id="tabB"></div></div>
+        <div class="blk"><p class="sub" data-bm="Tip displacement lawan bilangan slice">Tip displacement against the number of slices</p><div id="tabB"></div></div>
       </div>
     </section>
 
@@ -245,7 +247,7 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
     </section>
   </main>
   <footer class="foot">
-    <p data-bm="Bar dalam teks: fixed pada x = 0, end load P pada x = L, load q(x) sepanjang +x. Axial force (tension positif): F(x) = P + ∫ₓᴸ q dx, iaitu end load ditambah load di sebelah kanan x. Tab 1: equilibrium slice, F(x+dx) + ∫q dx − F(x) = 0, (2.1)–(2.2); ΔF/dx → dF/dx = −q apabila dx → 0. Tab 2: δₖ = Fₖ·Δx/EA dengan Fₖ pada hujung kiri, tengah atau hujung kanan slice k; u ialah jumlah berjalan δₖ; nilai tepat daripada (1.4).">The text’s bar: fixed at x = 0, end load P at x = L, load q(x) along +x. Axial force (tension positive): F(x) = P + ∫ₓᴸ q dx, the end load plus the load to the right of x. Tab 1: equilibrium of the slice, F(x+dx) + ∫q dx − F(x) = 0, (2.1)–(2.2); ΔF/dx → dF/dx = −q as dx → 0. Tab 2: δₖ = Fₖ·Δx/EA with Fₖ at the left end, the middle or the right end of slice k; u is the running sum of the δₖ; exact values from (1.4).</p>
+    <p data-bm="Bar dalam teks: fixed pada x = 0, end load P pada x = L, load q(x) sepanjang +x. Axial force (tension positif): F(x) = P + ∫ₓᴸ q dx, iaitu end load ditambah load di sebelah kanan x. Tab 1: equilibrium slice, F(x+dx) + ∫q dx − F(x) = 0, (2.1)–(2.2); ΔF/dx → dF/dx = −q apabila dx → 0. Tab 2: δₖ = Fₖ·Δx/EA dengan Fₖ pada hujung kiri, tengah atau hujung kanan slice k; u ialah jumlah terkumpul δₖ; nilai tepat daripada (1.4).">The text’s bar: fixed at x = 0, end load P at x = L, load q(x) along +x. Axial force (tension positive): F(x) = P + ∫ₓᴸ q dx, the end load plus the load to the right of x. Tab 1: equilibrium of the slice, F(x+dx) + ∫q dx − F(x) = 0, (2.1)–(2.2); ΔF/dx → dF/dx = −q as dx → 0. Tab 2: δₖ = Fₖ·Δx/EA with Fₖ at the left end, the middle or the right end of slice k; u is the running sum of the δₖ; exact values from (1.4).</p>
     <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 1 and §2.2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
   </footer>
 </div>
@@ -1100,7 +1102,7 @@ var K = (function () {
     var r = sumU(B, S.n, S.where), acc = UI.css("--accent"), ink = UI.css("--ink"), ex = B.u(L);
     K.chart(UI.$("#cvB"), { x: [0, L], xlabel: "x (m)", ylabel: "u(x)", unit: "m", aspect: 1.9, maxh: 340,
       lines: [{ f: B.u, color: ink, lw: 2.6 }, { pts: r.pts, color: acc, lw: 2.2 }], dots: r.pts.map(function (p) { return { x: p[0], y: p[1], color: acc, r: S.n > 8 ? 3.5 : 4.5 }; }) });
-    UI.$("#noteB").textContent = t("solid dark: exact u(x) · red with dots: the running sum of the slice elongations; the last dot is the tip displacement", "garis gelap: u(x) tepat · merah dengan titik: jumlah berjalan elongation slice; titik terakhir ialah tip displacement");
+    UI.$("#noteB").textContent = t("solid dark: exact u(x) · red with dots: the running sum of the slice elongations; the last dot is the tip displacement", "garis gelap: u(x) tepat · merah dengan titik: jumlah terkumpul elongation slice; titik terakhir ialah tip displacement");
     var ro = UI.$("#roB"); ro.innerHTML = "";
     K.ro(ro, "Δx = L/n", K.num(r.dx, 4) + " <small>m</small>", S.n + t(S.n > 1 ? " slices" : " slice", " slice"));
     K.ro(ro, t("Tip, from the sum", "Tip, daripada jumlah"), K.num(r.tip, 4) + " <small>m</small>", "Σ Fₖ·Δx/EA", "hot");

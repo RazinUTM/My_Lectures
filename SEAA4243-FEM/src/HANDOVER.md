@@ -1,4 +1,4 @@
-# SEAA 4243 — handover note (4 Dec 2026, updated after the Explorer pilot)
+# SEAA 4243 — handover note (4 Dec 2026, updated after the layered Explorers of Weeks 1–7)
 
 Read this first in a new session. It records where the work stands, what is still open, and how to build and test.
 
@@ -22,33 +22,36 @@ Read this first in a new session. It records where the work stands, what is stil
 | Beam Explorer QR button | — | Only `beam.src.html` hides the floating QR button while scrolling on a phone (lines ~71 and ~801); `lab.css` now leaves room for it in every lab, so this local rule is redundant. Remove it or apply it to all labs. |
 | Figure scroll hint | — | `shared/course.js` `eqHints()` fades the edge of a scrollable equation; wide figures now scroll too (`Assets.fig`) but get no fade. |
 
-## Layered Explorers: the pilot is built, awaiting the lecturer
+## Layered Explorers: Weeks 1–7 are built (branch `claude/beautiful-bell-nkrou6`, not merged to `main`)
 
 The lecturer’s request (4 Dec 2026): more Explorers from different perspectives for different layers of students
-(those who grasp quickly and those who struggle), Explorers on the math derivations, going beyond the textbook; and, in
-the next session, not to ration them by weekly lecture hours, since they are for exploring outside class.
+(those who grasp quickly and those who struggle), Explorers on the math derivations, going beyond the textbook; not
+rationed by weekly lecture hours, since they are for exploring outside class. The pilot (Bar weeks) was shown the same
+day; the lecturer accepted it and the recommendations with it and asked for Weeks 3–7.
 
-The plan of the earlier design workflow was never committed. `src/EXPLORER_PLAN.md` was written afresh on 4 Dec 2026 and
-the pilot built from it on branch `claude/beautiful-bell-nkrou6` (not merged to `main`):
+`src/EXPLORER_PLAN.md` is the specification and the record of what was built:
 
-- six optional Explorers for the Bar weeks, three layers each week: `labs/bar-slice`, `bar-knob`, `bar-weights`
-  (Week 1) and `bar-nodes`, `bar-weak`, `bar-exact` (Week 2); sources `src/mj/labs/bar-*.src.html`, kit `lab_kit.js`;
-- the Explorer tab of `1d-01-bar-1` and `1d-02-bar-2` has a shelf (core first, then the layers); the notes have
-  “Explore further · optional” boxes;
-- `src/tools/functest_layers.cjs`: 304 checks pass; the seven 1D pages pass `functest_1d.cjs` as before.
+- 21 optional Explorers, three layers per week (1 · Foundation, 2 · Derivation, 3 · Beyond the text), around the seven
+  core Explorers, which are unchanged: `labs/bar-*` (6), `beam-*`, `truss-*`, `frame-*`, `buck-*`, `vib-*` (3 each);
+  sources `src/mj/labs/<id>.src.html`, shared kit `lab_kit.js` and `lab_kit.css`;
+- every 1D part page has the shelf on its Explorer tab (core first, then the layers) and “Explore further · optional”
+  boxes in the notes; the course home lists them by week and layer with the tasks done;
+- they do not count in the progress bar; each keeps its own ticks in the browser (`seaa4243-lab-<id>`);
+- numbers: `src/mj/labs/ref/ref_<id>.py` → `layers_ref.json`; test `src/tools/functest_layers.cjs` with the recipes in
+  `functest_layers_<week>.json`: 1065 checks pass; the seven 1D pages pass `functest_1d.cjs` (333 checks).
 
-Decisions waiting for the lecturer before Weeks 3–7 (see `DECISIONS.md`, 4 Dec 2026):
+Decided by the lecturer on 4 Dec 2026: not counted in progress; the three layer names; three per week; bilingual.
 
-| Decision | Built as | Alternative |
-|---|---|---|
-| Do the optional Explorers count in the progress bar? | No: own ticks, “done/total” on the card | Count them, or a second “explored” bar |
-| Language | Bilingual, own BM/EN button; core Explorers stay English | Make the core Explorers bilingual too (the kit can carry it) |
-| Layer names | 1 · Foundation, 2 · Derivation, 3 · Beyond the text | Other names; never named after ability |
-| How many per week | Three (one per layer) | More than one per layer where a week has more ideas |
-| Course home | Not listed there yet | A row of layered Explorers under each core one |
-| QR codes, slides, Dr RJ | Not linked from the decks or the tutor yet | Add once the set is settled |
+Still open:
 
-Then scale to Weeks 3–7 with the same kit: the candidates are in the last table of `EXPLORER_PLAN.md`.
+| Item | Note |
+|---|---|
+| Wording | The Malay and the task wording of the 21 Explorers are the AI’s; the lecturer has seen the pilot only. |
+| Core Explorers bilingual | Agreed as separate work: the seven core Explorers are English only. The kit carries the language (`data-bm`, `K.t`), but the core ones do not use the kit. |
+| QR posters and decks | No poster or slide points to an optional Explorer yet. |
+| Dr RJ | The tutor’s manifest does not list them: the “Explore further” boxes are filled by script and the shelf is not a section the pinned `tools/rz-tutor` extracts. |
+| Real devices | Touch dragging was tested in a desktop browser with touch emulation, not on a phone. |
+| More than three per week | Possible with the same kit: add a source, a `ref_*.py`, an entry in `more_labs` and a `MORE()` marker. |
 
 ## Build and test
 
@@ -72,10 +75,11 @@ node functest_1d.cjs 1d-06-buckling --ms '#b-we=we52' --ms 'label[for="ne-5"]=we
 ```
 
 Layered Explorers: `cd SEAA4243-FEM/src/mj/labs/ref && python3 layers_ref.py` (reference numbers), then
-`cd ../../../tools && node functest_layers.cjs [--shots <dir>] [--only bar-knob]`.
+`cd ../../../tools && node functest_layers.cjs [--shots <dir>] [--only bar-knob] [--page 1d-03-beam]` (about 20 minutes for all).
 
 Truss (`1d-04-truss`) needs the tab-switching milestone chain; with only `--ms '#b-we=we41'` it checks the first task.
 On 2 Dec 2026 all seven passed (339 checks) and two builds in a row were byte-identical.
+On 4 Dec 2026, with the layered Explorers in, all seven passed again (333 checks; the truss run with `--ms '#b-we=we41'` only).
 
 Rules kept so far: bilingual strings `B(en, ms)` with Malay narration and English technical terms; numbers only from
 `code/fe_*.py`; develop on a `claude/...` branch and merge to `main` only when the lecturer says so.

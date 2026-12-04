@@ -37,7 +37,7 @@ Order of work after a content change:
 the Explorer tasks (`LAB_TASKS` ids) that the section prepares. The box is empty in the page;
 `shared/course.js` fills it from the task cards. The build stops unless every task is placed exactly once.
 
-Layered Explorers (pilot on the Bar weeks, 4 Dec 2026; the plan is `EXPLORER_PLAN.md`): optional Explorers around a
+Layered Explorers (all seven 1D weeks, three per week, 4 Dec 2026; the plan and the record are `EXPLORER_PLAN.md`): optional Explorers around a
 week's core one, in three layers (1 Foundation, 2 Derivation, 3 Beyond the text). Sources `mj/labs/bar-*.src.html`
 with the kit `mj/labs/lab_kit.js` and `lab_kit.css` (language, theme, tasks, charts with handles to drag); a part lists
 them in `PART["more_labs"]` of its `tools/content_pN.py` and places each in the notes with `MORE("id")`, after `TRY()`

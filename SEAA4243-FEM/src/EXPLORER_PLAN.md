@@ -1,4 +1,4 @@
-# SEAA 4243 — layered Explorers: plan and pilot (4 Dec 2026)
+# SEAA 4243 — layered Explorers: plan, pilot and Weeks 3–7 (4 Dec 2026)
 
 `HANDOVER.md` points to this file. The plan of the earlier design workflow was never committed, so this one was
 written afresh from the lecturer's request and the code as it stands. It is the specification the pilot was built
@@ -115,8 +115,8 @@ Where the numbers changed the specification:
 - `bar-nodes`: sweeps until the largest out-of-balance force is below 1% of the total load: 1, 8, 15, 25 for one to
   four elements.
 
-Not done in the pilot: the layered Explorers are not on the course home, in the QR posters, in the decks or in Dr RJ’s
-manifest; the core Explorers are still English only; the task recipes of the test set the Explorer’s state directly
+Not done in the pilot (the course home lists them since Weeks 3–7 were added): the layered Explorers are not in the QR
+posters, in the decks or in Dr RJ’s manifest; the core Explorers are still English only; the task recipes of the test set the Explorer’s state directly
 (real clicks and drags were checked by hand while building, not by the suite).
 
 ## Test
@@ -190,5 +190,54 @@ where it covers the case). Sign conventions and data are those of the week’s n
 - Build and test one week: `python3 build_labs.py <ids>`, `python3 ../../tools/sync_labs.py <ids>`,
   `python3 ref/layers_ref.py <ids>`, `python3 build_part.py content_p1N`, `node functest_layers.cjs --page <slug>`,
   then `node functest_1d.cjs <slug> --ms …` as in `HANDOVER.md`.
+
+### As built, Weeks 3–7 (4 Dec 2026)
+
+| id | Name | Layer | Notes | Views | Tasks |
+|---|---|---|---|---|---|
+| `beam-bend` | Bending Explorer | 1 | §1–§2 | one view | `rigid`, `pure`, `column`, `cant` |
+| `beam-hermite` | Hermite Explorer | 2 | §2–§4 | From the cubic to Nᵢ · A cell of [k] · A row of {q} | `n3`, `k24`, `one`, `load` |
+| `beam-deep` | Deep Beam Explorer | 3 | §6 | Where is EI w″ best? · When does shear matter? · Why does an element lock? | `gauss`, `order`, `shear`, `lock` |
+| `truss-turn` | Projection Explorer | 1 | §1–§2 | one view | `along`, `proj`, `across`, `we41` |
+| `truss-tkt` | Transformation Explorer | 2 | §3–§4 | One cell of [k] · Two members at a joint | `k12`, `b90`, `column`, `joint` |
+| `truss-stable` | Stability Explorer | 3 | §4–§6 | A shallow truss · A panel and its diagonal | `shallow`, `flat`, `mech`, `count` |
+| `frame-joint` | Rigid Joint Explorer | 1 | §1–§2 | one view | `rotate`, `sway`, `balance`, `scale` |
+| `frame-tkt` | Frame Transformation Explorer | 2 | §2–§3 | [k], cell by cell · Loads on the member | `mix`, `k12`, `k33`, `gravity` |
+| `frame-hinge` | Release Explorer | 3 | §5–§6 | One member, one hinge · A portal with hinges · Stiff beam, soft beam | `cond`, `three`, `mech`, `ratio` |
+| `buck-pdelta` | P–Δ Explorer | 1 | §1–§2 | one view | `half`, `grow`, `stiff`, `eigen` |
+| `buck-kg` | Stress Stiffness Explorer | 2 | §3–§4 | Shortening and work · A cell of [k_G] · Rayleigh quotient | `short`, `kg13`, `gauss`, `rayleigh` |
+| `buck-imperf` | Imperfection Explorer | 3 | §6 | An initial bow · First yield · A stepped column | `bow`, `southwell`, `yield`, `step` |
+| `vib-sdof` | Oscillator Explorer | 1 | §1–§2 | One mass · Two masses, two modes | `period`, `mass`, `mode`, `sum` |
+| `vib-mass` | Mass Matrix Explorer | 2 | §3–§4 | Inertia load becomes [m] · Rayleigh quotient | `tri`, `rigid`, `rq`, `bound` |
+| `vib-lumped` | Lumped Mass Explorer | 3 | §4–§5 | Consistent or lumped? · Orthogonal, but how? · Which modes to trust? | `sides`, `half`, `orth`, `high` |
+
+Where the numbers changed the specification:
+
+- `beam-deep`: for the uniform load of Worked Example 3.1, EI w″ is exact at the two Gauss points and EI w‴ at the
+  mid-point, so there is no order to observe; a triangular load was added (orders 3 and 2 there, 2 and 1 at the element
+  ends). The locking study runs to 64 elements (L/h = 20, full integration: 3.0% of the exact tip deflection with 2
+  elements, 66.6% with 16, 88.9% with 32). It takes I = 0.2⁴/12 (EI = 26 666.7), ν = 0.3 and k_s = 5/6; the other two
+  Beam Explorers keep the text’s EI = 26 660. One-point integration of the Hermite [k] leaves three zero-energy modes.
+- `truss-turn`: dragging changes the angle only (L = 5 m); movements are in hundredths of a millimetre so that the
+  forces have the size of Worked Example 4.1. `truss-tkt` uses the exact coordinates of that example (−6.09, 24.88, 7.62
+  against the text’s rounded −6.10, 24.9, 7.61). `truss-stable`: linear theory only, so snap-through is not shown; the
+  case “count met, still a mechanism” is the same panel with pins at both feet and no diagonal.
+- `frame-joint`: EA/L is about 781 times 12EI/L³, so the beam carries 99.87% of a side load in tension and the drawing
+  needs two magnifications (translations × 50 000, rotations × 2 000); seeing it at one scale is the fourth task.
+  `frame-hinge`: with the real A, fixed bases and both knees hinged give 25.004 and 24.996 kN m, not 25 exactly.
+- `buck-pdelta`: rigid bar of 4 m on a spring of 4000 kN m/rad, so P_cr = 1000 kN. `buck-kg`: two Gauss points give
+  k_G13 = −0.5 in place of −0.6 (three are exact); the best polynomial trial is +0.056% above P_cr, not exact.
+  `buck-imperf`: the Southwell plot is exact for a first-mode bow, so a third-mode part can be switched on (−3.25% with
+  readings to 0.3 P_cr, −0.44% to 0.9); f_y = 275 MPa; for the text’s column the squash load (11 000 kN) is below
+  Euler’s (16 449 kN) and first yield is at 8754 kN. Stepped column, middle half stiffened twice: +67.6%.
+- `vib-sdof`: a soft bar (k = 10–160 kN/m, m = 0.25–4 t) so that the period, 0.25–4 s, can be timed; the motion is drawn
+  from the exact solution. `vib-mass`: the Rayleigh quotient is on the fixed–free bar (1.7321 with one element, 1.6114
+  with two, exact π/2). `vib-lumped`: consistent mass +0.644%, lumped −0.641% (4 elements, mode 1); their average is of
+  fourth order but comes from below, so it is not a bound; within 5%, about a third of the modes of a mesh can be
+  trusted (16 elements: 6 lumped, 11 average, 6 consistent).
+
+Not done: the QR posters and the decks do not point to the optional Explorers; Dr RJ’s manifest does not list them (the
+tutor files are made by the pinned `tools/rz-tutor`); the core Explorers are still English only; dark theme was looked
+at on twelve of the fifteen, not all; the Malay and the task wording are the AI’s and wait for the lecturer.
 
 Open decisions for the lecturer are listed in `HANDOVER.md`.

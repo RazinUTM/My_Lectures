@@ -258,6 +258,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
   var DEF = { prob: "we", a: 4, h: 5, sup: "roller", data: "text", E: 200e6, A: [0.04, 0.04, 0.04], Px: 0, Py: -10,
               mel: 1, mb: 0, mL: 4, mu: [0, 0, 0, 0], defl: true, rx: true, showN: true, dofs: false, mag: "auto", step: 0, joint: 1 };
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  var tt = UI.t;   /* tt(English, Malay): Malay narration, English technical terms */
   var S = copy(DEF), tab = "member", R = null;
 
   /* ---- the problem: nodes, members, supports, loads ------------------------------------------------ */
@@ -325,7 +326,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     try {
       var Uf = solveLin(free.map(function (I) { return free.map(function (J) { return K[I - 1][J - 1]; }); }), free.map(function (I) { return Rv[I - 1]; }));
       free.forEach(function (I, k) { U[I - 1] = Uf[k]; });
-    } catch (err) { out.error = "The reduced [K] is singular: with these supports the truss can move as a rigid body (a mechanism), so there is no solution."; }
+    } catch (err) { out.error = tt("The reduced [K] is singular: with these supports the truss can move as a rigid body (a mechanism), so there is no solution.", "Reduced [K] singular: dengan support ini truss boleh bergerak sebagai rigid body (satu mechanism), jadi tiada penyelesaian."); }
     out.U = U;
     out.B = {}; fixed.forEach(function (I) { var s = 0; for (var J = 0; J < nd; J++) s += K[I - 1][J] * U[J]; out.B[I] = s - Rv[I - 1]; });
     mem.forEach(function (m) {
@@ -384,7 +385,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
   function FS() { return Math.abs(S.Px) + Math.abs(S.Py) + 1e-300; }   /* force scale for round-off */
   function clean(v, scale) { return Math.abs(v) < 1e-9 * (scale || FS()) ? 0 : v; }
   function cleanU(v) { var um = R ? Math.max.apply(null, R.U.map(Math.abs)) : 0; return Math.abs(v) < 1e-9 * (um || 1e-300) ? 0 : v; }
-  function state(N) { var n = clean(N); return n > 0 ? "tension" : n < 0 ? "compression" : "zero"; }
+  function state(N) { var n = clean(N); return n > 0 ? "tension" : n < 0 ? "compression" : tt("zero", "sifar"); }
   function exp10(v) { return Math.floor(Math.log10(Math.abs(v) || 1) + 1e-12); }
   function kv(v, f) { var x = v / f; return Math.abs(x) < 1e-9 ? "0" : f4(x); }
   function roBox(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s; d.appendChild(ss); host.appendChild(d); }
@@ -478,8 +479,9 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     var ul = T.map(function (r) { return r[0] * M.u[0] + r[1] * M.u[1] + r[2] * M.u[2] + r[3] * M.u[3]; }), bl = kl.map(function (r) { return r[0] * ul[0] + r[1] * ul[1]; });
     var txt = M.linked && isWE(false);
     UI.$$("#c-mel button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-e") === S.mel)); });
-    UI.$("#melhint").textContent = M.linked ? "Element " + M.linked + " of the truss in the controls below (node " + M.i + " → node " + M.j + "), with {u} from its solution. Change β, L or {u} to make it your own." : "Your own member: β, L and {u} as typed; EA = E·A₁.";
-    UI.$("#memdesc").textContent = M.linked ? "Element " + M.linked + ": node " + M.i + " → node " + M.j + ", global dofs " + M.d.join(", ") + ". β from global x to the member axis x′, anticlockwise, from element node 1 to node 2 (Fig. 4.2)." : "β from global x to the member axis x′, anticlockwise, from element node 1 to node 2 (Fig. 4.2).";
+    UI.$("#melhint").textContent = M.linked ? tt("Element " + M.linked + " of the truss in the controls below (node " + M.i + " → node " + M.j + "), with {u} from its solution. Change β, L or {u} to make it your own.", "Element " + M.linked + " bagi truss dalam kawalan di bawah (node " + M.i + " → node " + M.j + "), dengan {u} daripada penyelesaiannya. Ubah β, L atau {u} untuk menjadikannya member anda sendiri.") : tt("Your own member: β, L and {u} as typed; EA = E·A₁.", "Member anda sendiri: β, L dan {u} seperti yang ditaip; EA = E·A₁.");
+    var bdesc = tt("β from global x to the member axis x′, anticlockwise, from element node 1 to node 2 (Fig. 4.2).", "β diukur dari x global ke paksi member x′, lawan arah jam, dari node 1 element ke node 2 (Rajah 4.2).");
+    UI.$("#memdesc").textContent = M.linked ? "Element " + M.linked + ": node " + M.i + " → node " + M.j + tt(", global dofs ", ", global dof ") + M.d.join(", ") + ". " + bdesc : bdesc;
     /* inputs show the member in use */
     var bshow = +M.b.toFixed(4);
     UI.$("#r-b").value = Math.max(-180, Math.min(180, bshow)); UI.$("#r-bv").textContent = degS(bshow) + "°";
@@ -493,7 +495,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     roBox(ro, "EA/L", sci(M.ea / M.L, 4) + " <small>kN/m</small>", "EA = " + sci(M.ea, 3) + " kN, L = " + f4(M.L) + " m");
     var N = bl[1];
     N = cl(N, bl);
-    roBox(ro, "N = b′₂", (N === 0 ? "0" : sg4(N)) + " <small>kN</small>", N > 1e-12 ? "tension, σ = " + f4(N / M.A) + " kN/m²" : N < -1e-12 ? "compression, σ = " + f4(N / M.A) + " kN/m²" : "no stretch, no force");
+    roBox(ro, "N = b′₂", (N === 0 ? "0" : sg4(N)) + " <small>kN</small>", N > 1e-12 ? "tension, σ = " + f4(N / M.A) + " kN/m²" : N < -1e-12 ? "compression, σ = " + f4(N / M.A) + " kN/m²" : tt("no stretch, no force", "tiada regangan, tiada force"));
     /* [T] */
     var tT = UI.$("#matT"); tT.innerHTML = ""; var hr = UI.el("tr"); hr.appendChild(UI.el("th"));
     ["u₁", "u₂", "u₃", "u₄"].forEach(function (h) { hr.appendChild(UI.el("th", { scope: "col" }, h)); }); tT.appendChild(hr);
@@ -506,24 +508,24 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     /* [k] with the c, s pattern */
     var km = 0; k.forEach(function (r) { r.forEach(function (v) { km = Math.max(km, Math.abs(v)); }); });
     var ek2 = exp10(km || M.ea / M.L), fk2 = Math.pow(10, ek2);
-    UI.$("#kh").innerHTML = "[k] = [T]ᵀ[k′][T] <small>(4.13), × 10" + sup(ek2) + " kN/m" + (txt ? " · text " + TXT.k[M.linked - 1] : "") + "</small>";
+    UI.$("#kh").innerHTML = "[k] = [T]ᵀ[k′][T] <small>(4.13), × 10" + sup(ek2) + " kN/m" + (txt ? tt(" · text ", " · teks ") + TXT.k[M.linked - 1] : "") + "</small>";
     var PAT = [["c²", "cs", "−c²", "−cs"], ["cs", "s²", "−cs", "−s²"], ["−c²", "−cs", "c²", "cs"], ["−cs", "−s²", "cs", "s²"]];
     var tk = UI.$("#matk"); tk.innerHTML = ""; var h3 = UI.el("tr"); h3.appendChild(UI.el("th"));
     for (var j = 0; j < 4; j++) { var th = UI.el("th", null, "u" + sub(j + 1)); if (M.d) th.appendChild(UI.el("small", null, "U" + sub(M.d[j]))); h3.appendChild(th); } tk.appendChild(h3);
     k.forEach(function (r, i) { var tr = UI.el("tr"), th = UI.el("th", { scope: "row" }, "u" + sub(i + 1)); if (M.d) th.appendChild(UI.el("small", null, "U" + sub(M.d[i]))); tr.appendChild(th);
       r.forEach(function (v, j) { var z = Math.abs(v) < 1e-12 * km; tr.appendChild(cell(PAT[i][j].charAt(0) === "−" ? "−(EA/L)" + PAT[i][j].slice(1) : "(EA/L)" + PAT[i][j], z ? "0" : kv(v, fk2), z ? "zero" : "")); }); tk.appendChild(tr); });
-    var hint = "Each entry is EA/L times two of c and s: k₁₁ = (EA/L)c² = " + sci(M.ea / M.L, 4) + " × " + dec(M.c * M.c, 4) + " = " + sci(k[0][0], 4) + " kN/m. Every row and column adds up to zero (a rigid shift gives no force).";
-    if (txt && M.linked === 2) hint += " Text (4.23): 4.89, −6.10, 7.61 × 10⁵.";
-    if (M.d) hint += " The small labels are the global dofs the entries go to.";
+    var hint = tt("Each entry is EA/L times two of c and s: k₁₁ = (EA/L)c² = ", "Setiap entri ialah EA/L didarab dengan dua daripada c dan s: k₁₁ = (EA/L)c² = ") + sci(M.ea / M.L, 4) + " × " + dec(M.c * M.c, 4) + " = " + sci(k[0][0], 4) + tt(" kN/m. Every row and column adds up to zero (a rigid shift gives no force).", " kN/m. Setiap baris dan lajur berjumlah sifar (anjakan rigid tidak menghasilkan force).");
+    if (txt && M.linked === 2) hint += tt(" Text (4.23): 4.89, −6.10, 7.61 × 10⁵.", " Teks (4.23): 4.89, −6.10, 7.61 × 10⁵.");
+    if (M.d) hint += tt(" The small labels are the global dofs the entries go to.", " Label kecil ialah global dof yang dituju oleh entri itu.");
     UI.$("#khint").textContent = hint;
     /* back to the member */
     var uf = function (v) { return Math.abs(v) < 1e-20 ? "0" : sci(v, 4); };
     var rows = [["{u} (m)", M.u.map(uf).join(", ")], ["{u′} = [T]{u} (m)", uf(ul[0]) + ", " + uf(ul[1])], ["{b′} = [k′]{u′} (kN)", f4(cl(bl[0], bl)) + ", " + f4(cl(bl[1], bl))], ["{σ} = {b′}/A (kN/m²)", f4(cl(bl[0], bl) / M.A) + ", " + f4(cl(bl[1], bl) / M.A)]];
-    var head = ["", "values"];
-    if (txt) { head.push("text"); var t = M.linked - 1; rows[0].push("(4.32)"); rows[1].push(TXT.ul[t].join(", ") + " " + TXT.eq[t][0]); rows[2].push(TXT.b[t].join(", ") + " " + TXT.eq[t][1]); rows[3].push((t === 1 ? "−320.2, 320.2" : TXT.b[t].map(function (v) { return minus(String(Math.round(+v.replace("−", "-") / 0.04 * 10) / 10)); }).join(", ")) + " " + TXT.eq[t][2]); }
+    var head = ["", tt("values", "nilai")];
+    if (txt) { head.push(tt("text", "teks")); var t = M.linked - 1; rows[0].push("(4.32)"); rows[1].push(TXT.ul[t].join(", ") + " " + TXT.eq[t][0]); rows[2].push(TXT.b[t].join(", ") + " " + TXT.eq[t][1]); rows[3].push((t === 1 ? "−320.2, 320.2" : TXT.b[t].map(function (v) { return minus(String(Math.round(+v.replace("−", "-") / 0.04 * 10) / 10)); }).join(", ")) + " " + TXT.eq[t][2]); }
     htmlTable(UI.$("#back1"), head, rows, "mat", rows.map(function (r) { return r.map(function (_, ci) { return ci === 2 ? "txt" : ci === 1 ? "vals" : ""; }); }));
-    var bh = "u′₁ = c u₁ + s u₂ and u′₂ = c u₃ + s u₄ (4.1): only the part of each node’s movement along the member stretches it. N = b′₂ = (EA/L)(u′₂ − u′₁).";
-    if (txt && M.linked === 2) bh += " ⚠ The text prints u′₁ = −1.51 × 10⁵ in (4.35): read −1.51 × 10⁻⁵ m; (4.36) gives −12.8 kN only with the negative exponent.";
+    var bh = tt("u′₁ = c u₁ + s u₂ and u′₂ = c u₃ + s u₄ (4.1): only the part of each node’s movement along the member stretches it. N = b′₂ = (EA/L)(u′₂ − u′₁).", "u′₁ = c u₁ + s u₂ dan u′₂ = c u₃ + s u₄ (4.1): hanya bahagian pergerakan setiap node di sepanjang member yang meregangkannya. N = b′₂ = (EA/L)(u′₂ − u′₁).");
+    if (txt && M.linked === 2) bh += tt(" ⚠ The text prints u′₁ = −1.51 × 10⁵ in (4.35): read −1.51 × 10⁻⁵ m; (4.36) gives −12.8 kN only with the negative exponent.", " ⚠ Teks mencetak u′₁ = −1.51 × 10⁵ dalam (4.35): baca −1.51 × 10⁻⁵ m; (4.36) memberi −12.8 kN hanya dengan eksponen negatif.");
     UI.$("#bhint").textContent = bh;
   }
   function cl(v, arr) { var m = Math.max(Math.abs(arr[0]), Math.abs(arr[1])); return Math.abs(v) < 1e-9 * (m || 1e-300) ? 0 : v; }
@@ -582,7 +584,9 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     }
     var lx = -ey[0], ly = -ey[1], la = lx > 0.3 ? "left" : lx < -0.3 ? "right" : "center";
     LB.tryAll("L = " + f4(M.L) + " m", [[(X0 + X2) / 2 + lx * 14, (Y0 + Y2) / 2 + ly * 16, la], [(X0 + X2) / 2 - lx * 14, (Y0 + Y2) / 2 - ly * 16, lx > 0.3 ? "right" : lx < -0.3 ? "left" : "center"]], ink, 13);
-    UI.$("#cvnote1").textContent = mag ? "Blue: the global dofs u₁ … u₄ (Fig. 4.2). Green: each node’s movement, × " + UI.group(mag) + "; the arrows beside the member: its part along the member, u′₁ and u′₂; dashed: the displaced member (" + (ul[1] - ul[0] > 0 ? "longer: tension" : ul[1] - ul[0] < 0 ? "shorter: compression" : "same length") + ")." : "Blue: the global dofs u₁ … u₄ of Fig. 4.2. Give {u} (or pick an element of the solved truss) to see the movement and its part along the member.";
+    UI.$("#cvnote1").textContent = mag ? tt("Blue: the global dofs u₁ … u₄ (Fig. 4.2). Green: each node’s movement, × " + UI.group(mag) + "; the arrows beside the member: its part along the member, u′₁ and u′₂; dashed: the displaced member (" + (ul[1] - ul[0] > 0 ? "longer: tension" : ul[1] - ul[0] < 0 ? "shorter: compression" : "same length") + ").",
+        "Biru: global dof u₁ … u₄ (Rajah 4.2). Hijau: pergerakan setiap node, × " + UI.group(mag) + "; anak panah di sisi member: bahagiannya di sepanjang member, u′₁ dan u′₂; garis putus-putus: member yang teranjak (" + (ul[1] - ul[0] > 0 ? "lebih panjang: tension" : ul[1] - ul[0] < 0 ? "lebih pendek: compression" : "sama panjang") + ").")
+      : tt("Blue: the global dofs u₁ … u₄ of Fig. 4.2. Give {u} (or pick an element of the solved truss) to see the movement and its part along the member.", "Biru: global dof u₁ … u₄ dalam Rajah 4.2. Beri {u} (atau pilih satu element daripada truss yang telah diselesaikan) untuk melihat pergerakan dan bahagiannya di sepanjang member.");
   }
 
   /* ---- Tab 2: assembly step by step ---------------------------------------------------------------------- */
@@ -595,13 +599,14 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     var Um = Math.max.apply(null, r.U.map(Math.abs)) || 1, u10 = exp10(Um), uf = Math.pow(10, u10);
     AS = { last: last };
     var added = st >= 1 ? Math.min(st, ne) : 0, cur = st >= 1 && st <= ne ? st : 0, loadStep = st >= ne + 1, supStep = st >= ne + 2, solved = st >= ne + 3 && !r.error, reac = st >= ne + 4 && !r.error;
-    UI.$("#asmdesc").textContent = (S.prob === "we" ? "Worked Example 4.1" : "The triangle") + ": " + P.nodes.length + " nodes, " + ne + " members, " + nd + " dofs; " + (S.data === "text" ? "L and β as in the text" : "exact geometry") + ". The steps of Sec. 4.2.2 and (4.25)–(4.31).";
-    UI.$("#as-cnt").textContent = "Step " + (st + 1) + " of " + (last + 1);
+    UI.$("#asmdesc").textContent = (S.prob === "we" ? "Worked Example 4.1" : tt("The triangle", "Triangle")) + ": " + P.nodes.length + tt(" nodes, ", " node, ") + ne + tt(" members, ", " member, ") + nd + tt(" dofs; ", " dof; ") + (S.data === "text" ? tt("L and β as in the text", "L dan β seperti dalam teks") : tt("exact geometry", "geometri exact")) + tt(". The steps of Sec. 4.2.2 and (4.25)–(4.31).", ". Langkah-langkah Seksyen 4.2.2 dan (4.25)–(4.31).");
+    UI.$("#as-cnt").textContent = tt("Step ", "Langkah ") + (st + 1) + tt(" of ", " daripada ") + (last + 1);
     var dots = UI.$("#as-dots"); dots.innerHTML = ""; for (var k = 0; k <= last; k++) dots.appendChild(UI.el("i", { class: k <= st ? "on" : "" }));
     UI.$("#as-back").disabled = st === 0; UI.$("#as-next").disabled = st === last; UI.$("#as-end").disabled = st === last;
     drawAssembly(cur, added, supStep);
     var txt, fixedS = r.fixed.map(function (d) { return "U" + sub(d); }).join(" = ") + " = 0", freeS = r.free.map(function (d) { return "U" + sub(d); }).join(", ");
-    if (st === 0) txt = "<b>Start.</b> " + P.nodes.length + " nodes with two dofs each: node i carries U<sub>2i−1</sub> (x) and U<sub>2i</sub> (y), so [K] is " + nd + " × " + nd + " and {R} has " + nd + " rows, all zero. Each member brings its 4 × 4 [k] = [T]ᵀ[k′][T] in global axes. Press Next to add element 1.";
+    if (st === 0) txt = tt("<b>Start.</b> " + P.nodes.length + " nodes with two dofs each: node i carries U<sub>2i−1</sub> (x) and U<sub>2i</sub> (y), so [K] is " + nd + " × " + nd + " and {R} has " + nd + " rows, all zero. Each member brings its 4 × 4 [k] = [T]ᵀ[k′][T] in global axes. Press Next to add element 1.",
+      "<b>Mula.</b> " + P.nodes.length + " node dengan dua dof setiap satu: node i membawa U<sub>2i−1</sub> (x) dan U<sub>2i</sub> (y), jadi [K] ialah " + nd + " × " + nd + " dan {R} mempunyai " + nd + " baris, semuanya sifar. Setiap member membawa [k] = [T]ᵀ[k′][T] bersaiz 4 × 4 dalam paksi global. Tekan Next untuk menambah element 1.");
     else if (cur) {
       var m = r.mem[cur - 1], ov = [];
       for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) {
@@ -609,18 +614,18 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
         for (var ee = 0; ee < cur - 1; ee++) { var d2 = r.mem[ee].d, ia = d2.indexOf(I), ib = d2.indexOf(J); if (ia >= 0 && ib >= 0) prev.push([ee + 1, ia + 1, ib + 1]); }
         if (prev.length && a === b) ov.push("K" + sub(I) + sub(J) + " = " + prev.map(function (p) { return kSym(p[0], p[1], p[2]); }).join(" + ") + " + " + kSym(cur, a + 1, b + 1) + " = " + kv(sumK(I, J, cur), kf));
       }
-      txt = "<b>Add element " + cur + "</b> (node " + m.i + " → node " + m.j + ", β = " + degS(m.g.b) + "°). Its element dofs u₁ … u₄ are the global dofs 2i − 1, 2i, 2j − 1, 2j = " + m.d.join(", ") + ", so k" + sup(cur) + "<sub>ab</sub> goes into those rows and columns of [K] (highlighted): for example k" + sup(cur) + "₃₁ → K" + sub(m.d[2]) + sub(m.d[0]) + "." + (ov.length ? " Shared dofs add up: " + ov.join("; ") + " × 10" + sup(e10) + " kN/m." : "");
+      txt = tt("<b>Add element ", "<b>Tambah element ") + cur + "</b> (node " + m.i + " → node " + m.j + ", β = " + degS(m.g.b) + tt("°). Its element dofs u₁ … u₄ are the global dofs 2i − 1, 2i, 2j − 1, 2j = ", "°). Element dof-nya u₁ … u₄ ialah global dof 2i − 1, 2i, 2j − 1, 2j = ") + m.d.join(", ") + tt(", so k", ", jadi k") + sup(cur) + tt("<sub>ab</sub> goes into those rows and columns of [K] (highlighted): for example k", "<sub>ab</sub> masuk ke baris dan lajur itu dalam [K] (ditonjolkan): contohnya k") + sup(cur) + "₃₁ → K" + sub(m.d[2]) + sub(m.d[0]) + "." + (ov.length ? tt(" Shared dofs add up: ", " Dof yang dikongsi dijumlahkan: ") + ov.join("; ") + " × 10" + sup(e10) + " kN/m." : "");
     }
     else if (!supStep) {
       var ld = []; for (var dd in P.loads) if (P.loads[dd] !== 0) ld.push("R" + sub(dd) + " = " + f4(P.loads[dd]) + " kN");
-      txt = "<b>Loads and reactions {R}.</b> A joint load goes straight into {R}, with no element load vector: " + (ld.length ? ld.join(", ") : "no load") + " (4.26). At the supports the unknown reactions " + r.fixed.map(function (d) { return "B" + sub(d); }).join(", ") + " stay in their rows.";
+      txt = tt("<b>Loads and reactions {R}.</b> A joint load goes straight into {R}, with no element load vector: ", "<b>Load dan reaction {R}.</b> Joint load terus masuk ke {R}, tanpa element load vector: ") + (ld.length ? ld.join(", ") : tt("no load", "tiada load")) + tt(" (4.26). At the supports the unknown reactions ", " (4.26). Di support, reaction yang belum diketahui ") + r.fixed.map(function (d) { return "B" + sub(d); }).join(", ") + tt(" stay in their rows.", " kekal dalam barisnya.");
     }
-    else if (st === ne + 2) txt = "<b>Supports.</b> " + fixedS + " are known: strike out their rows and columns (4.28). What is left is " + r.free.length + " × " + r.free.length + " for " + freeS + (r.error ? ", but it is singular: the truss is a mechanism and cannot be solved." : ", and it is not singular: the truss cannot move as a rigid body.");
-    else if (r.error) txt = "<b>Solve.</b> " + r.error;
-    else if (!reac) txt = "<b>Solve.</b> The reduced system gives " + r.free.map(function (d) { return "U" + sub(d) + " = " + sci(cleanU(r.U[d - 1]), 4); }).join(", ") + " m (4.29)" + (isWE(false) ? "; the text: −4.01 × 10⁻⁶, −2.26 × 10⁻⁵, −6.25 × 10⁻⁶" : "") + ". Press Next for the reactions.";
+    else if (st === ne + 2) txt = tt("<b>Supports.</b> ", "<b>Support.</b> ") + fixedS + tt(" are known: strike out their rows and columns (4.28). What is left is ", " diketahui: buang baris dan lajurnya (4.28). Yang tinggal ialah ") + r.free.length + " × " + r.free.length + tt(" for ", " bagi ") + freeS + (r.error ? tt(", but it is singular: the truss is a mechanism and cannot be solved.", ", tetapi ia singular: truss ini satu mechanism dan tidak boleh diselesaikan.") : tt(", and it is not singular: the truss cannot move as a rigid body.", ", dan ia tidak singular: truss tidak boleh bergerak sebagai rigid body."));
+    else if (r.error) txt = tt("<b>Solve.</b> ", "<b>Selesaikan.</b> ") + r.error;
+    else if (!reac) txt = tt("<b>Solve.</b> The reduced system gives ", "<b>Selesaikan.</b> Reduced system memberi ") + r.free.map(function (d) { return "U" + sub(d) + " = " + sci(cleanU(r.U[d - 1]), 4); }).join(", ") + " m (4.29)" + (isWE(false) ? tt("; the text: ", "; teks: ") + "−4.01 × 10⁻⁶, −2.26 × 10⁻⁵, −6.25 × 10⁻⁶" : "") + tt(". Press Next for the reactions.", ". Tekan Next untuk reaction.");
     else {
       var sx = 0, sy = 0; r.fixed.forEach(function (d) { if (d % 2) sx += r.B[d]; else sy += r.B[d]; }); for (var d3 in P.loads) { if (d3 % 2) sx += P.loads[d3]; else sy += P.loads[d3]; }
-      txt = "<b>Reactions.</b> The struck rows, evaluated with the solved {U}: B = [K]{U} − {R} gives " + r.fixed.map(function (d) { return "B" + sub(d) + " = " + f4(clean(r.B[d])); }).join(", ") + " kN (4.30)–(4.31)" + (isWE(false) ? "; the text: 8, 10, −8" : "") + ". Check: ΣF<sub>x</sub> = " + f4(clean(sx)) + ", ΣF<sub>y</sub> = " + f4(clean(sy)) + ". Tab 3 takes the solution back to the members.";
+      txt = tt("<b>Reactions.</b> The struck rows, evaluated with the solved {U}: B = [K]{U} − {R} gives ", "<b>Reaction.</b> Baris yang dibuang, dinilai dengan {U} yang telah diselesaikan: B = [K]{U} − {R} memberi ") + r.fixed.map(function (d) { return "B" + sub(d) + " = " + f4(clean(r.B[d])); }).join(", ") + " kN (4.30)–(4.31)" + (isWE(false) ? tt("; the text: ", "; teks: ") + "8, 10, −8" : "") + tt(". Check: ", ". Semak: ") + "ΣF<sub>x</sub> = " + f4(clean(sx)) + ", ΣF<sub>y</sub> = " + f4(clean(sy)) + tt(". Tab 3 takes the solution back to the members.", ". Tab 3 membawa penyelesaian ini kembali ke member.");
     }
     UI.$("#as-text").innerHTML = txt;
     /* the element of this step */
@@ -628,7 +633,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     var showE = cur || (st === 0 ? 1 : 0);
     if (showE) {
       var me = r.mem[showE - 1];
-      var b1 = UI.el("div", { class: "blk" }); b1.appendChild(UI.el("p", { class: "sub" }, "[k]" + sup(showE) + " of element " + showE + " (× 10" + sup(e10) + " kN/m)"));
+      var b1 = UI.el("div", { class: "blk" }); b1.appendChild(UI.el("p", { class: "sub" }, "[k]" + sup(showE) + tt(" of element ", " bagi element ") + showE + " (× 10" + sup(e10) + " kN/m)"));
       var t1 = UI.el("table", { class: "asm" }), hr = UI.el("tr"); hr.appendChild(UI.el("th"));
       me.d.forEach(function (g, j) { var th = UI.el("th", null, "U" + sub(g)); th.appendChild(UI.el("small", null, "u" + sub(j + 1))); hr.appendChild(th); }); t1.appendChild(hr);
       for (var i = 0; i < 4; i++) { var tr = UI.el("tr"), th = UI.el("th", { scope: "row" }, String(me.d[i])); tr.appendChild(th); for (var j = 0; j < 4; j++) { var z = Math.abs(me.k[i][j]) < 1e-9 * Kmax; tr.appendChild(cell(kSym(showE, i + 1, j + 1), z ? "0" : kv(me.k[i][j], kf), (z ? "zero" : "") + (cur ? " hit" : ""))); } t1.appendChild(tr); }
@@ -662,7 +667,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
       if (solved) { row.appendChild(UI.el("td", { class: "gap" })); var fx = r.fixed.indexOf(Ir) >= 0; row.appendChild(cell("U" + sub(Ir), fx ? "0" : kv(cleanU(r.U[Ir - 1]), uf), fx ? "struck" : "solved")); }
       Tt.appendChild(row);
     }
-    UI.$("#as-hint").textContent = "Each cell lists the element terms it holds (kᵉab: element e, element row a, column b) and their sum. " + (reac ? "Green R: the reactions from the struck rows." : solved ? "The green U solve the reduced system; the struck ones are the supports." : supStep ? "Struck: the rows and columns of the restrained dofs." : "Highlighted: the cells this step touches.");
+    UI.$("#as-hint").textContent = tt("Each cell lists the element terms it holds (kᵉab: element e, element row a, column b) and their sum. ", "Setiap cell menyenaraikan sebutan element yang dipegangnya (kᵉab: element e, baris element a, lajur b) dan jumlahnya. ") + (reac ? tt("Green R: the reactions from the struck rows.", "R hijau: reaction daripada baris yang dibuang.") : solved ? tt("The green U solve the reduced system; the struck ones are the supports.", "U hijau menyelesaikan reduced system; yang dibuang ialah support.") : supStep ? tt("Struck: the rows and columns of the restrained dofs.", "Dibuang: baris dan lajur bagi dof yang ditahan.") : tt("Highlighted: the cells this step touches.", "Ditonjolkan: cell yang disentuh oleh langkah ini."));
   }
   function sumK(I, J, upto) { var s = 0; for (var e = 0; e < upto; e++) { var d = R.mem[e].d, a = d.indexOf(I), b = d.indexOf(J); if (a >= 0 && b >= 0) s += R.mem[e].k[a][b]; } return s; }
   function drawAssembly(cur, added, supStep) {
@@ -709,30 +714,31 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
   var lastMag = 0;
   function renderTruss() {
     var r = R, P = r.P, J = r.joints, ex = r.exact, we = isWE(true), wt = isWE(false);
-    UI.$("#trdesc").textContent = (S.prob === "we" ? "Worked Example 4.1 (Fig. 4.5): node 1 pinned, node 2 loaded, node 3 " + (S.sup === "roller" ? "on a roller against the wall (U₅ = 0)" : S.sup === "pin" ? "pinned (U₅ = U₆ = 0)" : "free") : "The companion code’s check truss: node 1 pinned, node 2 " + (S.sup === "roller" ? "on a roller (U₄ = 0)" : S.sup === "pin" ? "pinned" : "free") + ", apex node 3 loaded") + ". E = " + sci(S.E, 3) + " kN/m², " + (S.data === "text" ? "L and β as in the text." : "exact geometry.");
+    UI.$("#trdesc").textContent = (S.prob === "we" ? tt("Worked Example 4.1 (Fig. 4.5): node 1 pinned, node 2 loaded, node 3 ", "Worked Example 4.1 (Rajah 4.5): node 1 pinned, node 2 dibebani, node 3 ") + (S.sup === "roller" ? tt("on a roller against the wall (U₅ = 0)", "di atas roller pada dinding (U₅ = 0)") : S.sup === "pin" ? "pinned (U₅ = U₆ = 0)" : tt("free", "bebas"))
+      : tt("The companion code’s check truss: node 1 pinned, node 2 ", "Check truss daripada kod pengiring: node 1 pinned, node 2 ") + (S.sup === "roller" ? tt("on a roller (U₄ = 0)", "di atas roller (U₄ = 0)") : S.sup === "pin" ? "pinned" : tt("free", "bebas")) + tt(", apex node 3 loaded", ", node 3 di apex dibebani")) + ". E = " + sci(S.E, 3) + " kN/m², " + (S.data === "text" ? tt("L and β as in the text.", "L dan β seperti dalam teks.") : tt("exact geometry.", "geometri exact."));
     drawTruss();
     var n3 = UI.$("#notice3"); n3.hidden = !r.error; if (r.error) n3.textContent = r.error;
     var ro = UI.$("#ro3"); ro.innerHTML = "";
     var ln = P.loadNode, dx = 2 * ln - 1, dy = 2 * ln;
     if (!r.error) {
       var uy = cleanU(r.U[dy - 1]), ux = cleanU(r.U[dx - 1]);
-      roBox(ro, "U" + sub(dy) + " at node " + ln, sci(uy, 4) + " <small>m</small>", "U" + sub(dx) + " = " + sci(ux, 4) + " m" + (wt ? " · text (4.29): " + TXT.U[dy] + ", " + TXT.U[dx] : ""));
-      roBox(ro, r.fixed.map(function (d) { return "B" + sub(d); }).join(", "), r.fixed.map(function (d) { return f4(clean(r.B[d])); }).join(", ") + " <small>kN</small>", "the reactions" + (wt ? " · text (Table 4.2): 8, 10, −8" : ""));
+      roBox(ro, "U" + sub(dy) + tt(" at node ", " di node ") + ln, sci(uy, 4) + " <small>m</small>", "U" + sub(dx) + " = " + sci(ux, 4) + " m" + (wt ? tt(" · text (4.29): ", " · teks (4.29): ") + TXT.U[dy] + ", " + TXT.U[dx] : ""));
+      roBox(ro, r.fixed.map(function (d) { return "B" + sub(d); }).join(", "), r.fixed.map(function (d) { return f4(clean(r.B[d])); }).join(", ") + " <small>kN</small>", tt("the reactions", "reaction") + (wt ? tt(" · text (Table 4.2): 8, 10, −8", " · teks (Jadual 4.2): 8, 10, −8") : ""));
       var big = 0; r.mem.forEach(function (m, e) { if (Math.abs(m.N) > Math.abs(r.mem[big].N)) big = e; });
       var mb = r.mem[big];
-      roBox(ro, "Largest |N|: N" + sub(big + 1), sg4(clean(mb.N)) + " <small>kN</small>", state(mb.N) + ", σ = " + f4(clean(mb.sig, FS() / mb.A)) + " kN/m²");
+      roBox(ro, tt("Largest |N|: N", "|N| terbesar: N") + sub(big + 1), sg4(clean(mb.N)) + " <small>kN</small>", state(mb.N) + ", σ = " + f4(clean(mb.sig, FS() / mb.A)) + " kN/m²");
       if (ex) {
         var dmax = 0, umx = Math.max.apply(null, ex.map(Math.abs)) || 1e-300; r.U.forEach(function (u, i) { dmax = Math.max(dmax, Math.abs(u - ex[i])); });
         var rel = dmax / umx;
-        roBox(ro, "FE against exact U", rel < 1e-9 ? "equal" : UI.fmt(100 * rel, rel < 1e-3 ? 3 : 2) + " <small>%</small>", rel < 1e-9 ? "to round-off (largest |ΔU| " + sci(dmax, 2) + " m)" : "largest |ΔU| / |U|max; from the rounded L and β", rel < 1e-9 ? "good" : "");
+        roBox(ro, tt("FE against exact U", "FE berbanding U exact"), rel < 1e-9 ? tt("equal", "sama") : UI.fmt(100 * rel, rel < 1e-3 ? 3 : 2) + " <small>%</small>", rel < 1e-9 ? tt("to round-off (largest |ΔU| ", "hingga round-off (|ΔU| terbesar ") + sci(dmax, 2) + " m)" : tt("largest |ΔU| / |U|max; from the rounded L and β", "|ΔU| terbesar / |U|max; berpunca daripada L dan β yang dibundarkan"), rel < 1e-9 ? "good" : "");
       }
     }
-    var degTxt = J.err === "indet" ? "indeterminate (" + J.deg + ")" : J.err === "mech" ? "mechanism" : J.err === "unstable" ? "unstable" : "determinate";
-    roBox(ro, "Statically", degTxt, J.m + " members + " + J.r + " reactions " + (J.deg > 0 ? ">" : J.deg < 0 ? "<" : "=") + " 2 × " + J.n + " joints", J.err ? "flag" : "");
+    var degTxt = J.err === "indet" ? "indeterminate (" + J.deg + ")" : J.err === "mech" ? "mechanism" : J.err === "unstable" ? tt("unstable", "tidak stabil") : "determinate";
+    roBox(ro, "Statically", degTxt, J.m + tt(" members + ", " member + ") + J.r + tt(" reactions ", " reaction ") + (J.deg > 0 ? ">" : J.deg < 0 ? "<" : "=") + " 2 × " + J.n + tt(" joints", " joint"), J.err ? "flag" : "");
     /* nodes */
-    var head = ["Node (dofs)", "x, y (m)", "U<sub>x</sub> FE", "U<sub>y</sub> FE"], rows = [];
+    var head = [tt("Node (dofs)", "Node (dof)"), "x, y (m)", "U<sub>x</sub> FE", "U<sub>y</sub> FE"], rows = [];
     if (ex) head.push("U<sub>x</sub> exact", "U<sub>y</sub> exact");
-    if (we) head.push("text (4.29)");
+    if (we) head.push(tt("text (4.29)", "teks (4.29)"));
     P.nodes.forEach(function (p, i) {
       var a = 2 * i + 1, b = 2 * i + 2, row = [(i + 1) + " (" + a + ", " + b + ")", f4(p[0]) + ", " + f4(p[1]), r.error ? "—" : sci(cleanU(r.U[a - 1]), 4), r.error ? "—" : sci(cleanU(r.U[b - 1]), 4)];
       if (ex) row.push(sci(cleanU(ex[a - 1]), 4), sci(cleanU(ex[b - 1]), 4));
@@ -742,11 +748,11 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     htmlTable(UI.$("#nodetab"), head, rows, "mat", rows.map(function (rr) { return rr.map(function (_, ci) { return we && ci === rr.length - 1 ? "txt" : ""; }); }));
     /* members: geometry */
     rows = r.mem.map(function (m, e) { return [String(e + 1), m.i + " → " + m.j, m.d.join(", "), f4(m.g.L), degS(m.g.b), dec(m.g.c, 4), dec(m.g.s, 4), sci(m.ea / m.g.L, 4)]; });
-    htmlTable(UI.$("#memtab"), ["e", "nodes", "dofs", "L (m)", "β (°)", "c", "s", "EA/L (kN/m)"], rows, "mat");
+    htmlTable(UI.$("#memtab"), ["e", tt("nodes", "node"), tt("dofs", "dof"), "L (m)", "β (°)", "c", "s", "EA/L (kN/m)"], rows, "mat");
     /* member forces */
     head = ["e", "u′<sub>1</sub> (m)", "u′<sub>2</sub> (m)", "b′<sub>1</sub>, b′<sub>2</sub> (kN)", "N (kN)", "σ (kN/m²)"];
     if (!J.err) head.push("N joints");
-    if (we) head.push("text");
+    if (we) head.push(tt("text", "teks"));
     var rc = [];
     rows = r.mem.map(function (m, e) {
       var Nn = clean(m.N), row = [String(e + 1), r.error ? "—" : sci(cleanU(m.ul[0]), 4), r.error ? "—" : sci(cleanU(m.ul[1]), 4), r.error ? "—" : f4(clean(m.bl[0])) + ", " + f4(clean(m.bl[1])), r.error ? "—" : sg4(Nn) + " " + (Nn > 0 ? "T" : Nn < 0 ? "C" : "0"), r.error ? "—" : f4(Nn / m.A)];
@@ -757,18 +763,18 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     });
     htmlTable(UI.$("#fortab"), head, rows, "mat", rc);
     /* reactions */
-    head = ["dof", "B FE (kN)"]; if (!J.err) head.push("B joints (kN)"); if (we) head.push("text (Table 4.2)");
+    head = ["dof", "B FE (kN)"]; if (!J.err) head.push("B joints (kN)"); if (we) head.push(tt("text (Table 4.2)", "teks (Jadual 4.2)"));
     rows = r.fixed.map(function (d) { var row = ["B" + sub(d), r.error ? "—" : f4(clean(r.B[d]))]; if (!J.err) row.push(f4(clean(J.B[d]))); if (we) row.push(TXT.B[d] || "—"); return row; });
     htmlTable(UI.$("#rxtab"), head, rows, "mat", rows.map(function (rr) { return rr.map(function (_, ci) { return we && ci === rr.length - 1 ? "txt" : ""; }); }));
     /* what it says */
     var say = [];
-    if (r.error) say.push("No support stops the truss turning about node 1: [K] is singular. Restrain node " + P.supNode + " again.");
+    if (r.error) say.push(tt("No support stops the truss turning about node 1: [K] is singular. Restrain node " + P.supNode + " again.", "Tiada support yang menghalang truss daripada berpusing pada node 1: [K] singular. Tahan semula node " + P.supNode + "."));
     else {
-      if (S.data === "text" && S.prob === "we") say.push("Input as in the text: each L to 0.1 m and β to 0.1°, so member 2 has L₂ = " + f4(r.mem[1].g.L) + " m and β₂ = " + degS(r.mem[1].g.b) + "° in place of " + f4(r.mem[1].g.Lx) + " m and " + dec(r.mem[1].g.bx, 4) + "°. That alone moves N₁ to " + sg4(clean(r.mem[0].N)) + " kN" + (J.err ? "" : " (method of joints " + sg4(clean(J.N[0])) + ")") + ". Switch the input to exact and the FE answer equals the exact one to round-off.");
-      else if (!J.err) say.push("Exact geometry: the FE displacements equal the unit-load (virtual work) values and the forces equal the method of joints to round-off. With loads at the joints only, u is linear along each member, which is exactly the two-node element’s shape, so one element per member is already exact.");
-      if (J.err === "indet") say.push("Statically indeterminate (degree " + J.deg + "): equilibrium alone cannot give the forces, the FE model still can, because it also asks the members to fit together. " + (S.prob === "we" ? "Member 3 now joins two fixed nodes, so it cannot stretch and carries nothing." : "The tie now joins two fixed nodes, so it cannot stretch and carries nothing."));
-      if (wt) say.push("⚠ Text misprints: (4.35) prints u′₁ of element 2 as −1.51 × 10⁵; read −1.51 × 10⁻⁵ m. (4.40) prints σ₂ = 320.2, the exact-geometry value; the text’s own rounded data give 320.3. Table 4.1 lists the global U, not the local u′.");
-      say.push("Blue: tension (the member pulls on its joints); orange: compression. N = b′₂ = −b′₁; the text prints the pair {b′} and the state.");
+      if (S.data === "text" && S.prob === "we") say.push(tt("Input as in the text: each L to 0.1 m and β to 0.1°, so member 2 has L₂ = ", "Input seperti dalam teks: setiap L dibundarkan kepada 0.1 m dan β kepada 0.1°, jadi member 2 mempunyai L₂ = ") + f4(r.mem[1].g.L) + tt(" m and β₂ = ", " m dan β₂ = ") + degS(r.mem[1].g.b) + tt("° in place of ", "° menggantikan ") + f4(r.mem[1].g.Lx) + tt(" m and ", " m dan ") + dec(r.mem[1].g.bx, 4) + tt("°. That alone moves N₁ to ", "°. Itu sahaja sudah mengubah N₁ kepada ") + sg4(clean(r.mem[0].N)) + " kN" + (J.err ? "" : " (method of joints " + sg4(clean(J.N[0])) + ")") + tt(". Switch the input to exact and the FE answer equals the exact one to round-off.", ". Tukar input kepada exact dan jawapan FE menyamai jawapan exact hingga round-off."));
+      else if (!J.err) say.push(tt("Exact geometry: the FE displacements equal the unit-load (virtual work) values and the forces equal the method of joints to round-off. With loads at the joints only, u is linear along each member, which is exactly the two-node element’s shape, so one element per member is already exact.", "Geometri exact: displacement FE menyamai nilai unit-load (virtual work) dan force menyamai method of joints hingga round-off. Dengan load di joint sahaja, u adalah linear di sepanjang setiap member, iaitu tepat bentuk two-node element, jadi satu element bagi setiap member sudah exact."));
+      if (J.err === "indet") say.push("Statically indeterminate (degree " + J.deg + tt("): equilibrium alone cannot give the forces, the FE model still can, because it also asks the members to fit together. ", "): equilibrium sahaja tidak dapat memberi force, tetapi model FE masih boleh, kerana ia juga menghendaki semua member serasi antara satu sama lain. ") + (S.prob === "we" ? tt("Member 3 now joins two fixed nodes, so it cannot stretch and carries nothing.", "Member 3 kini menyambung dua node yang fixed, jadi ia tidak boleh meregang dan tidak membawa apa-apa.") : tt("The tie now joins two fixed nodes, so it cannot stretch and carries nothing.", "Tie kini menyambung dua node yang fixed, jadi ia tidak boleh meregang dan tidak membawa apa-apa.")));
+      if (wt) say.push(tt("⚠ Text misprints: (4.35) prints u′₁ of element 2 as −1.51 × 10⁵; read −1.51 × 10⁻⁵ m. (4.40) prints σ₂ = 320.2, the exact-geometry value; the text’s own rounded data give 320.3. Table 4.1 lists the global U, not the local u′.", "⚠ Salah cetak dalam teks: (4.35) mencetak u′₁ bagi element 2 sebagai −1.51 × 10⁵; baca −1.51 × 10⁻⁵ m. (4.40) mencetak σ₂ = 320.2, iaitu nilai geometri exact; data teks sendiri yang dibundarkan memberi 320.3. Jadual 4.1 menyenaraikan U global, bukan u′ local."));
+      say.push(tt("Blue: tension (the member pulls on its joints); orange: compression. N = b′₂ = −b′₁; the text prints the pair {b′} and the state.", "Biru: tension (member menarik joint-nya); jingga: compression. N = b′₂ = −b′₁; teks mencetak pasangan {b′} dan keadaannya."));
     }
     UI.$("#say3").innerHTML = say.map(function (p) { return "<p>" + p + "</p>"; }).join("");
   }
@@ -819,7 +825,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     });
     if (S.dofs) dofArrows(ctx, P, Pm, LB, function () { return UI.css("--teal"); }, function () { return ""; });
     var cap = UI.$("#cap3"), s1 = UI.css("--s1"), s2 = UI.css("--s2");
-    cap.innerHTML = "<span><i style=\"background:" + s1 + "\"></i>tension</span><span><i style=\"background:" + s2 + "\"></i>compression</span>" + (lastMag ? "<span><i class=\"dash\"></i>undeformed</span><span>deformed shape: displacements × " + UI.group(lastMag) + "</span>" : "") + "<span><i style=\"background:" + good + "\"></i>reactions (arrow = actual direction, label = size)</span><span><i style=\"background:" + acc + "\"></i>load</span>";
+    cap.innerHTML = "<span><i style=\"background:" + s1 + "\"></i>tension</span><span><i style=\"background:" + s2 + "\"></i>compression</span>" + (lastMag ? "<span><i class=\"dash\"></i>undeformed</span><span>" + tt("deformed shape: displacements × ", "deformed shape: displacement × ") + UI.group(lastMag) + "</span>" : "") + "<span><i style=\"background:" + good + "\"></i>" + tt("reactions (arrow = actual direction, label = size)", "reaction (anak panah = arah sebenar, label = saiz)") + "</span><span><i style=\"background:" + acc + "\"></i>load</span>";
   }
 
   /* ---- Tab 4: the method of joints ------------------------------------------------------------------------ */
@@ -836,29 +842,29 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
   }
   function renderJoints() {
     var r = R, P = r.P, J = r.joints, jn = Math.min(S.joint, P.nodes.length), F = jointForces(jn);
-    UI.$("#jdesc").textContent = "Cut joint " + jn + " free: the member forces (tension pulls the joint towards the member), the load and the reactions on it must add up to zero, ΣFx = ΣFy = 0. Forces from the FE solution, in the geometry the FE model used.";
+    UI.$("#jdesc").textContent = tt("Cut joint " + jn + " free: the member forces (tension pulls the joint towards the member), the load and the reactions on it must add up to zero, ΣFx = ΣFy = 0. Forces from the FE solution, in the geometry the FE model used.", "Potong joint " + jn + " supaya bebas: member force (tension menarik joint ke arah member), load dan reaction padanya mesti berjumlah sifar, ΣFx = ΣFy = 0. Force daripada penyelesaian FE, dalam geometri yang digunakan oleh model FE.");
     drawFBD(jn, F); drawPoly(jn, F);
     var cap = UI.$("#cap4"), s1 = UI.css("--s1"), s2 = UI.css("--s2"), good = UI.css("--good"), acc = UI.css("--accent");
-    cap.innerHTML = "<span><i style=\"background:" + s1 + "\"></i>member in tension (pulls)</span><span><i style=\"background:" + s2 + "\"></i>member in compression (pushes)</span><span><i style=\"background:" + acc + "\"></i>load</span><span><i style=\"background:" + good + "\"></i>reaction</span>";
+    cap.innerHTML = "<span><i style=\"background:" + s1 + "\"></i>" + tt("member in tension (pulls)", "member dalam tension (menarik)") + "</span><span><i style=\"background:" + s2 + "\"></i>" + tt("member in compression (pushes)", "member dalam compression (menolak)") + "</span><span><i style=\"background:" + acc + "\"></i>load</span><span><i style=\"background:" + good + "\"></i>reaction</span>";
     /* sums */
     var sx = 0, sy = 0, rows = [];
     F.forEach(function (q) {
       sx += q.fx; sy += q.fy;
-      var what = q.kind === "N" ? "member " + (q.e + 1) + " → node " + q.far + ", N = " + sg4(clean(q.N)) : q.kind === "P" ? "load at node " + jn : "reaction at dof " + q.d;
+      var what = q.kind === "N" ? "member " + (q.e + 1) + " → node " + q.far + ", N = " + sg4(clean(q.N)) : q.kind === "P" ? tt("load at node ", "load di node ") + jn : tt("reaction at dof ", "reaction di dof ") + q.d;
       var dir = q.kind === "N" ? "(" + dec(q.ux, 4) + ", " + dec(q.uy, 4) + ")" : q.kind === "P" ? "—" : q.d % 2 ? "(1, 0)" : "(0, 1)";
       rows.push([q.name, what, dir, f4(clean(q.fx)), f4(clean(q.fy))]);
     });
     rows.push(["Σ", "", "", sci(clean(sx, FS() * 1e-3), 3), sci(clean(sy, FS() * 1e-3), 3)]);
-    UI.$("#sumh").textContent = "Forces on joint " + jn + " (kN)";
-    htmlTable(UI.$("#sumtab"), ["force", "what", "direction", "F<sub>x</sub>", "F<sub>y</sub>"], rows, "mat", rows.map(function () { return ["", "txt", "", "", ""]; }));
+    UI.$("#sumh").textContent = tt("Forces on joint ", "Force pada joint ") + jn + " (kN)";
+    htmlTable(UI.$("#sumtab"), ["force", tt("what", "apa"), tt("direction", "arah"), "F<sub>x</sub>", "F<sub>y</sub>"], rows, "mat", rows.map(function () { return ["", "txt", "", "", ""]; }));
     /* the equations and a hand order */
     var say = [];
-    if (r.error) say.push("The FE model has no solution (a mechanism), so there are no forces to check.");
+    if (r.error) say.push(tt("The FE model has no solution (a mechanism), so there are no forces to check.", "Model FE tiada penyelesaian (satu mechanism), jadi tiada force untuk disemak."));
     else {
       var terms = function (key) { return F.map(function (q) { var co = key === "x" ? (q.kind === "N" ? q.ux : null) : (q.kind === "N" ? q.uy : null);
         if (q.kind === "N") return Math.abs(co) < 1e-12 ? null : q.name + "(" + dec(co, 4) + ")"; var v = key === "x" ? q.fx : q.fy; return Math.abs(v) < 1e-12 && q.kind === "P" ? null : q.kind === "P" ? "(" + f4(v) + ")" : (q.d % 2 ? key === "x" : key === "y") ? q.name : null; }).filter(Boolean).join(" + ") || "0"; };
-      say.push("<b>Joint " + jn + ".</b> ΣF<sub>x</sub>: " + terms("x") + " = 0 · ΣF<sub>y</sub>: " + terms("y") + " = 0. With the FE forces the sums are " + sci(clean(sx, FS() * 1e-3), 2) + " and " + sci(clean(sy, FS() * 1e-3), 2) + " kN: the polygon closes.");
-      if (!J.err) say.push("By hand, start at a joint with only two unknowns: " + handOrder(P).join(" → ") + ".");
+      say.push("<b>Joint " + jn + ".</b> ΣF<sub>x</sub>: " + terms("x") + " = 0 · ΣF<sub>y</sub>: " + terms("y") + tt(" = 0. With the FE forces the sums are ", " = 0. Dengan force FE, jumlahnya ialah ") + sci(clean(sx, FS() * 1e-3), 2) + tt(" and ", " dan ") + sci(clean(sy, FS() * 1e-3), 2) + tt(" kN: the polygon closes.", " kN: polygon tertutup."));
+      if (!J.err) say.push(tt("By hand, start at a joint with only two unknowns: ", "Secara manual, mulakan di joint yang hanya ada dua unknown: ") + handOrder(P).join(" → ") + ".");
     }
     UI.$("#say4").innerHTML = say.map(function (p) { return "<p>" + p + "</p>"; }).join("");
     /* method of joints against FE */
@@ -866,8 +872,9 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     if (J.err) {
       UI.$("#mojtab").innerHTML = "";
       n4.hidden = false;
-      n4.textContent = J.err === "indet" ? J.m + " members + " + J.r + " reactions = " + (J.m + J.r) + " unknowns, but only 2 × " + J.n + " = " + 2 * J.n + " joint equations: statically indeterminate (degree " + J.deg + "). Equilibrium alone cannot give every force; the FE model can, because it also makes the members fit together. Its forces still satisfy every joint (the sums above)."
-                   : J.err === "mech" ? J.m + " members + " + J.r + " reactions = " + (J.m + J.r) + " unknowns for " + 2 * J.n + " equations: a mechanism. Nothing holds the truss in place." : "The joint equations are singular: the truss is unstable.";
+      var cnt = J.m + tt(" members + ", " member + ") + J.r + tt(" reactions = ", " reaction = ") + (J.m + J.r);
+      n4.textContent = J.err === "indet" ? cnt + tt(" unknowns, but only 2 × ", " unknown, tetapi hanya 2 × ") + J.n + " = " + 2 * J.n + tt(" joint equations: statically indeterminate (degree ", " persamaan joint: statically indeterminate (degree ") + J.deg + tt("). Equilibrium alone cannot give every force; the FE model can, because it also makes the members fit together. Its forces still satisfy every joint (the sums above).", "). Equilibrium sahaja tidak dapat memberi setiap force; model FE boleh, kerana ia juga menjadikan semua member serasi. Force-nya tetap memenuhi setiap joint (jumlah di atas).")
+                   : J.err === "mech" ? cnt + tt(" unknowns for ", " unknown bagi ") + 2 * J.n + tt(" equations: a mechanism. Nothing holds the truss in place.", " persamaan: satu mechanism. Tiada apa yang menahan truss di tempatnya.") : tt("The joint equations are singular: the truss is unstable.", "Persamaan joint adalah singular: truss tidak stabil.");
     } else {
       n4.hidden = true;
       var rws = r.mem.map(function (m, e) { return ["N" + sub(e + 1), r.error ? "—" : sg4(clean(m.N)), sg4(clean(J.N[e])), r.error ? "—" : f4(clean(m.N - J.N[e], FS() * 1e-3))]; });
@@ -888,7 +895,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
       }
       if (pick < 0) break;
       done[pick] = 1; unk.forEach(function (k) { known[k] = 1; });
-      order.push("joint " + pick + (unk.length ? " (" + unk.map(function (k) { return k.charAt(0) === "N" ? "N" + sub(+k.slice(1) + 1) : "B" + sub(+k.slice(1)); }).join(", ") + ")" : " (a check)"));
+      order.push("joint " + pick + (unk.length ? " (" + unk.map(function (k) { return k.charAt(0) === "N" ? "N" + sub(+k.slice(1) + 1) : "B" + sub(+k.slice(1)); }).join(", ") + ")" : tt(" (a check)", " (semakan)")));
     }
     return order;
   }
@@ -928,7 +935,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     ctx.clearRect(0, 0, W, H);
     var Fm = 0; F.forEach(function (q) { Fm = Math.max(Fm, Math.hypot(q.fx, q.fy)); });
     var vs = F.filter(function (q) { return Math.hypot(q.fx, q.fy) > 1e-9 * (Fm || 1); });
-    if (!vs.length) { UI.halo(ctx, "No forces on this joint", W / 2, H / 2, muted, "center", 14, 600); return; }
+    if (!vs.length) { UI.halo(ctx, tt("No forces on this joint", "Tiada force pada joint ini"), W / 2, H / 2, muted, "center", 14, 600); return; }
     var pts = [[0, 0]]; vs.forEach(function (q) { var l = pts[pts.length - 1]; pts.push([l[0] + q.fx, l[1] + q.fy]); });
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var spn = Math.max(x1 - x0, y1 - y0, Fm * 0.2), m = 0.28 * spn;
@@ -942,7 +949,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
       LB.tryAll(t, [[mx + nx * 10, my + ny * 14, al(1)], [mx - nx * 10, my - ny * 14, al(-1)], [mx + nx * 22, my + ny * 26, al(1)]], c, 13);
     });
     var end = pts[pts.length - 1], gap = Math.hypot(end[0], end[1]);
-    LB.put(gap < 1e-9 * Fm ? "start = end: closed, ΣF = 0" : "gap " + sci(gap, 2) + " kN", W / 2, H - 12, gap < 1e-6 * Fm ? UI.css("--good") : UI.css("--warn"), "center", 13, true);
+    LB.put(gap < 1e-9 * Fm ? tt("start = end: closed, ΣF = 0", "mula = akhir: tertutup, ΣF = 0") : tt("gap ", "jurang ") + sci(gap, 2) + " kN", W / 2, H - 12, gap < 1e-6 * Fm ? UI.css("--good") : UI.css("--warn"), "center", 13, true);
   }
 
   /* ---- tasks: ticks from this browser's record -------------------------------------------------------------- */
@@ -965,14 +972,14 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
   /* ---- controls --------------------------------------------------------------------------------------------- */
   function segs() {
     var we = S.prob === "we";
-    UI.seg(UI.$("#c-prob"), "prob", [{ value: "we", label: "Worked Example 4.1" }, { value: "tri", label: "Triangle (code check)" }], S.prob, function (v) { preset(v); sync(); update(); });
-    UI.$("#suph").textContent = "Support at node " + (we ? 3 : 2);
-    UI.seg(UI.$("#c-sup"), "sup", we ? [{ value: "roller", label: "roller, U₅ = 0" }, { value: "pin", label: "pin, U₅ = U₆ = 0" }, { value: "none", label: "none" }] : [{ value: "roller", label: "roller, U₄ = 0" }, { value: "pin", label: "pin, U₃ = U₄ = 0" }, { value: "none", label: "none" }], S.sup, function (v) { S.sup = v; update(); });
-    UI.seg(UI.$("#c-data"), "data", [{ value: "text", label: "as in the text (L to 0.1 m, β to 0.1°)" }, { value: "exact", label: "exact, from the coordinates" }], S.data, function (v) { S.data = v; update(); });
+    UI.seg(UI.$("#c-prob"), "prob", [{ value: "we", label: "Worked Example 4.1" }, { value: "tri", label: tt("Triangle (code check)", "Triangle (semakan kod)") }], S.prob, function (v) { preset(v); sync(); update(); });
+    UI.$("#suph").textContent = tt("Support at node ", "Support di node ") + (we ? 3 : 2);
+    UI.seg(UI.$("#c-sup"), "sup", we ? [{ value: "roller", label: "roller, U₅ = 0" }, { value: "pin", label: "pin, U₅ = U₆ = 0" }, { value: "none", label: tt("none", "tiada") }] : [{ value: "roller", label: "roller, U₄ = 0" }, { value: "pin", label: "pin, U₃ = U₄ = 0" }, { value: "none", label: tt("none", "tiada") }], S.sup, function (v) { S.sup = v; update(); });
+    UI.seg(UI.$("#c-data"), "data", [{ value: "text", label: tt("as in the text (L to 0.1 m, β to 0.1°)", "seperti dalam teks (L kepada 0.1 m, β kepada 0.1°)") }, { value: "exact", label: tt("exact, from the coordinates", "exact, daripada koordinat") }], S.data, function (v) { S.data = v; update(); });
     UI.seg(UI.$("#c-mag"), "mag", [{ value: "auto", label: "auto" }, { value: "10000", label: "× 10 000" }, { value: "100000", label: "× 100 000" }], S.mag, function (v) { S.mag = v; update(); });
     UI.seg(UI.$("#c-joint"), "joint", [1, 2, 3].map(function (j) { return { value: j, label: "Joint " + j }; }), S.joint, function (v) { S.joint = +v; update(); });
-    UI.$("#l-a").textContent = we ? "a, member 1 (m)" : "span (m)"; UI.$("#l-h").textContent = we ? "h, member 3 (m)" : "height (m)";
-    var ln = we ? 2 : 3; UI.$("#l-px").textContent = "Pₓ at node " + ln + " (kN)"; UI.$("#l-py").textContent = "P_y at node " + ln + " (kN)";
+    UI.$("#l-a").textContent = we ? "a, member 1 (m)" : "span (m)"; UI.$("#l-h").textContent = we ? "h, member 3 (m)" : tt("height (m)", "tinggi (m)");
+    var ln = we ? 2 : 3; UI.$("#l-px").textContent = "Pₓ" + tt(" at node ", " di node ") + ln + " (kN)"; UI.$("#l-py").textContent = "P_y" + tt(" at node ", " di node ") + ln + " (kN)";
     UI.$("#k-def").checked = S.defl; UI.$("#k-rx").checked = S.rx; UI.$("#k-N").checked = S.showN; UI.$("#k-dof").checked = S.dofs;
   }
   function preset(v) {
@@ -1019,8 +1026,8 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     tabBtns.forEach(function (t) { var on = t.getAttribute("data-tab") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
     TABS.forEach(function (t) { UI.$("#panel-" + t).hidden = t !== id; });
     UI.$$(".cgroup[data-for], .tgroup[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for") !== id; });
-    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode("Tasks on the other tabs:"));
-    [["member", "Tab 1 · task 1"], ["assembly", "Tab 2 · task 2"], ["truss", "Tab 3 · task 3"], ["joints", "Tab 4 · task 4"]].forEach(function (p) {
+    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode(tt("Tasks on the other tabs:", "Tugasan di tab lain:")));
+    [["member", tt("Tab 1 · task 1", "Tab 1 · tugasan 1")], ["assembly", tt("Tab 2 · task 2", "Tab 2 · tugasan 2")], ["truss", tt("Tab 3 · task 3", "Tab 3 · tugasan 3")], ["joints", tt("Tab 4 · task 4", "Tab 4 · tugasan 4")]].forEach(function (p) {
       if (p[0] === id) return; var b = UI.el("button", { type: "button" }, p[1]); b.addEventListener("click", function () { showTab(p[0]); }); oth.appendChild(b); });
     if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
     update();
@@ -1030,6 +1037,7 @@ table.asm th small { display: block; font: 500 11px var(--f-body); color: var(--
     t.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = tabBtns[(i + (e.key === "ArrowRight" ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); showTab(n.getAttribute("data-tab")); });
   });
   window.addEventListener("hashchange", function () { showTab((location.hash || "").slice(1)); });
+  UI.i18n(function () { sync(); showTab(tab); });   /* BM/EN: the controls and the open tab are written again */
   sync(); ticks(); showTab((location.hash || "").slice(1) || "member");
   UI.onTheme(function () { RENDER[tab](); });
   var lastW = 0, host = UI.$(".viewer"); var onResize = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; RENDER[tab](); } }, 80);

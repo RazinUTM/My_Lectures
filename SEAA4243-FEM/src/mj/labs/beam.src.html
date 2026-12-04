@@ -28,6 +28,8 @@
 .tasks .others button { font-size: 13px; padding: 4px 10px; background: transparent; color: var(--task-ink); border: 1px solid var(--task-line); }
 .ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
 .ro.good .v { color: var(--good); }
+/* symbols keep their case: w(L) is not W(L), d²w/dx² is not D²W/DX² */
+.ro .k { text-transform: none; letter-spacing: 0.02em; }
 details.sys summary { color: var(--accent); }
 .mat td, .mat th { font-size: 13px; }
 .mat td.br, .mat th.br { border-left: 2px solid var(--axis); }
@@ -192,7 +194,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   var DEF = { show: "all", aRel: 0.5, interp: "herm", ni: 2, cs: "cant", ne: 2, view: "w", a: 4, ne4: 2, step: 0,
               E: 200e6, I: 1.333e-4, L: 4, q: -2, P: -5 };
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
-  var S = copy(DEF), tab = "shape";
+  var S = copy(DEF), tab = "shape", tx = UI.t;   /* tx(en, ms): the language of the course */
   function EIv() { return S.E * S.I; }
 
   /* ---- one element: Hermite shape functions (3.19), [k] (3.43), loads (3.45) ------------------------- */
@@ -222,13 +224,15 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
 
   /* ---- the support cases: [position / L, kind] ---------------------------------------------------- */
   var CASES = {
-    cant: { label: "Cantilever", sup: [[0, "fixed"]], desc: "Fixed at x = 0, free at x = L: the text’s cantilever (Fig. 3.7)." },
-    ss: { label: "Simply supported", sup: [[0, "pin"], [1, "roller"]], desc: "Pinned at x = 0, roller at x = L: w = 0 at both ends, θ free." },
-    ff: { label: "Fixed–fixed", sup: [[0, "fixed"], [1, "fixed"]], desc: "Fixed at both ends: w = θ = 0 at x = 0 and x = L." },
-    prop: { label: "Propped", sup: [[0, "fixed"], [1, "roller"]], desc: "Fixed at x = 0, roller at x = L: a propped cantilever." },
-    two: { label: "Two spans", sup: [[0, "pin"], [0.5, "roller"], [1, "roller"]], desc: "Two equal spans: supports at x = 0, L/2 and L, w = 0 there." }
+    cant: { label: ["Cantilever", "Cantilever"], sup: [[0, "fixed"]], desc: ["Fixed at x = 0, free at x = L: the text’s cantilever (Fig. 3.7).", "Fixed di x = 0, bebas di x = L: cantilever dalam teks (Rajah 3.7)."] },
+    ss: { label: ["Simply supported", "Simply supported"], sup: [[0, "pin"], [1, "roller"]], desc: ["Pinned at x = 0, roller at x = L: w = 0 at both ends, θ free.", "Pinned di x = 0, roller di x = L: w = 0 di kedua-dua hujung, θ bebas."] },
+    ff: { label: ["Fixed–fixed", "Fixed–fixed"], sup: [[0, "fixed"], [1, "fixed"]], desc: ["Fixed at both ends: w = θ = 0 at x = 0 and x = L.", "Fixed di kedua-dua hujung: w = θ = 0 di x = 0 dan x = L."] },
+    prop: { label: ["Propped", "Propped"], sup: [[0, "fixed"], [1, "roller"]], desc: ["Fixed at x = 0, roller at x = L: a propped cantilever.", "Fixed di x = 0, roller di x = L: propped cantilever."] },
+    two: { label: ["Two spans", "Dua span"], sup: [[0, "pin"], [0.5, "roller"], [1, "roller"]], desc: ["Two equal spans: supports at x = 0, L/2 and L, w = 0 there.", "Dua span yang sama: support di x = 0, L/2 dan L, w = 0 di situ."] }
   };
   function held(kind) { return kind === "fixed" ? ["w", "θ"] : ["w"]; }
+  function caseLabel(k) { return tx(CASES[k].label[0], CASES[k].label[1]); }
+  function caseDesc(k) { return tx(CASES[k].desc[0], CASES[k].desc[1]); }
 
   /* ---- finite elements: assemble (3.48), condense (3.59), solve (3.60), reactions (3.61), {b} (3.65) ----- */
   function solveFem(ne, cs, a) {
@@ -399,7 +403,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   function ylab(ctx, s, c0, c1) { ctx.save(); ctx.translate(13, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(s, 0, 0); ctx.restore(); }
   function tickW(ctx, ax) { ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; return Math.max.apply(null, ax.ticks.map(function (t) { return ctx.measureText(ax.tf(t)).width; })); }
   function xTicks(L, X, span) { var st = niceStep(L / 5); if (span / (L / st) < 34) st *= 2; var dec = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)), out = []; for (var t = 0; t <= L + 1e-9; t += st) out.push([X(t), t.toFixed(dec)]); return out; }
-  function colorWords() { var dk = UI.mode() === "dark"; return { ex: dk ? "white" : "black", fe: dk ? "pink" : "red", b: "blue" }; }
+  function colorWords() { var dk = UI.mode() === "dark"; return { ex: dk ? tx("white", "putih") : tx("black", "hitam"), fe: dk ? tx("pink", "merah jambu") : tx("red", "merah"), b: tx("blue", "biru") }; }
 
   /* ---- Tab 1: the shape functions and interpolation --------------------------------------------------------- */
   var SHC = ["--s1", "--s2", "--good", "--accent"];
@@ -414,7 +418,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     ctx.fillStyle = UI.css("--muted"); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif";
     ctx.fillText("x / Lₑ", (ml + W - mr) / 2, c1 + 22);
     LB.put("node 1", X(0) + 4, c1 + 36, UI.css("--muted"), "left", 12, true); LB.put("node 2", X(1) - 4, c1 + 36, UI.css("--muted"), "right", 12, true);
-    ylab(ctx, "Nᵢ  (N₂, N₄ divided by Lₑ)", c0, c1);
+    ylab(ctx, tx("Nᵢ  (N₂, N₄ divided by Lₑ)", "Nᵢ  (N₂, N₄ dibahagi dengan Lₑ)"), c0, c1);
     var sel = S.show === "all" ? -1 : +S.show - 1, n = 120, i, k;
     function val(k, s) { var N = NN(1, s); return N[k]; }   /* with Le = 1, N2 and N4 are N/Le */
     function slope(k, s) { return NN(1, s, 1)[k]; }
@@ -441,20 +445,23 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   }
   function renderShape() {
     var Le = S.L / S.ni, a = S.aRel * Le, EI = EIv();
-    UI.$("#shapedesc").innerHTML = "w = N₁d₁ + N₂d₂ + N₃d₃ + N₄d₄ (3.14) on one element of length Lₑ = L/" + S.ni + " = " + f4(Le) + " m; d₁, d₃ are w and d₂, d₄ are θ at the two nodes (Fig. 3.2).";
+    UI.$("#shapedesc").innerHTML = tx("w = N₁d₁ + N₂d₂ + N₃d₃ + N₄d₄ (3.14) on one element of length Lₑ = L/" + S.ni + " = " + f4(Le) + " m; d₁, d₃ are w and d₂, d₄ are θ at the two nodes (Fig. 3.2).",
+      "w = N₁d₁ + N₂d₂ + N₃d₃ + N₄d₄ (3.14) pada satu element dengan panjang Lₑ = L/" + S.ni + " = " + f4(Le) + " m; d₁, d₃ ialah w dan d₂, d₄ ialah θ di dua node itu (Rajah 3.2).");
     UI.$("#rv-a1").textContent = S.aRel.toFixed(2) + " (a = " + f4(a) + " m)";
     drawShapes();
     var sel = S.show === "all" ? -1 : +S.show - 1;
-    UI.$("#shapenote").textContent = (sel < 0 ? "All four shape functions. " : "N" + sub(sel + 1) + " alone: it is 1 (" + (sel % 2 ? "slope 1" : "value 1") + ") at node " + (sel < 2 ? 1 : 2) + " and has zero value and zero slope wherever else a dof sits; dashed: its tangents at the nodes. ") + "N₂ and N₄ carry a length, so they are drawn divided by Lₑ. The dashed vertical line is the point-load position a.";
+    UI.$("#shapenote").textContent = tx((sel < 0 ? "All four shape functions. " : "N" + sub(sel + 1) + " alone: it is 1 (" + (sel % 2 ? "slope 1" : "value 1") + ") at node " + (sel < 2 ? 1 : 2) + " and has zero value and zero slope wherever else a dof sits; dashed: its tangents at the nodes. ") + "N₂ and N₄ carry a length, so they are drawn divided by Lₑ. The dashed vertical line is the point-load position a.",
+      (sel < 0 ? "Keempat-empat shape function. " : "N" + sub(sel + 1) + " sahaja: ia bernilai 1 (" + (sel % 2 ? "slope 1" : "nilai 1") + ") di node " + (sel < 2 ? 1 : 2) + " dan mempunyai nilai sifar dan slope sifar di setiap dof yang lain; putus-putus: tangent-nya di node. ") + "N₂ dan N₄ membawa unit panjang, jadi kedua-duanya dilukis dibahagi dengan Lₑ. Garis tegak putus-putus ialah kedudukan point load a.");
     var N0 = NN(Le, 0), N1 = NN(Le, Le), D0 = NN(Le, 0, 1), D1 = NN(Le, Le, 1), Na = NN(Le, a);
     var ints = [["Lₑ/2", Le / 2], ["Lₑ²/12", Le * Le / 12], ["Lₑ/2", Le / 2], ["−Lₑ²/12", -Le * Le / 12]];
-    htmlTable(UI.$("#shapetab"), ["", "N(0)", "N′(0)", "N(Lₑ)", "N′(Lₑ)", "∫₀<sup>Lₑ</sup> N dx", "N(a)"],
+    htmlTable(UI.$("#shapetab"), ["", "N(0)", "dN/dx|<sub>x=0</sub>", "N(Lₑ)", "dN/dx|<sub>x=Lₑ</sub>", "∫₀<sup>Lₑ</sup> N dx", "N(a)"],
       [0, 1, 2, 3].map(function (i) { return ["N" + sub(i + 1) + (i % 2 ? " (m)" : ""), f4(clean(N0[i])), f4(clean(D0[i])), f4(clean(N1[i])), f4(clean(D1[i])), ints[i][0] + " = " + f4(ints[i][1]), f4(clean(Na[i]))]; }));
     var qu = qUniform(S.q, Le), qp = Na.map(function (v) { return S.P * v; }), lf = colFmt(qu.concat(qp));
-    UI.$("#loadh").textContent = "Equivalent nodal loads (3.35): Lₑ = " + f4(Le) + " m, q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + " kN at a = " + f4(a) + " m";
-    htmlTable(UI.$("#loadtab"), ["", "uniform q", "point load P at a", "sum"],
+    UI.$("#loadh").textContent = tx("Equivalent nodal loads (3.35): Lₑ = ", "Equivalent nodal load (3.35): Lₑ = ") + f4(Le) + " m, q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + tx(" kN at a = ", " kN di a = ") + f4(a) + " m";
+    htmlTable(UI.$("#loadtab"), ["", tx("uniform q", "q seragam"), tx("point load P at a", "point load P di a"), tx("sum", "jumlah")],
       ["q₁ (kN)", "q₂ (kNm)", "q₃ (kN)", "q₄ (kNm)"].map(function (nm, i) { return [nm, lf(clean(qu[i], FS())), lf(clean(qp[i], FS())), lf(clean(qu[i] + qp[i], FS()))]; }));
-    UI.$("#loadhint").textContent = "qᵢ = ∫ q Nᵢ dx: a uniform q gives qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12 (3.45), the integrals in the table above times q; a point load gives qᵢ = P Nᵢ(a). The two forces always add up to the load; the two couples balance its moment. With Lₑ = 2 m and q = −2 kN/m these are the text’s −2, −0.67, −2, 0.67 (3.54).";
+    UI.$("#loadhint").textContent = tx("qᵢ = ∫ q Nᵢ dx: a uniform q gives qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12 (3.45), the integrals in the table above times q; a point load gives qᵢ = P Nᵢ(a). The two forces always add up to the load; the two couples balance its moment. With Lₑ = 2 m and q = −2 kN/m these are the text’s −2, −0.67, −2, 0.67 (3.54).",
+      "qᵢ = ∫ q Nᵢ dx: q seragam memberi qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12 (3.45), iaitu integral dalam jadual di atas didarab dengan q; point load memberi qᵢ = P Nᵢ(a). Dua force itu sentiasa berjumlah sama dengan load; dua couple itu mengimbangi moment-nya. Dengan Lₑ = 2 m dan q = −2 kN/m, inilah −2, −0.67, −2, 0.67 dalam teks (3.54).");
     renderInterp();
   }
   function renderInterp() {
@@ -467,19 +474,20 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     var emax = 0, xe = 0, M = 600;
     for (i = 0; i <= M; i++) { var x = i / M * L, ee = Math.min(n - 1, Math.floor(x / Le)), er = Math.abs(wI(ee, x - ee * Le) - cantExact(x).w); if (er > emax) { emax = er; xe = x; } }
     RI = { n: n, herm: herm, emax: emax, xe: xe, wn: wn, tn: tn, wI: wI, tI: tI, Le: Le };
-    UI.$("#interpdesc").innerHTML = "The worked example’s cantilever (the data under Beam, P at the tip): its exact w and θ = dw/dx from (3.52), against an interpolation of the nodal values on " + n + " element" + (n > 1 ? "s" : "") + ". " + (herm ? "Hermite: w and θ at each node, w = Nᵢdᵢ." : "Linear: w at each node only, joined by straight lines.");
+    UI.$("#interpdesc").innerHTML = tx("The worked example’s cantilever (the data under Beam, P at the tip): its exact w and θ = dw/dx from (3.52), against an interpolation of the nodal values on " + n + " element" + (n > 1 ? "s" : "") + ". " + (herm ? "Hermite: w and θ at each node, w = Nᵢdᵢ." : "Linear: w at each node only, joined by straight lines."),
+      "Cantilever worked example (data di bawah Beam, P di tip): w dan θ = dw/dx yang exact daripada (3.52), berbanding interpolation nilai di node pada " + n + " element. " + (herm ? "Hermite: w dan θ di setiap node, w = Nᵢdᵢ." : "Linear: w sahaja di setiap node, disambung dengan garis lurus."));
     drawInterp();
     var ro = UI.$("#ro1"); ro.innerHTML = ""; var wt = cantExact(L).w;
-    roBox(ro, "Largest error in w", sci(emax, 3) + " <small>m</small>", "at x = " + f4(xe) + " m · " + (Math.abs(wt) > 0 ? (100 * emax / Math.abs(wt)).toPrecision(2) + "% of the tip deflection " + sci(wt, 3) + " m" : ""), emax < 1e-3 * Math.abs(wt) ? "good" : "");
+    roBox(ro, tx("Largest error in w", "Ralat terbesar dalam w"), sci(emax, 3) + " <small>m</small>", tx("at x = ", "di x = ") + f4(xe) + " m · " + (Math.abs(wt) > 0 ? (100 * emax / Math.abs(wt)).toPrecision(2) + tx("% of the tip deflection ", "% daripada tip deflection ") + sci(wt, 3) + " m" : ""), emax < 1e-3 * Math.abs(wt) ? "good" : "");
     if (n > 1) {
       var jm = -1, jn = 1, tl = 0, tr = 0;
       for (i = 1; i < n; i++) { var l = tI(i - 1, Le), r = tI(i, 0); if (Math.abs(r - l) > jm) { jm = Math.abs(r - l); jn = i; tl = l; tr = r; } }
       var jump = Math.abs(tr - tl) <= 1e-12 * Math.abs(tn[jn] || 1) ? 0 : tr - tl;
-      roBox(ro, n === 2 ? "Slope jump at node 2" : "Largest slope jump (node " + (jn + 1) + ")", (jump === 0 ? "0" : sci(Math.abs(jump), 3)) + " <small>rad</small>",
-        "from the left " + sci(tl, 4) + ", from the right " + sci(tr, 4) + " · exact θ" + sub(jn + 1) + " = " + sci(tn[jn], 4), jump === 0 ? "good" : "");
-    } else roBox(ro, "Slope at the nodes", "—", "one element has no inner node: take 2 or 4 elements to see a joint");
-    if (herm) { var M0 = EIv() * dotv(NN(Le, 0, 2), [wn[0], tn[0], wn[1], tn[1]]); roBox(ro, "Curvature: EI w″(0)", f4(M0) + " <small>kNm</small>", "linear in each element; exact M(0) = " + f4(cantExact(0).M) + " kNm"); }
-    else roBox(ro, "Curvature inside", "w″ = 0", "straight pieces: ∫EI w″² dx would see nothing but the kinks at the nodes", "flag");
+      roBox(ro, n === 2 ? tx("Slope jump at node 2", "Lompatan slope di node 2") : tx("Largest slope jump (node ", "Lompatan slope terbesar (node ") + (jn + 1) + ")", (jump === 0 ? "0" : sci(Math.abs(jump), 3)) + " <small>rad</small>",
+        tx("from the left ", "dari kiri ") + sci(tl, 4) + tx(", from the right ", ", dari kanan ") + sci(tr, 4) + " · exact θ" + sub(jn + 1) + " = " + sci(tn[jn], 4), jump === 0 ? "good" : "");
+    } else roBox(ro, tx("Slope at the nodes", "Slope di node"), "—", tx("one element has no inner node: take 2 or 4 elements to see a joint", "satu element tiada node dalaman: ambil 2 atau 4 element untuk melihat satu sambungan"));
+    if (herm) { var M0 = EIv() * dotv(NN(Le, 0, 2), [wn[0], tn[0], wn[1], tn[1]]); roBox(ro, tx("Curvature: EI d²w/dx² at x = 0", "Curvature: EI d²w/dx² pada x = 0"), f4(M0) + " <small>kNm</small>", tx("linear in each element; exact M(0) = ", "linear dalam setiap element; M(0) exact = ") + f4(cantExact(0).M) + " kNm"); }
+    else roBox(ro, tx("Curvature inside", "Curvature di dalam"), "d²w/dx² = 0", tx("straight pieces: ∫EI (d²w/dx²)² dx would see nothing but the kinks at the nodes", "kepingan lurus: ∫EI (d²w/dx²)² dx hanya akan nampak kink di node"), "flag");
   }
   function drawInterp() {
     var cv = UI.$("#interpcv"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / Math.min(470, Math.max(w0 / 1.7, 400)), 470), ctx = f.ctx, W = f.w, H = f.h;
@@ -504,11 +512,12 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     poly(ctx, xs.map(function (x, i) { return [X(x), Yt(te[i])]; }), ink, 2.6);
     segs.forEach(function (g) { poly(ctx, g.w.map(function (p) { return [X(p[0]), Yw(p[1])]; }), acc, 2.4, [7, 5]); poly(ctx, g.t.map(function (p) { return [X(p[0]), Yt(p[1])]; }), acc, 2.4, RI.herm ? [7, 5] : []); });
     var LB = new Labels(ctx);
-    if (!RI.herm) for (i = 1; i < n; i++) { var l = RI.tI(i - 1, Le), r = RI.tI(i, 0); poly(ctx, [[X(i * Le), Yt(l)], [X(i * Le), Yt(r)]], warn, 3); if (i === 1 || n <= 2) LB.put("jump", X(i * Le) + 6, (Yt(l) + Yt(r)) / 2, warn, "left", 12, true); }
+    if (!RI.herm) for (i = 1; i < n; i++) { var l = RI.tI(i - 1, Le), r = RI.tI(i, 0); poly(ctx, [[X(i * Le), Yt(l)], [X(i * Le), Yt(r)]], warn, 3); if (i === 1 || n <= 2) LB.put(tx("jump", "lompatan"), X(i * Le) + 6, (Yt(l) + Yt(r)) / 2, warn, "left", 12, true); }
     RI.wn.forEach(function (v, i) { dot(ctx, X(i * Le), Yw(v), acc, "o", 4.6); });
     if (RI.herm) RI.tn.forEach(function (v, i) { dot(ctx, X(i * Le), Yt(v), acc, "o", 4.6); });
     var cw = colorWords();
-    UI.$("#interpnote").textContent = cw.ex + " solid: exact (3.52) · " + cw.fe + " dashed: " + (RI.herm ? "Hermite interpolation of w and θ at the nodes (dots)" : "linear interpolation of w at the nodes (dots); its slope is constant in each element and jumps at the joints (orange bars)") + ". Dotted verticals: element boundaries.";
+    UI.$("#interpnote").textContent = tx(cw.ex + " solid: exact (3.52) · " + cw.fe + " dashed: " + (RI.herm ? "Hermite interpolation of w and θ at the nodes (dots)" : "linear interpolation of w at the nodes (dots); its slope is constant in each element and jumps at the joints (orange bars)") + ". Dotted verticals: element boundaries.",
+      cw.ex + " (garis penuh): exact (3.52) · " + cw.fe + " (putus-putus): " + (RI.herm ? "Hermite interpolation bagi w dan θ di node (titik)" : "linear interpolation bagi w di node (titik); slope-nya malar dalam setiap element dan melompat di sambungan (bar oren)") + ". Garis tegak bertitik: sempadan element.");
   }
 
   /* ---- Tab 2: the beam ------------------------------------------------------------------------------------------ */
@@ -567,8 +576,9 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     if (view === "w") R.xn.forEach(function (x, i) { dot(ctx, X(x), Y(R.D[2 * i]), acc, "o"); });
     if (view === "th") R.xn.forEach(function (x, i) { dot(ctx, X(x), Y(R.D[2 * i + 1]), acc, "o"); });
     ylab(ctx, VIEWS[view][0] + " (" + (ax.e10 ? "×10" + sup(ax.e10) + " " : "") + VIEWS[view][1] + ")", c0, c1);
-    var cw = colorWords(), fn = { w: "w = Nᵢdᵢ, dots: the nodal w", th: "θ = Nᵢ′dᵢ, dots: the nodal θ", M: "M = EI w″ of each element (linear)", V: "V = EI w‴ of each element (constant)" }[view];
-    noteEl.textContent = "Top: the beam with the deformed shape (" + cw.fe + ", deflection drawn × " + (sraw ? UI.group(+sraw.toPrecision(2)) : "0") + "), node numbers below. Chart: " + cw.ex + " solid: exact · " + cw.fe + " dashed: " + fn + (sqs.length ? " · " + cw.b + " squares: from the end forces {b} = [k]{d} − {q}" : "") + ".";
+    var cw = colorWords(), fn = { w: tx("w = Nᵢdᵢ, dots: the nodal w", "w = Nᵢdᵢ, titik: w di node"), th: tx("θ = (dNᵢ/dx)dᵢ, dots: the nodal θ", "θ = (dNᵢ/dx)dᵢ, titik: θ di node"), M: tx("M = EI d²w/dx² of each element (linear)", "M = EI d²w/dx² bagi setiap element (linear)"), V: tx("V = EI d³w/dx³ of each element (constant)", "V = EI d³w/dx³ bagi setiap element (malar)") }[view];
+    noteEl.textContent = tx("Top: the beam with the deformed shape (" + cw.fe + ", deflection drawn × " + (sraw ? UI.group(+sraw.toPrecision(2)) : "0") + "), node numbers below. Chart: " + cw.ex + " solid: exact · " + cw.fe + " dashed: " + fn + (sqs.length ? " · " + cw.b + " squares: from the end forces {b} = [k]{d} − {q}" : "") + ".",
+      "Atas: beam dengan deformed shape (" + cw.fe + ", deflection dilukis × " + (sraw ? UI.group(+sraw.toPrecision(2)) : "0") + "), nombor node di bawah. Carta: " + cw.ex + " (garis penuh): exact · " + cw.fe + " (putus-putus): " + fn + (sqs.length ? " · petak " + cw.b + ": daripada end force {b} = [k]{d} − {q}" : "") + ".");
   }
   function bName(g) { return "B" + sub(g + 1); }
   function checkX(cs) { return cs === "cant" ? S.L : cs === "two" ? S.L / 4 : S.L / 2; }
@@ -576,28 +586,29 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   function renderBeam() {
     R2 = solveFem(S.ne, S.cs, S.a); EX2 = exactSol(S.cs, S.a);
     var R = R2, ex = EX2, L = S.L, ne = R.ne, Le = R.Le, ro = UI.$("#ro2"), e, i;
-    UI.$("#casedesc").textContent = CASES[S.cs].desc + " " + ne + " element" + (ne > 1 ? "s" : "") + " of Lₑ = " + f4(Le) + " m, EI = " + sci(EIv(), 4) + " kNm², uniform q and a point load P at x = " + f4(S.a) + " m" + (R.jP !== null ? " (on node " + (R.jP + 1) + ")" : " (inside element " + (R.eP + 1) + ": consistent loads P Nᵢ(a))") + ".";
+    UI.$("#casedesc").textContent = tx(caseDesc(S.cs) + " " + ne + " element" + (ne > 1 ? "s" : "") + " of Lₑ = " + f4(Le) + " m, EI = " + sci(EIv(), 4) + " kNm², uniform q and a point load P at x = " + f4(S.a) + " m" + (R.jP !== null ? " (on node " + (R.jP + 1) + ")" : " (inside element " + (R.eP + 1) + ": consistent loads P Nᵢ(a))") + ".",
+      caseDesc(S.cs) + " " + ne + " element dengan Lₑ = " + f4(Le) + " m, EI = " + sci(EIv(), 4) + " kNm², q seragam dan point load P di x = " + f4(S.a) + " m" + (R.jP !== null ? " (pada node " + (R.jP + 1) + ")" : " (di dalam element " + (R.eP + 1) + ": consistent load P Nᵢ(a))") + ".");
     drawBeam(UI.$("#plot2"), R, ex, S.view, UI.$("#cvnote2"));
     ro.innerHTML = "";
     var xc = checkX(S.cs), wc = R.w(xc), wex = ex.w(xc), ws = Math.abs(wex) + 1e-300;
-    roBox(ro, S.cs === "cant" ? "w(L), the tip" : "w at x = " + f4(xc) + " m", sci(wc) + " <small>m</small>", "exact " + sci(wex) + " · " + errTxt(wc, wex), Math.abs(pctErr(wc, wex)) < 0.05 ? "good" : "");
+    roBox(ro, S.cs === "cant" ? tx("w(L), the tip", "w(L), di tip") : tx("w at x = ", "w di x = ") + f4(xc) + " m", sci(wc) + " <small>m</small>", "exact " + sci(wex) + " · " + errTxt(wc, wex), Math.abs(pctErr(wc, wex)) < 0.05 ? "good" : "");
     R.B.forEach(function (Bv) {
       var node = Math.floor(Bv.g / 2), isW = Bv.g % 2 === 0, xs = node * Le, exB = ex.B.filter(function (b) { return Math.abs(b.x - xs) < 1e-9 * L && b.q === (isW ? "w" : "θ"); })[0];
       var ev = exB ? exB.v : NaN;
-      roBox(ro, bName(Bv.g) + (isW ? " · force" : " · couple"), f4(clean(Bv.v, FS())) + " <small>" + (isW ? "kN" : "kNm") + "</small>", "node " + (node + 1) + ", struck row " + (Bv.g + 1) + " · exact " + f4(clean(ev, FS())), Math.abs(Bv.v - ev) < 1e-6 * FS() ? "good" : "");
+      roBox(ro, bName(Bv.g) + (isW ? " · force" : " · couple"), f4(clean(Bv.v, FS())) + " <small>" + (isW ? "kN" : "kNm") + "</small>", tx("node " + (node + 1) + ", struck row " + (Bv.g + 1), "node " + (node + 1) + ", baris " + (Bv.g + 1) + " yang dibuang") + " · exact " + f4(clean(ev, FS())), Math.abs(Bv.v - ev) < 1e-6 * FS() ? "good" : "");
     });
     var xm = mX(S.cs), pe = xm > 0 ? R.at(xm - 1e-12 * L) : { e: 0, s: 0 }, sm = xm > 0 ? xm - pe.e * Le : 0;
     var Mfe = R.fe(pe.e, sm, 2), Mbv = R.Mb(pe.e, sm), Mex = ex.M(xm, xm > 0);
-    roBox(ro, S.cs === "ss" ? "M at midspan" : S.cs === "two" ? "M over the middle support" : "M at the wall", f4(clean(Mfe, FS() * L)) + " <small>kNm</small>", "EI w″ of element " + (pe.e + 1) + " · from {b} " + f4(clean(Mbv, FS() * L)) + " · exact " + f4(clean(Mex, FS() * L)) + " (" + errTxt(Mfe, Mex, FS() * L) + ")", Math.abs(Mfe - Mex) < 1e-3 * (Math.abs(Mex) + 1e-9) ? "good" : "flag");
+    roBox(ro, S.cs === "ss" ? tx("M at midspan", "M di midspan") : S.cs === "two" ? tx("M over the middle support", "M di atas support tengah") : tx("M at the wall", "M di dinding"), f4(clean(Mfe, FS() * L)) + " <small>kNm</small>", tx("EI d²w/dx² of element ", "EI d²w/dx² bagi element ") + (pe.e + 1) + tx(" · from {b} ", " · daripada {b} ") + f4(clean(Mbv, FS() * L)) + " · exact " + f4(clean(Mex, FS() * L)) + " (" + errTxt(Mfe, Mex, FS() * L) + ")", Math.abs(Mfe - Mex) < 1e-3 * (Math.abs(Mex) + 1e-9) ? "good" : "flag");
     var Vfe = R.fe(0, 0, 3), Vbv = R.b[0][0], Vex = ex.V(0);
-    roBox(ro, "V at x = 0⁺", f4(clean(Vfe, FS())) + " <small>kN</small>", "EI w‴ of element 1 · b₁ = " + f4(clean(Vbv, FS())) + " · exact " + f4(clean(Vex, FS())), Math.abs(Vfe - Vex) < 1e-3 * (Math.abs(Vex) + 1e-9) ? "good" : "flag");
+    roBox(ro, tx("V at x = 0⁺", "V di x = 0⁺"), f4(clean(Vfe, FS())) + " <small>kN</small>", tx("EI d³w/dx³ of element 1 · b₁ = ", "EI d³w/dx³ bagi element 1 · b₁ = ") + f4(clean(Vbv, FS())) + " · exact " + f4(clean(Vex, FS())), Math.abs(Vfe - Vex) < 1e-3 * (Math.abs(Vex) + 1e-9) ? "good" : "flag");
     /* nodes */
     var rows = [];
     R.xn.forEach(function (x, i) {
       var w = R.D[2 * i], t = R.D[2 * i + 1], we = ex.w(x), te = ex.th(x);
       rows.push([String(i + 1), f4(x), sci(clean(w, 1e-30)), sci(clean(we, 1e-30)), sci(clean(t, 1e-30)), sci(clean(te, 1e-30))]);
     });
-    htmlTable(UI.$("#nodetab"), ["Node", "x (m)", "w = D" + "<sub>2n−1</sub> (m)", "exact w", "θ = D<sub>2n</sub> (rad)", "exact θ"], rows);
+    htmlTable(UI.$("#nodetab"), ["Node", "x (m)", "w = D" + "<sub>2n−1</sub> (m)", tx("exact w", "w exact"), "θ = D<sub>2n</sub> (rad)", tx("exact θ", "θ exact")], rows);
     /* elements */
     var EL = R.b.map(function (be, e) {
       var x1 = e * Le, x2 = (e + 1) * Le;
@@ -606,27 +617,29 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     function all(k) { return [].concat.apply([], EL.map(function (r) { return r[k]; })); }
     var fq = colFmt(all("q")), fb = colFmt(all("b")), fM = colFmt(all("Mb").concat(all("Mf"), all("Me"))), fV = colFmt(all("Vb").concat(all("Vf"), all("Ve")));
     var sc = FS() * L;
-    htmlTable(UI.$("#elemtab"), ["Element", "{q} (kN, kNm)", "{b} = [k]{d} − {q}", "meaning"],
+    htmlTable(UI.$("#elemtab"), ["Element", "{q} (kN, kNm)", "{b} = [k]{d} − {q}", tx("meaning", "maksud")],
       EL.map(function (r, e) { return [String(e + 1), r.q.map(function (v) { return fq(clean(v, sc)); }).join(", "), r.b.map(function (v) { return fb(clean(v, sc)); }).join(", "), "V, −M, −V, M"]; }));
     var erows = [];
     EL.forEach(function (r, e) { [0, 1].forEach(function (k) { var x = (e + k) * Le;
-      erows.push([(e + 1) + (k ? " · right" : " · left"), f4(x), fM(clean(r.Mb[k], sc)), fM(clean(r.Mf[k], sc)), fM(clean(r.Me[k], sc)), fV(clean(r.Vb[k], sc)), fV(clean(r.Vf[0], sc)), fV(clean(r.Ve[k], sc))]); }); });
-    htmlTable(UI.$("#endtab"), ["Element end", "x (m)", "M from {b}", "M = EI w″", "exact M", "V from {b}", "V = EI w‴", "exact V"], erows);
-    UI.$("#elemhint").textContent = "M in kNm (sagging +), V in kN. From {b}: M = −b₂ and V = b₁ at the left end, M = b₄ and V = −b₃ at the right end. These are exact on every mesh, because the nodal values are exact and each element is in equilibrium. EI w″ is linear and EI w‴ constant in each element, so they miss wherever the element carries a load.";
+      erows.push([(e + 1) + (k ? tx(" · right", " · kanan") : tx(" · left", " · kiri")), f4(x), fM(clean(r.Mb[k], sc)), fM(clean(r.Mf[k], sc)), fM(clean(r.Me[k], sc)), fV(clean(r.Vb[k], sc)), fV(clean(r.Vf[0], sc)), fV(clean(r.Ve[k], sc))]); }); });
+    htmlTable(UI.$("#endtab"), [tx("Element end", "Hujung element"), "x (m)", tx("M from {b}", "M daripada {b}"), "EI d²w/dx²", tx("exact M", "M exact"), tx("V from {b}", "V daripada {b}"), "EI d³w/dx³", tx("exact V", "V exact")], erows);
+    UI.$("#elemhint").textContent = tx("M in kNm (sagging +), V in kN. From {b}: M = −b₂ and V = b₁ at the left end, M = b₄ and V = −b₃ at the right end. These are exact on every mesh, because the nodal values are exact and each element is in equilibrium. EI d²w/dx² is linear and EI d³w/dx³ constant in each element, so they miss wherever the element carries a load.",
+      "M dalam kNm (sagging +), V dalam kN. Daripada {b}: M = −b₂ dan V = b₁ di hujung kiri, M = b₄ dan V = −b₃ di hujung kanan. Nilai ini exact pada setiap mesh, kerana nilai di node adalah exact dan setiap element berada dalam equilibrium. EI d²w/dx² linear dan EI d³w/dx³ malar dalam setiap element, jadi kedua-duanya tersasar di mana-mana element yang membawa load.");
     /* matrices */
     var k1 = R.ks[0], kmax = Math.max.apply(null, k1.map(function (r) { return Math.max.apply(null, r.map(Math.abs)); })), ke10 = Math.floor(Math.log10(kmax)), kf = Math.pow(10, ke10);
-    UI.$("#kh").textContent = "[k] of each element (3.43), Lₑ = " + f4(Le) + " m (×10" + sup(ke10) + "; kN, m), with {q} (kN, kNm)";
+    UI.$("#kh").textContent = tx("[k] of each element (3.43), Lₑ = ", "[k] bagi setiap element (3.43), Lₑ = ") + f4(Le) + " m (×10" + sup(ke10) + "; kN, m), " + tx("with", "dengan") + " {q} (kN, kNm)";
     var T = UI.$("#kmat"); T.innerHTML = ""; var hr = UI.el("tr"); hr.appendChild(UI.el("th", { scope: "col" }, "")); ["d₁", "d₂", "d₃", "d₄"].forEach(function (s) { hr.appendChild(UI.el("th", { scope: "col" }, s)); });
     for (e = 0; e < Math.min(ne, 4); e++) hr.appendChild(UI.el("th", { scope: "col", class: e ? "" : "br" }, "{q}" + sup(e + 1))); T.appendChild(hr);
-    for (i = 0; i < 4; i++) { var tr = UI.el("tr"); tr.appendChild(UI.el("th", { scope: "row" }, "row " + (i + 1))); k1[i].forEach(function (v) { tr.appendChild(UI.el("td", null, fx(v / kf, 3))); }); for (e = 0; e < Math.min(ne, 4); e++) tr.appendChild(UI.el("td", { class: e ? "" : "br" }, fx(clean(R.qs[e][i], sc), 3))); T.appendChild(tr); }
+    for (i = 0; i < 4; i++) { var tr = UI.el("tr"); tr.appendChild(UI.el("th", { scope: "row" }, tx("row ", "baris ") + (i + 1))); k1[i].forEach(function (v) { tr.appendChild(UI.el("td", null, fx(v / kf, 3))); }); for (e = 0; e < Math.min(ne, 4); e++) tr.appendChild(UI.el("td", { class: e ? "" : "br" }, fx(clean(R.qs[e][i], sc), 3))); T.appendChild(tr); }
     var KT = UI.$("#Kmat"); KT.innerHTML = "";
     if (R.nd <= 10) {
-      UI.$("#Kh").textContent = "Assembled [K] (×10" + sup(ke10) + ") and {R} (3.48), before the supports";
+      UI.$("#Kh").textContent = tx("Assembled [K] (×10" + sup(ke10) + ") and {R} (3.48), before the supports", "[K] (×10" + sup(ke10) + ") dan {R} yang di-assemble (3.48), sebelum support");
       var h2 = UI.el("tr"); h2.appendChild(UI.el("th", { scope: "col" }, "")); for (i = 0; i < R.nd; i++) h2.appendChild(UI.el("th", { scope: "col" }, "D" + sub(i + 1))); h2.appendChild(UI.el("th", { scope: "col", class: "br" }, "R")); KT.appendChild(h2);
       R.K.forEach(function (row, I) { var trr = UI.el("tr"); trr.appendChild(UI.el("th", { scope: "row" }, String(I + 1))); row.forEach(function (v) { trr.appendChild(UI.el("td", null, Math.abs(v) < 1e-9 * kf ? "0" : fx(v / kf, 3))); });
         trr.appendChild(UI.el("td", { class: "br" }, fx(clean(R.R[I], sc), 3) + (R.fixed.indexOf(I) >= 0 ? " + " + bName(I) : ""))); KT.appendChild(trr); });
-      UI.$("#Khint").textContent = "Rows " + R.fixed.map(function (g) { return g + 1; }).join(", ") + " hold known D = 0 and carry the unknown reactions; striking those rows and columns leaves the " + R.free.length + " × " + R.free.length + " system (3.59). The struck rows then give the reactions, B = Σ K D − R.";
-    } else { UI.$("#Kh").textContent = "Assembled [K]"; UI.$("#Khint").textContent = "The assembled [K] is shown for up to 4 elements (10 dofs); use fewer elements to see it."; }
+      UI.$("#Khint").textContent = tx("Rows " + R.fixed.map(function (g) { return g + 1; }).join(", ") + " hold known D = 0 and carry the unknown reactions; striking those rows and columns leaves the " + R.free.length + " × " + R.free.length + " system (3.59). The struck rows then give the reactions, B = Σ K D − R.",
+        "Baris " + R.fixed.map(function (g) { return g + 1; }).join(", ") + " memegang D = 0 yang diketahui dan membawa reaction yang belum diketahui; membuang baris dan lajur itu meninggalkan sistem " + R.free.length + " × " + R.free.length + " (3.59). Baris yang dibuang kemudian memberi reaction, B = Σ K D − R.");
+    } else { UI.$("#Kh").textContent = tx("Assembled [K]", "[K] yang di-assemble"); UI.$("#Khint").textContent = tx("The assembled [K] is shown for up to 4 elements (10 dofs); use fewer elements to see it.", "[K] yang di-assemble ditunjukkan sehingga 4 element (10 dof); gunakan element yang lebih sedikit untuk melihatnya."); }
   }
 
   /* ---- Tab 3: assembly ------------------------------------------------------------------------------------------- */
@@ -644,21 +657,25 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   function renderAssembly() {
     AS = asmData(); var ne = AS.ne, nd = AS.nd, nn = AS.nn, r = AS.r, st = Math.max(0, Math.min(S.step, AS.last)); S.step = st;
     var added = st >= 1 ? Math.min(st, ne) : 0, cur = st >= 1 && st <= ne ? st : 0, loadStep = st >= ne + 1, supStep = st >= ne + 2, solved = st >= ne + 3;
-    UI.$("#asmdesc").textContent = ne + " beam elements of length Lₑ = " + f4(r.Le) + " m on the cantilever of Worked Example 3.1: EI = " + sci(EIv(), 4) + " kNm², q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + " kN at the tip. Node n carries D" + "₂ₙ₋₁ = wₙ and D₂ₙ = θₙ (Fig. 3.5).";
-    UI.$("#as-cnt").textContent = "Step " + (st + 1) + " of " + (AS.last + 1);
+    UI.$("#asmdesc").textContent = ne + tx(" beam elements of length Lₑ = ", " beam element dengan panjang Lₑ = ") + f4(r.Le) + tx(" m on the cantilever of Worked Example 3.1: EI = ", " m pada cantilever Worked Example 3.1: EI = ") + sci(EIv(), 4) + " kNm², q = " + f4(S.q) + " kN/m, P = " + f4(S.P) + tx(" kN at the tip. Node n carries D" + "₂ₙ₋₁ = wₙ and D₂ₙ = θₙ (Fig. 3.5).", " kN di tip. Node n membawa D" + "₂ₙ₋₁ = wₙ dan D₂ₙ = θₙ (Rajah 3.5).");
+    UI.$("#as-cnt").textContent = tx("Step ", "Langkah ") + (st + 1) + tx(" of ", " daripada ") + (AS.last + 1);
     var dots = UI.$("#as-dots"); dots.innerHTML = ""; for (var k = 0; k <= AS.last; k++) dots.appendChild(UI.el("i", { class: k <= st ? "on" : "" }));
     UI.$("#as-back").disabled = st === 0; UI.$("#as-next").disabled = st === AS.last;
     drawMesh(cur, added, loadStep, supStep);
     var txt, g0 = function (e) { return 2 * e - 1; };
-    if (st === 0) txt = "<b>Start.</b> " + nn + " nodes with two dofs each, so [K] is " + nd + " × " + nd + " and {R} has " + nd + " rows, all zero. Each element brings its 4 × 4 [k] (3.43) and its {q} (3.45): qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12. Press Next to add element 1.";
-    else if (cur) txt = "<b>Add element " + cur + ".</b> Its local dofs d₁ … d₄ are the global D" + sub(g0(cur)) + " … D" + sub(g0(cur) + 3) + ", so k" + sup(cur) + "ᵢⱼ goes into rows and columns " + g0(cur) + " to " + (g0(cur) + 3) + " of [K], and q" + sup(cur) + "ᵢ into R" + sub(g0(cur)) + " … R" + sub(g0(cur) + 3) + " (highlighted)." + (cur > 1 ? " The 2 × 2 block of node " + cur + " now holds k" + sup(cur - 1) + "₃₃ + k" + sup(cur) + "₁₁, k" + sup(cur - 1) + "₃₄ + k" + sup(cur) + "₁₂ and k" + sup(cur - 1) + "₄₄ + k" + sup(cur) + "₂₂: at the shared node the two elements add." : "");
-    else if (!supStep) txt = "<b>Boundary terms {b}.</b> The end load P = " + f4(S.P) + " kN acts at node " + nn + ", so R" + sub(nd - 1) + " gains P, as the text’s R(5) = R(5) + P. At node 1 the wall supplies an unknown force B₁ and couple B₂, which stay in R₁ and R₂. At the inner nodes the end forces of neighbouring elements cancel.";
-    else if (!solved) txt = "<b>Supports: strike rows and columns.</b> D₁ = w₁ = 0 and D₂ = θ₁ = 0 are known. Columns 1 and 2 times zero move nothing to the right-hand side, so rows and columns 1 and 2 are struck out (3.59). The " + (nd - 2) + " × " + (nd - 2) + " system left is no longer singular: the wall stops the rigid-body motion.";
+    if (st === 0) txt = tx("<b>Start.</b> " + nn + " nodes with two dofs each, so [K] is " + nd + " × " + nd + " and {R} has " + nd + " rows, all zero. Each element brings its 4 × 4 [k] (3.43) and its {q} (3.45): qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12. Press Next to add element 1.",
+      "<b>Mula.</b> " + nn + " node dengan dua dof setiap satu, jadi [K] ialah " + nd + " × " + nd + " dan {R} ada " + nd + " baris, semuanya sifar. Setiap element membawa [k] 4 × 4 (3.43) dan {q}-nya (3.45): qLₑ/2, qLₑ²/12, qLₑ/2, −qLₑ²/12. Tekan Next untuk menambah element 1.");
+    else if (cur) txt = tx("<b>Add element " + cur + ".</b> Its local dofs d₁ … d₄ are the global D" + sub(g0(cur)) + " … D" + sub(g0(cur) + 3) + ", so k" + sup(cur) + "ᵢⱼ goes into rows and columns " + g0(cur) + " to " + (g0(cur) + 3) + " of [K], and q" + sup(cur) + "ᵢ into R" + sub(g0(cur)) + " … R" + sub(g0(cur) + 3) + " (highlighted)." + (cur > 1 ? " The 2 × 2 block of node " + cur + " now holds k" + sup(cur - 1) + "₃₃ + k" + sup(cur) + "₁₁, k" + sup(cur - 1) + "₃₄ + k" + sup(cur) + "₁₂ and k" + sup(cur - 1) + "₄₄ + k" + sup(cur) + "₂₂: at the shared node the two elements add." : ""),
+      "<b>Tambah element " + cur + ".</b> Local dof d₁ … d₄ ialah global D" + sub(g0(cur)) + " … D" + sub(g0(cur) + 3) + ", jadi k" + sup(cur) + "ᵢⱼ masuk ke baris dan lajur " + g0(cur) + " hingga " + (g0(cur) + 3) + " dalam [K], dan q" + sup(cur) + "ᵢ ke R" + sub(g0(cur)) + " … R" + sub(g0(cur) + 3) + " (ditonjolkan)." + (cur > 1 ? " Blok 2 × 2 bagi node " + cur + " kini memegang k" + sup(cur - 1) + "₃₃ + k" + sup(cur) + "₁₁, k" + sup(cur - 1) + "₃₄ + k" + sup(cur) + "₁₂ dan k" + sup(cur - 1) + "₄₄ + k" + sup(cur) + "₂₂: di node yang dikongsi, kedua-dua element bertambah." : ""));
+    else if (!supStep) txt = tx("<b>Boundary terms {b}.</b> The end load P = " + f4(S.P) + " kN acts at node " + nn + ", so R" + sub(nd - 1) + " gains P, as the text’s R(5) = R(5) + P. At node 1 the wall supplies an unknown force B₁ and couple B₂, which stay in R₁ and R₂. At the inner nodes the end forces of neighbouring elements cancel.",
+      "<b>Boundary term {b}.</b> End load P = " + f4(S.P) + " kN bertindak di node " + nn + ", jadi R" + sub(nd - 1) + " bertambah P, seperti R(5) = R(5) + P dalam teks. Di node 1, dinding membekalkan force B₁ dan couple B₂ yang belum diketahui, yang kekal dalam R₁ dan R₂. Di node dalaman, end force bagi element yang berjiran saling membatalkan.");
+    else if (!solved) txt = tx("<b>Supports: strike rows and columns.</b> D₁ = w₁ = 0 and D₂ = θ₁ = 0 are known. Columns 1 and 2 times zero move nothing to the right-hand side, so rows and columns 1 and 2 are struck out (3.59). The " + (nd - 2) + " × " + (nd - 2) + " system left is no longer singular: the wall stops the rigid-body motion.",
+      "<b>Support: buang baris dan lajur.</b> D₁ = w₁ = 0 dan D₂ = θ₁ = 0 diketahui. Lajur 1 dan 2 didarab dengan sifar tidak memindahkan apa-apa ke sebelah kanan, jadi baris dan lajur 1 dan 2 dibuang (3.59). Sistem " + (nd - 2) + " × " + (nd - 2) + " yang tinggal tidak lagi singular: dinding menghalang rigid-body motion.");
     else {
       var K = r.K, D = r.D;
       function pm(v, first) { return first ? fx(v, 2) : (v < 0 ? " − " + fx(-v, 2) : " + " + fx(v, 2)); }
       function row(I, nm, unit) { return "B" + sub(I + 1) + " = K" + sub(I + 1) + "₃D₃ + K" + sub(I + 1) + "₄D₄ − R" + sub(I + 1) + " = " + pm(K[I][2] * D[2], true) + pm(K[I][3] * D[3]) + pm(-r.R[I]) + " = <b>" + f4(clean(r.B[I].v, FS())) + " " + unit + "</b>"; }
-      txt = "<b>Solve.</b> The " + (nd - 2) + " × " + (nd - 2) + " system gives D₃ … D" + sub(nd) + " (green), the exact values of (3.52) at the nodes. The struck rows, evaluated now: " + row(0, "B₁", "kN") + "; " + row(1, "B₂", "kNm") + ". Statics: B₁ = −(qL + P) = " + f4(-(S.q * S.L + S.P)) + " kN, B₂ = −(qL²/2 + PL) = " + f4(-(S.q * S.L * S.L / 2 + S.P * S.L)) + " kNm.";
+      txt = tx("<b>Solve.</b> The " + (nd - 2) + " × " + (nd - 2) + " system gives D₃ … D" + sub(nd) + " (green), the exact values of (3.52) at the nodes. The struck rows, evaluated now: ", "<b>Solve.</b> Sistem " + (nd - 2) + " × " + (nd - 2) + " memberi D₃ … D" + sub(nd) + " (hijau), iaitu nilai exact (3.52) di node. Baris yang dibuang, dinilai sekarang: ") + row(0, "B₁", "kN") + "; " + row(1, "B₂", "kNm") + tx(". Statics: B₁ = −(qL + P) = ", ". Statik: B₁ = −(qL + P) = ") + f4(-(S.q * S.L + S.P)) + " kN, B₂ = −(qL²/2 + PL) = " + f4(-(S.q * S.L * S.L / 2 + S.P * S.L)) + " kNm.";
     }
     UI.$("#as-text").innerHTML = txt;
     /* the element of this step */
@@ -666,7 +683,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     var showE = cur || (st === 0 ? 1 : 0);
     if (showE) {
       var e = showE - 1, ke = r.ks[e], qe = r.qs[e], gs = [0, 1, 2, 3].map(function (i) { return 2 * e + i + 1; });
-      var b1 = UI.el("div", { class: "blk" }); b1.appendChild(UI.el("p", { class: "sub" }, "[k]" + sup(showE) + " of element " + showE + " (×10" + sup(AS.e10) + ")"));
+      var b1 = UI.el("div", { class: "blk" }); b1.appendChild(UI.el("p", { class: "sub" }, "[k]" + sup(showE) + tx(" of element ", " bagi element ") + showE + " (×10" + sup(AS.e10) + ")"));
       var t1e = UI.el("table", { class: "asm" }), hr = UI.el("tr"); hr.appendChild(UI.el("th")); gs.forEach(function (g) { hr.appendChild(UI.el("th", null, "D" + sub(g))); }); t1e.appendChild(hr);
       for (var i = 0; i < 4; i++) { var tr = UI.el("tr"); tr.appendChild(UI.el("th", { scope: "row" }, String(gs[i]))); for (var j = 0; j < 4; j++) tr.appendChild(cell(kSym(showE, i + 1, j + 1), kv(ke[i][j], AS.kf), cur ? "hit" : "")); t1e.appendChild(tr); }
       var w1 = UI.el("div", { class: "table-wrap" }); w1.appendChild(t1e); b1.appendChild(w1); eh.appendChild(b1);
@@ -675,7 +692,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
       for (i = 0; i < 4; i++) { var tq = UI.el("tr"); tq.appendChild(cell(qSym(showE, i + 1), fx(clean(qe[i], FS()), 2), cur ? "hit" : "")); t2e.appendChild(tq); }
       b2.appendChild(t2e); eh.appendChild(b2);
       var b3 = UI.el("div", { class: "blk" }); b3.appendChild(UI.el("p", { class: "sub" }, "Local → global"));
-      b3.appendChild(UI.el("p", { class: "hint" }, "d₁, d₂ (node 1 of the element) → D" + sub(gs[0]) + ", D" + sub(gs[1]) + " of node " + showE + "; d₃, d₄ (node 2) → D" + sub(gs[2]) + ", D" + sub(gs[3]) + " of node " + (showE + 1) + ". 12EI/Lₑ³ = " + f4(12 * EIv() / Math.pow(r.Le, 3)) + ", 4EI/Lₑ = " + f4(4 * EIv() / r.Le) + "."));
+      b3.appendChild(UI.el("p", { class: "hint" }, tx("d₁, d₂ (node 1 of the element) → D", "d₁, d₂ (node 1 bagi element) → D") + sub(gs[0]) + ", D" + sub(gs[1]) + tx(" of node ", " bagi node ") + showE + "; d₃, d₄ (node 2) → D" + sub(gs[2]) + ", D" + sub(gs[3]) + tx(" of node ", " bagi node ") + (showE + 1) + ". 12EI/Lₑ³ = " + f4(12 * EIv() / Math.pow(r.Le, 3)) + ", 4EI/Lₑ = " + f4(4 * EIv() / r.Le) + "."));
       eh.appendChild(b3);
     }
     /* global [K] | {R} (| {D} once solved) */
@@ -702,7 +719,8 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
       if (solved) { row.appendChild(UI.el("td", { class: "gap" })); row.appendChild(cell("D" + sub(I + 1), I < 2 ? "0" : kv(r.D[I], AS.df), I < 2 ? "struck" : "solved")); }
       T.appendChild(row);
     }
-    UI.$("#as-hint").textContent = "Each cell shows the element terms it holds (kᵉᵢⱼ: element e, local row i, local column j) and their sum. " + (solved ? "D₁ = D₂ = 0 is the wall; the green D solve the reduced system." : supStep ? "Struck: rows and columns 1 and 2 (w₁ = θ₁ = 0)." : "Highlighted: the cells this step touches.");
+    UI.$("#as-hint").textContent = tx("Each cell shows the element terms it holds (kᵉᵢⱼ: element e, local row i, local column j) and their sum. " + (solved ? "D₁ = D₂ = 0 is the wall; the green D solve the reduced system." : supStep ? "Struck: rows and columns 1 and 2 (w₁ = θ₁ = 0)." : "Highlighted: the cells this step touches."),
+      "Setiap sel menunjukkan element term yang dipegangnya (kᵉᵢⱼ: element e, baris local i, lajur local j) dan jumlahnya. " + (solved ? "D₁ = D₂ = 0 ialah dinding; D hijau menyelesaikan sistem yang telah dikecilkan." : supStep ? "Dibuang: baris dan lajur 1 dan 2 (w₁ = θ₁ = 0)." : "Ditonjolkan: sel yang disentuh oleh langkah ini."));
   }
   function drawMesh(cur, added, loadStep, supStep) {
     var cv = UI.$("#mesh3"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / 124, 200), ctx = f.ctx, W = f.w, H = f.h;
@@ -722,7 +740,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
       LB.put(String(i + 1), X(i * Le), yc + 29, acc, "center", 13, true); }
     if (loadStep && S.P !== 0) { var dn = S.P < 0; if (dn) arrowV(ctx, X(S.L), yc - 48, yc - 9, acc, 2.4); else arrowV(ctx, X(S.L), yc + 48, yc + 9, acc, 2.4); LB.put("P", X(S.L) - 8, dn ? yc - 40 : yc + 40, acc, "right", 13, true); }
     if (supStep) LB.put("D₁ = D₂ = 0", X(0) + 4, yc + 48, UI.css("--warn"), "left", 12, true);
-    LB.put("node numbers below, element numbers above", W - 4, H - 8, muted, "right", 12);
+    LB.put(tx("node numbers below, element numbers above", "nombor node di bawah, nombor element di atas"), W - 4, H - 8, muted, "right", 12);
   }
 
   /* ---- tasks: ticks from this browser's record ---------------------------------------------------------------- */
@@ -747,10 +765,10 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
   /* ---- controls --------------------------------------------------------------------------------------------------- */
   function neOptions() { return S.cs === "two" ? [2, 4, 6, 8] : [1, 2, 3, 4, 6, 8]; }
   function segs() {
-    UI.seg(UI.$("#c-show"), "show", [{ value: "all", label: "All" }, { value: "1", label: "N₁" }, { value: "2", label: "N₂" }, { value: "3", label: "N₃" }, { value: "4", label: "N₄" }], S.show, function (v) { S.show = v; update(); });
-    UI.seg(UI.$("#c-interp"), "interp", [{ value: "lin", label: "Linear (w only)" }, { value: "herm", label: "Hermite (w and θ)" }], S.interp, function (v) { S.interp = v; update(); });
+    UI.seg(UI.$("#c-show"), "show", [{ value: "all", label: tx("All", "Semua") }, { value: "1", label: "N₁" }, { value: "2", label: "N₂" }, { value: "3", label: "N₃" }, { value: "4", label: "N₄" }], S.show, function (v) { S.show = v; update(); });
+    UI.seg(UI.$("#c-interp"), "interp", [{ value: "lin", label: tx("Linear (w only)", "Linear (w sahaja)") }, { value: "herm", label: tx("Hermite (w and θ)", "Hermite (w dan θ)") }], S.interp, function (v) { S.interp = v; update(); });
     UI.seg(UI.$("#c-ni"), "ni", [1, 2, 4].map(function (d) { return { value: d, label: String(d) }; }), S.ni, function (v) { S.ni = +v; update(); });
-    UI.seg(UI.$("#c-case"), "case", Object.keys(CASES).map(function (k) { return { value: k, label: CASES[k].label }; }), S.cs, function (v) {
+    UI.seg(UI.$("#c-case"), "case", Object.keys(CASES).map(function (k) { return { value: k, label: caseLabel(k) }; }), S.cs, function (v) {
       S.cs = v; if (v === "two" && S.ne % 2) S.ne += 1; segs(); update(); });
     UI.seg(UI.$("#c-ne"), "ne", neOptions().map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { S.ne = +v; update(); });
     UI.seg(UI.$("#c-view"), "view", [{ value: "w", label: "w(x)" }, { value: "th", label: "θ(x)" }, { value: "M", label: "M(x)" }, { value: "V", label: "V(x)" }], S.view, function (v) { S.view = v; update(); });
@@ -781,8 +799,8 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     tabBtns.forEach(function (t) { var on = t.getAttribute("data-tab") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
     TABS.forEach(function (t) { UI.$("#panel-" + t).hidden = t !== id; });
     UI.$$(".cgroup[data-for], .tgroup[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for") !== id; });
-    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode("Tasks on the other tabs:"));
-    [["shape", "Tab 1 · task 1"], ["beam", "Tab 2 · tasks 2–3"], ["assembly", "Tab 3 · task 4"]].forEach(function (p) {
+    var oth = UI.$("#others"); oth.innerHTML = ""; oth.appendChild(document.createTextNode(tx("Tasks on the other tabs:", "Tugasan di tab lain:")));
+    [["shape", tx("Tab 1 · task 1", "Tab 1 · tugasan 1")], ["beam", tx("Tab 2 · tasks 2–3", "Tab 2 · tugasan 2–3")], ["assembly", tx("Tab 3 · task 4", "Tab 3 · tugasan 4")]].forEach(function (p) {
       if (p[0] === id) return; var b = UI.el("button", { type: "button" }, p[1]); b.addEventListener("click", function () { showTab(p[0]); }); oth.appendChild(b); });
     if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
     update();
@@ -792,6 +810,7 @@ table.asm td.solved { box-shadow: inset 0 0 0 2px var(--good); }
     t.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = tabBtns[(i + (e.key === "ArrowRight" ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); showTab(n.getAttribute("data-tab")); });
   });
   window.addEventListener("hashchange", function () { showTab((location.hash || "").slice(1)); });
+  UI.i18n(function () { sync(); showTab(tab); });
   sync(); ticks(); showTab((location.hash || "").slice(1) || "shape");
   UI.onTheme(function () { RENDER[tab](); });
   var lastW = 0, host = UI.$(".viewer"); var onResize = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; RENDER[tab](); } }, 80);

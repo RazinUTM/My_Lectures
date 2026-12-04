@@ -40,16 +40,19 @@ def ref():
             for k in range(min(3, ne)): out[f"om_ne{ne}_a{al:g}_{k + 1}"] = om[k]
             out[f"top_ne{ne}_a{al:g}"] = om[-1] / ex[ne - 1] - 1          # relative error of the highest mode
     out["om_ne4_a0.25_1"] = solve(4, 0.25)[0][0]
-    for al in ALPHAS:                                                      # observed order of mode 1 between 16 and 32 elements
-        e16, e32 = abs(solve(16, al)[0][0] / ex[0] - 1), abs(solve(32, al)[0][0] / ex[0] - 1)
-        out[f"order_a{al:g}"] = math.log2(e16 / e32)
+    for al in ALPHAS:                                                      # observed order of mode 1 between 8 and 16 elements
+        e8, e16 = abs(solve(8, al)[0][0] / ex[0] - 1), abs(solve(16, al)[0][0] / ex[0] - 1)
+        out[f"order_a{al:g}"] = math.log2(e8 / e16)      # (the average's error with 32 elements, 1e-8, is too near round-off to compare)
         for tol, tag in ((0.05, "5"), (0.01, "1")): out[f"within{tag}_ne16_a{al:g}"] = within(16, al, tol)
     for al in (0.0, 1.0):                                                  # orthogonality, three elements
         om, d, Kr, Mr = solve(3, al)
         for i in range(3):
             for j in range(i, 3):
                 tag = f"ne3_a{al:g}_{i + 1}{j + 1}"
-                out["dot_" + tag], out["M_" + tag], out["K_" + tag] = d[:, i] @ d[:, j], d[:, i] @ Mr @ d[:, j], d[:, i] @ Kr @ d[:, j]
+                out["dot_" + tag], out["M_" + tag] = d[:, i] @ d[:, j], d[:, i] @ Mr @ d[:, j]
+                kij = d[:, i] @ Kr @ d[:, j]                                # = lambda_i when i = j; else relative to the diagonal
+                if i == j: out["K_" + tag] = kij
+                else: out["Kn_" + tag] = kij / math.sqrt((d[:, i] @ Kr @ d[:, i]) * (d[:, j] @ Kr @ d[:, j]))
         u0 = np.arange(1, 4) / 3.0                                         # the straight line x/L in the modes: a_k = phi_k^T [M] u0
         for k in range(3): out[f"part_ne3_a{al:g}_{k + 1}"] = d[:, k] @ Mr @ u0
     return out
@@ -59,7 +62,7 @@ if __name__ == "__main__":
     r = ref()
     ex = [r[f"exact_{k}"] for k in (1, 2, 3)]
     for k in sorted(r):
-        if k.startswith(("order", "within", "top", "dot", "M_", "K_", "part")): print(f"{k:24s} {r[k]: .8g}")
+        if k.startswith(("order", "within", "top", "dot", "M_", "K_", "Kn_", "part")): print(f"{k:24s} {r[k]: .8g}")
     for mode in (1, 2):
         print(f"mode {mode}: error % of omega")
         for ne in NES:

@@ -5,7 +5,7 @@ Structures (with Matlab), MSNM 2018, Chapter 3.
 
 Signs as code/fe_beam.py: w, q, P and forces up +; rotations and couples anticlockwise +; M sagging +; V = dM/dx.
 Every number is printed by code/fe_beam.py (src/mj/eqs_beam.py checks the typed ones against it)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME, MORE
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -20,6 +20,17 @@ PART = {
             "[k] 4 × 4 dan consistent load, assembly dan support, serta worked example dalam teks diselesaikan, dengan M dan V diperoleh daripada end force."),
     "pdf": "pdf/beam-slides.pdf",
     "lab": {"id": "beam", "file": "../labs/beam.html", "name": "Beam Explorer", "inclass": "we"},
+    "more_labs": [
+        {"id": "beam-bend", "level": 1, "name": "Bending Explorer", "min": 10, "secs": "§1–§2",
+         "blurb": ("Drag the two ends of one beam element, each with a deflection and a rotation, and see which shapes bend it: the end forces, M and V follow at once.",
+                   "Seret kedua-dua hujung satu beam element, setiap satu dengan deflection dan rotation, dan lihat bentuk mana yang melenturkannya: end force, M dan V terus mengikut.")},
+        {"id": "beam-hermite", "level": 2, "name": "Hermite Explorer", "min": 15, "secs": "§2–§4",
+         "blurb": ("Build a Hermite shape function from its four conditions, then watch each entry of [k] and of the consistent load appear as an integral of two curves.",
+                   "Bina satu Hermite shape function daripada empat syaratnya, kemudian lihat setiap entri [k] dan consistent load muncul sebagai integral bagi dua lengkung.")},
+        {"id": "beam-deep", "level": 3, "name": "Deep Beam Explorer", "min": 20, "secs": "§6",
+         "blurb": ("Where between the nodes is EI w″ best? When does shear deformation begin to matter, and why does the simplest shear-flexible element lock?",
+                   "Di antara node, di manakah EI w″ paling baik? Bilakah shear deformation mula penting, dan kenapa shear-flexible element yang paling mudah mengalami locking?")},
+    ],
     "minutes": {"n1": 20, "n2": 13, "n3": 15, "n4": 12, "n5": 14, "n6": 12},
     "target_min": 35,
     "code": "beam",
@@ -163,6 +174,7 @@ def notes(A):
                "Garis lurus melalui nilai nodal yang sama tersasar 4.56 × 10<sup>−4</sup> m, dan slope-nya melompat di node 2 daripada −1.050 × 10<sup>−3</sup> kepada −2.151 × 10<sup>−3</sup>, sedangkan kedua-dua element Hermite berkongsi θ<sub>2</sub> = −1.825 × 10<sup>−3</sup>."))
         + A.eq("e_interp_err")
         + TRY("c1")
+        + MORE("beam-bend")
         + KP([("Two dofs per node: d<sub>1</sub> = w<sub>1</sub>, d<sub>2</sub> = θ<sub>1</sub>, d<sub>3</sub> = w<sub>2</sub>, d<sub>4</sub> = θ<sub>2</sub>.", "Dua dof setiap node: d<sub>1</sub> = w<sub>1</sub>, d<sub>2</sub> = θ<sub>1</sub>, d<sub>3</sub> = w<sub>2</sub>, d<sub>4</sub> = θ<sub>2</sub>."),
               ("Hermite cubics (3.19): each dof picked by one function at one node, in value or slope (3.29)–(3.30).", "Hermite cubic (3.19): setiap dof dipilih oleh satu fungsi pada satu node, dari segi nilai atau slope (3.29)–(3.30)."),
               ("Shared w and θ at the nodes: C¹ continuity, which the curvature in the weak form needs; a linear element has none.", "w dan θ dikongsi pada node: continuity C¹, yang diperlukan oleh curvature dalam weak form; linear element tidak memilikinya.")])
@@ -254,6 +266,7 @@ def notes(A):
              "Because the shape functions reproduce any straight line exactly, the nodal forces add up to the total load and, with the couples, reproduce its moment about node 1:",
              "Oleh kerana shape function menghasilkan semula sebarang garis lurus dengan tepat, jumlah nodal force sama dengan jumlah load dan, bersama couple, menghasilkan semula moment-nya terhadap node 1:")
         + A.eq("e_qcheck")
+        + MORE("beam-hermite")
         + KP([("[k] = (EI/L³)[12 6L −12 6L; 6L 4L² −6L 2L²; −12 −6L 12 −6L; 6L 2L² −6L 4L²], (3.43).", "[k] = (EI/L³)[12 6L −12 6L; 6L 4L² −6L 2L²; −12 −6L 12 −6L; 6L 2L² −6L 4L²], (3.43)."),
               ("Uniform q: {qL/2, qL²/12, qL/2, −qL²/12}; point load: q<sub>i</sub> = P N<sub>i</sub>(a), {P/2, PL/8, P/2, −PL/8} at mid-length.", "q seragam: {qL/2, qL²/12, qL/2, −qL²/12}; point load: q<sub>i</sub> = P N<sub>i</sub>(a), {P/2, PL/8, P/2, −PL/8} di tengah panjang."),
               ("Checks: symmetry, rigid-body motions, total load and its moment.", "Semakan: simetri, rigid-body motion, jumlah load dan moment-nya.")])
@@ -336,6 +349,7 @@ def notes(A):
              "Ambil reaction, moment dan shear di hujung member daripada {b} = [k]{d} − {q} (3.65), dan moment di dalam element daripada statik dengan {b}; gunakan EI w″ hanya untuk melihat bentuk, atau pada mesh yang halus. Minggu 2 mendapati perkara yang sama bagi bar: EA du/dx ialah purata element, {b} tepat. "
              "Program frame (Minggu 5) melaporkan member-end force dengan cara inilah.")
         + TRY("recover")
+        + MORE("beam-deep")
         + H3("Next week", "Minggu hadapan")
         + SB(P("Next week (Week 4): the bar element turned to any angle, the plane truss. Before class, read text §4.1–§4.2 (pp. 101–120). Assignment 2 is released in Week 4.",
                "Minggu hadapan (Minggu 4): bar element dipusingkan ke sebarang sudut, iaitu plane truss. Sebelum kelas, baca teks §4.1–§4.2 (ms. 101–120). Assignment 2 dikeluarkan pada Minggu 4."))

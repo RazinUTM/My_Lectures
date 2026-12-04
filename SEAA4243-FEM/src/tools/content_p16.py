@@ -6,7 +6,7 @@ for Statics and Dynamics of Plane Structures (with Matlab), MSNM 2018, Sections 
 P is positive in compression and the eigenproblem is written with a MINUS sign (the text prints a plus sign, a slip that the
 notes point out where students meet it). Beam signs as Week 3: w and q up +, M sagging + = EI w'', V = dM/dx.
 Every number is printed by code/fe_buckling.py (src/mj/eqs_buck.py checks the typed ones against it)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME, MORE
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -22,6 +22,17 @@ PART = {
     "pdf": "pdf/buckling-slides.pdf",
     "lab": {"id": "buckling", "file": "../labs/buckling.html", "name": "Buckling Explorer", "inclass": "we52"},
     "after_extra": [("Assignment 3 (released this week; submit in eLearning)", "Assignment 3 (dikeluarkan minggu ini; hantar melalui eLearning)")],
+    "more_labs": [
+        {"id": "buck-pdelta", "level": 1, "name": "P–Δ Explorer", "min": 10, "secs": "§1–§2",
+         "blurb": ("A rigid bar on a rotational spring: the load P acts on the sway it causes. Add the increments one by one, see the series 1/(1 − P/P<sub>cr</sub>), then set H = 0 and push the bar yourself.",
+                   "Satu bar rigid di atas rotational spring: load P bertindak pada sway yang dihasilkannya. Tambah increment satu demi satu, lihat series 1/(1 − P/P<sub>cr</sub>), kemudian set H = 0 dan tolak sendiri bar itu.")},
+        {"id": "buck-kg", "level": 2, "name": "Stress Stiffness Explorer", "min": 15, "secs": "§3–§4",
+         "blurb": ("Where [k<sub>G</sub>] comes from: the shortening ½∫(w′)² dx that P works through, each entry as ∫N<sub>i</sub>′N<sub>j</sub>′ dx, and the Rayleigh quotient of a trial shape.",
+                   "Dari mana [k<sub>G</sub>] datang: shortening ½∫(w′)² dx yang dilalui kerja P, setiap entri sebagai ∫N<sub>i</sub>′N<sub>j</sub>′ dx, dan Rayleigh quotient bagi satu trial shape.")},
+        {"id": "buck-imperf", "level": 3, "name": "Imperfection Explorer", "min": 15, "secs": "§6",
+         "blurb": ("Beyond the eigenvalue: a column with an initial bow and the Southwell plot, first yield against Euler and the squash load, and a stepped column that has no formula.",
+                   "Selepas eigenvalue: tiang dengan bengkok awal dan Southwell plot, first yield berbanding Euler dan squash load, dan tiang berperingkat yang tiada formula.")},
+    ],
     "minutes": {"n1": 13, "n2": 14, "n3": 17, "n4": 11, "n5": 15, "n6": 13},
     "target_min": 35,
     "code": "buckling",
@@ -143,6 +154,7 @@ def notes(A):
              "The lowest, P<sub>1</sub> = π²EI/L², is Euler’s critical load; the higher ones need the column to be held at the inflection points of the lower modes. The finite element method will produce the same picture as a matrix.",
              "Sama ada a<sub>1</sub> = 0, iaitu tiang lurus yang trivial, atau sin kL = 0, yang hanya berlaku pada load P<sub>n</sub>. Pada load itu amplitud a<sub>1</sub> bebas. "
              "Yang terendah, P<sub>1</sub> = π²EI/L², ialah critical load Euler; yang lebih tinggi memerlukan tiang ditahan pada inflection point mode yang lebih rendah. Finite element method akan menghasilkan gambaran yang sama dalam bentuk matrix.")
+        + MORE("buck-pdelta")
         + KP([("Moments about n on the deflected slice add P dw: dM/dx + P dw/dx = V, (5.67).", "Moment tentang n pada hirisan terpesong menambah P dw: dM/dx + P dw/dx = V, (5.67)."),
               ("EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), with P unknown and only essential conditions.", "EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), dengan P tidak diketahui dan hanya essential condition."),
               ("Pinned column: sin kL = 0 → P<sub>n</sub> = n²π²EI/L², mode sin(nπx/L) of any amplitude.", "Tiang pinned: sin kL = 0 → P<sub>n</sub> = n²π²EI/L², mode sin(nπx/L) dengan sebarang amplitud.")])
@@ -194,6 +206,7 @@ def notes(A):
         + A.eq("k_we_k", "(5.55)") + A.eq("k_we_kG", "(5.85)")
         + SB(P("Read [k] − P[k<sub>G</sub>] as the stiffness of the element under P: compression subtracts stiffness. As P grows, the bending stiffness of the structure is used up, until at the critical load none is left against the buckling mode.",
                "Baca [k] − P[k<sub>G</sub>] sebagai stiffness element di bawah P: compression mengurangkan stiffness. Apabila P bertambah, bending stiffness struktur semakin habis, sehingga pada critical load tiada lagi yang tinggal untuk menahan buckling mode."))
+        + MORE("buck-kg")
         + KP([("Galerkin on (5.71): IBP twice on EI w⁗, once on P w″; the second gives −P∫N<sub>i</sub>′N<sub>j</sub>′ dx.", "Galerkin pada (5.71): IBP dua kali pada EI w⁗, sekali pada P w″; yang kedua memberi −P∫N<sub>i</sub>′N<sub>j</sub>′ dx."),
               ("([k] − P[k<sub>G</sub>]){d} = 0; [k] as Week 3; [k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82).", "([k] − P[k<sub>G</sub>]){d} = 0; [k] seperti Minggu 3; [k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82)."),
               ("The text’s “+P” is a misprint; eig([K],[K<sub>G</sub>]) solves the minus form, so its positive P are compressive.", "“+P” dalam teks ialah salah cetak; eig([K],[K<sub>G</sub>]) menyelesaikan bentuk negatif, jadi P positifnya ialah compression.")])
@@ -337,6 +350,7 @@ def notes(A):
         + SB(P("The code <code>fe_buckling.py</code> (Explorer tab) assembles any number of elements for the four columns and prints Worked Example 5.2, Table 5.3 and the mesh study; the Buckling Explorer shows the same numbers live.",
                "Kod <code>fe_buckling.py</code> (tab Explorer) meng-assemble sebarang bilangan element bagi empat tiang itu dan mencetak Worked Example 5.2, Jadual 5.3 dan kajian mesh; Buckling Explorer menunjukkan nombor yang sama secara langsung."))
         + TRY("euler conv")
+        + MORE("buck-imperf")
         + KP([("P<sub>cr</sub> = π²EI/(KL)²; K = 1, 2, 0.699, 0.5 for pinned–pinned, fixed–free, fixed–pinned, fixed–fixed.", "P<sub>cr</sub> = π²EI/(KL)²; K = 1, 2, 0.699, 0.5 bagi pinned–pinned, fixed–free, fixed–pinned, fixed–fixed."),
               ("Hermite FE loads converge from above with error ∝ h⁴ (÷16 per halving); higher modes need more elements.", "Load FE Hermite converge dari atas dengan ralat ∝ h⁴ (÷16 setiap kali dibahagi dua); mode lebih tinggi memerlukan lebih banyak element."),
               ("P<sub>cr</sub> is the elastic load of a perfect column; yielding and imperfections lower the real strength.", "P<sub>cr</sub> ialah load elastik bagi tiang sempurna; yielding dan ketidaksempurnaan merendahkan kekuatan sebenar.")])

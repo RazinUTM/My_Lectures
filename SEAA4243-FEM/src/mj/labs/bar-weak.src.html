@@ -1,0 +1,277 @@
+<title>Weak Form Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+.eqn { white-space: normal; overflow-wrap: anywhere; }
+.eqn .ln { display: block; white-space: nowrap; overflow-x: auto; }
+.cellrow { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: flex-start; }
+table.cells td.tot { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="Bar Element, Bahagian 2">Bar Element, Part 2</span> · Explorer</p>
+    <h1>Weak Form Explorer</h1>
+    <span class="lvl l2">2 · Derivation</span>
+    <p class="lede" data-bm="Derivation Galerkin untuk satu element, langkah demi langkah, dengan nombor. Setiap integral dalam derivation ditunjukkan sebagai luas di bawah satu lengkung: setiap sel [k] ialah satu luas, setiap baris {q} ialah satu luas, dan boundary term ialah force pada hujung element.">The Galerkin derivation for one element, step by step, with numbers. Every integral of the derivation is shown as the area under a curve: each cell of [k] is an area, each row of {q} is an area, and the boundary terms are the forces at the ends of the element.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-02-bar-2/index.html#notes-n3" target="_top" data-bm="Nota §3–§4">Notes §3–§4</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="bar-nodes.html">Node Balance Explorer</a></span><span><span data-bm="Selepas ini">After this</span>: <a href="bar-exact.html">Why-Exact Explorer</a></span><span><span data-bm="Explorer utama">Core Explorer</span>: <a href="bar.html#elements">Bar Explorer</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Steps of the derivation">
+    <button class="tab" role="tab" data-tab="s1" type="button"><span class="n">1</span><span>Weighted residual</span></button>
+    <button class="tab" role="tab" data-tab="s2" type="button"><span class="n">2</span><span>Integration by parts</span></button>
+    <button class="tab" role="tab" data-tab="s3" type="button"><span class="n">3</span><span>[k]</span></button>
+    <button class="tab" role="tab" data-tab="s4" type="button"><span class="n">4</span><span>{q}</span></button>
+    <button class="tab" role="tab" data-tab="s5" type="button"><span class="n">5</span><span>Element equation</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="k12"><span data-bm="Langkah <b>3</b>, element <b>linear</b>, dua element. Klik sel k₁₂. Kenapa ia negatif, dan berapakah luasnya?">Step <b>3</b>, <b>linear</b> element, two elements. Click the cell k₁₂. Why is it negative, and what is the area?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="N′₁ = −1/Lₑ dan N′₂ = +1/Lₑ berlawanan tanda, jadi hasil darabnya negatif di sepanjang element. Dengan Lₑ = 2.5 m, integrand EA·N′₁·N′₂ = −1.28 × 10⁶ kN/m² adalah malar; luasnya di sepanjang 2.5 m ialah k₁₂ = −EA/Lₑ = −3.2 × 10⁶ kN/m. Maksud fizikalnya: apabila node 2 ditarik ke arah +x, force yang diperlukan pada node 1 untuk menahannya adalah ke arah −x.">N′₁ = −1/Lₑ and N′₂ = +1/Lₑ have opposite signs, so their product is negative all along the element. With Lₑ = 2.5 m the integrand EA·N′₁·N′₂ = −1.28 × 10⁶ kN/m² is constant; its area over 2.5 m is k₁₂ = −EA/Lₑ = −3.2 × 10⁶ kN/m. Physically: when node 2 is pulled towards +x, the force needed at node 1 to hold it is towards −x.</p></details></li>
+        <li data-ms="k22"><span data-bm="Tukar kepada element <b>quadratic</b>. Sel manakah yang paling besar? Klik sel itu dan lihat N′.">Switch to the <b>quadratic</b> element. Which cell is the largest? Click it and look at N′.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="k₂₂ = 16EA/(3Lₑ) = 17.07 × 10⁶ kN/m dengan Lₑ = 2.5 m, berbanding k₁₁ = k₃₃ = 7.467 × 10⁶, k₁₂ = −8.533 × 10⁶ dan k₁₃ = +1.067 × 10⁶ kN/m. N₂ (mid-node) naik daripada 0 ke 1 dan turun semula dalam satu element, jadi slope N′₂ pergi daripada +4/Lₑ ke −4/Lₑ, paling curam antara ketiga-tiganya. kᵢᵢ ialah luas di bawah EA(N′ᵢ)², jadi shape function yang paling curam memberi stiffness yang paling besar.">k₂₂ = 16EA/(3Lₑ) = 17.07 × 10⁶ kN/m with Lₑ = 2.5 m, against k₁₁ = k₃₃ = 7.467 × 10⁶, k₁₂ = −8.533 × 10⁶ and k₁₃ = +1.067 × 10⁶ kN/m. N₂ (the mid-node) rises from 0 to 1 and falls back within one element, so its slope N′₂ runs from +4/Lₑ to −4/Lₑ, the steepest of the three. kᵢᵢ is the area under EA(N′ᵢ)², so the steepest shape function gives the largest stiffness.</p></details></li>
+        <li data-ms="tri"><span data-bm="Langkah <b>4</b>, load <b>triangular</b>, <b>satu</b> element linear untuk keseluruhan bar. Baca q₁ dan q₂. Berapakah jumlahnya?">Step <b>4</b>, <b>triangular</b> load, <b>one</b> linear element over the whole bar. Read q₁ and q₂. What do they add up to?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="q₁ = q₀L/6 = 1.667 kN dan q₂ = q₀L/3 = 3.333 kN; jumlahnya 5 kN = q₀L/2, iaitu jumlah load pada element. Load lebih berat berhampiran node 2, dan N₂ juga besar di situ, jadi luas di bawah N₂·q dua kali luas di bawah N₁·q. N₁ + N₂ = 1 di mana-mana, sebab itu tiada load yang hilang. (Ini Latihan B1 dalam halaman Part 2.)">q₁ = q₀L/6 = 1.667 kN and q₂ = q₀L/3 = 3.333 kN; together 5 kN = q₀L/2, the whole load on the element. The load is heavier near node 2, where N₂ is large too, so the area under N₂·q is twice the area under N₁·q. N₁ + N₂ = 1 everywhere, which is why no load is lost. (This is Exercise B1 of the Part 2 page.)</p></details></li>
+        <li data-ms="ends"><span data-bm="Langkah <b>2</b>, dua element linear, load uniform, <b>element 2</b>. Baca boundary term untuk i = 1 dan i = 2. Force apakah itu?">Step <b>2</b>, two linear elements, uniform load, <b>element 2</b>. Read the boundary term for i = 1 and i = 2. Which forces are they?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="−15 kN dan +10 kN: axial force pada x = 2.5 m (dengan tanda negatif) dan pada hujung bar, iaitu P. Nᵢ bernilai 1 pada node-nya sendiri dan 0 pada node yang lain, jadi [Nᵢ·EA u′] hanya “memilih” force pada satu hujung: b₁ = −F(x₁), b₂ = +F(x₂). Tiga term bagi setiap i berjumlah sifar: −15 + 12.5 + 2.5 = 0 dan +10 − 12.5 + 2.5 = 0. Inilah end force {b} dalam [k]{u} = {q} + {b}.">−15 kN and +10 kN: the axial force at x = 2.5 m (with a minus sign) and at the end of the bar, which is P. Nᵢ is 1 at its own node and 0 at the other, so [Nᵢ·EA u′] “picks” the force at one end only: b₁ = −F(x₁), b₂ = +F(x₂). The three terms of each i add to zero: −15 + 12.5 + 2.5 = 0 and +10 − 12.5 + 2.5 = 0. These are the end forces {b} of [k]{u} = {q} + {b}.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <div class="ptitle"><h2 id="st-h"></h2><p id="st-p"></p></div>
+      <div class="canvas-wrap"><canvas id="mini" aria-label="The bar divided into elements, with the chosen element highlighted and its local node numbers"></canvas></div>
+      <p class="eqn" id="eqn" aria-live="polite"></p>
+      <div class="blk"><p class="sub" id="capA"></p><div class="canvas-wrap"><canvas id="plotA" aria-label="The functions inside the integral, along the element"></canvas></div><p class="cv-note" id="noteA"></p></div>
+      <div class="blk" data-for="s1 s3 s4"><p class="sub" id="capB"></p><div class="canvas-wrap"><canvas id="plotB" aria-label="The integrand along the element; the shaded area is the integral"></canvas></div><p class="cv-note" id="noteB"></p></div>
+      <div class="blk"><p class="sub" id="capT"></p><div class="cellrow" id="cells"></div><div id="tab"></div></div>
+      <div class="say" id="say"></div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group"><h3>Element</h3><div id="c-order"></div></div>
+      <div class="group"><h3 data-bm="Bilangan element pada bar">Number of elements on the bar</h3><div id="c-ne"></div></div>
+      <div class="group"><h3 data-bm="Element yang dilihat">Element shown</h3><div id="c-e"></div></div>
+      <div class="group"><h3 data-bm="Load q(x)">Load q(x)</h3><div id="c-load"></div></div>
+      <div class="group" data-for="s1 s2 s3 s4"><h3 id="h-i"></h3><div id="c-i"></div></div>
+      <div class="group" data-for="s3"><h3 data-bm="Column j: shape function Nⱼ dalam u = Σ Nⱼuⱼ">Column j: the shape function Nⱼ of u = Σ Nⱼuⱼ</h3><div id="c-j"></div></div>
+      <div class="row"><button id="b-prev" class="ghost" type="button">← Back</button><button id="b-next" type="button">Next →</button><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Satu element daripada mesh ne element yang sama panjang pada bar dalam teks. Shape function linear (2.16) dan quadratic (2.20), x diukur dari node 1 element. Langkah 1: residual (2.25) didarab dengan weight Nᵢ, (2.26). Langkah 2: integration by parts (2.27) dan boundary term (2.29)–(2.31), dinilai dengan u yang tepat, (1.4). Langkah 3 dan 4: kᵢⱼ = ∫N′ᵢ EA N′ⱼ dx dan qᵢ = ∫Nᵢ q dx, (2.34)–(2.37), dengan Gauss quadrature; bentuk tertutup (2.41a) dan (2.41b). Langkah 5: {b} = [k]{u} − {q}, (2.67), dengan nodal displacement yang tepat.">One element of a mesh of ne equal elements on the text’s bar. Linear (2.16) and quadratic (2.20) shape functions, x measured from node 1 of the element. Step 1: the residual (2.25) multiplied by the weight Nᵢ, (2.26). Step 2: integration by parts (2.27) and the boundary terms (2.29)–(2.31), evaluated with the exact u, (1.4). Steps 3 and 4: kᵢⱼ = ∫N′ᵢ EA N′ⱼ dx and qᵢ = ∫Nᵢ q dx, (2.34)–(2.37), by Gauss quadrature; closed forms (2.41a) and (2.41b). Step 5: {b} = [k]{u} − {q}, (2.67), with the exact nodal displacements.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, STEPS = ["s1", "s2", "s3", "s4", "s5"], DEF = { order: 1, ne: 2, e: 1, load: "uniform", step: "s1", i: 1, j: 1 };
+  var S = JSON.parse(JSON.stringify(DEF)), tabs;
+
+  /* ---- shape functions on an element of length Le, s measured from its node 1 (2.16), (2.20) ---- */
+  function N(o, Le, s) { return o === 1 ? [(Le - s) / Le, s / Le] : [(Le - 2 * s) * (Le - s) / (Le * Le), 4 * s * (Le - s) / (Le * Le), -s * (Le - 2 * s) / (Le * Le)]; }
+  function dN(o, Le, s) { return o === 1 ? [-1 / Le, 1 / Le] : [(4 * s - 3 * Le) / (Le * Le), (4 * Le - 8 * s) / (Le * Le), (4 * s - Le) / (Le * Le)]; }
+  function mkBar(load) { var o = JSON.parse(JSON.stringify(K.DEF)); o.load = load; return K.bar(o); }
+  /* the element e (1-based) of ne equal elements: every integral of the derivation */
+  function elem(b, o, ne, e) {
+    var Le = b.L / ne, x1 = (e - 1) * Le, x2 = x1 + Le, n = o + 1, i, j;
+    var k = [], q = [], parts = [], xn = [], u = [];
+    for (i = 0; i < n; i++) { xn.push(x1 + i * Le / o); u.push(b.u(xn[i])); }
+    for (i = 0; i < n; i++) {
+      k.push([]);
+      for (j = 0; j < n; j++) (function (i, j) { k[i].push(K.integ(function (s) { return b.EA * dN(o, Le, s)[i] * dN(o, Le, s)[j]; }, 0, Le, 2)); })(i, j);
+      (function (i) {
+        q.push(K.integ(function (s) { return N(o, Le, s)[i] * b.q(x1 + s); }, 0, Le, 4));
+        parts.push({ bnd: N(o, Le, Le)[i] * b.F(x2) - N(o, Le, 0)[i] * b.F(x1), stf: -K.integ(function (s) { return dN(o, Le, s)[i] * b.F(x1 + s); }, 0, Le, 4), lod: q[i] });
+      })(i);
+    }
+    var ku = k.map(function (r) { var s = 0; for (var j = 0; j < n; j++) s += r[j] * u[j]; return s; });
+    var bb = ku.map(function (v, i) { return v - q[i]; }), ends = new Array(n).fill(0); ends[0] = -b.F(x1); ends[n - 1] = b.F(x2);
+    var u2 = o === 1 ? 0 : 4 * (u[0] - 2 * u[1] + u[2]) / (Le * Le);   /* u″ of the element's own interpolation of the exact nodal values */
+    return { Le: Le, x1: x1, x2: x2, n: n, xn: xn, u: u, k: k, q: q, parts: parts, ku: ku, b: bb, ends: ends, u2: u2 };
+  }
+  function zs(v, sc) { return K.zero(v, sc || 1); }
+
+  function mini(b, E) {   /* the whole bar, the chosen element highlighted */
+    var cv = UI.$("#mini"), w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), f = UI.fitCanvas(cv, w0 / 70, 70), ctx = f.ctx, W = f.w;
+    var ink = UI.css("--ink"), acc = UI.css("--accent"), muted = UI.css("--muted"), ml = 28, mr = 52, yb = 26, X = function (x) { return ml + x / b.L * (W - ml - mr); };
+    ctx.clearRect(0, 0, W, f.h);
+    ctx.fillStyle = UI.css("--panel"); ctx.fillRect(X(0), yb - 9, X(b.L) - X(0), 18);
+    ctx.fillStyle = UI.css("--task"); ctx.fillRect(X(E.x1), yb - 9, X(E.x2) - X(E.x1), 18);
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.strokeRect(X(0), yb - 9, X(b.L) - X(0), 18);
+    ctx.strokeStyle = UI.css("--task-line"); ctx.lineWidth = 2.4; ctx.strokeRect(X(E.x1), yb - 9, X(E.x2) - X(E.x1), 18);
+    K.wall(ctx, X(0), yb, 18, -1, ink);
+    K.arrowH(ctx, X(b.L) + 3, yb, X(b.L) + 40, acc, 2.4); UI.halo(ctx, "P", X(b.L) + 26, yb - 13, acc, "center", 13, 600);
+    for (var e = 0; e <= S.ne; e++) { ctx.beginPath(); ctx.arc(X(e * E.Le), yb, 4, 0, 2 * Math.PI); ctx.fillStyle = muted; ctx.fill(); }
+    E.xn.forEach(function (x, i) { var mid = S.order === 2 && i === 1; ctx.beginPath(); ctx.arc(X(x), yb, mid ? 4 : 5.5, 0, 2 * Math.PI); ctx.fillStyle = mid ? UI.css("--surface") : acc; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = acc; ctx.stroke();
+      UI.halo(ctx, String(i + 1), X(x), yb + 23, acc, "center", 13, 600); });
+    UI.halo(ctx, t("local nodes", "local node"), Math.min(W - 4, X(E.x2) + 12), yb + 37, muted, X(E.x2) + 80 > W ? "right" : "left", 11.5, 500);
+  }
+
+  function render() {
+    var b = mkBar(S.load), n = S.order + 1; S.e = Math.min(S.e, S.ne); S.i = Math.min(S.i, n); S.j = Math.min(S.j, n);
+    var E = elem(b, S.order, S.ne, S.e), i = S.i - 1, j = S.j - 1, o = S.order, Le = E.Le, x1 = E.x1;
+    var acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), si = K.sub(S.i), sj = K.sub(S.j);
+    var Ni = function (x) { return N(o, Le, x - x1)[i]; }, dNi = function (x) { return dN(o, Le, x - x1)[i]; }, dNj = function (x) { return dN(o, Le, x - x1)[j]; };
+    var where = t("Element ", "Element ") + S.e + t(" of ", " daripada ") + S.ne + " (" + (o === 1 ? "linear" : "quadratic") + "): x₁ = " + K.fix(E.x1, 2) + " m, x₂ = " + K.fix(E.x2, 2) + " m, Lₑ = " + K.fix(Le, 2) + " m · EA = 8 × 10⁶ kN";
+    mini(b, E);
+    UI.$("#st-p").textContent = where;
+    UI.$("#h-i").textContent = S.step === "s3" ? t("Row i: the weight Nᵢ", "Row i: weight Nᵢ") : t("Weight Nᵢ", "Weight Nᵢ");
+    var eq = UI.$("#eqn"), say = UI.$("#say"), cells = UI.$("#cells"), tab = UI.$("#tab"); cells.innerHTML = ""; tab.innerHTML = "";
+    function ln(a) { return a.map(function (s) { return "<span class='ln'>" + s + "</span>"; }).join(""); }
+    function cellTable(title, head, rows, pick) {   /* rows: [[{v, cls, i, j}]] */
+      var blk = UI.el("div", { class: "blk" }); if (title) blk.appendChild(UI.el("p", { class: "cv-note" }, title));
+      var tb = UI.el("table", { class: "cells" });
+      if (head) { var hr = UI.el("tr"); head.forEach(function (h) { hr.appendChild(UI.el("th", null, h)); }); tb.appendChild(hr); }
+      rows.forEach(function (r) { var tr = UI.el("tr"); r.forEach(function (c) {
+        if (c.th != null) { tr.appendChild(UI.el("th", { scope: "row" }, c.th)); return; }
+        var td = UI.el("td", { class: c.cls || "" }, c.v);
+        if (pick && c.i != null) { td.classList.add("pick"); td.tabIndex = 0; td.setAttribute("role", "button"); td.setAttribute("aria-label", c.lab || c.v);
+          var go = function () { pick(c.i, c.j); }; td.addEventListener("click", go); td.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } }); }
+        tr.appendChild(td); }); tb.appendChild(tr); });
+      var w = UI.el("div", { class: "table-wrap" }); w.appendChild(tb); blk.appendChild(w); cells.appendChild(blk);
+    }
+    var gA, kf = 1e6;
+
+    if (S.step === "s1") {
+      /* the residual of the element's own interpolation u = Σ Nⱼuⱼ through the exact nodal values */
+      var Rh = function (x) { return b.EA * E.u2 + b.q(x); }, area = K.integ(function (x) { return Ni(x) * Rh(x); }, E.x1, E.x2, 4), stiff = b.EA * E.u2 * K.integ(Ni, E.x1, E.x2, 2);
+      UI.$("#st-h").textContent = t("Step 1 · The residual, weighted by a shape function", "Langkah 1 · Residual, didarab dengan shape function sebagai weight");
+      eq.innerHTML = ln(["∫ N" + si + " · R dx = ∫ N" + si + " (EA u″ + q) dx = 0 &nbsp; " + t("for the exact u, where R = 0 everywhere", "bagi u yang tepat, kerana R = 0 di mana-mana"),
+        t("with u = Σ Nⱼuⱼ: ", "dengan u = Σ Nⱼuⱼ: ") + "∫ N" + si + "·EA u″ dx + ∫ N" + si + " q dx = <span class='hl2'>" + K.fix(zs(stiff, b.Qt + 1), 3) + "</span> + <span class='hl2'>" + K.fix(E.q[i], 3) + "</span> = <span class='hl'>" + K.fix(zs(area, b.Qt + 1), 3) + "</span> kN"]);
+      UI.$("#capA").textContent = t("The two factors: the weight N", "Dua faktor: weight N") + si + t(" and the residual R", " dan residual R");
+      gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N" + si + ",  R/q₀", h: 190, lines: [{ f: Ni, color: teal, lw: 2.6 }, { f: function (x) { return Rh(x) / K.DEF.q0; }, color: acc, lw: 2.4, dash: [7, 5] }] });
+      UI.$("#noteA").textContent = t("blue: N", "biru: N") + si + t(" · red dashed: R = EA u″ + q of the element’s own u = Σ Nⱼuⱼ, divided by q₀", " · merah putus-putus: R = EA u″ + q bagi u = Σ Nⱼuⱼ element itu sendiri, dibahagi q₀");
+      UI.$("#capB").textContent = t("Their product; the shaded area is ∫ N", "Hasil darabnya; luas berlorek ialah ∫ N") + si + "·R dx = " + K.fix(zs(area, b.Qt + 1), 3) + " kN";
+      K.chart(UI.$("#plotB"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N" + si + "·R", unit: "kN/m", h: 200, fills: [{ f: function (x) { return Ni(x) * Rh(x); } }], lines: [{ f: function (x) { return Ni(x) * Rh(x); }, color: acc, lw: 2.4 }] });
+      UI.$("#noteB").textContent = t("red area positive, blue area negative", "luas merah positif, luas biru negatif");
+      UI.$("#capT").textContent = "";
+      say.innerHTML = o === 1
+        ? "<p>" + t("A linear element has u″ = 0 inside it, so the term EA u″ contributes nothing: the integral is only ∫N" + si + " q dx = " + K.fix(E.q[i], 3) + " kN and cannot be made zero. All the stiffness of a linear element is hidden in the kinks of u at the nodes, where u″ does not exist.",
+            "Dalam linear element, u″ = 0, jadi term EA u″ tidak menyumbang apa-apa: integral itu hanyalah ∫N" + si + " q dx = " + K.fix(E.q[i], 3) + " kN dan tidak boleh dijadikan sifar. Semua stiffness linear element tersembunyi pada bengkokan u di node, di mana u″ tidak wujud.") + "</p><p>" +
+          t("That is the reason for step 2: integration by parts moves one derivative from u onto the weight, so that only u′ and N′ are needed.", "Itulah sebabnya langkah 2 diperlukan: integration by parts memindahkan satu derivative daripada u kepada weight, supaya hanya u′ dan N′ yang diperlukan.") + "</p>"
+        : "<p>" + t("A quadratic element has a constant u″ = " + K.num(E.u2, 3) + " m⁻¹ inside it, so EA u″ = " + K.fix(b.EA * E.u2, 3) + " kN/m can balance the load only on average. ",
+            "Dalam quadratic element, u″ malar = " + K.num(E.u2, 3) + " m⁻¹, jadi EA u″ = " + K.fix(b.EA * E.u2, 3) + " kN/m hanya boleh mengimbangi load secara purata. ") +
+          (Math.abs(area) < 1e-9 ? t("For this load the weighted integral is exactly zero: the exact u is itself a quadratic.", "Untuk load ini weighted integral betul-betul sifar: u yang tepat memang satu quadratic.") : t("For this load the weighted integral is not zero: the exact u is not a quadratic.", "Untuk load ini weighted integral tidak sifar: u yang tepat bukan quadratic.")) + "</p><p>" +
+          t("The form still needs u″. Step 2 removes that need.", "Bentuk ini masih memerlukan u″. Langkah 2 menghapuskan keperluan itu.") + "</p>";
+    } else if (S.step === "s2") {
+      var p = E.parts[i], sc = b.P + b.Qt;
+      UI.$("#st-h").textContent = t("Step 2 · Integration by parts: three terms", "Langkah 2 · Integration by parts: tiga term");
+      eq.innerHTML = ln(["∫ N" + si + "·EA u″ dx = [N" + si + "·EA u′]ₓ₁ˣ² − ∫ N′" + si + "·EA u′ dx",
+        "[N" + si + "·EA u′]ₓ₁ˣ² − ∫ N′" + si + "·EA u′ dx + ∫ N" + si + " q dx = <span class='hl'>" + K.fix(zs(p.bnd, sc), 2) + "</span> + <span class='hl2'>" + K.fix(zs(p.stf, sc), 2) + "</span> + <span class='hl2'>" + K.fix(zs(p.lod, sc), 2) + "</span> = " + K.fix(zs(p.bnd + p.stf + p.lod, sc), 2) + " kN"]);
+      UI.$("#capA").textContent = t("EA u′ = F(x), the exact axial force; the boundary term takes it at the two ends of the element", "EA u′ = F(x), axial force yang tepat; boundary term mengambilnya pada dua hujung element");
+      gA = K.chart(UI.$("#plotA"), { x: [0, b.L], xlabel: "x (m)", ylabel: "F(x) = EA u′", unit: "kN", h: 230, bands: [{ x0: E.x1, x1: E.x2, color: UI.css("--task-line"), alpha: 0.35 }],
+        lines: [{ f: b.F, color: ink, lw: 2.6 }], dots: [{ x: E.x1, y: b.F(E.x1), color: acc, label: "F(x₁) = " + K.fix(b.F(E.x1), 2), at: E.x1 < 0.3 * b.L ? "right" : "above", force: true }, { x: E.x2, y: b.F(E.x2), color: acc, label: "F(x₂) = " + K.fix(b.F(E.x2), 2), at: E.x2 > 0.75 * b.L ? "left" : "above", force: true }] });
+      UI.$("#noteA").textContent = t("shaded band: the element · dots: the forces at its two ends", "jalur berlorek: element · titik: force pada dua hujungnya");
+      UI.$("#capT").textContent = t("The three terms for each weight (kN), with the exact u", "Tiga term bagi setiap weight (kN), dengan u yang tepat");
+      var tb = K.table(tab, ["i", t("boundary [Nᵢ·EA u′]", "boundary [Nᵢ·EA u′]"), "− ∫N′ᵢ·EA u′ dx", "∫Nᵢ q dx", t("sum", "jumlah")], E.parts.map(function (r, k) {
+        return { cls: "pick" + (k === i ? " sel" : ""), cells: [String(k + 1), K.fix(zs(r.bnd, sc), 3), K.fix(zs(r.stf, sc), 3), K.fix(zs(r.lod, sc), 3), K.fix(zs(r.bnd + r.stf + r.lod, sc), 3)] }; }));
+      UI.$$("tr.pick", tb).forEach(function (tr, k) { tr.addEventListener("click", function () { S.i = k + 1; segs(); render(); }); });
+      say.innerHTML = "<p>" + t("N" + si + " is 1 at its own node and 0 at the other end node, so the boundary term keeps the force at one end only: −F(x₁) for i = 1, +F(x₂) for the last i" + (o === 2 ? ", and 0 for the mid-node, which is not at an end" : "") + ". These are the end forces bᵢ of the element.",
+          "N" + si + " bernilai 1 pada node-nya sendiri dan 0 pada node hujung yang satu lagi, jadi boundary term hanya menyimpan force pada satu hujung: −F(x₁) bagi i = 1, +F(x₂) bagi i terakhir" + (o === 2 ? ", dan 0 bagi mid-node, yang tidak berada di hujung" : "") + ". Inilah end force bᵢ bagi element.") + "</p><p>" +
+        t("The three terms add to zero for every i and every load, because the exact u satisfies the bar equation. Only u′ appears now: a linear element can supply it.", "Tiga term itu berjumlah sifar bagi setiap i dan setiap load, kerana u yang tepat memenuhi bar equation. Kini hanya u′ yang muncul: linear element boleh membekalkannya.") + "</p>";
+    } else if (S.step === "s3") {
+      var kij = E.k[i][j], integrand = function (x) { return b.EA * dNi(x) * dNj(x); };
+      UI.$("#st-h").textContent = t("Step 3 · Put in u = Σ Nⱼuⱼ: each cell of [k] is an area", "Langkah 3 · Masukkan u = Σ Nⱼuⱼ: setiap sel [k] ialah satu luas");
+      eq.innerHTML = ln(["∫ N′ᵢ·EA u′ dx = Σⱼ (∫ N′ᵢ EA N′ⱼ dx) uⱼ = Σⱼ kᵢⱼ uⱼ",
+        "k" + si + sj + " = ∫ N′" + si + " EA N′" + sj + " dx = <span class='hl'>" + K.num(zs(kij, b.EA), 4) + "</span> kN/m" + (o === 1 ? " &nbsp; (2.41a): (EA/Lₑ)[1 −1; −1 1], EA/Lₑ = " + K.num(b.EA / Le, 4) : " &nbsp; (2.41b): (EA/3Lₑ)[7 −8 1; −8 16 −8; 1 −8 7], EA/3Lₑ = " + K.num(b.EA / (3 * Le), 4))]);
+      UI.$("#capA").textContent = t("The two factors: N′", "Dua faktor: N′") + si + (i === j ? "" : t(" and N′", " dan N′") + sj);
+      gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N′", unit: "1/m", h: 190, lines: [{ f: dNi, color: teal, lw: 2.6 }].concat(i === j ? [] : [{ f: dNj, color: ink, lw: 2.4, dash: [7, 5] }]) });
+      UI.$("#noteA").textContent = t("blue: N′", "biru: N′") + si + (i === j ? "" : t(" · dark dashed: N′", " · gelap putus-putus: N′") + sj);
+      UI.$("#capB").textContent = t("EA·N′", "EA·N′") + si + "·N′" + sj + t("; the shaded area is k", "; luas berlorek ialah k") + si + sj + " = " + K.num(zs(kij, b.EA), 4) + " kN/m";
+      K.chart(UI.$("#plotB"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "EA·N′" + si + "·N′" + sj, unit: "kN/m²", h: 200, fills: [{ f: integrand }], lines: [{ f: integrand, color: acc, lw: 2.4 }] });
+      UI.$("#noteB").textContent = t("red area positive, blue area negative", "luas merah positif, luas biru negatif");
+      UI.$("#capT").textContent = t("[k] (×10⁶ kN/m): click a cell", "[k] (×10⁶ kN/m): klik satu sel");
+      var head = [""]; for (var c = 0; c < n; c++) head.push("u" + K.sub(c + 1));
+      cellTable(null, head, E.k.map(function (r, a) { return [{ th: String(a + 1) }].concat(r.map(function (v, c2) { return { v: K.num(zs(v, b.EA) / kf, 4), cls: a === i && c2 === j ? "hit" : "", i: a + 1, j: c2 + 1, lab: "k" + (a + 1) + (c2 + 1) }; })); }),
+        function (a, c2) { S.i = a; S.j = c2; segs(); render(); });
+      say.innerHTML = "<p>" + (i === j
+        ? t("A diagonal cell is the area under EA(N′" + si + ")², never negative: pushing a node always needs a force in the same direction.", "Sel diagonal ialah luas di bawah EA(N′" + si + ")², tidak pernah negatif: menolak satu node sentiasa memerlukan force pada arah yang sama.")
+        : (kij < 0 ? t("N′" + si + " and N′" + sj + " have opposite signs over most of the element, so the area is negative.", "N′" + si + " dan N′" + sj + " berlawanan tanda pada kebanyakan bahagian element, jadi luasnya negatif.") : t("The positive part of the area outweighs the negative part here, so this cell is positive.", "Bahagian positif luas itu melebihi bahagian negatif di sini, jadi sel ini positif."))) + "</p><p>" +
+        t("k" + si + sj + " = k" + sj + si + ": the same two factors in either order, so [k] is symmetric. Each row adds to zero: a rigid-body shift of the element needs no force.", "k" + si + sj + " = k" + sj + si + ": dua faktor yang sama dalam mana-mana susunan, jadi [k] simetri. Setiap baris berjumlah sifar: anjakan rigid-body element tidak memerlukan force.") + "</p>";
+    } else if (S.step === "s4") {
+      var prod = function (x) { return Ni(x) * b.q(x); }, tot = E.q.reduce(function (a, v) { return a + v; }, 0);
+      UI.$("#st-h").textContent = t("Step 4 · The load vector: each row of {q} is an area", "Langkah 4 · Load vector: setiap baris {q} ialah satu luas");
+      eq.innerHTML = ln(["q" + si + " = ∫ N" + si + " q dx = <span class='hl'>" + K.fix(zs(E.q[i], 1), 4) + "</span> kN &nbsp; · &nbsp; Σ qᵢ = " + K.fix(tot, 4) + " kN = " + t("the load on the element", "load pada element")]);
+      UI.$("#capA").textContent = t("The two factors: N", "Dua faktor: N") + si + t(" and the load q", " dan load q");
+      gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N" + si + ",  q/q₀", h: 190, lines: [{ f: Ni, color: teal, lw: 2.6 }, { f: function (x) { return b.q(x) / K.DEF.q0; }, color: ink, lw: 2.4, dash: [7, 5] }] });
+      UI.$("#noteA").textContent = t("blue: N", "biru: N") + si + t(" · dark dashed: q(x)/q₀", " · gelap putus-putus: q(x)/q₀");
+      UI.$("#capB").textContent = "N" + si + t("·q; the shaded area is q", "·q; luas berlorek ialah q") + si + " = " + K.fix(zs(E.q[i], 1), 4) + " kN";
+      K.chart(UI.$("#plotB"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "N" + si + "·q", unit: "kN/m", h: 200, fills: [{ f: prod }], lines: [{ f: prod, color: acc, lw: 2.4 }] });
+      UI.$("#noteB").textContent = t("red area positive, blue area negative", "luas merah positif, luas biru negatif");
+      UI.$("#capT").textContent = t("{q} (kN): click a row", "{q} (kN): klik satu baris");
+      cellTable(null, null, E.q.map(function (v, a) { return [{ th: "q" + K.sub(a + 1) }, { v: K.fix(zs(v, 1), 4), cls: a === i ? "hit" : "", i: a + 1, j: S.j, lab: "q" + (a + 1) }]; }).concat([[{ th: "Σ" }, { v: K.fix(tot, 4), cls: "tot" }]]),
+        function (a) { S.i = a; segs(); render(); });
+      say.innerHTML = "<p>" + t("Each node receives the part of the load that its own shape function “weighs”: load near a node goes mostly to that node. Since the shape functions add to 1 everywhere, the rows add to the whole load on the element.",
+        "Setiap node menerima bahagian load yang “ditimbang” oleh shape function-nya sendiri: load berhampiran satu node kebanyakannya pergi ke node itu. Oleh sebab shape function berjumlah 1 di mana-mana, baris-baris itu berjumlah kepada keseluruhan load pada element.") + "</p>" +
+        (o === 2 ? "<p>" + t("In a quadratic element N₁ and N₃ are negative over part of the element, yet a uniform load still gives the positive shares 1/6, 2/3, 1/6.", "Dalam quadratic element, N₁ dan N₃ negatif pada sebahagian element, tetapi load uniform tetap memberi bahagian positif 1/6, 2/3, 1/6.") + "</p>" : "");
+    } else {
+      var sc5 = b.P + b.Qt, gap = 0; E.b.forEach(function (v, a) { gap = Math.max(gap, Math.abs(v - E.ends[a])); });
+      UI.$("#st-h").textContent = t("Step 5 · The element equation [k]{u} = {q} + {b}", "Langkah 5 · Element equation [k]{u} = {q} + {b}");
+      eq.innerHTML = ln(["Σⱼ kᵢⱼ uⱼ = qᵢ + bᵢ &nbsp;→&nbsp; {b} = [k]{u} − {q} &nbsp; (2.67)", t("with the exact nodal displacements: largest |bᵢ − end force| = ", "dengan nodal displacement yang tepat: |bᵢ − end force| terbesar = ") + "<span class='hl'>" + K.fix(zs(gap, sc5), 4) + "</span> kN"]);
+      UI.$("#capA").textContent = t("The exact u(x) on the element, and the nodal values put into [k]{u}", "u(x) yang tepat pada element, dan nilai node yang dimasukkan ke dalam [k]{u}");
+      gA = K.chart(UI.$("#plotA"), { x: [E.x1, E.x2], xlabel: "x (m)", ylabel: "u(x)", unit: "×10⁻⁶ m", h: 210, yzero: false, lines: [{ f: function (x) { return b.u(x) * 1e6; }, color: ink, lw: 2.6 }],
+        dots: E.xn.map(function (x, a) { return { x: x, y: E.u[a] * 1e6, color: acc, label: "u" + K.sub(a + 1), at: a === 0 ? "right" : a === n - 1 ? "left" : "below", force: true }; }) });
+      UI.$("#noteA").textContent = t("dark: exact u(x) · red dots: its values at the element’s nodes", "gelap: u(x) tepat · titik merah: nilainya pada node element");
+      UI.$("#capT").textContent = t("Row by row (kN), with the exact nodal u", "Baris demi baris (kN), dengan nodal u yang tepat");
+      K.table(tab, ["i", "u (×10⁻⁶ m)", "Σ kᵢⱼuⱼ", "qᵢ", "bᵢ = Σ kᵢⱼuⱼ − qᵢ", t("end force", "end force"), t("difference", "beza")], E.b.map(function (v, a) {
+        return [String(a + 1), K.fix(E.u[a] * 1e6, 4), K.fix(zs(E.ku[a], sc5), 3), K.fix(zs(E.q[a], 1), 3), K.fix(zs(v, sc5), 3), (a === 0 ? "−F(x₁) = " : a === n - 1 ? "+F(x₂) = " : "") + K.fix(zs(E.ends[a], sc5), 3), K.fix(zs(v - E.ends[a], sc5), 4)]; }));
+      say.innerHTML = "<p>" + (o === 1
+        ? t("With linear elements the exact nodal displacements satisfy the element equation exactly, for every load: N′ᵢ is constant, so ∫N′ᵢ·EA u′ dx = ±EA(u₂ − u₁)/Lₑ needs only the two nodal values. {b} is then the true end forces. This is why the nodes of linear bar elements are exact (Bar Explorer, Part 2 task 2).",
+            "Dengan linear element, nodal displacement yang tepat memenuhi element equation dengan tepat, bagi setiap load: N′ᵢ malar, jadi ∫N′ᵢ·EA u′ dx = ±EA(u₂ − u₁)/Lₑ hanya memerlukan dua nilai node. {b} ketika itu ialah end force yang sebenar. Inilah sebabnya node bagi linear bar element adalah tepat (Bar Explorer, Part 2 tugasan 2).")
+        : (gap < 1e-9 * sc5
+          ? t("For this load the exact nodal displacements satisfy the quadratic element equation exactly: the exact u is a polynomial of degree 3 or less, and the element’s three nodal values are enough to give ∫N′ᵢ·EA u′ dx.", "Untuk load ini, nodal displacement yang tepat memenuhi element equation quadratic dengan tepat: u yang tepat ialah polynomial berdarjah 3 atau kurang, dan tiga nilai node element sudah cukup untuk memberi ∫N′ᵢ·EA u′ dx.")
+          : t("For this load the exact nodal displacements do not satisfy the quadratic element equation: the difference is " + K.fix(gap, 4) + " kN. The exact u is not a polynomial of degree 3 or less, and three nodal values cannot give ∫N′ᵢ·EA u′ dx exactly. So the mid-node of a quadratic element is not exact for this load; try more elements and watch the difference fall.",
+              "Untuk load ini, nodal displacement yang tepat tidak memenuhi element equation quadratic: bezanya " + K.fix(gap, 4) + " kN. u yang tepat bukan polynomial berdarjah 3 atau kurang, dan tiga nilai node tidak dapat memberi ∫N′ᵢ·EA u′ dx dengan tepat. Jadi mid-node quadratic element tidak tepat untuk load ini; cuba tambah element dan lihat beza itu mengecil."))) + "</p>";
+    }
+    UI.$("#b-prev").disabled = S.step === "s1"; UI.$("#b-next").disabled = S.step === "s5";
+    /* milestones */
+    if (S.step === "s3" && o === 1 && S.ne === 2 && S.i !== S.j) K.done("k12");
+    if (S.step === "s3" && o === 2 && S.i === 2 && S.j === 2) K.done("k22");
+    if (S.step === "s4" && o === 1 && S.ne === 1 && S.load === "triangular") K.done("tri");
+    if (S.step === "s2" && o === 1 && S.ne === 2 && S.e === 2 && S.load === "uniform") K.done("ends");
+  }
+  function segs() {
+    var n = S.order + 1, idx = []; for (var a = 1; a <= n; a++) idx.push({ value: a, label: String(a) });
+    S.e = Math.min(S.e, S.ne); S.i = Math.min(S.i, n); S.j = Math.min(S.j, n);
+    UI.seg(UI.$("#c-order"), "order", [{ value: 1, label: "Linear" }, { value: 2, label: "Quadratic" }], S.order, function (v) { S.order = +v; segs(); render(); });
+    UI.seg(UI.$("#c-ne"), "ne", [1, 2, 4].map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { S.ne = +v; segs(); render(); });
+    var es = []; for (var e = 1; e <= S.ne; e++) es.push({ value: e, label: String(e) });
+    UI.seg(UI.$("#c-e"), "e", es, S.e, function (v) { S.e = +v; render(); });
+    UI.seg(UI.$("#c-load"), "load", K.LOADS.map(function (l) { return { value: l[0], label: l[1] }; }), S.load, function (v) { S.load = v; render(); });
+    UI.seg(UI.$("#c-i"), "wi", idx, S.i, function (v) { S.i = +v; render(); });
+    UI.seg(UI.$("#c-j"), "wj", idx, S.j, function (v) { S.j = +v; render(); });
+  }
+  segs();
+  tabs = K.tabs(STEPS, function (id) { S.step = id; render(); });
+  UI.$("#b-prev").addEventListener("click", function () { var k = STEPS.indexOf(S.step); if (k > 0) tabs.show(STEPS[k - 1]); });
+  UI.$("#b-next").addEventListener("click", function () { var k = STEPS.indexOf(S.step); if (k < STEPS.length - 1) tabs.show(STEPS[k + 1]); });
+  UI.$("#b-reset").addEventListener("click", function () { var st = S.step; S = JSON.parse(JSON.stringify(DEF)); S.step = st; segs(); render(); });
+  K.init({ lab: "bar-weak", render: render });
+  tabs.start();
+
+  /* read-only hook for the course's own checks: the numbers of ref/ref_bar_weak.py, from this Explorer's own functions */
+  function values() {
+    var o = {}, b = mkBar("uniform"), El = elem(b, 1, 2, 1), Eq = elem(b, 2, 2, 1);
+    o.k12_lin = El.k[0][1]; o.k11_lin = El.k[0][0]; o.integrand12_lin = b.EA * dN(1, El.Le, 0)[0] * dN(1, El.Le, 0)[1];
+    o.k11_quad = Eq.k[0][0]; o.k12_quad = Eq.k[0][1]; o.k13_quad = Eq.k[0][2]; o.k22_quad = Eq.k[1][1];
+    var Et = elem(mkBar("triangular"), 1, 1, 1); o.q1_tri = Et.q[0]; o.q2_tri = Et.q[1]; o.qsum_tri = Et.q[0] + Et.q[1];
+    var p = elem(b, 1, 2, 2).parts; o.bnd1 = p[0].bnd; o.stf1 = p[0].stf; o.lod1 = p[0].lod; o.bnd2 = p[1].bnd; o.stf2 = p[1].stf; o.lod2 = p[1].lod;
+    o.sum1 = p[0].bnd + p[0].stf + p[0].lod; o.sum2 = p[1].bnd + p[1].stf + p[1].lod;
+    K.LOADS.forEach(function (l) { var bl = mkBar(l[0]); [[1, "lin"], [2, "quad"]].forEach(function (od) { var d = 0;
+      [1, 2, 4].forEach(function (ne) { for (var e = 1; e <= ne; e++) { var E = elem(bl, od[0], ne, e); E.b.forEach(function (v, a) { d = Math.max(d, Math.abs(v - E.ends[a])); }); } });
+      o["eqgap_" + od[1] + "_" + l[0]] = d; }); });
+    var Ep = elem(mkBar("parabolic"), 2, 2, 1); o.gapq_par_b1 = Ep.b[0]; o.gapq_par_b2 = Ep.b[1]; o.gapq_par_b3 = Ep.b[2]; o.gapq_par_e1 = Ep.ends[0]; o.gapq_par_e3 = Ep.ends[2];
+    return o;
+  }
+  window.WeakLab = { state: function () { return JSON.parse(JSON.stringify(S)); }, values: values,
+    set: function (o) { var st = o.step; for (var k in o) if (k !== "step") S[k] = o[k]; segs(); if (st && st !== S.step) tabs.show(st); else render(); } };
+})();
+</script>

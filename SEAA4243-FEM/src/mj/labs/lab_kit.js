@@ -4,23 +4,11 @@
    the Hermite shape functions and drawings in x–y. Needs lab_ui.js (UI). */
 var K = (function () {
   "use strict";
-  var PREFS = "seaa4243-prefs", root = document.documentElement, LAB = null, render = function () {};
+  var PREFS = "seaa4243-prefs", LAB = null, render = function () {};
   function ld(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
-  var lang = ld(PREFS).lang === "ms" ? "ms" : "en";
 
-  /* ---- language: <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
-  function t(en, ms) { return lang === "ms" && ms != null ? ms : en; }
-  function applyLang() {
-    root.setAttribute("data-lang", lang);
-    UI.$$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = lang === "ms" ? n.getAttribute("data-bm") : n._en; });
-    var b = UI.$("#k-lang"); if (b) { b.textContent = lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
-  }
-  function applyTheme() { var th = ld(PREFS).theme; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
-  function setLang(l) {
-    lang = l === "ms" ? "ms" : "en";
-    var p = ld(PREFS); p.lang = lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
-    applyLang(); render();
-  }
+  /* ---- language and theme: those of lab_ui.js. <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
+  var t = UI.t;
 
   /* ---- tasks: ticks from this browser's record; a milestone counts only after the student has acted ---- */
   var acted = false;
@@ -31,13 +19,8 @@ var K = (function () {
   /* ---- start: K.init({ lab: "bar-knob", render: fn }) ---- */
   function init(o) {
     LAB = o.lab; render = o.render;
-    var top = UI.$("header.top");
-    if (top && !UI.$("#k-lang")) { var b = UI.el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
-    applyTheme(); applyLang(); ticks();
-    window.addEventListener("storage", function (e) {
-      if (e.key === PREFS) { var l = ld(PREFS).lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== lang) { lang = l; applyLang(); render(); } }
-      else ticks();
-    });
+    UI.i18n(function () { render(); }); ticks();
+    window.addEventListener("storage", function (e) { if (e.key !== PREFS) ticks(); });
     UI.onTheme(function () { render(); });
     var host = UI.$(".viewer") || document.body, lastW = 0, onR = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }, 80);
     if (window.ResizeObserver) new ResizeObserver(onR).observe(host); else window.addEventListener("resize", onR);
@@ -350,7 +333,7 @@ var K = (function () {
     wrap.appendChild(tb); host.appendChild(wrap); return tb;
   }
 
-  return { init: init, t: t, lang: function () { return lang; }, setLang: setLang, done: done, ticks: ticks, tabs: tabs,
+  return { init: init, t: t, lang: UI.lang, setLang: UI.setLang, done: done, ticks: ticks, tabs: tabs,
            gauss: gauss, integ: integ, solve: solve, GL: GL, DEF: DEF, LOADS: LOADS, QNAME: QNAME, bar: bar,
            sup: sup, sub: sub, minus: minus, num: num, fix: fix, zero: zero, pct: pct, ro: ro, table: table, slider: slider,
            chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep,

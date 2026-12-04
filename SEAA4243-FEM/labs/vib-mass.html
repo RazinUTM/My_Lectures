@@ -127,14 +127,21 @@ header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; 
 
 /* the floating QR button (shared/rz-share.js, bottom left) sits over the foot of the page on a phone: leave room under the last line */
 @media (max-width: 640px) { body { padding-bottom: 96px; } }
+/* every Explorer: the BM/EN button in the header (lab_ui.js, UI.i18n) */
+#k-lang { position: absolute; top: 0; right: 132px; padding: 5px 12px; font: 600 13px var(--f-mono); }
+@media (max-width: 520px) { #k-lang { right: 88px; } }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
+/* a derivative as a stacked fraction, in an equation on its own line (UI.dd, UI.frac) */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; font-size: 0.92em; margin: 0 2px; white-space: nowrap; }
+.fr > span { padding: 0 3px; }
+.fr > span:first-child { border-bottom: 1px solid currentColor; }
 
 /* lab_kit.css — the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text) */
 .lvl { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid currentColor; font: 600 12px/1.5 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; }
 .lvl.l1 { color: var(--good); } .lvl.l2 { color: var(--teal); } .lvl.l3 { color: var(--accent); }
 .fits { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
 .fits a { color: var(--accent); font-weight: 600; text-decoration: none; } .fits a:hover { text-decoration: underline; }
-#k-lang { position: absolute; top: 0; right: 132px; padding: 5px 12px; font: 600 13px var(--f-mono); }
-@media (max-width: 520px) { #k-lang { right: 88px; } }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
 .tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
 .tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
@@ -179,8 +186,6 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
 @media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
 /* symbols keep their case: a₃ is not A₃ */
 .controls h3, .ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
-/* a phone: the eyebrow keeps clear of the BM/EN button */
-@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
 
 .eqn { white-space: normal; }
 .mrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
@@ -783,7 +788,43 @@ var UI = (function () {
     rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
   }
-  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, fitCanvas: fitCanvas, view: view,
+  /* Language and theme: every Explorer follows the course preference (localStorage "seaa4243-prefs") and has its own
+     BM/EN button in the header. In the page: <tag data-bm="Malay">English</tag> (data-bm-aria for an aria-label);
+     in the script: UI.t(en, ms). UI.i18n(render) starts it; render is called again when the language changes.
+     Malay narration, English technical terms. */
+  var PREFS = "seaa4243-prefs", _render = function () {};
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  var _lang = prefs().lang === "ms" ? "ms" : "en";
+  function t(en, ms) { return _lang === "ms" && ms != null ? ms : en; }
+  function applyLang() {
+    var root = document.documentElement; root.setAttribute("data-lang", _lang); root.setAttribute("lang", _lang);
+    $$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = _lang === "ms" ? n.getAttribute("data-bm") : n._en; });
+    $$("[data-bm-aria]").forEach(function (n) { if (n._enA == null) n._enA = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", _lang === "ms" ? n.getAttribute("data-bm-aria") : n._enA); });
+    var b = $("#k-lang"); if (b) { b.textContent = _lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", _lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
+  }
+  function applyTheme() { var th = prefs().theme, root = document.documentElement; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
+  function setLang(l) {
+    _lang = l === "ms" ? "ms" : "en";
+    var p = prefs(); p.lang = _lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
+    applyLang(); _render();
+  }
+  function i18n(render) {
+    _render = render || _render;
+    var top = $("header.top");
+    if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
+    applyTheme(); applyLang();
+    window.addEventListener("storage", function (e) {
+      if (e.key !== PREFS) return;
+      var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }
+    });
+  }
+  /* Derivatives are written as fractions, as in the notes: du/dx in a sentence, on a canvas and in a table head;
+     stacked in an equation that stands on its own line. UI.dd("u", "x", 2) is the stacked d²u/dx², as HTML;
+     UI.frac(a, b) any stacked fraction. A fourth argument "∂" gives a partial derivative. */
+  var SUPS = ["", "", "²", "³", "⁴"];
+  function frac(a, b) { return '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function dd(f, x, n, d) { d = d || "d"; n = n || 1; return frac(d + SUPS[n] + f, d + x + SUPS[n]); }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, t: t, lang: function () { return _lang; }, setLang: setLang, i18n: i18n, applyLang: applyLang, frac: frac, dd: dd, fitCanvas: fitCanvas, view: view,
            paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
 })();
 </script>
@@ -793,23 +834,11 @@ var UI = (function () {
    the Hermite shape functions and drawings in x–y. Needs lab_ui.js (UI). */
 var K = (function () {
   "use strict";
-  var PREFS = "seaa4243-prefs", root = document.documentElement, LAB = null, render = function () {};
+  var PREFS = "seaa4243-prefs", LAB = null, render = function () {};
   function ld(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
-  var lang = ld(PREFS).lang === "ms" ? "ms" : "en";
 
-  /* ---- language: <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
-  function t(en, ms) { return lang === "ms" && ms != null ? ms : en; }
-  function applyLang() {
-    root.setAttribute("data-lang", lang);
-    UI.$$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = lang === "ms" ? n.getAttribute("data-bm") : n._en; });
-    var b = UI.$("#k-lang"); if (b) { b.textContent = lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
-  }
-  function applyTheme() { var th = ld(PREFS).theme; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
-  function setLang(l) {
-    lang = l === "ms" ? "ms" : "en";
-    var p = ld(PREFS); p.lang = lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
-    applyLang(); render();
-  }
+  /* ---- language and theme: those of lab_ui.js. <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
+  var t = UI.t;
 
   /* ---- tasks: ticks from this browser's record; a milestone counts only after the student has acted ---- */
   var acted = false;
@@ -820,13 +849,8 @@ var K = (function () {
   /* ---- start: K.init({ lab: "bar-knob", render: fn }) ---- */
   function init(o) {
     LAB = o.lab; render = o.render;
-    var top = UI.$("header.top");
-    if (top && !UI.$("#k-lang")) { var b = UI.el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
-    applyTheme(); applyLang(); ticks();
-    window.addEventListener("storage", function (e) {
-      if (e.key === PREFS) { var l = ld(PREFS).lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== lang) { lang = l; applyLang(); render(); } }
-      else ticks();
-    });
+    UI.i18n(function () { render(); }); ticks();
+    window.addEventListener("storage", function (e) { if (e.key !== PREFS) ticks(); });
     UI.onTheme(function () { render(); });
     var host = UI.$(".viewer") || document.body, lastW = 0, onR = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }, 80);
     if (window.ResizeObserver) new ResizeObserver(onR).observe(host); else window.addEventListener("resize", onR);
@@ -1139,7 +1163,7 @@ var K = (function () {
     wrap.appendChild(tb); host.appendChild(wrap); return tb;
   }
 
-  return { init: init, t: t, lang: function () { return lang; }, setLang: setLang, done: done, ticks: ticks, tabs: tabs,
+  return { init: init, t: t, lang: UI.lang, setLang: UI.setLang, done: done, ticks: ticks, tabs: tabs,
            gauss: gauss, integ: integ, solve: solve, GL: GL, DEF: DEF, LOADS: LOADS, QNAME: QNAME, bar: bar,
            sup: sup, sub: sub, minus: minus, num: num, fix: fix, zero: zero, pct: pct, ro: ro, table: table, slider: slider,
            chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep,

@@ -45,4 +45,11 @@ and before `KP()`. The build stops unless every one is placed exactly once. Thei
 (numpy) writes `layers_ref.json`; `NODE_PATH=$(npm root -g) node tools/functest_layers.cjs` checks the Explorers
 against it, alone and inside the part pages (recipes for the tasks in `tools/functest_layers.json`).
 
+Language and notation in the Explorers (4 Dec 2026): every Explorer of Weeks 1–7 follows the course language and theme and has
+a BM/EN button. `mj/labs/lab_ui.js` carries it: `UI.i18n(render)` at start-up, `UI.t(en, ms)` in the script,
+`<tag data-bm="Malay">English</tag>` in the page. Derivatives are written as fractions, never with primes: du/dx, d²w/dx² in a
+sentence, a label or a canvas; stacked (`UI.dd`, `UI.frac`, CSS `.fr`) in an equation on its own line; a prime means a local
+axis of the text only (x′, {d′}). `NODE_PATH=$(npm root -g) node tools/functest_core.cjs` checks that the six core Explorers
+show the same numbers in both languages.
+
 A fresh clone rebuilds to the committed pages byte for byte (checked 24 Nov 2026).

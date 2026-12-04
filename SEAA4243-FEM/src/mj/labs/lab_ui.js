@@ -213,6 +213,8 @@ var UI = (function () {
     var top = $("header.top");
     if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
     applyTheme(); applyLang();
+    /* the site's own bar and footer around an Explorer are parsed after this script: give them their language too */
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLang);
     window.addEventListener("storage", function (e) {
       if (e.key !== PREFS) return;
       var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }

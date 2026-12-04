@@ -116,7 +116,7 @@ Where the numbers changed the specification:
   four elements.
 
 Not done in the pilot (the course home lists them since Weeks 3–7 were added): the layered Explorers are not in the QR
-posters, in the decks or in Dr RJ’s manifest; the core Explorers are still English only; the task recipes of the test set the Explorer’s state directly
+posters, in the decks or in Dr RJ’s manifest; the core Explorers are still English only (done later the same day: see the last section); the task recipes of the test set the Explorer’s state directly
 (real clicks and drags were checked by hand while building, not by the suite).
 
 ## Test
@@ -237,7 +237,60 @@ Where the numbers changed the specification:
   trusted (16 elements: 6 lumped, 11 average, 6 consistent).
 
 Not done: the QR posters and the decks do not point to the optional Explorers; Dr RJ’s manifest does not list them (the
-tutor files are made by the pinned `tools/rz-tutor`); the core Explorers are still English only; dark theme was looked
+tutor files are made by the pinned `tools/rz-tutor`); the core Explorers are still English only (done later the same day: see the next section); dark theme was looked
 at on twelve of the fifteen, not all; the Malay and the task wording are the AI’s and wait for the lecturer.
+
+## Core Explorers in two languages, and derivatives as fractions (4 Dec 2026)
+
+The lecturer, after checking Weeks 3–7: make the core Explorers bilingual and, if possible, write the mathematics of
+the Explorers in the notation he usually uses, such as the derivative terms.
+
+Language. The six core Explorers of Weeks 1–7 (`bar`, `beam`, `truss`, `frame`, `buckling`, `vibration`) now follow
+the course language and theme and carry the same BM/EN button as the optional ones. The mechanism moved from the kit
+into `lab_ui.js`, so that an Explorer does not need the kit to be bilingual: `UI.i18n(render)` once at start-up (button,
+stored language and theme, `render` again when the language changes), `UI.t(en, ms)` in the script,
+`<tag data-bm="Malay">English</tag>` and `data-bm-aria` in the page. The kit (`K.init`, `K.t`) now calls the same code.
+The strip and the licence footer that `tools/sync_labs.py` puts around an Explorer opened on its own follow the language
+too. About 840 pairs of strings in the six sources.
+
+Rules kept: Malay narration, technical terms in English; the tasks reuse the Malay of the part pages
+(`tools/content_p1N.py`); no id, task id, control, number or English wording changed (notation apart). These stay
+English in both languages because the notes, the pages and the optional Explorers refer to them by name: the
+Explorer's name, the eyebrow, the tab names, the “Worked Example n.n” buttons, “Next”, “Back”, “Reset”, the options
+that are technical terms (Collocation, Weighted residual, Linear, Quadratic, the support names), symbols and units.
+
+Notation, in all 27 Explorers of Weeks 1–7 and in both languages (the lecturer's notation card and the equations of the
+notes: derivatives are fractions, never primes):
+
+| Where | Written | Example |
+|---|---|---|
+| A sentence, a label, a table head, a readout, a canvas | linear, with superscripts | EA d²u/dx² = −q, EI d²w/dx², dNᵢ/dx, (dNᵢ/dx)(dNⱼ/dx) |
+| At a point | a bar and a subscript in HTML; “at x = L” in plain text | EA du/dx\|ₓ₌L = P; “EA du/dx at x = 0” |
+| An equation on its own line (`.eqn`) | stacked: `UI.dd("u", "x", 2)`, `UI.frac(a, b)`, CSS `.fr` in `lab.css` | bar-weak steps 1–3, bar-weights, bar-exact, beam-bend, beam-hermite, buck-kg |
+| Not derivatives: left as they are | the primes of the text's local axes and local quantities | x′, y′, u′₁, {d′}, {b′}, {q′}, [k′], m′ |
+| Time derivatives | dots, as the notes write them; the two wave equations of the Vibration Explorer as ∂²/∂t², as the notes write those | {d̈}, ü; EA ∂²u/∂x² − ρA ∂²u/∂t² = 0 |
+
+Matrices and vectors were already in that notation ([k], [K], {u}, {R}, [T]ᵀ). No derivative prime is left in any of
+the 27 sources; Truss, Frame and Vibration keep their primes because every one of them is a local quantity.
+
+Test: `tools/functest_core.cjs` walks each core Explorer the same way in English and in Malay (every tab; the last and
+the first option of every segmented control; every button), at 1280 px and 390 px, and after each step compares every
+number shown, in the page and on the canvases: the Malay must carry the same numbers as the English, and the English
+numbers must be those recorded before the work (`--compare`; about 55 000 numbers per width over 174 steps). 168 checks
+pass; the layered test (1065) and the seven part pages (333) pass on the same build; two builds in a row are
+byte-identical.
+
+Small changes on the way: readout labels and control headings of the Bar and Buckling Explorers keep the case of their
+symbols (they were forced to capitals: “EA DU/DX”); in the Beam Explorer the heads of the end-force table are
+“EI d²w/dx²” and “EI d³w/dx³” (the “M =” and “V =” in front made the table scroll sideways); in `bar-weak` the y-axis of
+the step-3 chart reads “integrand” (the full product is in the caption above it); the theme of a core Explorer now
+follows the course preference, as the optional ones do.
+
+Not done: the four 2D Explorers (`shape`, `heat`, `cant`, `stress`) are still English only (their tests need Python's
+Playwright, which this environment does not have); the text of the part pages still writes derivatives with primes
+(about 330 in `tools/content_p11.py`–`content_p17.py`, about 20 lines of the notes' equations and some figure labels),
+so a task in the page can read “EA u′” where the Explorer reads “EA du/dx”; the Malay of the six core Explorers is the
+AI's and waits for the lecturer; a few words differ from the part pages on purpose of the rule “technical terms in
+English” (“nilai exact” in the Explorers, “nilai tepat” in the pages; “slope” against “cerun”) and need one decision.
 
 Open decisions for the lecturer are listed in `HANDOVER.md`.

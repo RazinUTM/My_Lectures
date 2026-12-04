@@ -1,4 +1,4 @@
-# SEAA 4243 — handover note (4 Dec 2026, updated after the layered Explorers of Weeks 1–7)
+# SEAA 4243 — handover note (4 Dec 2026, updated after the core Explorers became bilingual)
 
 Read this first in a new session. It records where the work stands, what is still open, and how to build and test.
 
@@ -46,8 +46,11 @@ Still open:
 
 | Item | Note |
 |---|---|
-| Wording | The Malay and the task wording of the 21 Explorers are the AI’s; the lecturer has seen the pilot only. |
-| Core Explorers bilingual | Agreed as separate work: the seven core Explorers are English only. The kit carries the language (`data-bm`, `K.t`), but the core ones do not use the kit. |
+| Wording | The 21 optional Explorers: checked by the lecturer on 4 Dec 2026. The Malay of the six core Explorers (about 840 strings, the AI’s) waits for him. |
+| Core Explorers bilingual | Done on 4 Dec 2026 for the six of Weeks 1–7 (`UI.i18n`, `UI.t`, `data-bm` in `lab_ui.js`; record in `EXPLORER_PLAN.md`, last section). The four 2D Explorers (`shape`, `heat`, `cant`, `stress`) are still English only. |
+| Notation of derivatives | Done in all 27 Explorers of Weeks 1–7: fractions, never primes (du/dx, d²w/dx²; stacked in an equation line). Not done in the part pages: about 330 primes in the text of `content_p11.py`–`content_p17.py`, about 20 equation lines (`eqs_bar.py`, `eqs_beam.py`: w'', w_h'') and some figure labels. Decide whether the notes follow. |
+| exact / tepat, slope / cerun | The core Explorers say “nilai exact” and “slope”; the part pages say “nilai tepat” and “cerun” for the same tasks. One decision, then one of the two is changed. |
+| Time derivatives | Dots are kept ({d̈}, ü), as the notes write them. The lecturer's notation card prefers fractions (d²{d}/dt²): change both the notes and the Explorers, or neither. |
 | QR posters and decks | No poster or slide points to an optional Explorer yet. |
 | Dr RJ | The tutor’s manifest does not list them: the “Explore further” boxes are filled by script and the shelf is not a section the pinned `tools/rz-tutor` extracts. |
 | Real devices | Touch dragging was tested in a desktop browser with touch emulation, not on a phone. |
@@ -74,12 +77,18 @@ node functest_1d.cjs 1d-07-vibration --ms '#b-m24=m24' --ms '#b-we=we51'
 node functest_1d.cjs 1d-06-buckling --ms '#b-we=we52' --ms 'label[for="ne-5"]=we52' --ms 'label[for="cs-1"]=we52' --ms 'label[for="cs-2"]=we52' --ms 'label[for="cs-3"]=euler' --ms 'button.tab[data-tab="load"]=euler' --ms '#b-r98=amplify' --ms 'button.tab[data-tab="conv"]=amplify' --ms 'label[for="cvm-3"]=conv'
 ```
 
+Core Explorers in two languages: `node functest_core.cjs [--only bar] [--left] [--shots <dir>] [--snap <file>] [--compare <file>]`
+(the same numbers in Malay as in English after every step of a fixed walk; `--snap` before a change of wording and
+`--compare` after it show that no English number moved; `--left` lists strings that read the same in both languages).
+On 4 Dec 2026: 168 checks pass.
+
 Layered Explorers: `cd SEAA4243-FEM/src/mj/labs/ref && python3 layers_ref.py` (reference numbers), then
 `cd ../../../tools && node functest_layers.cjs [--shots <dir>] [--only bar-knob] [--page 1d-03-beam]` (about 20 minutes for all).
 
 Truss (`1d-04-truss`) needs the tab-switching milestone chain; with only `--ms '#b-we=we41'` it checks the first task.
 On 2 Dec 2026 all seven passed (339 checks) and two builds in a row were byte-identical.
-On 4 Dec 2026, with the layered Explorers in, all seven passed again (333 checks; the truss run with `--ms '#b-we=we41'` only).
+On 4 Dec 2026, with the layered Explorers in, all seven passed again (333 checks; the truss run with `--ms '#b-we=we41'` only),
+and again after the core Explorers became bilingual.
 
 Rules kept so far: bilingual strings `B(en, ms)` with Malay narration and English technical terms; numbers only from
 `code/fe_*.py`; develop on a `claude/...` branch and merge to `main` only when the lecturer says so.

@@ -75,7 +75,7 @@ MORE_ROWS = more_rows()
 MORE_LEAD = B("Around the core Explorer of each week there are three more, for your own time outside class. <b>1 · Foundation</b> if a section of the notes went too fast: one idea, one thing to drag. <b>2 · Derivation</b> to see where every term of the derivation comes from. <b>3 · Beyond the text</b> for questions the text does not ask. They are optional and do not change your progress; each keeps its own ticks.",
               "Di sekeliling Explorer teras setiap minggu ada tiga lagi, untuk masa anda sendiri di luar kelas. <b>1 · Foundation</b> jika satu seksyen nota terasa terlalu laju: satu idea, satu benda untuk diseret. <b>2 · Derivation</b> untuk melihat dari mana datangnya setiap term dalam derivation. <b>3 · Beyond the text</b> untuk soalan yang tidak ditanya oleh teks. Semuanya pilihan dan tidak mengubah kemajuan anda; setiap satu menyimpan tandanya sendiri.")
 more_block = "" if not MORE_ROWS else (
-    '\n  <div class="topic" id="xmore" style="margin-top:22px">' + B("Optional Explorers, in three layers", "Explorer pilihan, dalam tiga layer") + '</div>'
+    '\n  <div class="topic" id="xmore" style="margin-top:22px">' + B("Optional Explorers, in three layers", "Explorer pilihan, dalam tiga lapisan") + '</div>'
     '\n  <p class="lead" style="margin:0 0 6px">' + MORE_LEAD + '</p>'
     '\n  <div class="xhome">' + MORE_ROWS + '</div>')
 allp = MAN["all"]

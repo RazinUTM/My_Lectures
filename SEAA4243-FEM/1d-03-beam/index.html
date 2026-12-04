@@ -764,6 +764,149 @@ footer.foot p.copy{margin-top:10px}
 
 </style>
 
+<meta name="rz-tutor" content="https://rz-tutor.arazin.workers.dev/v1/chat">
+<style>
+/* rz guide panel + tutor widget (rz-tutor-worker) */
+/* SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+   Guide panel (rz-tnl-app-template, region 3) — corner-stage layout (decided 8 Nov 2026).
+   The chat bubble takes the full width of the guide box. Dr RJ stands in front of its bottom-right corner,
+   mirrored to face the chat, stepping slightly out of the box. Whatever the student reads or clicks near him —
+   the notice, the last two messages, the status line and the input row — keeps a right margin of --rj-clear,
+   so nothing is hidden; Copy and New conversation are icons at the top-right of the bubble.
+   --rj-clear follows from the avatar's height and its widest corner pose (aspect ≤ 0.58: every pose except the
+   two-armed "explain", which the glue never uses here). Two columns at ≥ 901 px; at ≤ 900 px the panel moves
+   below the contents and a floating head button scrolls to it. */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--rz-panel-w, 340px); gap: 20px; align-items: start; }
+.explain { --ink: var(--fg, var(--ink, #1b222b)); --card-head: var(--panel2, var(--card-head, #f7f8f5)); --acc-guide: var(--note-line, var(--acc-guide, #d9a21b));
+  --rj-h: 200px; --rj-aspect: 0.58; --rj-out: 8px; --rj-flip: -1;
+  --rj-clear: calc(var(--rj-h) * var(--rj-aspect) - var(--rj-out) - 19px);
+  position: sticky; top: var(--rz-top, 12px); min-width: 0; color: var(--ink); font-family: var(--font-ui, inherit); }
+.explain .ms { display: none; }
+:root[lang="ms"] .explain .ms { display: inline; }
+:root[lang="ms"] .explain .en { display: none; }
+.explain .panelhead { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; opacity: .85; margin: 0 0 8px; }
+.explain .pdot { width: 10px; height: 10px; border-radius: 3px; background: var(--acc-guide); flex: none; }
+.explain .guide { position: relative; border: 1px solid var(--line); border-left: 4px solid var(--acc-guide); border-radius: 10px; background: var(--panel, var(--card-head)); padding: 12px; }
+.explain .bubble { position: relative; z-index: 1; min-height: calc(var(--rj-h) + 96px); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; background: var(--bg, #fbfaf6); }
+.explain .tbadge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--acc-guide); color: #1b2330; border-radius: 999px; padding: 2px 9px; margin-bottom: 6px; }
+.explain .say { font-size: 14px; line-height: 1.45; margin: 0 0 8px; }
+/* Dr RJ in front: decorative (aria-hidden), never catches a click */
+.explain .rjav { position: absolute; right: calc(-1 * var(--rj-out)); bottom: 0; z-index: 3; height: var(--rj-h); width: auto;
+  max-width: calc(var(--rj-h) * var(--rj-aspect)); object-fit: contain; object-position: bottom; pointer-events: none;
+  transform: scaleX(var(--rj-flip)); filter: drop-shadow(-3px 5px 6px rgba(0, 0, 0, .18)); transition: opacity .11s; }
+.explain .rjav.swap { opacity: 0; }
+/* the zone beside him */
+.explain .rzt-gate, .explain .rzt-status, .explain .rzt-form, .explain .rzt-msg:nth-last-child(-n+2) { margin-right: var(--rj-clear); }
+.explain .rzt-log { max-height: 22em; }
+/* icon buttons: Copy and New conversation at the top-right, a round send button */
+.explain .rzt-tools { position: absolute; top: 8px; right: 8px; gap: 4px; }
+.explain .rzt-tools .rzt-tb { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 8px; }
+.explain .rzt-tools .rzt-tb svg, .explain .rzt-send svg { margin: 0; }
+.explain .rzt-tools .rzt-lbl, .explain .rzt-send .rzt-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.explain .rzt-send { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  border-color: var(--accent, #7a1f3d); background: var(--accent, #7a1f3d); color: var(--accent-fg, #fff); }
+.explain .rzt-send:hover { color: var(--accent-fg, #fff); filter: brightness(1.08); }
+.explain .rzt-in { border-radius: 999px; padding-left: .9em; }
+.coach { outline: 3px solid var(--acc-guide, #d9a21b); outline-offset: 4px; border-radius: 6px; animation: rzcoach 1.4s ease-in-out 3; }
+@keyframes rzcoach { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-guide, #d9a21b) 35%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--acc-guide, #d9a21b) 8%, transparent); } }
+.rjfab { display: none; position: fixed; right: 14px; bottom: 14px; z-index: 50; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2px solid var(--acc-guide, #d9a21b);
+  background: var(--panel, #fff); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); cursor: pointer; place-items: center; }
+.rjfab img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+@media (min-width: 1260px) { .explain { --rj-out: 20px; } }          /* room beside the page: he steps further out */
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .explain { position: static; order: 2; }
+  .rjfab { display: grid; }
+  .rjfab.rj-near { display: none; }                                   /* hidden while the panel itself is on screen */
+}
+@media (prefers-reduced-motion: reduce) { .coach { animation: none; } .explain .rjav { transition: none; } }
+
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+   rz tutor widget — uses the host app's tokens (--line, --radius, --card-head, --ink, --accent, --acc-guide);
+   defaults below keep it readable in a page without them. Sizes in em so the AA text-size setting applies. */
+.rzt { --rzt-line: var(--line, #d8d4cc); --rzt-ink: var(--ink, #1b2330); --rzt-acc: var(--accent, #7a1f3d); --rzt-guide: var(--acc-guide, #d9a21b);
+  --rzt-bg: var(--card-head, #f6f4ef); --rzt-r: var(--radius, 8px); display: flex; flex-direction: column; gap: .5em; font-size: 1em; color: var(--rzt-ink); }
+.rzt [hidden] { display: none !important; }   /* .rzt-form/.rzt-tools are display:flex; the gate hides them with [hidden] */
+.rzt-gate { border: 1px solid var(--rzt-guide); border-radius: var(--rzt-r); padding: .6em .75em; background: color-mix(in srgb, var(--rzt-guide) 10%, transparent); }
+.rzt-gate p { margin: 0 0 .5em; font-size: .92em; line-height: 1.45; }
+.rzt-log { display: flex; flex-direction: column; gap: .5em; max-height: 22em; overflow: auto; scroll-behavior: smooth; }
+.rzt-msg { border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); padding: .5em .7em; background: var(--rzt-bg); }
+.rzt-msg b { display: block; font-size: .78em; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: .2em; }
+.rzt-msg p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.rzt-user { background: transparent; }
+.rzt-tutor { border-color: color-mix(in srgb, var(--rzt-acc) 40%, var(--rzt-line)); }
+.rzt-targets { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .5em; }
+.rzt-goto { display: inline-flex; align-items: center; gap: .35em; border: 1px solid var(--rzt-guide); border-radius: 999px; background: var(--rzt-bg); color: var(--rzt-ink);
+  padding: .3em .7em .3em .5em; font: inherit; font-size: .9em; font-weight: 600; cursor: pointer; text-align: left; }
+.rzt-goto:hover, .rzt-goto:focus-visible { border-color: var(--rzt-acc); color: var(--rzt-acc); outline: none; }
+.rzt-goto svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.rzt-meta { display: flex; align-items: center; gap: .4em; margin-top: .4em; font-size: .75em; opacity: .75; }
+.rzt-vote { border: none; background: none; cursor: pointer; font-size: 1.1em; line-height: 1; padding: 0 .15em; }
+.rzt-vote:disabled { opacity: .4; cursor: default; }
+.rzt-status { min-height: 1.2em; font-size: .85em; opacity: .8; }
+.rzt-form { display: flex; gap: .4em; }
+.rzt-in { flex: 1; min-width: 0; border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); padding: .5em .65em; font: inherit; color: inherit; background: transparent; }
+.rzt-in:focus-visible { outline: 2px solid var(--rzt-acc); outline-offset: 1px; }
+.rzt-send, .rzt-tb { border: 1px solid var(--rzt-line); border-radius: var(--rzt-r); background: var(--rzt-bg); color: var(--rzt-ink); padding: .45em .8em; font: inherit; font-weight: 600; cursor: pointer; }
+.rzt-send:hover, .rzt-tb:hover { border-color: var(--rzt-acc); color: var(--rzt-acc); }
+.rzt-send:disabled { opacity: .5; cursor: progress; }
+.rzt-primary { border-color: var(--rzt-acc); background: var(--rzt-acc); color: #fff; }
+.rzt-primary:hover { color: #fff; filter: brightness(1.08); }
+.rzt-tools { display: flex; gap: .4em; }
+.rzt-tools .rzt-tb { font-size: .82em; font-weight: 500; padding: .3em .6em; }
+.rzt-send svg, .rzt-tb svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; margin-right: .35em; }
+.rzt-src { font-weight: 600; color: var(--rzt-acc); }
+.rzt-src.rzt-nc { color: inherit; opacity: .8; }
+.rzt-meta .rzt-src + .rzt-vote { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .rzt-log { scroll-behavior: auto; } }
+:root{--rz-top:86px}
+</style>
+<style>
+/* rz feedback tab (rz-tutor-worker) */
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+   rz feedback — the Feedback tab. Uses the template's tokens (--panel, --line, --fg, --muted, --accent,
+   --chip…) with fallbacks, and em units so that the page's text-size button scales it. */
+.rzf { font-family: var(--font-ui, inherit); color: var(--fg, inherit); }
+.rzf-note { background: var(--tint, #eaf2fa); border: 1px solid var(--tint-line, #b9d2ea); border-radius: var(--radius, 10px); padding: .75em 1em; margin-bottom: 1em; }
+.rzf-note p { margin: 0; }
+.rzf-note .rzf-offline { margin-top: .5em; color: var(--muted, #5a6571); font-style: italic; }
+.rzf-grid { columns: 2 22em; column-gap: 1em; }          /* cards of different heights pack without gaps */
+.rzf-card { background: var(--panel, #fff); border: 1px solid var(--line, #d4d9dc); border-radius: var(--radius, 10px); padding: 1em 1.1em; min-width: 0;
+  break-inside: avoid; margin: 0 0 1em; display: inline-block; width: 100%; box-sizing: border-box; }
+.rzf-h { margin: 0 0 .6em; font-size: 1.05em; }
+.rzf-lab { margin: .8em 0 .4em; color: var(--muted, #5a6571); font-size: .92em; }
+.rzf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin-top: .6em; }
+.rzf-stars { display: inline-flex; gap: .15em; }
+.rzf-star { font-size: 1.7em; line-height: 1; padding: .05em .1em; border: 0; background: none; color: var(--line, #c4cbd0); cursor: pointer; border-radius: 6px; }
+.rzf-star.on { color: var(--note-line, #e0a63a); }
+.rzf-star:focus-visible, .rzf-chip:focus-visible, .rzf-btn:focus-visible, .rzf-likebtn:focus-visible { outline: 2px solid var(--accent, #1f6fb2); outline-offset: 2px; }
+.rzf-starlab { color: var(--muted, #5a6571); font-size: .92em; }
+.rzf-chips { display: flex; flex-wrap: wrap; gap: .4em; }
+.rzf-chip { font: inherit; font-size: .88em; padding: .3em .75em; border-radius: 999px; border: 1px solid var(--line, #d4d9dc); background: var(--chip, #eceff2); color: var(--fg, inherit); cursor: pointer; }
+.rzf-chip[aria-pressed="true"] { background: var(--chip-on, #1f6fb2); border-color: var(--chip-on, #1f6fb2); color: var(--chip-on-fg, #fff); }
+.rzf-ta { position: relative; margin-top: .6em; }
+.rzf-text { width: 100%; box-sizing: border-box; font: inherit; font-size: .95em; padding: .5em .6em 1.4em; border: 1px solid var(--line, #d4d9dc); border-radius: 8px; background: var(--panel2, #f7f8f5); color: var(--fg, inherit); resize: vertical; min-height: 4.5em; }
+.rzf-count { position: absolute; right: .6em; bottom: .45em; font-size: .75em; color: var(--muted, #5a6571); font-family: var(--font-num, inherit); }
+.rzf-sel { width: 100%; font: inherit; font-size: .95em; padding: .4em .5em; border: 1px solid var(--line, #d4d9dc); border-radius: 8px; background: var(--panel2, #f7f8f5); color: var(--fg, inherit); }
+.rzf-btn { font: inherit; font-size: .95em; padding: .45em 1.1em; border-radius: 8px; border: 1px solid var(--line, #d4d9dc); background: var(--panel2, #f7f8f5); color: var(--fg, inherit); cursor: pointer; }
+.rzf-btn.rzf-primary { background: var(--accent, #1f6fb2); border-color: var(--accent, #1f6fb2); color: var(--accent-fg, #fff); }
+.rzf-likebtn { display: inline-flex; align-items: center; gap: .5em; font: inherit; padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line, #d4d9dc); background: var(--chip, #eceff2); color: var(--fg, inherit); cursor: pointer; }
+.rzf-likebtn[aria-pressed="true"] { background: var(--good-bg, #e3f3ea); border-color: var(--good, #237a4d); }
+.rzf-heart { font-size: 1.2em; }
+.rzf-counts { margin: .7em 0 0; color: var(--muted, #5a6571); font-size: .92em; }
+.rzf-counts:empty { display: none; }
+.rzf-status { margin: .5em 0 0; font-size: .9em; min-height: 1.2em; }
+.rzf-status.rzf-ok { color: var(--good, #237a4d); }
+.rzf-status.rzf-warn { color: var(--bad, #a3262f); }
+.rzf-newslist { list-style: none; margin: 0; padding: 0; }
+.rzf-newslist li { display: grid; grid-template-columns: 6.5em 1fr; gap: .6em; padding: .35em 0; border-bottom: 1px solid var(--grid, #e6e9eb); }
+.rzf-newslist li:last-child { border-bottom: 0; }
+.rzf-date { color: var(--muted, #5a6571); font-family: var(--font-num, inherit); font-size: .85em; padding-top: .1em; }
+.rzf-off .rzf-card button, .rzf-off .rzf-card textarea, .rzf-off .rzf-card select { opacity: .55; cursor: not-allowed; }
+.rzf button:disabled { cursor: not-allowed; }
+</style>
 </head>
 <body>
 
@@ -820,6 +963,7 @@ footer.foot p.copy{margin-top:10px}
   <div class="tcbar"><button class="btn ghost" type="button" id="tcprev"><span class="en">Back</span><span class="ms">Kembali</span></button><button class="btn" type="button" id="tcnext"><span class="en">Next</span><span class="ms">Seterusnya</span></button><button class="linkbtn" type="button" id="tcclose"><span class="en">Close</span><span class="ms">Tutup</span></button></div>
 </div>
 
+<div class="cols">
 <main>
 
 <section class="view" data-view="start" id="v-start" role="tabpanel" aria-labelledby="t-start">
@@ -26532,6 +26676,24 @@ if __name__ == &quot;__main__&quot;:
 </section>
 <nav class="pagenav" aria-label="Parts"><a class="pprev" href="../1d-02-bar-2/index.html"><span class="pk"><span class="en">← Previous</span><span class="ms">← Sebelum</span></span><b>1D Bar Element — Part 2</b></a><a class="phome" href="../index.html"><span aria-hidden="true">⌂</span> <span class="en">Course home</span><span class="ms">Laman kursus</span></a><a class="pnext" href="../1d-04-truss/index.html"><span class="pk"><span class="en">Next →</span><span class="ms">Seterusnya →</span></span><b>Plane Truss and Frame — Part 1</b></a></nav>
 </main>
+<!-- SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+     Guide panel fragment (rz-tnl-app-template, region 3), placed after the main column inside the .cols wrapper.
+     Corner-stage layout: the chat bubble takes the full width; Dr RJ stands in front of its bottom-right corner.
+     The avatar <img> gets its first src from the page's own avatar map (data-avsrc) and later poses from the glue. -->
+<aside class="explain" id="rzguide" aria-label="Guide · Dr Razin Junior (RJ)">
+  <div class="panelhead"><span class="pdot"></span><span><span class="en">Guide</span><span class="ms">Panduan</span> · Dr Razin Junior (RJ)</span></div>
+  <section class="guide">
+    <div class="bubble">
+      <span class="tbadge">Dr RJ</span>
+      <div class="say" id="rjsay"><span class="en">Hi, I'm Dr RJ. Ask me anything about this page — I'll answer from the course notes and point you to the right section.</span><span class="ms">Hai, saya Dr RJ. Tanyalah apa-apa tentang halaman ini — saya akan menjawab berdasarkan nota kursus dan menunjukkan bahagian yang berkaitan.</span></div>
+      <div id="tutor"></div>
+    </div>
+    <img id="rjav" class="rjav" data-avsrc="offer" alt="" aria-hidden="true" decoding="async">
+  </section>
+</aside>
+<button type="button" class="rjfab" id="rjfab" aria-label="Dr RJ" title="Dr RJ"><img data-avsrc="badge" alt="" width="40" height="40"></button>
+</div>
+
 <footer class="foot"><p class="lect"><img class="fava" data-avsrc="head" alt="" width="40" height="40" decoding="async">SEAA 4243 Finite Element Method · Faculty of Civil Engineering, Universiti Teknologi Malaysia. <span class="en">Lecturer: Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin.</span><span class="ms">Pensyarah: Prof. Madya Ts. Dr. Ahmad Razin Zainal Abidin.</span></p>
 <p><span class="en">Third-party images are credited where they appear (MIT, BSD, LGPL and CC BY licences).</span><span class="ms">Imej pihak ketiga dikreditkan di tempat ia muncul (lesen MIT, BSD, LGPL dan CC BY).</span></p>
 <p><span class="en">Dr RJ, the guide beside the contents, points to the matching sections of this page. When the AI tutor is switched on, his panel shows a notice first; the questions you then type to him go through the course server to an AI service (Anthropic) to be answered, and the server keeps counts only, not the questions. He can be wrong: check against the notes. Only what you type to Dr RJ and what you send from the Feedback tab leaves the browser; answers and progress are stored in this browser only.</span><span class="ms">Dr RJ, panduan di sebelah kandungan, menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, panelnya memaparkan notis terlebih dahulu; soalan yang anda taip kepadanya selepas itu dihantar melalui pelayan kursus kepada perkhidmatan AI (Anthropic) untuk dijawab, dan pelayan hanya menyimpan kiraan, bukan soalan. Beliau boleh tersilap: semak dengan nota. Hanya apa yang anda taip kepada Dr RJ dan apa yang anda hantar dari tab Maklum balas keluar dari pelayar; jawapan dan kemajuan disimpan dalam pelayar ini sahaja.</span></p>
@@ -30437,5 +30599,605 @@ var qrcode = function() {
   window.RZShare = {open: open, close: close, target: target, canon: canon, version: '1.0'};
 })();
 </script>
+<script>
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+
+   rz tutor widget — the AI chat that sits under the guide panel's speech bubble.
+   No dependencies. The host page supplies three callbacks so the widget never touches the
+   page's own engine: goto(target) to navigate and spotlight, pose(name) to change the avatar,
+   lang() for the current UI language. Everything else (notice gate, class code, transcript,
+   quote-mode fallback) is inside.
+
+   window.RzTutor.mount({
+     root: '#tutor', endpoint: 'https://rz-tutor.<account>.workers.dev/v1/chat', app: 'seaa4243', part: 'p1',
+     manifest: window.TUTOR_MANIFEST,          // optional: {sections:[...]} for offline quote mode and labels
+     lang: () => (document.documentElement.lang === 'ms' ? 'ms' : 'en'),
+     where: () => ({ view: 'notes', anchor: 'n3' }),
+     goto: (t) => {...}, pose: (name) => {...}, onAnswer: (el) => {...},   // onAnswer: typeset math in a rendered answer
+     name: 'Dr RJ', storageKey: 'seaa4243-tutor'
+   });
+*/
+(function () {
+  "use strict";
+  const S = {
+    en: {
+      notice: "Questions you type here go to an AI service (Anthropic) through the course server. Do not include names, matric numbers or personal details. The tutor can be wrong: check against the notes. Use {name} to understand, not to copy: anything you hand in for marks must be your own work.",
+      agree: "Faham · I understand", placeholder: "Ask {name}…", send: "Ask", thinking: "{name} is thinking…",
+      goto: "Go to: {label}", copy: "Copy transcript", copied: "Copied.", reset: "New conversation", code: "Class code",
+      codeAsk: "Enter the class code given in class to use the AI tutor.", codeSave: "Save", offline: "The tutor server is not reachable. Try these sections:",
+      offlineNone: "The tutor server is not reachable. Try the Notes or the Glossary.", limit: "Daily limit reached for the AI tutor.", you: "You", mode: "mode",
+      fromNotes: "From the course notes", notInNotes: "Not in the course notes",
+      off: "The AI tutor is not switched on yet. These sections match your question:", offNone: "The AI tutor is not switched on yet. Try the Notes or the Glossary.",
+    },
+    ms: {
+      notice: "Soalan yang anda taip di sini dihantar ke perkhidmatan AI (Anthropic) melalui pelayan kursus. Jangan masukkan nama, nombor matrik atau butiran peribadi. Tutor ini boleh tersilap: semak dengan nota. Guna {name} untuk faham, bukan untuk menyalin: apa sahaja yang anda hantar untuk markah mesti hasil kerja anda sendiri.",
+      agree: "Faham · I understand", placeholder: "Tanya {name}…", send: "Tanya", thinking: "{name} sedang fikir…",
+      goto: "Pergi ke: {label}", copy: "Salin transkrip", copied: "Disalin.", reset: "Perbualan baharu", code: "Kod kelas",
+      codeAsk: "Masukkan kod kelas yang diberi dalam kelas untuk guna tutor AI.", codeSave: "Simpan", offline: "Pelayan tutor tidak dapat dihubungi. Sila cuba bahagian ini:",
+      offlineNone: "Pelayan tutor tidak dapat dihubungi. Sila cuba Nota atau Glosari.", limit: "Had harian tutor AI sudah dicapai.", you: "Anda", mode: "mod",
+      fromNotes: "Daripada nota kursus", notInNotes: "Tiada dalam nota kursus",
+      off: "Tutor AI belum dihidupkan lagi. Bahagian ini berkaitan dengan soalan anda:", offNone: "Tutor AI belum dihidupkan lagi. Cuba Nota atau Glosari.",
+    },
+  };
+  const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: the widget still works */ } };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const ICON = {
+    send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
+  };
+  const SOURCED = { cited: 1, verified: 1, rewritten: 1 };
+  const sessionId = () => "s_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+  function mount(cfg) {
+    const root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
+    if (!root) return null;
+    const key = cfg.storageKey || (cfg.app + "-tutor");
+    const st = Object.assign({ agreed: false, session: sessionId(), code: "", turns: [], votes: {} }, ld(key, {}));
+    const t = (k, p) => { const L = S[cfg.lang ? cfg.lang() : "en"] || S.en; return (L[k] || S.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => (p && p[n]) != null ? p[n] : (n === "name" ? cfg.name || "the tutor" : "")); };
+    const save = () => sv(key, { agreed: st.agreed, session: st.session, code: st.code, turns: st.turns.slice(-12), votes: st.votes });
+    const pose = (p) => { if (cfg.pose) try { cfg.pose(p); } catch (e) { /* ignore */ } };
+    let busy = false, pending = "";
+
+    root.classList.add("rzt");
+    root.innerHTML = "";
+    const log = el("div", "rzt-log"); log.setAttribute("aria-live", "polite");
+    const status = el("div", "rzt-status");
+    const form = el("form", "rzt-form");
+    const input = el("input", "rzt-in"); input.type = "text"; input.maxLength = 1000; input.autocomplete = "off";
+    const send = el("button", "rzt-send"); send.type = "submit";
+    const tools = el("div", "rzt-tools");
+    const copyB = el("button", "rzt-tb"); copyB.type = "button";
+    const resetB = el("button", "rzt-tb"); resetB.type = "button";
+    tools.append(copyB, resetB);
+    form.append(input, send);
+    root.append(log, status, form, tools);
+
+    function iconBtn(b, icon, label) { b.innerHTML = icon + '<span class="rzt-lbl">' + esc(label) + "</span>"; b.title = label; b.setAttribute("aria-label", label); }
+    function paintChrome() {
+      input.placeholder = t("placeholder"); input.setAttribute("aria-label", t("placeholder"));
+      iconBtn(send, ICON.send, t("send")); iconBtn(copyB, ICON.copy, t("copy")); iconBtn(resetB, ICON.reset, t("reset"));
+      if (gateEl && gateEl.isConnected) { gateEl.firstChild.textContent = t("notice"); gateEl.lastChild.textContent = t("agree"); }
+    }
+    let gateEl = null;
+    // the 👍/👎 goes to the lecturer's feedback report as a count (no text, no question) when the page has a Worker
+    function sendVote(v) {
+      if (!cfg.endpoint || !/\/v1\/chat(\?|$)/.test(cfg.endpoint)) return;
+      try {
+        fetch(cfg.endpoint.replace(/\/v1\/chat(\?.*)?$/, "/v1/feedback") + "?app=" + encodeURIComponent(cfg.app), {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, keepalive: true,   // a simple request: no preflight
+          body: JSON.stringify({ kind: "tutor_vote", part: cfg.part, session: st.session, value: v }),
+        }).catch(() => { /* a lost vote is not worth an error */ });
+      } catch (e) { /* ignore */ }
+    }
+    function gate() {
+      if (st.agreed || !cfg.endpoint) return;   // without an endpoint nothing leaves the browser, so there is nothing to agree to
+      const g = el("div", "rzt-gate", "<p>" + esc(t("notice")) + "</p>");
+      const b = el("button", "rzt-tb rzt-primary", esc(t("agree"))); b.type = "button";
+      b.addEventListener("click", () => { st.agreed = true; save(); g.remove(); form.hidden = false; tools.hidden = false; input.focus(); });
+      g.append(b); root.insertBefore(g, log); form.hidden = true; tools.hidden = true; gateEl = g;
+    }
+    function askCode() {
+      const g = el("div", "rzt-gate", "<p>" + esc(t("codeAsk")) + "</p>");
+      const i = el("input", "rzt-in"); i.type = "text"; i.maxLength = 64; i.placeholder = t("code"); i.autocomplete = "off";
+      const b = el("button", "rzt-tb rzt-primary", esc(t("codeSave"))); b.type = "button";
+      b.addEventListener("click", () => { st.code = i.value.trim(); save(); g.remove(); const q = pending; pending = ""; if (st.code && q) ask(q); else input.focus(); });
+      i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); b.click(); } });
+      g.append(i, b); root.insertBefore(g, form); i.focus();
+    }
+    function bubble(role, text, out) {
+      out = out || {}; const targets = out.targets, mode = out.mode;
+      const b = el("div", "rzt-msg rzt-" + role);
+      b.append(el("b", null, esc(role === "user" ? t("you") : (cfg.name || "Tutor"))));
+      b.append(el("p", null, esc(text)));
+      if (targets && targets.length) {
+        const row = el("div", "rzt-targets");
+        targets.forEach((tg) => {
+          const gb = el("button", "rzt-goto", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>' + esc(t("goto", { label: tg.label })) + "</span>");
+          gb.type = "button"; gb.addEventListener("click", () => { pose("present"); if (cfg.goto) cfg.goto(tg); });
+          row.append(gb);
+        });
+        b.append(row);
+      }
+      if (role === "tutor" && mode) {
+        const m = el("div", "rzt-meta");
+        if (SOURCED[out.grounding]) m.append(el("span", "rzt-src", esc(t("fromNotes"))));
+        else if (out.grounding === "not-covered") m.append(el("span", "rzt-src rzt-nc", esc(t("notInNotes"))));
+        const up = el("button", "rzt-vote", "👍"); up.type = "button"; up.setAttribute("aria-label", "helpful");
+        const dn = el("button", "rzt-vote", "👎"); dn.type = "button"; dn.setAttribute("aria-label", "not helpful");
+        const vote = (v) => { st.votes[v] = (st.votes[v] || 0) + 1; save(); up.disabled = dn.disabled = true; sendVote(v); };
+        up.addEventListener("click", () => vote("up")); dn.addEventListener("click", () => vote("down"));
+        if (!out.grounding || out.grounding === "fallback") m.append(el("span", "rzt-mode", esc(t("mode") + ": " + mode)));   // why the answer is short
+        m.append(up, dn);
+        b.append(m);
+      }
+      log.append(b); log.scrollTop = log.scrollHeight;
+      if (role === "tutor" && cfg.onAnswer) { try { cfg.onAnswer(b); } catch (e) { /* ignore */ } }   // e.g. MathJax typesetting of \(…\) in the answer
+    }
+    function offline(question) {
+      const near = nearest(question, cfg.manifest, cfg.lang ? cfg.lang() : "en");
+      const off = !cfg.endpoint;   // the AI is switched off on purpose, not unreachable
+      return { answer: near.length ? t(off ? "off" : "offline") : t(off ? "offNone" : "offlineNone"), targets: near, mode: "offline", pose: "arms-crossed" };
+    }
+    async function ask(question) {
+      if (busy || !question) return;
+      busy = true; send.disabled = true; input.value = "";
+      bubble("user", question);
+      st.turns.push({ role: "user", content: question }); save();
+      status.textContent = t("thinking"); pose("think");
+      let out;
+      try {
+        if (!cfg.endpoint) throw new Error("no endpoint");   // offline mode by design: no request is made
+        const r = await fetch(cfg.endpoint + (cfg.endpoint.includes("?") ? "&" : "?") + "app=" + encodeURIComponent(cfg.app), {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ app: cfg.app, part: cfg.part, lang: cfg.lang ? cfg.lang() : "en", session: st.session, code: st.code,
+            where: cfg.where ? cfg.where() : {}, messages: st.turns.slice(-12) }),
+        });
+        if (r.status === 401) { busy = false; send.disabled = false; status.textContent = ""; st.turns.pop(); save(); log.lastChild.remove(); pending = question; askCode(); return; }
+        if (!r.ok) throw new Error("http " + r.status);
+        out = await r.json();
+      } catch (e) {
+        out = offline(question);
+      }
+      st.turns.push({ role: "assistant", content: out.answer }); save();
+      bubble("tutor", out.answer, out);
+      pose(out.pose || "explain");
+      status.textContent = out.mode === "capped" ? t("limit") : "";
+      busy = false; send.disabled = false; input.focus();
+    }
+    form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value.trim()); });
+    copyB.addEventListener("click", () => {
+      const text = st.turns.map((m) => (m.role === "user" ? t("you") : (cfg.name || "Tutor")) + ": " + m.content).join("\n\n");
+      const done = () => { status.textContent = t("copied"); setTimeout(() => { status.textContent = ""; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {}); else done();
+    });
+    resetB.addEventListener("click", () => { st.turns = []; st.session = sessionId(); save(); log.innerHTML = ""; status.textContent = ""; pose("welcome"); });
+
+    paintChrome(); gate();
+    st.turns.forEach((m) => bubble(m.role === "user" ? "user" : "tutor", m.content));
+    return { ask, refresh: paintChrome, reset: () => resetB.click(), state: st };
+  }
+
+  const STOP = new Set("the a an of in on at to for and or is are be what how why which do does with from by this that it its apa yang di ke dari dan atau ialah adalah untuk pada dengan bagaimana macam mana kenapa mengapa saya awak ini itu ni tu boleh tak nak ada bila".split(" "));
+  function nearest(question, manifest, lang) {
+    if (!manifest || !manifest.sections) return [];
+    const words = new Set(String(question).toLowerCase().replace(/[^a-z0-9À-ɏ\s-]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
+    const scored = [];
+    manifest.sections.forEach((s) => {
+      if (s.view === "slides") return;
+      const title = (s.title_en + " " + (s.title_ms || "")).toLowerCase();
+      let score = 0; words.forEach((w) => { if (title.includes(w)) score += w.length > 5 ? 2 : 1; });
+      if (score) scored.push([score, s]);
+    });
+    scored.sort((a, b) => b[0] - a[0]);
+    return scored.slice(0, 2).map(([, s]) => ({ id: s.id, view: s.view, anchor: s.anchor || null, selector: s.selector || null, label: (lang === "ms" ? s.title_ms : s.title_en) || s.title_en }));
+  }
+
+  window.RzTutor = { mount, nearest };
+})();
+</script>
+<script>
+/* SPDX-License-Identifier: MIT · Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+   Page-side glue between the guide panel and the tutor widget. The page exposes two hooks:
+     window.RZ     = { show(view), goTo(view, anchor), goSlide(i), current(), lang() }   (its engine)
+     window.RZ_AVS = { pose: dataURL | path }                                            (its avatar map)
+   tools/add_panel.py fills seaa4243 and p13; a page (or the demo) may instead set window.RZ_TUTOR =
+   { app, part, manifest } before this script. The endpoint comes from <meta name="rz-tutor" content="…">
+   or ?endpoint=http://127.0.0.1:…/v1/chat for local tests (loopback addresses only); without one the widget
+   answers in offline mode, makes no request and shows no AI notice. */
+(function () {
+  "use strict";
+  var C = window.RZ_TUTOR || {};
+  var APP = C.app || "seaa4243", PART = C.part || "p13", MANIFEST = C.manifest || "tutor/manifest.json";
+  var meta = document.querySelector('meta[name="rz-tutor"]');
+  // ?endpoint= is for local tests only: a link that points the page at someone else's server must not carry students' questions there.
+  var asked = new URLSearchParams(location.search).get("endpoint") || "";
+  var local = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(asked);
+  var endpoint = (local ? asked : "") || (meta && meta.getAttribute("content")) || "";
+  /* corner stage: poses that face the chat once mirrored; the two-armed "explain" is too wide for the corner.
+     Each semantic pose lists the page's own file names in order of preference (S2 names first, SEAA 4243 second). */
+  var CORNER = { welcome: ["offer", "welcome"], think: ["think"], explain: ["present"], present: ["ok"], ok: ["ok"],
+    "arms-crossed": ["crossed", "arms-crossed"], wave: ["wave"], cheer: ["cheer"], "thumbs-up": ["thumbs", "thumbs-up"], tablet: ["tablet"] };
+  function pose(p) {
+    var img = document.getElementById("rjav"), m = window.RZ_AVS || {}, list = CORNER[p] || [p], k = null;
+    for (var i = 0; i < list.length; i++) if (m[list[i]]) { k = list[i]; break; }
+    if (!img || !k || img.getAttribute("data-pose") === k) return;
+    img.setAttribute("data-pose", k); img.classList.add("swap");
+    setTimeout(function () { img.src = m[k]; img.classList.remove("swap"); }, 110);
+  }
+  function spotlight(el) { el.classList.remove("coach"); void el.offsetWidth; el.classList.add("coach"); setTimeout(function () { el.classList.remove("coach"); }, 4600); }
+  function goto(t) {
+    if (t.url) { window.open(t.url, "_blank", "noopener"); return; }      // supplementary material by the same lecturer (e.g. an rz-tools page)
+    var RZ = window.RZ; if (!RZ) return;
+    if (t.view === "slides" && t.anchor) { RZ.show("slides"); if (RZ.goSlide) RZ.goSlide(parseInt(t.anchor, 10) - 1); return; }
+    var el = (t.anchor && document.getElementById(t.anchor)) || (t.selector && document.querySelector(t.selector));
+    if (t.anchor && RZ.goTo) RZ.goTo(t.view, t.anchor); else RZ.show(t.view);
+    if (el) setTimeout(function () { if (!t.anchor) el.scrollIntoView({ block: "center", behavior: "smooth" }); spotlight(el); }, 140);
+  }
+  function mount(manifest) {
+    if (!window.RzTutor || !document.getElementById("tutor")) return;
+    window.__rzt = RzTutor.mount({
+      root: "#tutor", endpoint: endpoint, app: APP, part: PART, manifest: manifest, name: "Dr RJ", storageKey: APP + "-" + PART + "-tutor",
+      lang: function () { return (window.RZ && RZ.lang && RZ.lang()) || (document.documentElement.lang === "ms" ? "ms" : "en"); },
+      where: function () { return { view: (window.RZ && RZ.current && RZ.current()) || "", anchor: "" }; },
+      goto: goto, pose: pose,
+      onAnswer: function (el) { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(function () {}); },
+    });
+    pose("welcome");
+  }
+  // Is the AI switched on for this app? Off (the owner's switch in the Worker, or no key) means offline mode by
+  // design: no notice, no request. Unknown (Worker down, an older Worker) means try; the widget then says the
+  // server is not reachable if it is down.
+  function aiStatus() {
+    if (!endpoint) return Promise.resolve(false);
+    var url = endpoint.replace(/\/v1\/chat(\?.*)?$/, "/v1/health") + "?app=" + encodeURIComponent(APP);
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { clearTimeout(timer); return !(j && j.ai === false); })
+      .catch(function () { clearTimeout(timer); return true; });
+  }
+  Promise.all([
+    fetch(MANIFEST).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    aiStatus(),
+  ]).then(function (v) { if (!v[1]) endpoint = ""; mount(v[0]); });
+  var fab = document.getElementById("rjfab"), guide = document.getElementById("rzguide");
+  if (fab) fab.addEventListener("click", function () { if (guide) guide.scrollIntoView({ behavior: "smooth", block: "start" }); var i = document.querySelector("#tutor .rzt-in"); if (i) setTimeout(function () { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, 600); });
+  if (fab && guide && "IntersectionObserver" in window) new IntersectionObserver(function (es) { fab.classList.toggle("rj-near", es[0].isIntersecting); }, { threshold: 0.15 }).observe(guide);
+  new MutationObserver(function () { if (window.__rzt) window.__rzt.refresh(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+<script>
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+
+   rz feedback — the Feedback tab of a T&L app: rate the part (1–5, with "what helped" and "what would
+   help" chips and an optional comment), the muddiest point, report a mistake, like the page, and the
+   "What's new" list. No dependencies; every label is a pair of <span class="en"> / <span class="ms">, so
+   the page's own language switch shows the right one (placeholders and section names follow the
+   page's data-lang or lang attribute).
+
+   window.RzFeedback.mount({
+     root: '#rzfeedback', app: 'seaa3012', part: 's2',
+     endpoint: 'https://rz-tutor.<account>.workers.dev/v1/feedback',   // optional: else from <meta name="rz-tutor">
+     manifest: 'tutor/manifest.json',                                    // section list for "where?"; optional
+     whatsNew: [{ date: '2026-11-11', en: 'Feedback tab added', ms: 'Tab Maklum Balas ditambah' }],
+   });
+
+   Why it is like this: feedback is anonymous and goes only to the lecturer's report (the rz-tutor Worker
+   scrubs e-mail, phone, IC and matric-like numbers, and keeps browser sessions as salted hashes); the
+   page says so above the forms and asks for no names. Without a Worker address, or when the Worker has
+   feedback off, the forms stay disabled and nothing leaves the browser. Requests are sent as
+   text/plain so that the browser makes no CORS preflight.
+*/
+(function () {
+  "use strict";
+  const CHIPS = {
+    helped: [["notes", "Notes", "Nota"], ["slides", "Slides", "Slides"], ["explorer", "Explorer", "Explorer"], ["examples", "Worked examples", "Contoh"],
+      ["exercises", "Exercises", "Latihan"], ["glossary", "Glossary", "Glosari"], ["tutor", "Dr RJ", "Dr RJ"]],
+    wish: [["more_examples", "More examples", "Lebih banyak contoh"], ["worked_steps", "Step-by-step solutions", "Penyelesaian langkah demi langkah"],
+      ["clearer_notes", "Clearer notes", "Nota yang lebih jelas"], ["more_exercises", "More exercises", "Lebih banyak latihan"],
+      ["video", "A short video", "Video ringkas"], ["slower_pace", "A slower pace", "Rentak yang lebih perlahan"]],
+  };
+  const STARS = [["Very poor", "Sangat lemah"], ["Poor", "Lemah"], ["OK", "Sederhana"], ["Good", "Baik"], ["Very good", "Sangat baik"]];
+  const VIEW = { start: ["Start", "Mula"], notes: ["Notes", "Nota"], slides: ["Slides", "Slides"], explorer: ["Explorer", "Explorer"],
+    examples: ["Examples", "Contoh"], exercises: ["Exercises", "Latihan"], lab: ["Lab", "Makmal"], glossary: ["Glossary", "Glosari"] };
+  const MAX = 500;
+
+  const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: the tab still works */ } };
+  const sessionId = () => "s_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const lang = () => { const r = document.documentElement; return (r.getAttribute("data-lang") || r.lang || "en").slice(0, 2) === "ms" ? "ms" : "en"; };
+
+  function el(tag, cls, attrs) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  /** A bilingual label: <span class="en">…</span><span class="ms">…</span>, or a single span when both are the same. */
+  function bi(en, ms, tag) {
+    const w = el(tag || "span");
+    if (en === ms) { w.textContent = en; return w; }
+    const a = el("span", "en"); a.textContent = en; const b = el("span", "ms"); b.textContent = ms;
+    w.append(a, b); return w;
+  }
+  function loopback(u) { try { const h = new URL(u).hostname; return h === "localhost" || h === "127.0.0.1" || h === "[::1]"; } catch (e) { return false; } }
+  /** The feedback address: the config, else ?endpoint= (loopback only, for local tests), else the page's <meta name="rz-tutor"> chat address. */
+  function resolveEndpoint(cfg) {
+    const q = new URLSearchParams(location.search).get("endpoint");
+    let u = (q && loopback(q)) ? q : (cfg.endpoint || ((document.querySelector('meta[name="rz-tutor"]') || {}).content || ""));
+    u = String(u || "").trim();
+    if (!u) return "";
+    return u.replace(/\/v1\/(chat|feedback)(\?.*)?$/, "") + "/v1/feedback";
+  }
+
+  function mount(cfg) {
+    const root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
+    if (!root || root.dataset.rzfMounted) return null;
+    root.dataset.rzfMounted = "1";
+    const endpoint = resolveEndpoint(cfg);
+    const key = "rzfb:" + cfg.app;
+    const st = Object.assign({ session: sessionId(), parts: {} }, ld(key, {}));
+    const mine = st.parts[cfg.part] = Object.assign({ score: 0, chips: [], liked: false }, st.parts[cfg.part] || {});
+    const save = () => sv(key, st);
+    const repaint = [];                       // things that are not spans (placeholders, <option> text) and follow the language
+    let sections = [];
+    let live = false;
+
+    root.classList.add("rzf");
+    root.textContent = "";
+
+    // privacy notice
+    const note = el("div", "rzf-note", { role: "note" });
+    note.append(bi("Your feedback is anonymous and goes only to the lecturer, to improve this page from time to time. Please do not type your name, matric number or contact details. It is not used for marks or for research.",
+      "Maklum balas anda tanpa nama dan hanya sampai kepada pensyarah, untuk menambah baik halaman ini dari semasa ke semasa. Jangan taip nama, nombor matrik atau butiran hubungan. Ia tidak digunakan untuk markah atau penyelidikan.", "p"));
+    const offline = bi("Feedback opens once this page is connected to the course server. Nothing is sent from here until then.",
+      "Maklum balas akan dibuka sebaik sahaja halaman ini disambungkan ke pelayan kursus. Sehingga itu, tiada apa yang dihantar dari sini.", "p");
+    offline.className = "rzf-offline"; offline.hidden = true;
+    note.append(offline);
+    root.append(note);
+
+    const grid = el("div", "rzf-grid");
+    root.append(grid);
+
+    function card(en, ms, cls) {
+      const c = el("section", "rzf-card" + (cls ? " " + cls : ""));
+      const h = bi(en, ms, "h3"); h.className = "rzf-h";
+      c.append(h); grid.append(c); return c;
+    }
+    function status(box) { const s = el("p", "rzf-status", { role: "status", "aria-live": "polite" }); box.append(s); return s; }
+    function say(s, en, ms, kind) { s.textContent = ""; s.className = "rzf-status" + (kind ? " rzf-" + kind : ""); if (en) s.append(bi(en, ms)); }
+    function textarea(phEn, phMs) {
+      const wrap = el("div", "rzf-ta");
+      const ta = el("textarea", "rzf-text", { rows: "3", maxlength: String(MAX) });
+      const count = el("span", "rzf-count", { "aria-hidden": "true" });
+      const upd = () => { count.textContent = ta.value.length + " / " + MAX; };
+      ta.addEventListener("input", upd); upd();
+      repaint.push(() => { const p = lang() === "ms" ? phMs : phEn; ta.placeholder = p; ta.setAttribute("aria-label", p); });
+      wrap.append(ta, count); return { wrap, ta, reset() { ta.value = ""; upd(); } };
+    }
+    function sectionSelect(required) {
+      const s = el("select", "rzf-sel");
+      repaint.push(() => fillSections(s, required));
+      return s;
+    }
+    function fillSections(s, required) {
+      const keep = s.value, L = lang();
+      s.textContent = "";
+      const first = el("option", null, { value: required ? "" : "general" });
+      first.textContent = required ? (L === "ms" ? "Pilih bahagian…" : "Choose a section…") : (L === "ms" ? "Umum / tidak pasti" : "General / not sure");
+      s.append(first);
+      if (required) { const g = el("option", null, { value: "general" }); g.textContent = L === "ms" ? "Umum / tidak pasti" : "General / not sure"; s.append(g); }
+      const groups = {};
+      for (const sec of sections) {
+        const v = sec.view || "other";
+        if (!groups[v]) { groups[v] = el("optgroup"); groups[v].label = VIEW[v] ? VIEW[v][L === "ms" ? 1 : 0] : v; s.append(groups[v]); }
+        const o = el("option", null, { value: sec.id });
+        o.textContent = (L === "ms" ? sec.title_ms : sec.title_en) || sec.title_en || sec.id;
+        groups[v].append(o);
+      }
+      s.value = keep && [...s.options].some((o) => o.value === keep) ? keep : s.options[0].value;
+    }
+    function button(en, ms, cls) { const b = el("button", "rzf-btn" + (cls ? " " + cls : ""), { type: "button" }); b.append(bi(en, ms)); return b; }
+
+    async function post(body) {
+      if (!live) throw Object.assign(new Error("offline"), { code: "offline" });
+      const r = await fetch(endpoint + "?app=" + encodeURIComponent(cfg.app), {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(Object.assign({ part: cfg.part, session: st.session, lang: lang() }, body)),
+      });
+      if (r.status === 429) throw Object.assign(new Error("capped"), { code: "capped" });
+      if (!r.ok) throw Object.assign(new Error("failed"), { code: "failed" });
+      return r.json();
+    }
+    function fail(s, e) {
+      if (e && e.code === "capped") say(s, "Thank you, that is plenty for now. Please try again later.", "Terima kasih, itu sudah memadai buat masa ini. Sila cuba lagi kemudian.", "warn");
+      else if (e && e.code === "offline") say(s, "Not connected to the course server.", "Tidak disambungkan ke pelayan kursus.", "warn");
+      else say(s, "It could not be sent. Please try again.", "Tidak dapat dihantar. Sila cuba lagi.", "warn");
+    }
+    const controls = [];                      // disabled while offline
+
+    // 1. rate this part
+    const rate = card("Rate this part", "Nilai bahagian ini", "rzf-rate");
+    const stars = el("div", "rzf-stars", { role: "radiogroup" });
+    repaint.push(() => stars.setAttribute("aria-label", lang() === "ms" ? "Nilai 1 hingga 5" : "Rating 1 to 5"));
+    let score = mine.score || 0;
+    const starBtns = STARS.map((lab, i) => {
+      const b = el("button", "rzf-star", { type: "button", role: "radio", "aria-checked": "false", "data-score": String(i + 1) });
+      b.textContent = "★";
+      repaint.push(() => { const t = (i + 1) + " – " + lab[lang() === "ms" ? 1 : 0]; b.title = t; b.setAttribute("aria-label", t); });
+      b.addEventListener("click", () => { score = i + 1; paintStars(); });
+      controls.push(b); stars.append(b); return b;
+    });
+    const starLab = el("span", "rzf-starlab");
+    function paintStars() {
+      starBtns.forEach((b, i) => { b.classList.toggle("on", i < score); b.setAttribute("aria-checked", String(i + 1 === score)); b.tabIndex = (score ? i + 1 === score : i === 0) ? 0 : -1; });
+      starLab.textContent = ""; if (score) starLab.append(bi(STARS[score - 1][0], STARS[score - 1][1]));
+    }
+    stars.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+      if (!d) return; e.preventDefault(); score = Math.min(5, Math.max(1, (score || 0) + d)); paintStars(); starBtns[score - 1].focus();
+    });
+    const starRow = el("div", "rzf-row"); starRow.append(stars, starLab); rate.append(starRow);
+    const picked = new Set(mine.chips || []);
+    function chipRow(en, ms, list, prefix) {
+      const lab = bi(en, ms, "p"); lab.className = "rzf-lab"; rate.append(lab);
+      const row = el("div", "rzf-chips");
+      for (const [id, cen, cms] of list) {
+        const v = prefix + id, b = el("button", "rzf-chip", { type: "button", "aria-pressed": String(picked.has(v)) });
+        b.append(bi(cen, cms));
+        b.addEventListener("click", () => { picked.has(v) ? picked.delete(v) : picked.add(v); b.setAttribute("aria-pressed", String(picked.has(v))); });
+        controls.push(b); row.append(b);
+      }
+      rate.append(row);
+    }
+    chipRow("What helped you most?", "Apa yang paling membantu anda?", CHIPS.helped, "h:");
+    chipRow("What would help more?", "Apa yang akan lebih membantu?", CHIPS.wish, "w:");
+    const comment = textarea("Anything else? (optional)", "Ada apa-apa lagi? (pilihan)");
+    rate.append(comment.wrap); controls.push(comment.ta);
+    const rateBtn = button("Send rating", "Hantar penilaian", "rzf-primary"); controls.push(rateBtn);
+    const rateS = status(rate);
+    const rateRow = el("div", "rzf-row"); rateRow.append(rateBtn); rate.insertBefore(rateRow, rateS);
+    rateBtn.addEventListener("click", async () => {
+      if (!score) { say(rateS, "Choose 1 to 5 stars first.", "Pilih 1 hingga 5 bintang dahulu.", "warn"); return; }
+      rateBtn.disabled = true;
+      try {
+        await post({ kind: "rate", score, chips: [...picked], text: comment.ta.value });
+        mine.score = score; mine.chips = [...picked]; save(); comment.reset();
+        say(rateS, "Thank you! Your rating is saved; you can change it at any time.", "Terima kasih! Penilaian anda disimpan; anda boleh mengubahnya bila-bila masa.", "ok");
+        loadSummary();
+      } catch (e) { fail(rateS, e); }
+      rateBtn.disabled = !live;
+    });
+    if (mine.score) say(rateS, "You rated this part before. Send again to change it.", "Anda pernah menilai bahagian ini. Hantar semula untuk mengubahnya.");
+
+    // 2. muddiest point
+    const mud = card("Muddiest point", "Perkara paling mengelirukan", "rzf-muddy");
+    const mudLab = bi("What is still unclear after studying this part?", "Apa yang masih kurang jelas selepas mempelajari bahagian ini?", "p"); mudLab.className = "rzf-lab"; mud.append(mudLab);
+    const mudSel = sectionSelect(false); controls.push(mudSel);
+    repaint.push(() => mudSel.setAttribute("aria-label", lang() === "ms" ? "Bahagian (pilihan)" : "Section (optional)"));
+    const mudT = textarea("e.g. why the influence line for moment is a triangle", "cth. kenapa influence line untuk moment berbentuk segi tiga");
+    controls.push(mudT.ta);
+    const mudBtn = button("Send", "Hantar", "rzf-primary"); controls.push(mudBtn);
+    mud.append(mudSel, mudT.wrap); const mudRow = el("div", "rzf-row"); mudRow.append(mudBtn); mud.append(mudRow);
+    const mudS = status(mud);
+    mudBtn.addEventListener("click", async () => {
+      if (mudT.ta.value.trim().length < 3) { say(mudS, "Write a few words first.", "Tulis beberapa perkataan dahulu.", "warn"); return; }
+      mudBtn.disabled = true;
+      try {
+        await post({ kind: "muddy", text: mudT.ta.value, section: mudSel.value === "general" ? "" : mudSel.value });
+        mudT.reset();
+        say(mudS, "Thank you. The lecturer reads these to decide what to explain better.", "Terima kasih. Pensyarah membaca semua ini untuk menentukan apa yang perlu diterangkan dengan lebih baik.", "ok");
+      } catch (e) { fail(mudS, e); }
+      mudBtn.disabled = !live;
+    });
+
+    // 3. report a mistake
+    const mis = card("Report a mistake", "Lapor kesilapan", "rzf-mistake");
+    const misLab = bi("Found a typo, a wrong sign or a broken button? Say where.", "Jumpa salah taip, tanda yang salah atau butang yang rosak? Nyatakan di mana.", "p"); misLab.className = "rzf-lab"; mis.append(misLab);
+    const misSel = sectionSelect(true); controls.push(misSel);
+    repaint.push(() => misSel.setAttribute("aria-label", lang() === "ms" ? "Bahagian" : "Section"));
+    const misT = textarea("What is wrong, and what should it be?", "Apa yang salah, dan sepatutnya bagaimana?");
+    controls.push(misT.ta);
+    const misBtn = button("Report", "Lapor", "rzf-primary"); controls.push(misBtn);
+    mis.append(misSel, misT.wrap); const misRow = el("div", "rzf-row"); misRow.append(misBtn); mis.append(misRow);
+    const misS = status(mis);
+    misBtn.addEventListener("click", async () => {
+      if (!misSel.value) { say(misS, "Choose the section first.", "Pilih bahagian dahulu.", "warn"); return; }
+      if (misT.ta.value.trim().length < 3) { say(misS, "Describe the mistake first.", "Terangkan kesilapan itu dahulu.", "warn"); return; }
+      misBtn.disabled = true;
+      try {
+        await post({ kind: "mistake", text: misT.ta.value, section: misSel.value });
+        misT.reset();
+        say(misS, "Thank you for spotting it. It will be checked and fixed.", "Terima kasih kerana perasan. Ia akan disemak dan dibetulkan.", "ok");
+      } catch (e) { fail(misS, e); }
+      misBtn.disabled = !live;
+    });
+
+    // 4. like, with the public counts (the Worker withholds them below its minimum)
+    const like = card("Like this page", "Suka halaman ini", "rzf-like");
+    const likeBtn = el("button", "rzf-likebtn", { type: "button", "aria-pressed": String(!!mine.liked) });
+    likeBtn.append(el("span", "rzf-heart", { "aria-hidden": "true" }), bi("I find this page useful", "Halaman ini berguna untuk saya"));
+    likeBtn.firstChild.textContent = "👍";
+    controls.push(likeBtn);
+    const counts = el("p", "rzf-counts");
+    const likeS = status(like);
+    like.insertBefore(likeBtn, likeS); like.insertBefore(counts, likeS);
+    likeBtn.addEventListener("click", async () => {
+      const want = !mine.liked;
+      likeBtn.disabled = true;
+      try { await post({ kind: "like", value: want }); mine.liked = want; save(); likeBtn.setAttribute("aria-pressed", String(want)); say(likeS, ""); loadSummary(); }
+      catch (e) { fail(likeS, e); }
+      likeBtn.disabled = !live;
+    });
+    async function loadSummary() {
+      if (!live) return;
+      try {
+        const r = await fetch(endpoint + "/summary?app=" + encodeURIComponent(cfg.app) + "&part=" + encodeURIComponent(cfg.part));
+        if (!r.ok) return;
+        const s = await r.json();
+        counts.textContent = "";
+        if (s.likes != null) counts.append(bi(s.likes + " students find this page useful.", s.likes + " pelajar mendapati halaman ini berguna.", "span"));
+        if (s.rating) { if (s.likes != null) counts.append(document.createTextNode(" ")); counts.append(bi("Mean rating " + s.rating.mean + " / 5 from " + s.rating.n + " ratings.", "Purata penilaian " + s.rating.mean + " / 5 daripada " + s.rating.n + " penilaian.", "span")); }
+      } catch (e) { /* counts are optional */ }
+    }
+
+    grid.insertBefore(like, mud);             // right after the rating, so the short card sits under it
+
+    // 5. what's new: the lecturer's changes, newest first
+    const news = (cfg.whatsNew || []).filter((x) => x && x.date && (x.en || x.ms)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+    if (news.length) {
+      const wn = card("What's new", "Apa yang baharu", "rzf-news");
+      const ul = el("ul", "rzf-newslist");
+      for (const x of news) {
+        const li = el("li"); const d = el("time", "rzf-date", { datetime: x.date }); d.textContent = x.date;
+        li.append(d, bi(x.en || x.ms, x.ms || x.en)); ul.append(li);
+      }
+      wn.append(ul);
+      const thanks = bi("Many of these came from your feedback. Thank you.", "Kebanyakannya datang daripada maklum balas anda. Terima kasih.", "p"); thanks.className = "rzf-lab"; wn.append(thanks);
+    }
+
+    // language: re-paint what cannot be a pair of spans
+    const paint = () => repaint.forEach((f) => { try { f(); } catch (e) { /* ignore */ } });
+    paint(); paintStars();
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang", "lang"] });
+
+    function setLive(on) {
+      live = on;
+      offline.hidden = on;
+      root.classList.toggle("rzf-off", !on);
+      controls.forEach((c) => { c.disabled = !on; });
+    }
+    setLive(false);
+
+    // sections for "where?": the app's own tutor manifest, when it is there
+    if (cfg.manifest !== false) {
+      const src = cfg.manifest && typeof cfg.manifest === "object" ? Promise.resolve(cfg.manifest)
+        : fetch(cfg.manifest || "tutor/manifest.json").then((r) => (r.ok ? r.json() : { sections: [] }));
+      src.then((m) => { sections = (m.sections || []).filter((s) => s && s.id); paint(); }).catch(() => { /* the "General" choice still works */ });
+    }
+    // is feedback on for this app? (the Worker answers /v1/health?app= with feedback: true|false). Asked only
+    // when the tab is first shown, so that reading the other tabs costs the Worker nothing
+    function connect() {
+      fetch(endpoint.replace(/\/v1\/feedback$/, "/v1/health") + "?app=" + encodeURIComponent(cfg.app))
+        .then((r) => (r.ok ? r.json() : {})).then((h) => { if (h && h.feedback) { setLive(true); loadSummary(); } })
+        .catch(() => { /* stays offline */ });
+    }
+    if (endpoint) {
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); connect(); } });
+        io.observe(root);
+      } else connect();
+    }
+    return { root, endpoint, live: () => live };
+  }
+
+  window.RzFeedback = { mount, resolveEndpoint };
+})();
+</script>
+<script>window.RzFeedback.mount({"root": "#rzfeedback", "app": "seaa4243", "part": "p13", "manifest": "tutor/manifest.json", "whatsNew": [{"date": "2026-12-04", "en": "Bar Element Parts 1 and 2: six more Explorers to explore in your own time, in three layers (Foundation, Derivation, Beyond the text), in English and Malay; find them on the Explorer tab and in the green boxes of the notes", "ms": "Bar Element Part 1 dan 2: enam Explorer tambahan untuk diteroka pada masa sendiri, dalam tiga lapisan (Foundation, Derivation, Beyond the text), dalam bahasa Inggeris dan Melayu; cari pada tab Explorer dan dalam kotak hijau di nota"}, {"date": "2026-12-02", "en": "1D weeks checked as one block: corrections to the notes, slides and Malay text; each week now says what comes next and lists its assignment or the Test in the plan", "ms": "Minggu 1D disemak sebagai satu blok: pembetulan pada nota, slides dan teks Melayu; setiap minggu kini menyatakan apa yang seterusnya dan menyenaraikan assignment atau Test dalam pelan"}, {"date": "2026-12-01", "en": "All seven 1D weeks are online: Beam, Truss, Frame, Buckling and Vibration join the Bar, each with notes, slides, exercises, an Explorer and Python code; the Bar Explorer now has four tabs", "ms": "Ketujuh-tujuh minggu 1D kini ada: Beam, Truss, Frame, Buckling dan Vibration menyertai Bar, setiap satu dengan nota, slides, latihan, Explorer dan kod Python; Bar Explorer kini ada empat tab"}, {"date": "2026-11-30", "en": "The first half of the course is coming online: 1D Bar Element, Parts 1 and 2, with the Bar Explorer and fe_bar.py", "ms": "Separuh pertama kursus mula dimuat naik: 1D Bar Element, Part 1 dan 2, dengan Bar Explorer dan fe_bar.py"}, {"date": "2026-11-24", "en": "New header: search, short notes, language, theme, text size (AA) and a screen guide (ⓘ) with a tour", "ms": "Header baharu: carian, nota ringkas, bahasa, tema, saiz teks (AA) dan panduan skrin (ⓘ) dengan tour"}, {"date": "2026-11-24", "en": "New Feedback tab: rate a part, tell the lecturer what is still unclear, report a mistake", "ms": "Tab Maklum balas baharu: beri penilaian bahagian, beritahu pensyarah perkara yang masih kabur, laporkan kesilapan"}, {"date": "2026-11-23", "en": "Dr RJ, the lecturer's guide, joins the pages and points to the matching sections", "ms": "Dr RJ, panduan pensyarah, kini ada di halaman ini dan menunjukkan bahagian yang berkaitan"}, {"date": "2026-11-04", "en": "Slides: first and last buttons, a page slider, mouse-wheel and swipe paging, Download PDF", "ms": "Slides: butang pertama dan terakhir, slider halaman, tukar halaman dengan roda tetikus dan leret, Muat turun PDF"}]});</script>
 </body>
 </html>

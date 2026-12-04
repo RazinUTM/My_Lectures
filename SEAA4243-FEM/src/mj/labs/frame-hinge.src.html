@@ -92,7 +92,7 @@ tr.mech td { color: var(--warn); }
 (function () {
   "use strict";
   var t = K.t, E = 200e6, A = 0.04, IC = 1.333e-4, EI = E * IC, H = 10, HT = 5, SPAN = 4, LB = 4, QB = -5, MAG = 60, MS = 0.022;
-  var DEF = { rel: "none", ci: 1, cj: 1, base: "fixed", knee: "rigid", lr: Math.log10(2.5) }, S = JSON.parse(JSON.stringify(DEF)), tabs = null, slR, lastLang = null;
+  var DEF = { rel: "none", ci: 0, cj: 0, base: "fixed", knee: "rigid", lr: Math.log10(2.5) }, S = JSON.parse(JSON.stringify(DEF)), tabs = null, slR, lastLang = null;
   var seen = { cases: {}, lo: 0, hi: 0 };
   var RELS = { none: [], rel1: [1], rel2: [3], both: [1, 3] }, NM = ["v₁", "θ₁", "v₂", "θ₂"];
   var QV = [QB * LB / 2, QB * LB * LB / 12, QB * LB / 2, -QB * LB * LB / 12];
@@ -147,23 +147,23 @@ tr.mech td { color: var(--warn); }
   var CURVE = null; function curve() { if (!CURVE) { CURVE = []; for (var n = 0; n <= 80; n++) { var lr = -2 + n / 20, r = prho(Math.pow(10, lr)); CURVE.push([lr, Math.abs(r.M1), Math.abs(r.M2)]); } } return CURVE; }
 
   /* a label kept inside the canvas */
-  function put(g, s_, x, y, col, align, size) {
+  function put(g, s_, x, y, col, align, size, soft) {
     size = size || 12.5; g.ctx.font = "600 " + size + "px IBM Plex Sans, system-ui, sans-serif"; var w = g.ctx.measureText(s_).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2;
     if (x0 < 4) x += 4 - x0; else if (x0 + w > g.W - 4) x -= x0 + w - (g.W - 4);
-    g.lab.put(s_, x, Math.max(10, Math.min(g.H - 10, y)), col, align, size, true);
+    return g.lab.put(s_, x, Math.max(10, Math.min(g.H - 10, y)), col, align, size, !soft);
   }
   function hinge(ctx, x, y, col) { ctx.beginPath(); ctx.arc(x, y, 5.2, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = col; ctx.stroke(); }
 
   /* the portal on a canvas: frame, supports, moment diagram on the tension side, deflected shape (× MAG) or the mechanism */
   function drawPortal(cv, r, o) {
-    var g = K.scene(cv, [-1.9, -0.9, 6.3, 6.3], { aspect: 1.25, maxh: o.maxh || 470, pad: 8 }), ctx = g.ctx, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), warn = UI.css("--warn"), good = UI.css("--good");
+    var g = K.scene(cv, [-1.55, -0.7, 6.05, 6.25], { aspect: 1.25, maxh: o.maxh || 470, pad: 8 }), ctx = g.ctx, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), warn = UI.css("--warn"), good = UI.css("--good");
     function P(p) { return [g.X(p[0]), g.Y(p[1])]; }
     /* the frame as built */
     ctx.strokeStyle = muted; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]); ctx.beginPath(); NODES.forEach(function (n, k) { var p = P(n); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.setLineDash([]);
     [0, 3].forEach(function (n) { var p = P(NODES[n]); K.support(ctx, p[0], p[1], r.base === "fixed" ? "fixed" : "pin", 0); });
     /* the load */
     var p2 = P(NODES[1]); K.arrow(ctx, p2[0] - 62, p2[1], p2[0] - 9, p2[1], teal, 2.8); put(g, "H = 10 kN", p2[0] - 36, p2[1] - 14, teal, "center", 13);
-    var D = r.mech ? r.mode.map(function (v) { return v * 0.9 / Math.abs(r.mode[3]) * (r.mode[3] < 0 ? -1 : 1); }) : r.D, mag = r.mech ? 1 : MAG, shape = [];
+    var D = r.mech ? r.mode.map(function (v) { return v * 0.9 / Math.abs(r.mode[3]) * (r.mode[3] < 0 ? -1 : 1); }) : r.D, mag = r.mech ? 1 : MAG, shape = [], lab = [];
     r.mem.forEach(function (me, e) {
       var m = me.m, n0 = NODES[m.i], dl = follow(me.cd, K.mvec(me.T, me.d.map(function (p) { return D[p]; }))), pts = [];
       for (var k = 0; k <= 30; k++) { var x = m.L * k / 30, N = K.hermite(m.L, x), ax = dl[0] * (1 - x / m.L) + dl[3] * x / m.L, v = N[0] * dl[1] + N[1] * dl[2] + N[2] * dl[4] + N[3] * dl[5];
@@ -174,12 +174,7 @@ tr.mech td { color: var(--warn); }
       var Ms = -r.b[e][2], Me = r.b[e][5], n1 = NODES[m.j], a0 = [n0[0] + Ms * MS * m.s, n0[1] - Ms * MS * m.c], a1 = [n1[0] + Me * MS * m.s, n1[1] - Me * MS * m.c];
       ctx.beginPath(); [n0, a0, a1, n1].forEach(function (q, k) { var p = P(q); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath();
       ctx.globalAlpha = 0.2; ctx.fillStyle = acc; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.beginPath(); var q0 = P(a0), q1 = P(a1); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
-      if (e !== 1) [[Ms, a0, n0, 1], [Me, a1, n1, -1]].forEach(function (z) {     /* the column's two end values */
-        if (Math.abs(z[0]) < 0.05) return; var pp = P(z[1]), left = z[1][0] < z[2][0];
-        put(g, K.fix(Math.abs(z[0]), 2), pp[0] + (left ? -6 : 6), pp[1] - z[3] * 13, acc, left ? "right" : "left", 12.5); });
-      /* the point of zero moment */
-      if (o.infl && e !== 1 && Ms * Me < 0) { var x0 = m.L * Ms / (Ms - Me), pz = P([n0[0], n0[1] + x0]); ctx.beginPath(); ctx.arc(pz[0], pz[1], 5.5, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = good; ctx.stroke();
-        if (e === 0) put(g, "M = 0, " + K.fix(x0, 2) + " m", pz[0] - 11, pz[1], good, "right", 12.5); }
+      lab.push({ e: e, Ms: Ms, Me: Me, a0: a0, n0: n0 });
     });
     /* the deflected shape, or the mechanism */
     ctx.strokeStyle = r.mech ? warn : ink; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -189,9 +184,19 @@ tr.mech td { color: var(--warn); }
     if (hk.indexOf(2) >= 0) { var h0 = P(shape[1][2]); hinge(ctx, h0[0], h0[1], r.mech ? warn : ink); }
     if (hk.indexOf(5) >= 0) { var h1 = P(shape[1][28]); hinge(ctx, h1[0], h1[1], r.mech ? warn : ink); }
     if (r.base === "pinned") [shape[0][0], shape[2][0]].forEach(function (q) { var p = P(q); hinge(ctx, p[0], p[1], r.mech ? warn : ink); });
-    NODES.forEach(function (n, k) { var p = P(n); g.lab.put(String(k + 1), p[0] + (k < 2 ? -13 : 13), p[1] + (k === 0 || k === 3 ? 30 : -30), muted, "center", 12); });
-    if (r.mech) put(g, t("MECHANISM: no stiffness against this shape", "MECHANISM: tiada stiffness terhadap bentuk ini"), g.W / 2, g.Y(5.95), warn, "center", 13.5);
+    lab.forEach(function (z) {
+      if (z.e === 1) return; var m = MEM[z.e], top = P(NODES[m.j]), dtop = P(shape[z.e][30]);
+      /* the point of zero moment in a column */
+      if (o.infl && z.Ms * z.Me < 0) { var x0 = m.L * z.Ms / (z.Ms - z.Me), pz = P([z.n0[0], z.n0[1] + x0]), pd = P(shape[z.e][Math.round(30 * x0 / m.L)]);
+        ctx.beginPath(); ctx.arc(pz[0], pz[1], 5.5, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = good; ctx.stroke();
+        if (z.e === 0) put(g, "M = 0, " + K.fix(x0, 2) + " m", Math.max(pz[0], pd[0]) + 12, pz[1] + (x0 > 4.3 ? 14 : 0), good, "left", 12.5); }
+      /* the column's end moments: the base beside the tip of the diagram, the top outside the knee */
+      if (Math.abs(z.Ms) >= 0.05) { var pb = P(z.a0), left = z.a0[0] < z.n0[0]; put(g, K.fix(Math.abs(z.Ms), 2), pb[0] + (left ? -6 : 6), pb[1] - 13, acc, left ? "right" : "left", 12.5); }
+      if (Math.abs(z.Me) >= 0.05) { if (z.e === 0) put(g, K.fix(Math.abs(z.Me), 2), top[0] - 12, top[1] + 19, acc, "right", 12.5, true); else put(g, K.fix(Math.abs(z.Me), 2), Math.max(top[0], dtop[0]) + 12, top[1] + 19, acc, "left", 12.5, true); }
+    });
+    if (r.mech) put(g, t("MECHANISM: no stiffness against this shape", "MECHANISM: tiada stiffness terhadap bentuk ini"), g.W / 2, g.Y(HT) - 44, warn, "center", 13.5);
     else if (!o.infl) put(g, "sway " + K.fix(r.sway * 1e3, 2) + " mm", P(shape[1][30])[0] + 10, P(shape[1][30])[1] - 16, ink, "left", 12.5);
+    NODES.forEach(function (n, k) { var p = P(n); put(g, String(k + 1), p[0] + (k < 2 ? -13 : 13), p[1] + (k === 0 || k === 3 ? 36 : -32), muted, "center", 12, true); });
     return g;
   }
 
@@ -204,7 +209,7 @@ tr.mech td { color: var(--warn); }
   var RENDER = {
     cond: function () {
       var rel = RELS[S.rel], kb = K.kBeam(EI, LB), cd = condense(kb, QV, rel), i = S.ci, j = S.cj, kv = cd.k[i][j];
-      var g = K.scene(UI.$("#plotC"), [-1.0, -1.5, 5.0, 1.5], { aspect: 2.1, maxh: 300, pad: 8 }), ctx = g.ctx, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), good = UI.css("--good");
+      var g = K.scene(UI.$("#plotC"), [-1.0, -1.1, 5.0, 1.1], { aspect: 2.6, maxh: 280, pad: 8 }), ctx = g.ctx, ink = UI.css("--ink"), muted = UI.css("--muted"), acc = UI.css("--accent"), teal = UI.css("--teal"), good = UI.css("--good");
       var UP = Math.min(60, g.s), UN = UP / g.s, RN = 0.35, d = [0, 0, 0, 0]; d[j] = j % 2 ? RN : UN; var dm = follow(cd, d);
       function line(dd, col, lw, dash) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
         for (var k = 0; k <= 40; k++) { var x = LB * k / 40, N = K.hermite(LB, x), v = N[0] * dd[0] + N[1] * dd[1] + N[2] * dd[2] + N[3] * dd[3]; if (k) ctx.lineTo(g.X(x), g.Y(v)); else ctx.moveTo(g.X(x), g.Y(v)); } ctx.stroke(); ctx.setLineDash([]); }
@@ -216,12 +221,12 @@ tr.mech td { color: var(--warn); }
         if (rel.indexOf(n[3]) >= 0) { var xh = n[0] === 0 ? 0.24 : LB - 0.24, N = K.hermite(LB, xh); hinge(ctx, g.X(xh), g.Y(N[0] * dm[0] + N[1] * dm[1] + N[2] * dm[2] + N[3] * dm[3]), ink); } });
       /* the unit displacement (red) and the force it needs at dof i (green) */
       var nj = j < 2 ? 0 : 1, xj = g.X(nj ? LB : 0), sj = nj ? 1 : -1;
-      if (j % 2) { K.couple(ctx, xj, g.Y(0), 22, true, acc, 2.4); put(g, NM[j] + " = 1", xj + sj * 14, g.Y(0) - 34, acc, "center", 13); }
+      if (j % 2) { K.couple(ctx, xj, g.Y(0), 22, true, acc, 2.4); put(g, NM[j] + " = 1", xj + sj * 20, g.Y(0) - 52, acc, "center", 13); }
       else { K.arrow(ctx, xj + sj * 16, g.Y(0), xj + sj * 16, g.Y(UN), acc, 2.8); put(g, NM[j] + " = 1", xj + sj * 22, g.Y(UN) - 12, acc, nj ? "left" : "right", 13); }
       var ni = i < 2 ? 0 : 1, xi = g.X(ni ? LB : 0), si = ni ? 1 : -1, yi = g.Y(d[ni * 2]), zero = kv === 0;
       if (!zero) { if (i % 2) K.couple(ctx, xi, yi, 36, kv > 0, good, 2.6);
         else K.arrow(ctx, xi + si * 38, yi + (kv > 0 ? 22 : -22), xi + si * 38, yi + (kv > 0 ? -22 : 22), good, 2.8); }
-      put(g, "k*" + k2(i, j) + (zero ? " = 0" : ""), xi + si * 40, i % 2 ? yi + 52 : yi + (kv >= 0 ? 36 : -36), good, "center", 13);
+      put(g, "k*" + k2(i, j) + (zero ? " = 0" : ""), xi + si * 40, i % 2 ? yi + 54 : yi + (kv >= 0 ? 36 : -36), good, "center", 13);
       g.lab.put("1", g.X(0), g.Y(0) + 22, muted, "center", 12); g.lab.put("2", g.X(LB), g.Y(0) + 22, muted, "center", 12);
       UI.$("#noteC").textContent = t("dark: the member when " + NM[j] + " = 1 and the other joint dofs are held (not to scale); squares: the joints; ring: a hinge" + (rel.length ? " · blue dashed: the same member without the hinge" : "") + " · red: the unit displacement · green: the force k*" + k2(i, j) + " at " + NM[i],
         "gelap: member apabila " + NM[j] + " = 1 dan dof joint yang lain ditahan (bukan mengikut skala); segi empat: joint; gelang: hinge" + (rel.length ? " · biru putus-putus: member yang sama tanpa hinge" : "") + " · merah: unit displacement · hijau: force k*" + k2(i, j) + " pada " + NM[i]);
@@ -304,11 +309,12 @@ tr.mech td { color: var(--warn); }
       drawPortal(UI.$("#plotRP"), r, { infl: true, maxh: 380 });
       UI.$("#noteR").textContent = t("dark: the deflected shape, displacements × " + MAG + " · red: the bending moment diagram on the tension side, kN m · green rings: the points of zero moment in the columns, with the height of the left one",
         "gelap: bentuk pesongan, displacement × " + MAG + " · merah: rajah bending moment pada sisi tension, kN m · gelang hijau: titik moment sifar dalam tiang, dengan ketinggian titik kiri");
-      var ch = K.chart(UI.$("#plotR"), { x: [-2, 2], xticks: [-2, -1, 0, 1, 2], xlabel: "log₁₀ ρ  (ρ = 0.01 … 100)", ylabel: "M", unit: "kN m", aspect: 2.1, maxh: 320, yrange: [0, 28],
+      var ch = K.chart(UI.$("#plotR"), { x: [-2.25, 2.25], xticks: [-2, -1, 0, 1, 2], xlabel: "log₁₀ ρ  (ρ = 0.01 … 100)", ylabel: "M", unit: "kN m", aspect: 2.1, maxh: 320, yrange: [-3, 28],
         lines: [{ pts: C.map(function (p) { return [p[0], p[1]]; }), color: acc, lw: 2.6 }, { pts: C.map(function (p) { return [p[0], p[2]]; }), color: teal, lw: 2.6 }],
-        hlines: [{ y: 25, color: muted, label: "(H/2)h = 25" }, { y: 12.5, color: muted, label: "(H/2)(h/2) = 12.5" }], vlines: [{ x: S.lr, color: muted }],
-        dots: [{ x: S.lr, y: Math.abs(r.M1), color: acc, label: K.fix(Math.abs(r.M1), 2), at: S.lr > 1.2 ? "left" : "right", force: true }, { x: S.lr, y: Math.abs(r.M2), color: teal, label: K.fix(Math.abs(r.M2), 2), at: S.lr > 1.2 ? "left" : "right", force: true }] });
-      ch.lab.put(t("column base", "tapak tiang"), ch.X(-1.95), ch.Y(C[0][1]) + 15, acc, "left", 12.5); ch.lab.put(t("column top", "puncak tiang"), ch.X(-1.95), ch.Y(C[0][2]) - 13, teal, "left", 12.5);
+        hlines: [{ y: 25, color: muted }, { y: 12.5, color: muted }], vlines: [{ x: S.lr, color: muted }],
+        dots: [{ x: S.lr, y: Math.abs(r.M1), color: acc, label: K.fix(Math.abs(r.M1), 2), force: true }, { x: S.lr, y: Math.abs(r.M2), color: teal, label: K.fix(Math.abs(r.M2), 2), at: "below", force: true }] });
+      ch.lab.put("(H/2)h = 25", ch.X(2.2), ch.Y(25) - 10, muted, "right", 12.5); ch.lab.put("(H/2)(h/2) = 12.5", ch.X(-2.2), ch.Y(12.5) - 10, muted, "left", 12.5);
+      ch.lab.put(t("column base", "tapak tiang"), ch.X(-1), ch.Y(C[20][1]) - 14, acc, "left", 12.5); ch.lab.put(t("column top", "puncak tiang"), ch.X(-1), ch.Y(C[20][2]) + 15, teal, "left", 12.5);
       var ro = UI.$("#roR"); ro.innerHTML = "";
       K.ro(ro, "ρ", K.num(rho, 3), "I_b = " + K.num(rho * SPAN / HT, 3) + " I_c");
       K.ro(ro, t("Column base", "Tapak tiang"), K.fix(Math.abs(r.M1), 2) + " <small>kN m</small>", t("soft beam → 25", "beam lembut → 25"), "hot");

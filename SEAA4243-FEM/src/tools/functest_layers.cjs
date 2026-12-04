@@ -12,7 +12,7 @@
    box of the notes opens its Explorer and its back bar returns; "Try it yourself" still opens the core Explorer; the
    page's language reaches the Explorer.
 
-   NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_layers.cjs [--shots <dir>] [--only <lab id>] */
+   NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_layers.cjs [--shots <dir>] [--only <lab id>] [--page <part slug>] */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
@@ -20,14 +20,17 @@ const SITE = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
 const shots = args.indexOf('--shots') >= 0 ? path.resolve(args[args.indexOf('--shots') + 1]) : null;
 const only = args.indexOf('--only') >= 0 ? args[args.indexOf('--only') + 1] : null;
+const onePage = args.indexOf('--page') >= 0 ? args[args.indexOf('--page') + 1] : null;   /* one part page and its Explorers */
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const REF = JSON.parse(fs.readFileSync(path.join(SITE, 'src/mj/labs/ref/layers_ref.json'), 'utf8'));
 
 /* hook: the Explorer's read-only test object; tabs: its tab ids (none: a single view);
    recipe: for each task, the states (hook.set) that the student would reach by hand, in order;
    a step that is only { tab } follows the Explorer's own tab link */
-const LABS = JSON.parse(fs.readFileSync(path.join(__dirname, 'functest_layers.json'), 'utf8'));
-const PAGES = { '1d-01-bar-1': ['bar-slice', 'bar-knob', 'bar-weights'], '1d-02-bar-2': ['bar-nodes', 'bar-weak', 'bar-exact'] };
+const LABS = {};   /* functest_layers_<week>.json, one file per week: { lab id: { page, hook, tabs, recipe } } */
+for (const f of fs.readdirSync(__dirname).filter(f => /^functest_layers_.*\.json$/.test(f)).sort()) Object.assign(LABS, JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')));
+const PAGES = {};   /* part page → its optional Explorers, in the order of the file (layer 1, 2, 3) */
+for (const id of Object.keys(LABS)) (PAGES[LABS[id].page] = PAGES[LABS[id].page] || []).push(id);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.txt': 'text/plain', '.py': 'text/plain' };
 const srv = http.createServer((q, r) => {
@@ -58,6 +61,7 @@ const canvasesDrawn = pg => pg.evaluate(() => Array.from(document.querySelectorA
   /* ---- 1. each Explorer on its own ---- */
   for (const id of Object.keys(LABS)) {
     if (only && id !== only) continue;
+    if (onePage && LABS[id].page !== onePage) continue;
     const L = LABS[id], tabs = L.tabs && L.tabs.length ? L.tabs : [''];
     for (const width of [1280, 390]) for (const lang of ['en', 'ms']) {
       const errs = [], { ctx, pg } = await newPage(b, width, lang, errs), tag = `${id} ${width}px ${lang}`;
@@ -106,6 +110,7 @@ const canvasesDrawn = pg => pg.evaluate(() => Array.from(document.querySelectorA
   /* ---- 2. inside the part pages ---- */
   for (const slug of Object.keys(PAGES)) {
     if (only) break;
+    if (onePage && slug !== onePage) continue;
     const more = PAGES[slug], errs = [], { ctx, pg } = await newPage(b, 1440, null, errs), url = `${base}/${slug}/index.html`;
     const frameOf = id => pg.frames().find(f => f.url().includes(`labs/${id}.html`));
     await pg.goto(url + '#lab'); await pg.waitForTimeout(1500);

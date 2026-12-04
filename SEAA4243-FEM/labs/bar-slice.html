@@ -788,7 +788,8 @@ var UI = (function () {
 </script>
 <script>/* lab_kit.js — shared kit of the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text).
    Language (follows the course preference, with its own BM/EN button), theme, tasks that tick themselves,
-   a chart with draggable handles, and the physics of the text's bar. Needs lab_ui.js (UI). */
+   a chart with draggable handles, the physics of the text's bar, and for Weeks 3–7 small matrices, two eigen-solvers,
+   the Hermite shape functions and drawings in x–y. Needs lab_ui.js (UI). */
 var K = (function () {
   "use strict";
   var PREFS = "seaa4243-prefs", root = document.documentElement, LAB = null, render = function () {};
@@ -1032,10 +1033,117 @@ var K = (function () {
     if (B.P && !o.noP) { arrowH(ctx, X(L), yb, X(L) + Math.min(44, g.mr - 4), acc, 2.6); g.lab.put("P", X(L) + Math.min(30, g.mr - 12), yb - 14, acc, "center", 13, true); }
   }
 
+  /* ---- small dense matrices (arrays of rows), for the Explorers of Weeks 3–7 ---- */
+  function zeros(n, m) { var a = []; for (var i = 0; i < n; i++) { a.push([]); for (var j = 0; j < (m == null ? n : m); j++) a[i].push(0); } return a; }
+  function mT(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+  function mmul(A, B_) { return A.map(function (r) { return B_[0].map(function (_, j) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * B_[k][j]; return s; }); }); }
+  function mvec(A, x) { return A.map(function (r) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * x[k]; return s; }); }
+  function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function sub2(A, idx) { return idx.map(function (i) { return idx.map(function (j) { return A[i][j]; }); }); }   /* rows and columns idx of A */
+  function det(A) {
+    var n = A.length, M = A.map(function (r) { return r.slice(); }), d = 1, i, j, k;
+    for (k = 0; k < n; k++) { var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      if (M[p][k] === 0) return 0; if (p !== k) { var t_ = M[k]; M[k] = M[p]; M[p] = t_; d = -d; }
+      d *= M[k][k]; for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j < n; j++) M[i][j] -= f * M[k][j]; } }
+    return d;
+  }
+  /* symmetric eigenproblem by cyclic Jacobi: { val: ascending, vec: vec[k] is the unit eigenvector of val[k] } */
+  function eigsym(A) {
+    var n = A.length, a = A.map(function (r) { return r.slice(); }), V = zeros(n), i, j, k, sweep;
+    for (i = 0; i < n; i++) V[i][i] = 1;
+    for (sweep = 0; sweep < 100; sweep++) {
+      var off = 0, dia = 0; for (i = 0; i < n; i++) { dia += a[i][i] * a[i][i]; for (j = i + 1; j < n; j++) off += a[i][j] * a[i][j]; }
+      if (off <= 1e-30 * (dia + off) || off === 0) break;
+      for (i = 0; i < n - 1; i++) for (j = i + 1; j < n; j++) {
+        if (a[i][j] === 0) continue;
+        var th = (a[j][j] - a[i][i]) / (2 * a[i][j]), t_ = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t_ * t_ + 1), s = t_ * c;
+        for (k = 0; k < n; k++) { var aki = a[k][i], akj = a[k][j]; a[k][i] = c * aki - s * akj; a[k][j] = s * aki + c * akj; }
+        for (k = 0; k < n; k++) { var aik = a[i][k], ajk = a[j][k]; a[i][k] = c * aik - s * ajk; a[j][k] = s * aik + c * ajk; }
+        for (k = 0; k < n; k++) { var vki = V[k][i], vkj = V[k][j]; V[k][i] = c * vki - s * vkj; V[k][j] = s * vki + c * vkj; }
+      }
+    }
+    var ord = []; for (i = 0; i < n; i++) ord.push(i); ord.sort(function (p, q) { return a[p][p] - a[q][q]; });
+    return { val: ord.map(function (i) { return a[i][i]; }), vec: ord.map(function (i) { return V.map(function (r) { return r[i]; }); }) };
+  }
+  /* [A]{x} = λ[B]{x}, A symmetric, B symmetric positive definite: B = C Cᵀ, then C⁻¹ A C⁻ᵀ y = λ y.
+     { val: ascending, vec: vec[k] with {x}ᵀ[B]{x} = 1 } */
+  function geneig(A, B_) {
+    var n = A.length, C = zeros(n), i, j, k, s;
+    for (i = 0; i < n; i++) for (j = 0; j <= i; j++) { s = B_[i][j]; for (k = 0; k < j; k++) s -= C[i][k] * C[j][k]; if (i === j) { if (!(s > 0)) throw new Error("geneig: [B] is not positive definite"); C[i][i] = Math.sqrt(s); } else C[i][j] = s / C[j][j]; }
+    function fsub(b) { var y = new Array(n); for (var i = 0; i < n; i++) { var s = b[i]; for (var k = 0; k < i; k++) s -= C[i][k] * y[k]; y[i] = s / C[i][i]; } return y; }
+    function bsubT(b) { var y = new Array(n); for (var i = n - 1; i >= 0; i--) { var s = b[i]; for (var k = i + 1; k < n; k++) s -= C[k][i] * y[k]; y[i] = s / C[i][i]; } return y; }
+    var W = mT(mT(A).map(fsub)).map(fsub);          /* C⁻¹ A C⁻ᵀ, column by column and then row by row */
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) W[i][j] = W[j][i] = 0.5 * (W[i][j] + W[j][i]);
+    var e = eigsym(W); return { val: e.val, vec: e.vec.map(bsubT) };
+  }
+  /* Hermite shape functions of the two-node beam element, (3.19): hermite(L, x, d) → [N1, N2, N3, N4] or their d-th derivative */
+  function hermite(L, x, d) {
+    var s = x / L;
+    if (!d) return [1 - 3 * s * s + 2 * s * s * s, x * (1 - 2 * s + s * s), 3 * s * s - 2 * s * s * s, x * (s * s - s)];
+    if (d === 1) return [(-6 * s + 6 * s * s) / L, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / L, 3 * s * s - 2 * s];
+    if (d === 2) return [(-6 + 12 * s) / (L * L), (-4 + 6 * s) / L, (6 - 12 * s) / (L * L), (6 * s - 2) / L];
+    if (d === 3) return [12 / (L * L * L), 6 / (L * L), -12 / (L * L * L), 6 / (L * L)];
+    return [0, 0, 0, 0];
+  }
+  function kBeam(EI, L) { var a = EI / (L * L * L); return [[12 * a, 6 * L * a, -12 * a, 6 * L * a], [6 * L * a, 4 * L * L * a, -6 * L * a, 2 * L * L * a], [-12 * a, -6 * L * a, 12 * a, -6 * L * a], [6 * L * a, 2 * L * L * a, -6 * L * a, 4 * L * L * a]]; }
+
+  /* ---- a drawing in x–y with equal scales (trusses, frames, a column): K.scene(cv, [x0, y0, x1, y1], { h | aspect, maxh, pad })
+     returns { ctx, W, H, X, Y, s (px per unit), inv(px, py) → [x, y], lab } ---- */
+  function scene(cv, box, o) {
+    o = o || {}; var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth));
+    var hh = o.h || Math.round(Math.min(o.maxh || 460, Math.max(w0 / (o.aspect || 1.6), 240)));
+    var f = UI.fitCanvas(cv, w0 / hh, hh), ctx = f.ctx, W = f.w, H = f.h, pad = o.pad == null ? 34 : o.pad;
+    ctx.clearRect(0, 0, W, H);
+    var s = Math.min((W - 2 * pad) / (box[2] - box[0]), (H - 2 * pad) / (box[3] - box[1]));
+    var ox = (W - s * (box[2] - box[0])) / 2 - s * box[0], oy = (H + s * (box[3] - box[1])) / 2 + s * box[1];
+    return { ctx: ctx, W: W, H: H, s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; },
+             inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; }, lab: new Labels(ctx) };
+  }
+  /* an arrow between two points in pixels */
+  function arrow(ctx, x1, y1, x2, y2, color, lw, head) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); if (len < 0.5) return; var ux = dx / len, uy = dy / len, h = Math.min(head || 9, len);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * h * 0.6, y2 - uy * h * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * h - uy * h * 0.45, y2 - uy * h + ux * h * 0.45); ctx.lineTo(x2 - ux * h + uy * h * 0.45, y2 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  /* a couple: an arc with an arrow head, counter-clockwise when ccw is true */
+  function couple(ctx, x, y, r, ccw, color, lw) {
+    var a0 = ccw ? Math.PI * 0.25 : -Math.PI * 0.25, a1 = ccw ? -Math.PI * 1.15 : Math.PI * 1.15;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.arc(x, y, r, a0, a1, ccw); ctx.stroke();
+    var ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1), tx = (ccw ? 1 : -1) * Math.sin(a1), ty = (ccw ? -1 : 1) * Math.cos(a1);
+    ctx.beginPath(); ctx.moveTo(ex + tx * 8, ey + ty * 8); ctx.lineTo(ex - ty * 4.5, ey + tx * 4.5); ctx.lineTo(ex + ty * 4.5, ey - tx * 4.5); ctx.closePath(); ctx.fill();
+  }
+  /* a support at a point in pixels: "pin" (triangle), "roller" (triangle on wheels), "fixed" (hatched line across direction ang, radians) */
+  function support(ctx, x, y, kind, ang) {
+    var ink = UI.css("--ink"); ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0); ctx.strokeStyle = ink; ctx.fillStyle = UI.css("--panel"); ctx.lineWidth = 1.6;
+    if (kind === "fixed") { ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.stroke(); ctx.lineWidth = 1; for (var h = -14; h <= 14; h += 7) { ctx.beginPath(); ctx.moveTo(h, 0); ctx.lineTo(h - 6, 9); ctx.stroke(); } }
+    else { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, 15); ctx.lineTo(10, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (kind === "roller") { ctx.beginPath(); ctx.arc(-5, 19, 3.2, 0, 2 * Math.PI); ctx.moveTo(8.2, 19); ctx.arc(5, 19, 3.2, 0, 2 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-14, 23.5); ctx.lineTo(14, 23.5); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(-14, 15); ctx.lineTo(14, 15); ctx.stroke(); } }
+    ctx.restore();
+  }
+  /* a matrix as a grid of cells: K.cells(host, M, { fmt, rows: [labels], cols: [labels], pick: fn(i, j), hit: [i, j] | fn(i, j) → bool, name }) */
+  function cells(host, M, o) {
+    o = o || {}; host = typeof host === "string" ? UI.$(host) : host; host.innerHTML = "";
+    var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", { class: "cells" }), fmt_ = o.fmt || function (v) { return num(v, 4); };
+    if (o.name) tb.setAttribute("aria-label", o.name);
+    if (o.cols) { var hr = UI.el("tr"); if (o.rows) hr.appendChild(UI.el("th")); o.cols.forEach(function (c) { var th = UI.el("th", { scope: "col" }); th.innerHTML = c; hr.appendChild(th); }); tb.appendChild(hr); }
+    M.forEach(function (r, i) {
+      var tr = UI.el("tr"); if (o.rows) { var th = UI.el("th", { scope: "row" }); th.innerHTML = o.rows[i]; tr.appendChild(th); }
+      r.forEach(function (v, j) {
+        var td = UI.el("td"); td.innerHTML = typeof v === "string" ? v : fmt_(v, i, j);
+        var on = typeof o.hit === "function" ? o.hit(i, j) : o.hit && o.hit[0] === i && o.hit[1] === j; if (on) td.classList.add("hit");
+        if (o.pick) { td.classList.add("pick"); td.tabIndex = 0; td.setAttribute("role", "button"); td.addEventListener("click", function () { o.pick(i, j); }); td.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.pick(i, j); } }); }
+        tr.appendChild(td); });
+      tb.appendChild(tr); });
+    wrap.appendChild(tb); host.appendChild(wrap); return tb;
+  }
+
   return { init: init, t: t, lang: function () { return lang; }, setLang: setLang, done: done, ticks: ticks, tabs: tabs,
            gauss: gauss, integ: integ, solve: solve, GL: GL, DEF: DEF, LOADS: LOADS, QNAME: QNAME, bar: bar,
            sup: sup, sub: sub, minus: minus, num: num, fix: fix, zero: zero, pct: pct, ro: ro, table: table, slider: slider,
-           chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep };
+           chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep,
+           zeros: zeros, mT: mT, mmul: mmul, mvec: mvec, dot: dot, sub2: sub2, det: det, eigsym: eigsym, geneig: geneig, hermite: hermite, kBeam: kBeam,
+           scene: scene, arrow: arrow, couple: couple, support: support, cells: cells };
 })();
 </script>
 <script>

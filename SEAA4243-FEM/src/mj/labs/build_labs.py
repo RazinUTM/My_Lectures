@@ -9,7 +9,12 @@ AV = HERE.parent.parent.parent / "shared" / "avatar"   # src/mj/labs -> SEAA4243
 POSE = {"shape": "present", "heat": "explain", "cant": "ok", "stress": "think", "bar": "tablet",
         "beam": "explain", "truss": "ok", "frame": "present", "buckling": "think", "vibration": "wave",
         "bar-slice": "welcome", "bar-knob": "explain", "bar-weights": "arms-crossed",
-        "bar-nodes": "thumbs-up", "bar-weak": "present", "bar-exact": "think"}
+        "bar-nodes": "thumbs-up", "bar-weak": "present", "bar-exact": "think",
+        "beam-bend": "welcome", "beam-hermite": "explain", "beam-deep": "think",
+        "truss-turn": "thumbs-up", "truss-tkt": "present", "truss-stable": "arms-crossed",
+        "frame-joint": "welcome", "frame-tkt": "explain", "frame-hinge": "think",
+        "buck-pdelta": "thumbs-up", "buck-kg": "present", "buck-imperf": "arms-crossed",
+        "vib-sdof": "wave", "vib-mass": "explain", "vib-lumped": "think"}
 # python3 build_labs.py [name ...]: build the named Explorers only (default: every one whose source exists)
 NAMES = sys.argv[1:] or [n for n in POSE if (HERE / f"{n}.src.html").exists()]
 for name in NAMES:

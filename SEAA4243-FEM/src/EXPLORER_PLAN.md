@@ -48,7 +48,8 @@ src/tools/sync_labs.py          CODE gains the new ids
 src/tools/content_pNN.py        PART["more_labs"] = [...]   and   MORE("id id") markers in the notes
 src/tools/build_part.py         the Explorer tab gets a shelf: core first, then the layers; the iframe swaps
 shared/course.js, course.css    shelf, done counts, “Explore further” boxes in the notes, back bar
-src/tools/functest_layers.cjs   the new Explorers alone (desktop, phone, both languages) and inside the part pages
+src/tools/functest_layers.cjs   the new Explorers alone (desktop, phone, both languages) and inside the part pages;
+                                recipes in functest_layers_<week>.json
 ```
 
 Part page, Explorer tab:
@@ -127,16 +128,67 @@ node functest_layers.cjs [--shots <dir>]                            # the six Ex
 node functest_1d.cjs 1d-01-bar-1 --ms '#b-we11=we11'                # the pages as before (see HANDOVER.md)
 ```
 
-## Scale to Weeks 3–7 (after the lecturer has seen the pilot)
+## Weeks 3–7 (approved by the lecturer on 4 Dec 2026, after the pilot)
 
-Same three layers per week, same kit. First candidates:
+The lecturer accepted the pilot and the recommendations with it: the optional Explorers stay out of the progress bar,
+the three layer names stay, three per week (one per layer), the core Explorers become bilingual as separate work, and
+the listing on the course home, the QR posters, the decks and Dr RJ’s manifest follows once the wording is settled.
 
-| Week | 1 Foundation | 2 Derivation | 3 Beyond the text |
+Same kit and the same rules as the pilot. Every number comes from `ref/ref_<id>.py` (numpy, importing `code/fe_*.py`
+where it covers the case). Sign conventions and data are those of the week’s notes and of its `fe_*.py`.
+
+### Week 3 · `1d-03-beam` (Worked Example 3.1: cantilever, L = 4 m, EI = 200e6 × 1.333e-4 kN m², q = 2 kN/m and P = 5 kN down)
+
+| id | Layer | Supports | What the student does |
 |---|---|---|---|
-| 3 Beam | Curvature from two rotated sections; build v(x) by dragging four DOFs | Hermite shape functions from the four conditions; [k] cell ↔ ∫N″ᵢ EI N″ⱼ | Shear deformation (Timoshenko) and locking; where M is best |
-| 4 Truss | One member, its local and global axes: rotate it, watch c and s | [T]ᵀ[k][T] term by term | Mechanisms and near-singular [K]; member force sensitivity |
-| 5 Frame | Bar + beam in one member; which DOF moves what | Transformation of the 6 × 6 and fixed-end forces | Releases (hinges), axial–bending coupling |
-| 6 Buckling | The P–Δ effect on one column, by hand increments | [k_G] from the work of P on the shortening | Imperfection sensitivity; eigenvalue convergence from above |
-| 7 Vibration | One mass on a bar: release and count the period | Consistent mass from ∫Nᵢ ρA Nⱼ; Rayleigh quotient | Lumped against consistent mass; mode orthogonality |
+| `beam-bend` · Bending Explorer | 1 | Notes §1–§2 | One element. Drags its four dofs w₁, θ₁, w₂, θ₂: w(x) = ΣNᵢdᵢ, the slope, the curvature w″, M = EI w″ (a straight line) and V = EI w‴ (a constant), and the end forces [k]{d}. Rigid-body motions (translation, rotation) bend nothing; θ₁ = −θ₂ is pure bending; one unit dof gives a column of [k]. |
+| `beam-hermite` · Hermite Explorer | 2 | Notes §2–§4 | The cubic w = a₁ + a₂x + a₃x² + a₄x³ and the four conditions that turn it into N₁ … N₄ (a 4 × 4 system shown with numbers). A cell of [k] as the area under Nᵢ″ EI Nⱼ″, a row of {q} as the area under q Nᵢ (uniform, triangular, a point load), and how many Gauss points each needs. |
+| `beam-deep` · Deep Beam Explorer | 3 | Notes §6 | Three questions the text does not ask: where between the nodes is EI w″ best (the two Gauss points; the end forces are exact); when does shear deformation matter (Timoshenko against Euler–Bernoulli as L/h falls); and why a linear shear-flexible element locks with full integration and recovers with one point. |
+
+### Week 4 · `1d-04-truss` (Worked Example 4.1: nodes (0, 0), (4, 0), (0, 5); EA = 8 × 10⁶ kN; P = 10 kN down at node 2)
+
+| id | Layer | Supports | What the student does |
+|---|---|---|---|
+| `truss-turn` · Projection Explorer | 1 | Notes §1–§2 | One member, turned by dragging its end; the displacement of that end is a vector the student drags. Its projection on the member, u′ = u c + v s, is the only part that stretches it: N = (EA/L)(u′₂ − u′₁), and the member pushes back with N c and N s. A displacement across the member costs nothing (to first order). |
+| `truss-tkt` · Transformation Explorer | 2 | Notes §3–§4 | [k] = [T]ᵀ[k′][T] one cell at a time: unit displacement at dof j → projection (c or s) → axial force EA/L → resolved back at dof i (c or s). Every column is a set of forces in equilibrium, so [k] is singular. Then two members at one free joint: the 2 × 2 joint stiffness as a sum, singular when the members are in one line. |
+| `truss-stable` · Stability Explorer | 3 | Notes §4–§6 | When [K] cannot be solved, and when it nearly cannot. A shallow two-bar truss: forces and deflection grow as the rise falls. A panel with and without its diagonal: the zero eigenvalue of [K] and the mechanism it draws. Counting m + r against 2j is necessary, not sufficient. |
+
+### Week 5 · `1d-05-frame` (Worked Example 4.2: column 5 m, beam 4 m, E = 200e6 kN/m², A = 0.04 m², I = 1.333e-4 m⁴)
+
+| id | Layer | Supports | What the student does |
+|---|---|---|---|
+| `frame-joint` · Rigid Joint Explorer | 1 | Notes §1–§2 | A column and a beam meeting at one free joint with three dofs. Drags u, v and θ of the joint: both members deform (stretch and bend), the angle between them stays 90°, and the joint needs forces to hold it there. A rotation shares the moment in proportion to 4EI/L; a sway bends the column and stretches the beam. Balancing the joint under the load is the finite element solution. |
+| `frame-tkt` · Frame Transformation Explorer | 2 | Notes §2–§3 | The 6 × 6 [k] = [T]ᵀ[k′][T] as the member turns: each cell split into its bar part and its beam part, k₁₁ = (EA/L)c² + (12EI/L³)s². Then member loads: a load across an inclined member, its fixed-end forces {q′} in local axes and {q} = [T]ᵀ{q′} at the joints; a vertical (gravity) load resolved into its two parts. |
+| `frame-hinge` · Release Explorer | 3 | Notes §5–§6 | Hinges, which the text’s element does not have. Condensing the end rotation out of [k′] gives 3EI/L in place of 4EI/L. A portal frame with rigid knees, one hinge, two hinges: where the moment goes, how the sway grows, and when the frame becomes a mechanism. The beam-to-column stiffness ratio from 0 to ∞. |
+
+### Week 6 · `1d-06-buckling` (Worked Example 5.2: pinned–pinned column, L = 4 m, EI = 200e6 × 0.2⁴/12 kN m²)
+
+| id | Layer | Supports | What the student does |
+|---|---|---|---|
+| `buck-pdelta` · P–Δ Explorer | 1 | Notes §1–§2 | A rigid column on a rotational spring, one dof, with a small side load H and an axial load P. Equilibrium on the deflected shape, by hand increments: each extra deflection is P/P_cr of the last, a geometric series with sum 1/(1 − P/P_cr). The effective stiffness k − PL is [K] − P[K_G] with one dof; at P_cr it is zero and any deflection is in equilibrium. |
+| `buck-kg` · Stress Stiffness Explorer | 2 | Notes §3–§4 | Where [k_G] comes from: the ends of a bent element come closer by ½∫(w′)² dx and P does work on that shortening. A cell of [k_G] as the area under Nᵢ′Nⱼ′. Then the Rayleigh quotient P = ∫EI(w″)² dx / ∫(w′)² dx for a shape the student drags: never below P_cr. |
+| `buck-imperf` · Imperfection Explorer | 3 | Notes §6 | Real columns are not straight. An initial bow a₀ grows as a₀/(1 − P/P_cr); the Southwell plot reads P_cr from measurements taken well below it; first yield (Perry–Robertson) puts the failure load under Euler’s. Then the finite element side: P₁ always from above, and a stepped column with no closed form. |
+
+### Week 7 · `1d-07-vibration` (Worked Example 5.1: cantilever, L = 4 m, EI as Week 6, ρA = 76 × 0.04 = 3.04)
+
+| id | Layer | Supports | What the student does |
+|---|---|---|---|
+| `vib-sdof` · Oscillator Explorer | 1 | Notes §1–§2 | One mass on a bar: pull it, let go, time the period (animated from the exact solution). T = 2π√(m/k) does not depend on the amplitude; strain and kinetic energy trade places. Then two masses: released in a mode shape they move in step at one frequency; released anyhow, the motion is the sum of the two modes. |
+| `vib-mass` · Mass Matrix Explorer | 2 | Notes §3–§4 | Where [m] comes from: the inertia load ρA ü of an accelerating element is a distributed load, and its equivalent nodal loads are [m]{d̈} (for the bar, the triangular load of Week 2). The entries add to the mass of the element. Then the Rayleigh quotient ω² = {d}ᵀ[K]{d} / {d}ᵀ[M]{d} for a shape the student drags: never below ω₁². |
+| `vib-lumped` · Lumped Mass Explorer | 3 | Notes §4–§5 | Consistent mass gives frequencies from above, lumped mass from below; the average of the two is better than either by orders. Modes are orthogonal through [M] and [K], not as plain vectors. The highest modes of a mesh are not to be trusted: how many modes per element count. |
+
+### Building them: the contract (as in the pilot)
+
+- Files of one Explorer: `src/mj/labs/<id>.src.html`, `src/mj/labs/ref/ref_<id with _>.py`; of one week:
+  `src/tools/functest_layers_<week>.json` and the week’s `content_p1N.py` (`more_labs`, three `MORE("id")` markers,
+  each after a `TRY()` if the section has one and before its `KP()`).
+- Header: eyebrow, `<h1>`, `<span class="lvl lN">`, lede, `.fits` (supports, before, after, and the core Explorer).
+  Three or four tasks (`<li data-ms>`), each with “Check answer”; a milestone fires only from `render()` through `K.done()`.
+- Bilingual: `data-bm` on static text, `K.t(en, ms)` in the script; Malay narration, English technical terms.
+- `window.<Name>Lab = { state(), set(obj), values() }`; `values()` has exactly the keys of `ref()`, to 1e-6 relative.
+- Fits 390 px without sideways scroll; touch drags do not scroll the page (`K.drag`); dark theme through the CSS variables.
+- Build and test one week: `python3 build_labs.py <ids>`, `python3 ../../tools/sync_labs.py <ids>`,
+  `python3 ref/layers_ref.py <ids>`, `python3 build_part.py content_p1N`, `node functest_layers.cjs --page <slug>`,
+  then `node functest_1d.cjs <slug> --ms …` as in `HANDOVER.md`.
 
 Open decisions for the lecturer are listed in `HANDOVER.md`.

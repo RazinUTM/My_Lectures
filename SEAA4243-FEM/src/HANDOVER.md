@@ -28,7 +28,12 @@ The lecturer’s request (4 Dec 2026): more Explorers from different perspective
 (those who grasp quickly and those who struggle), Explorers on the math derivations, going beyond the textbook.
 A design workflow (map the architecture, the content gaps and the pedagogy; three independent proposals; a judge
 that synthesizes one plan with a pilot on the Bar weeks) was run on 4 Dec 2026. Its plan is in
-`src/EXPLORER_PLAN.md` when present; build the pilot from it, show it to the lecturer, then scale to Weeks 3–7.
+`src/EXPLORER_PLAN.md` (full maps, proposals and scores in `src/design/explorer_design_2026-12-04.json`): the core lab stays
+the only tracked Explorer, with three optional routes beside it (Lihat dulu / See it first, Terbitan / Derive it, Cabar / Beyond the text)
+shown through a route switcher on the single Explorer iframe. Pilot: the two Bar weeks, six items. The plan lists decisions for the
+lecturer (route switcher, chip names, size budgets, beyond-textbook topics, timing); confirm those before building.
+Two of the plan's "pending" items are already done: the QR-button overlap (`lab.css`, 2 Dec) and table rules in equations
+(`render_eq.js` now strokes MathJax array lines for every set, so the `eqs_buck.py` workaround is no longer needed).
 
 ## Build and test
 

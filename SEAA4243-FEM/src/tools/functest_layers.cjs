@@ -12,6 +12,8 @@
    box of the notes opens its Explorer and its back bar returns; "Try it yourself" still opens the core Explorer; the
    page's language reaches the Explorer.
 
+   Then the course home: it lists every optional Explorer, each card opens a built Explorer and shows the tasks done.
+
    NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_layers.cjs [--shots <dir>] [--only <lab id>] [--page <part slug>] */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -166,6 +168,22 @@ const canvasesDrawn = pg => pg.evaluate(() => Array.from(document.querySelectorA
     check(ov <= 1, `${slug}: the shelf fits a phone` + (ov > 1 ? ` (${ov}px over)` : ''));
     if (shots) await pg.screenshot({ path: path.join(shots, `${slug}-shelf-phone.png`) });
     check(errs.length === 0, `${slug}: no page errors` + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+  /* ---- 3. the course home lists them, by week and layer ---- */
+  if (!only && !onePage) {
+    const ids = Object.keys(LABS), errs = [], { ctx, pg } = await newPage(b, 1280, null, errs);
+    await pg.addInitScript(id => { try { localStorage.setItem('seaa4243-lab-' + id, JSON.stringify({ a: 1 })); } catch (e) {} }, ids[0]);
+    await pg.goto(`${base}/index.html`); await pg.waitForTimeout(500);
+    const cards = await pg.$$eval('.xhc[data-xlab]', a => a.map(e => ({ id: e.getAttribute('data-xlab'), href: e.getAttribute('href'), n: e.querySelector('.xn').textContent })));
+    check(JSON.stringify(cards.map(c => c.id).sort()) === JSON.stringify(ids.slice().sort()), `home: lists the ${ids.length} optional Explorers`);
+    check(cards.every(c => fs.existsSync(path.join(SITE, c.href))), 'home: every card opens a built Explorer');
+    check(cards.every(c => (c.id === ids[0] ? /^1\/\d+$/ : /^0\/\d+$/).test(c.n)), 'home: a card shows the tasks done in this browser');
+    await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(300);
+    const ov = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(ov <= 1, 'home: the list fits a phone' + (ov > 1 ? ` (${ov}px over)` : ''));
+    if (shots) { await pg.evaluate(() => { const e = document.getElementById('xmore'); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 90); }); await pg.screenshot({ path: path.join(shots, 'home-more-phone.png') }); }
+    check(errs.length === 0, 'home: no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
   await b.close(); srv.close();

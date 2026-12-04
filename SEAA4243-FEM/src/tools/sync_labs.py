@@ -11,7 +11,10 @@ SK = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta 
 CODE = {"shape": "../01-heat-transfer-1/index.html#lab-code", "heat": "../02-heat-transfer-2/index.html#lab-code",
         "cant": "../index.html", "stress": "../index.html", "bar": "../1d-01-bar-1/index.html#lab-code",
         "beam": "../1d-03-beam/index.html#lab-code", "truss": "../1d-04-truss/index.html#lab-code", "frame": "../1d-05-frame/index.html#lab-code",
-        "buckling": "../1d-06-buckling/index.html#lab-code", "vibration": "../1d-07-vibration/index.html#lab-code"}
+        "buckling": "../1d-06-buckling/index.html#lab-code", "vibration": "../1d-07-vibration/index.html#lab-code",
+        # the layered Explorers of the Bar weeks (optional; src/EXPLORER_PLAN.md)
+        "bar-slice": "../1d-01-bar-1/index.html#lab-code", "bar-knob": "../1d-01-bar-1/index.html#lab-code", "bar-weights": "../1d-01-bar-1/index.html#lab-code",
+        "bar-nodes": "../1d-02-bar-2/index.html#lab-code", "bar-weak": "../1d-02-bar-2/index.html#lab-code", "bar-exact": "../1d-02-bar-2/index.html#lab-code"}
 LICENCE = "https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md"
 A = "color:#830f3e;text-decoration:none;font-weight:600"
 import sys

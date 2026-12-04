@@ -28,12 +28,25 @@ if sorted(tried) != sorted(t[0] for t in mod.LAB_TASKS):
 minutes = PART["minutes"]
 EXAMPLES = mod.examples(A)
 LAB = PART["lab"]
+# optional, layered Explorers (1 Foundation, 2 Derivation, 3 Beyond the text; src/EXPLORER_PLAN.md): the task ids of each
+# are read from the built Explorer, and every one is placed in the notes by a MORE() marker
+MORE_LABS = PART.get("more_labs", [])
+for x in MORE_LABS:
+    built = MJ / "labs" / "out" / f'{x["id"]}.html'
+    if not built.exists(): raise SystemExit(f'{sys.argv[1]}: {built} is not built (run mj/labs/build_labs.py)')
+    x["tasks"] = re.findall(r'<li data-ms="([^"]+)"', built.read_text())
+    if not x["tasks"]: raise SystemExit(f'{sys.argv[1]}: no tasks found in {built}')
+placed = [i for _, _, _, body in NOTES for ids in re.findall(r'<aside class="xtry" data-labs="([^"]*)"', body) for i in ids.split()]
+if sorted(placed) != sorted(x["id"] for x in MORE_LABS):
+    raise SystemExit(f'{sys.argv[1]}: the MORE() boxes list {sorted(placed)}, more_labs has {sorted(x["id"] for x in MORE_LABS)}')
+LEVEL = {1: "1 · Foundation", 2: "2 · Derivation", 3: "3 · Beyond the text"}
 MAN = code_manifest(); CODE = MAN[PART["code"]]
 marks_a, marks_b, marks_c = len(mod.QUICK), sum(c[2] for c in mod.CALC), 2
 cfg = {"title": f"SEAA 4243 · {PART['title']}", "description": PART["sub"][0],
        "course": {"part": PART["n"], "key": f"seaa4243-p{PART['n']}-v1", "prefs": "seaa4243-prefs", "notes": [n[0] for n in NOTES], "slides": nslides,
                   "examples": [x[0] for x in EXAMPLES],
-                  "lab": {"id": LAB["id"], "milestones": [{"id": t[0]} for t in mod.LAB_TASKS]}, "cando": len(mod.CANDO), "targetMin": PART["target_min"],
+                  "lab": dict({"id": LAB["id"], "milestones": [{"id": t[0]} for t in mod.LAB_TASKS]},
+                                **({"more": [{"id": x["id"], "level": x["level"], "tasks": x["tasks"]} for x in MORE_LABS]} if MORE_LABS else {})), "cando": len(mod.CANDO), "targetMin": PART["target_min"],
                   "prefix": "seaa4243", "lang": "en", "avatarBase": "../shared/avatar/", "regions": REGIONS,
                   "slideTitles": [html.unescape(t) for t in re.findall(r'<div class="sl" data-title="([^"]*)"', slides_html)]}}
 if PART["n"] in SLIDEINK_PARTS:     # My slide ink (prototype): write on the slides, the ink kept; My notebook of those slides
@@ -122,6 +135,8 @@ def untracked(en, ms):
 
 
 recall_items = "".join(item(f"qc:r{i+1}", f"start/r{i+1}", f"Recall question {i+1} (on this page)", f"Soalan ingat semula {i+1} (di halaman ini)") for i in range(len(mod.RECALL)))
+more_item = (f'<li class="untracked"><a href="#lab" data-goto="lab">{B(f"Optional: {len(MORE_LABS)} more Explorers (Foundation, Derivation, Beyond the text)", f"Pilihan: {len(MORE_LABS)} Explorer tambahan (Foundation, Derivation, Beyond the text)")}</a></li>'
+             if MORE_LABS else "")
 stages = f'''
 <div class="stages">
   <div class="stage" data-stage="before"><b>{B("Before class", "Sebelum kelas")}</b><em>≈ {minutes["n1"] + 4 * len(mod.RECALL)} min</em>
@@ -129,7 +144,7 @@ stages = f'''
   <div class="stage" data-stage="in"><b>{B("In class", "Dalam kelas")}</b><em>{B(*PART["inclass_n"])}</em>
     <ul>{"".join(untracked(e, m) for e, m in PART["inclass"])}{item("ms:" + LAB["inclass"], "lab", "QR Explorer: " + LAB["name"] + ", task " + str([t[0] for t in mod.LAB_TASKS].index(LAB["inclass"]) + 1), "Explorer QR: " + LAB["name"] + ", tugasan " + str([t[0] for t in mod.LAB_TASKS].index(LAB["inclass"]) + 1))}</ul><span class="st"></span></div>
   <div class="stage" data-stage="after"><b>{B("After class", "Selepas kelas")}</b><em>≈ {round((total_min + PART["target_min"] + 25) / 5) * 5} min</em>
-    <ul>{item("notes", "notes", f"Notes §1–§{len(NOTES)} ({total_min} min)", f"Nota §1–§{len(NOTES)} ({total_min} min)")}{item("slides", "slides", f"Slides, all {nslides}", f"Slides, kesemua {nslides}")}{item("examples", "examples", f"Worked examples ({len(EXAMPLES)})", f"Worked example ({len(EXAMPLES)})")}{item("exercises", "exercises", f"Exercises A, B, C (~{PART['target_min']} min)", f"Latihan A, B, C (~{PART['target_min']} min)")}{item("lab", "lab", f"Explorer tasks 1–{len(mod.LAB_TASKS)}", f"Tugasan Explorer 1–{len(mod.LAB_TASKS)}")}{item("checklist", "start/cando", "Can-do checklist", "Senarai semak boleh-buat")}{"".join(untracked(e, m) for e, m in PART.get("after_extra", []))}</ul><span class="st"></span></div>
+    <ul>{item("notes", "notes", f"Notes §1–§{len(NOTES)} ({total_min} min)", f"Nota §1–§{len(NOTES)} ({total_min} min)")}{item("slides", "slides", f"Slides, all {nslides}", f"Slides, kesemua {nslides}")}{item("examples", "examples", f"Worked examples ({len(EXAMPLES)})", f"Worked example ({len(EXAMPLES)})")}{item("exercises", "exercises", f"Exercises A, B, C (~{PART['target_min']} min)", f"Latihan A, B, C (~{PART['target_min']} min)")}{item("lab", "lab", f"Explorer tasks 1–{len(mod.LAB_TASKS)}", f"Tugasan Explorer 1–{len(mod.LAB_TASKS)}")}{item("checklist", "start/cando", "Can-do checklist", "Senarai semak boleh-buat")}{"".join(untracked(e, m) for e, m in PART.get("after_extra", []))}{more_item}</ul><span class="st"></span></div>
 </div>
 <p class="legend">{B("○ to do · ✓ done · – done in class, not tracked. Click an item to go to it.", "○ belum · ✓ selesai · – dibuat dalam kelas, tidak dijejak. Klik item untuk pergi kepadanya.")}</p>'''
 cando_rows = "".join(
@@ -239,13 +254,27 @@ ex_v = f'''
 
 # ---- explorer ------------------------------------------------------------------
 tasks = "".join(f'<div class="tk" data-ms="{mid}"><header><h4><span class="tkn">{i+1}</span>{B(*t)}</h4><span class="tkok" aria-label="done">✓</span></header><p class="how">{B("Ticks itself: ", "Ditanda sendiri: ")}{B(*how)} · <button class="linkbtn tkself" type="button">{B("not ticked? mark done", "tidak ditanda? tanda selesai")}</button></p></div>' for i, (mid, t, how) in enumerate(mod.LAB_TASKS))
+def xcard(x):
+    n = len(x["tasks"])
+    return (f'<button class="xcard" type="button" data-xlab="{x["id"]}" data-file="../labs/{x["id"]}.html" data-ids="{" ".join(x["tasks"])}" aria-pressed="false">'
+            f'<span class="xlv l{x["level"]}">{LEVEL[x["level"]]}</span><b>{x["name"]}</b><span class="xd">{B(*x["blurb"])}</span>'
+            f'<span class="xm">{B("optional", "pilihan")} · {B("Notes", "Nota")} {x["secs"]} · ~{x["min"]} min · <span class="xn">0/{n}</span></span></button>')
+shelf = "" if not MORE_LABS else f'''
+  <div class="xshelf" id="xshelf" role="group" aria-label="Explorers of this part">
+    <button class="xcard on" type="button" data-xlab="{LAB["id"]}" data-file="{LAB["file"]}" aria-pressed="true"><span class="xlv core">{B("Core", "Teras")}</span><b>{LAB["name"]}</b><span class="xd">{B(f"The {len(mod.LAB_TASKS)} tracked tasks of this part; the one used in class.", f"{len(mod.LAB_TASKS)} tugasan part ini yang dijejak; yang digunakan dalam kelas.")}</span><span class="xm">{B("counts in your progress", "dikira dalam kemajuan anda")}</span></button>
+    {"".join(xcard(x) for x in MORE_LABS)}
+  </div>
+  <p class="lead xguide">{B("Which one? <b>1 · Foundation</b> if a section of the notes went too fast: one idea, one thing to drag. <b>2 · Derivation</b> to see where every term of the derivation comes from. <b>3 · Beyond the text</b> when the tasks felt easy. The three are optional: explore them in your own time; they do not change the progress bar.",
+                                 "Yang mana satu? <b>1 · Foundation</b> jika satu seksyen nota terasa terlalu laju: satu idea, satu benda untuk diseret. <b>2 · Derivation</b> untuk melihat dari mana datangnya setiap term dalam derivation. <b>3 · Beyond the text</b> apabila tugasan terasa mudah. Ketiga-tiganya pilihan: teroka pada masa anda sendiri; ia tidak mengubah bar kemajuan.")}</p>
+  <p class="xnow" id="xnow" hidden></p>'''
 lab_v = f'''
 <section class="view" data-view="lab" id="v-lab" role="tabpanel" aria-labelledby="t-lab" hidden>
   {vhead("Explorer", "Explorer", f"Work in the {LAB['name']} (on a phone, open it in its own tab). Do the {len(mod.LAB_TASKS)} tasks on the right; answers to the Explorer’s own questions are under “Check answer” inside it. Python code for assignments and projects, and a panel that runs short scripts in the browser, are at the bottom of this tab.", f"Bekerja dalam {LAB['name']} (di telefon, buka dalam tab sendiri). Buat {len(mod.LAB_TASKS)} tugasan di sebelah kanan; jawapan kepada soalan Explorer ada di bawah “Check answer” di dalamnya. Kod Python untuk assignment dan projek, dan panel untuk menjalankan skrip pendek dalam browser, ada di bahagian bawah tab ini.",
          "tasks done.", "tugasan yang selesai.", f'<a class="btn ghost vbtn" href="#lab-code" data-goto="lab/code">⤓ {B("Python code", "Kod Python")}</a>')}
+{shelf}
   <div class="labgrid">
     <div><iframe class="labframe" id="labframe" src="{LAB["file"]}" title="{LAB["name"]}" loading="lazy"></iframe>
-      <p class="lead" style="margin-top:8px">{B("Small screen? ", "Skrin kecil? ")}<a href="{LAB["file"]}" target="_blank" rel="noopener">{B("Open the Explorer in its own tab", "Buka Explorer dalam tab sendiri")}</a>. {B("Tasks done there are recorded here when you come back.", "Tugasan yang selesai di situ direkod di sini apabila anda kembali.")}</p></div>
+      <p class="lead" style="margin-top:8px">{B("Small screen? ", "Skrin kecil? ")}<a id="labown" href="{LAB["file"]}" target="_blank" rel="noopener">{B("Open the Explorer in its own tab", "Buka Explorer dalam tab sendiri")}</a>. {B("Tasks done there are recorded here when you come back.", "Tugasan yang selesai di situ direkod di sini apabila anda kembali.")}</p></div>
     <div class="card"><h2>{B("Tasks", "Tugasan")} · {LAB["name"]}</h2><p class="lead">{B("Each task ticks itself when the Explorer sees it done. Tick by hand only if it does not.", "Setiap tugasan ditanda sendiri apabila Explorer melihatnya selesai. Tanda sendiri hanya jika ia tidak ditanda.")}</p>{tasks}</div>
   </div>
   {code_card(PART["code"])}

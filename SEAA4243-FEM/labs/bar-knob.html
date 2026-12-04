@@ -137,6 +137,8 @@ header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; 
 .fr > span { padding: 0 3px; }
 .fr > span:first-child { border-bottom: 1px solid currentColor; }
 
+.fr, .fr > span { text-indent: 0; }
+
 /* lab_kit.css — the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text) */
 .lvl { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid currentColor; font: 600 12px/1.5 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; }
 .lvl.l1 { color: var(--good); } .lvl.l2 { color: var(--teal); } .lvl.l3 { color: var(--accent); }
@@ -212,7 +214,7 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
     </section>
 
     <section class="viewer card" aria-label="Explorer view">
-      <div class="ptitle"><h2 data-bm="Residual R(x) = EA u″ + q = 2EA·a₃ + q(x)">The residual R(x) = EA u″ + q = 2EA·a₃ + q(x)</h2><p data-bm="Bar dalam teks: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Merah: R positif; biru: R negatif.">The text’s bar: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Red: R positive; blue: R negative.</p></div>
+      <div class="ptitle"><h2 data-bm="Residual R(x) = EA d²u/dx² + q = 2EA·a₃ + q(x)">The residual R(x) = EA d²u/dx² + q = 2EA·a₃ + q(x)</h2><p data-bm="Bar dalam teks: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Merah: R positif; biru: R negatif.">The text’s bar: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Red: R positive; blue: R negative.</p></div>
       <div class="canvas-wrap"><canvas id="plotR" aria-label="The bar, and the residual R(x) of the quadratic guess along it, with the collocation point"></canvas></div>
       <p class="eqn" id="eqn" aria-live="polite"></p>
       <div class="readouts" id="ro"></div>
@@ -233,7 +235,7 @@ table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
     </section>
   </main>
   <footer class="foot">
-    <p data-bm="Guess: u = a₁ + a₂x + a₃x² dengan u(0) = 0 dan EA u′(L) = P dipenuhi dahulu, (1.7) dan (1.8), jadi a₁ = 0 dan EA·a₂ = P − 2EA·a₃L. Collocation: R(x₁) = 0. Weighted residual: ∫1·R dx = 0, weight pertama dalam (1.23). Least squares: ∫R² dx minimum. Galerkin: ∫φR dx = 0 dengan φ = x² − 2Lx, bahagian guess yang didarab dengan a₃. Force pada support ialah EA u′(0); nilai tepat daripada (1.4).">Guess: u = a₁ + a₂x + a₃x² with u(0) = 0 and EA u′(L) = P satisfied first, (1.7) and (1.8), so a₁ = 0 and EA·a₂ = P − 2EA·a₃L. Collocation: R(x₁) = 0. Weighted residual: ∫1·R dx = 0, the first weight of (1.23). Least squares: ∫R² dx smallest. Galerkin: ∫φR dx = 0 with φ = x² − 2Lx, the part of the guess that a₃ multiplies. Support force: EA u′(0); exact values from (1.4).</p>
+    <p data-bm="Guess: u = a₁ + a₂x + a₃x² dengan u(0) = 0 dan EA du/dx|<sub>x=L</sub> = P dipenuhi dahulu, (1.7) dan (1.8), jadi a₁ = 0 dan EA·a₂ = P − 2EA·a₃L. Collocation: R(x₁) = 0. Weighted residual: ∫1·R dx = 0, weight pertama dalam (1.23). Least squares: ∫R² dx minimum. Galerkin: ∫φR dx = 0 dengan φ = x² − 2Lx, bahagian guess yang didarab dengan a₃. Force pada support ialah EA du/dx|<sub>x=0</sub>; nilai tepat daripada (1.4).">Guess: u = a₁ + a₂x + a₃x² with u(0) = 0 and EA du/dx|<sub>x=L</sub> = P satisfied first, (1.7) and (1.8), so a₁ = 0 and EA·a₂ = P − 2EA·a₃L. Collocation: R(x₁) = 0. Weighted residual: ∫1·R dx = 0, the first weight of (1.23). Least squares: ∫R² dx smallest. Galerkin: ∫φR dx = 0 with φ = x² − 2Lx, the part of the guess that a₃ multiplies. Support force: EA du/dx|<sub>x=0</sub>; exact values from (1.4).</p>
     <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 1. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
   </footer>
 </div>
@@ -1186,7 +1188,7 @@ var K = (function () {
     var e = { free: t("You choose: EA·a₃ = ", "Anda pilih: EA·a₃ = ") + "<span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m",
       colloc: "R(x₁) = 2EA·a₃ + q(x₁) = 0 &nbsp;→&nbsp; EA·a₃ = −q(x₁)/2 = −" + K.num(B.q(S.xc), 4) + "/2 = <span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m",
       area: "∫₀ᴸ 1·R dx = 2EA·a₃·L + ∫₀ᴸ q dx = 0 &nbsp;→&nbsp; EA·a₃ = −" + K.num(B.Qt, 4) + "/(2 × " + L + ") = <span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m",
-      lsq: "d/da₃ ∫₀ᴸ R² dx = 2∫₀ᴸ (∂R/∂a₃) R dx = 4EA ∫₀ᴸ R dx = 0 &nbsp;→&nbsp; EA·a₃ = <span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m",
+      lsq: UI.frac("d", "da₃") + " ∫₀ᴸ R² dx = 2∫₀ᴸ " + UI.frac("∂R", "∂a₃") + " R dx = 4EA ∫₀ᴸ R dx = 0 &nbsp;→&nbsp; EA·a₃ = <span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m",
       gal: "∫₀ᴸ φ·R dx = 0, φ = x² − 2Lx &nbsp;→&nbsp; EA·a₃ = −∫φq dx / (2∫φ dx) = <span class='hl'>" + K.fix(S.c, 4) + "</span> kN/m" }[S.crit];
     UI.$("#eqn").innerHTML = e;
     UI.$("#crit").textContent = S.crit === "free" ? t("Now: you are choosing a₃ by hand.", "Sekarang: anda memilih a₃ sendiri.") : t("Now: ", "Sekarang: ") + { colloc: "collocation", area: "weighted residual (weight 1)", lsq: "least squares", gal: "Galerkin" }[S.crit] + t(" chooses a₃. Drag a₃ to take over.", " memilih a₃. Seret a₃ untuk ambil alih.");

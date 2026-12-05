@@ -1,0 +1,237 @@
+<title>Lumped Mass Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+.eqn { white-space: normal; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.three .sub { font-size: 14px; }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="Eigenproblem, Bahagian 2">Eigenproblems, Part 2</span> · Explorer</p>
+    <h1>Lumped Mass Explorer</h1>
+    <span class="lvl l3">3 · Beyond the text</span>
+    <p class="lede" data-bm="Teks menggunakan consistent mass matrix, dan menyebut lumped mass hanya sepintas lalu. Di sini ada tiga soalan yang teks tidak tanya: apa jadi pada frequency jika jisim setiap element diletakkan pada node-nya; dalam erti kata apa mode shape itu orthogonal; dan berapa banyak mode daripada satu mesh yang boleh dipercayai.">The text uses the consistent mass matrix and mentions the lumped mass only in passing. Here are three questions the text does not ask: what happens to the frequencies when the mass of each element is put at its nodes; in what sense the mode shapes are orthogonal; and how many of the modes of a mesh can be trusted.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-07-vibration/index.html#notes-n4" target="_top" data-bm="Nota §4–§5">Notes §4–§5</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="vib-mass.html">Mass Matrix Explorer</a></span><span><span data-bm="Bersama">With</span>: <a href="vibration.html#conv" data-bm="Vibration Explorer, tab Convergence">Vibration Explorer, Convergence tab</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-blend" data-tab="blend" type="button"><span class="n">1</span><span data-bm="Consistent atau lumped?">Consistent or lumped?</span></button>
+    <button class="tab" role="tab" id="tab-orth" data-tab="orth" type="button"><span class="n">2</span><span data-bm="Orthogonal, tetapi bagaimana?">Orthogonal, but how?</span></button>
+    <button class="tab" role="tab" id="tab-high" data-tab="high" type="button"><span class="n">3</span><span data-bm="Mode mana boleh dipercayai?">Which modes to trust?</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="sides"><span data-bm="Tab 1, 4 element, mode 1. Tekan <b>Consistent</b>, kemudian <b>Lumped</b>. Setiap satu berada di sebelah mana ω₁ yang tepat, dan sebanyak mana?">Tab 1, 4 elements, mode 1. Press <b>Consistent</b>, then <b>Lumped</b>. On which side of the exact ω₁ is each, and by how much?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Consistent: 641.1 rad/s, +0.64%, dari atas. Lumped: 633.0 rad/s, −0.64%, dari bawah; ω₁ tepat ialah 637.0 rad/s. Consistent mass memberi tenaga yang tepat bagi bentuk piecewise linear, jadi ia ialah Rayleigh quotient dan tidak boleh berada di bawah nilai tepat (Mass Matrix Explorer). Lumped mass meletakkan separuh jisim setiap element pada setiap node. Bagi element dengan halaju hujung a dan b, kinetic energy lumped ialah ρAh(a² + b²)/4, dan yang consistent ρAh(a² + ab + b²)/6; bezanya ρAh(a − b)²/12 ≥ 0. Lumped mass melebihkan kinetic energy, jadi frequency-nya sentiasa lebih rendah daripada consistent, dan di sini cukup rendah untuk jatuh di bawah nilai tepat.">Consistent: 641.1 rad/s, +0.64%, from above. Lumped: 633.0 rad/s, −0.64%, from below; the exact ω₁ is 637.0 rad/s. The consistent mass gives the exact energies of the piecewise linear shape, so it is a Rayleigh quotient and cannot be under the exact value (Mass Matrix Explorer). The lumped mass puts half of each element’s mass at each node. For an element with end velocities a and b the lumped kinetic energy is ρAh(a² + b²)/4 and the consistent one ρAh(a² + ab + b²)/6; the difference is ρAh(a − b)²/12 ≥ 0. Lumping overstates the kinetic energy, so its frequencies are always lower than the consistent ones, and here low enough to fall under the exact value.</p></details></li>
+        <li data-ms="half"><span data-bm="Tab 1, 4 element, mode 1: tekan <b>Average</b> (α = 0.5, purata dua matrix itu). Berapa ralatnya? Kemudian ambil 8 element. Ralat setiap jenis mass turun berapa kali ganda?">Tab 1, 4 elements, mode 1: press <b>Average</b> (α = 0.5, the mean of the two matrices). What is the error? Then take 8 elements. By what factor does the error of each kind of mass fall?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Average: −0.0050% dengan 4 element, lebih 100 kali lebih baik daripada ±0.64%. Dengan 8 element: consistent +0.161% dan lumped −0.161% (turun 4 kali, order 2), manakala average −0.00031% (turun 16 kali, order 4). Ralat utama dua matrix itu sama besar dan berlawanan tanda, ±(kh)²/24 dengan k = π/2L, jadi puratanya membatalkan term itu dan yang tinggal ialah term (kh)⁴. Kosnya sama: matrix yang sama saiz. Tetapi average mass bukan lagi upper bound: ia boleh berada di mana-mana sebelah.">Average: −0.0050% with 4 elements, over 100 times better than ±0.64%. With 8 elements: consistent +0.161% and lumped −0.161% (4 times smaller, order 2), while the average gives −0.00031% (16 times smaller, order 4). The leading errors of the two matrices are equal and opposite, ±(kh)²/24 with k = π/2L, so their mean cancels that term and what is left is of order (kh)⁴. The cost is the same: a matrix of the same size. But the average mass is no longer an upper bound: it can be on either side.</p></details></li>
+        <li data-ms="orth"><span data-bm="Tab 2, 3 element, consistent mass. Klik entri (1, 2) dalam setiap satu daripada tiga jadual. Adakah mode 1 dan mode 2 orthogonal sebagai vector biasa? Melalui [M]? Melalui [K]?">Tab 2, 3 elements, consistent mass. Click the entry (1, 2) in each of the three tables. Are modes 1 and 2 orthogonal as plain vectors? Through [M]? Through [K]?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Sebagai vector biasa tidak: {φ₁}ᵀ{φ₂} = 0.103. Melalui [M] dan [K] ya: {φ₁}ᵀ[M]{φ₂} = 0 dan {φ₁}ᵀ[K]{φ₂} = 0. Pada diagonal, {φᵢ}ᵀ[M]{φᵢ} = 1 (mode yang mass-normalised, seperti yang dipulangkan oleh eig([K],[M]) dalam Matlab) dan {φᵢ}ᵀ[K]{φᵢ} = λᵢ = ωᵢ². Inilah orthogonality yang berguna: sebarang bentuk {u₀} boleh dipecahkan kepada mode dengan aₖ = {φₖ}ᵀ[M]{u₀}, satu hasil darab bagi setiap mode, tanpa menyelesaikan sebarang persamaan. Garis lurus x/L = 1.999{φ₁} + 0.224{φ₂} + 0.090{φ₃}. Dengan lumped mass pun dot product biasa tidak sifar (0.082), kerana jisim pada node hujung hanya separuh.">As plain vectors, no: {φ₁}ᵀ{φ₂} = 0.103. Through [M] and [K], yes: {φ₁}ᵀ[M]{φ₂} = 0 and {φ₁}ᵀ[K]{φ₂} = 0. On the diagonal, {φᵢ}ᵀ[M]{φᵢ} = 1 (mass-normalised modes, as Matlab’s eig([K],[M]) returns them) and {φᵢ}ᵀ[K]{φᵢ} = λᵢ = ωᵢ². This is the orthogonality that is useful: any shape {u₀} splits into the modes with aₖ = {φₖ}ᵀ[M]{u₀}, one product for each mode, with no equations to solve. The straight line x/L = 1.999{φ₁} + 0.224{φ₂} + 0.090{φ₃}. Even with the lumped mass the plain dot product is not zero (0.082), because the mass at the end node is only half.</p></details></li>
+        <li data-ms="high"><span data-bm="Tab 3, 16 element, toleransi 5%. Berapa daripada 16 mode yang berada dalam 5% bagi setiap jenis mass? Berapa ralat mode tertinggi?">Tab 3, 16 elements, tolerance 5%. How many of the 16 modes are within 5% for each kind of mass? What is the error of the highest mode?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Consistent: 6 daripada 16; lumped: 6; average: 11. Dalam 1%: hanya 2, 2 dan 7. Mode tertinggi tersasar +13.4% (consistent), −34.4% (lumped) dan −19.7% (average), dan menambah element tidak membaikinya: mode ke-n bagi n element sentiasa satu setengah gelombang yang hampir sama panjang dengan dua element, terlalu pendek untuk linear element. Peraturan praktikal: dengan consistent atau lumped mass, percayai kira-kira satu pertiga mode yang pertama (untuk 5%); jika n mode diperlukan, gunakan sekurang-kurangnya 3n element. Itulah juga sebab mode 3 dan 4 dalam Worked Example 5.1 jauh tersasar: mesh dua element hanya layak untuk mode pertamanya.">Consistent: 6 of 16; lumped: 6; average: 11. Within 1%: only 2, 2 and 7. The highest mode is off by +13.4% (consistent), −34.4% (lumped) and −19.7% (average), and more elements do not mend it: mode n of n elements is always a half-wave about two elements long, too short for linear elements. A working rule: with the consistent or the lumped mass, trust about the first third of the modes (for 5%); if n modes are needed, use at least 3n elements. That is also why modes 3 and 4 of Worked Example 5.1 are far off: a two-element mesh is fit for its first mode only.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <p class="hint" data-bm="Bar fixed–free dengan bahan Worked Example 5.1: EA = 8 × 10⁶ kN, ρA = 3.04 t/m, L = 4 m, linear element sama panjang. Tepat: ωₙ = (2n − 1)πc/2L, c = 1622 m/s.">The fixed–free bar with the material of Worked Example 5.1: EA = 8 × 10⁶ kN, ρA = 3.04 t/m, L = 4 m, equal linear elements. Exact: ωₙ = (2n − 1)πc/2L, c = 1622 m/s.</p>
+      <div class="panel" data-for="blend">
+        <div class="ptitle"><h2>[M] = α[M consistent] + (1 − α)[M lumped]</h2><p data-bm="α = 1 ialah (5.23) dalam teks; α = 0 meletakkan separuh jisim setiap element pada setiap node. Seret α pada plot.">α = 1 is the text’s (5.23); α = 0 puts half of each element’s mass at each node. Drag α on the plot.</p></div>
+        <div class="canvas-wrap"><canvas id="plotA" aria-label="Error of the chosen frequency against the blend factor alpha"></canvas></div>
+        <p class="eqn" id="eqnB" aria-live="polite"></p>
+        <div class="readouts" id="roB"></div>
+        <div class="blk"><p class="sub" id="tabB-h"></p><div id="tabB"></div></div>
+      </div>
+      <div class="panel" data-for="orth">
+        <div class="ptitle"><h2 data-bm="Mode shape, dan tiga cara mendarabnya">The mode shapes, and three ways of multiplying them</h2><p data-bm="Mode yang mass-normalised, {φ}ᵀ[M]{φ} = 1, hujung bebas positif. Klik satu entri untuk melihat hasil darab itu.">Mass-normalised modes, {φ}ᵀ[M]{φ} = 1, free end positive. Click an entry to see that product.</p></div>
+        <div class="canvas-wrap"><canvas id="plotO" aria-label="The mode shapes along the bar, the chosen pair drawn heavier"></canvas></div>
+        <p class="cv-note" id="noteO"></p>
+        <div class="three">
+          <div class="blk"><p class="sub">{φᵢ}ᵀ{φⱼ}</p><div id="m-dot"></div></div>
+          <div class="blk"><p class="sub">{φᵢ}ᵀ[M]{φⱼ}</p><div id="m-M"></div></div>
+          <div class="blk"><p class="sub">{φᵢ}ᵀ[K]{φⱼ} <span style="font-weight:400">(× 10⁶ s⁻²)</span></p><div id="m-K"></div></div>
+        </div>
+        <p class="eqn" id="eqnO" aria-live="polite"></p>
+        <div class="blk"><p class="sub" data-bm="Kegunaannya: garis lurus u₀ = x/L dipecahkan kepada mode, aₖ = {φₖ}ᵀ[M]{u₀}. Lajur akhir: bahagian setiap mode pada hujung bebas, x = L.">What it is for: the straight line u₀ = x/L split into the modes, aₖ = {φₖ}ᵀ[M]{u₀}. Last column: the share of each mode at the free end, x = L.</p><div id="tabO"></div></div>
+      </div>
+      <div class="panel" data-for="high">
+        <div class="ptitle"><h2 data-bm="Ralat setiap mode bagi satu mesh">The error of every mode of one mesh</h2><p data-bm="Satu mesh n element memberi n frequency. Jalur menunjukkan toleransi; mode dikira selagi semua mode sebelumnya juga berada dalam toleransi.">A mesh of n elements gives n frequencies. The band is the tolerance; modes are counted for as long as every mode before them is inside it too.</p></div>
+        <div class="canvas-wrap"><canvas id="plotH" aria-label="Relative error of every natural frequency of the mesh, for the lumped, the average and the consistent mass"></canvas></div>
+        <p class="cv-note" id="noteH"></p>
+        <div class="readouts" id="roH"></div>
+        <div id="tabH"></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="blend"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-ne"></div></div>
+      <div class="group" data-for="blend"><h3>Mode</h3><div id="c-mode"></div></div>
+      <div class="group" data-for="blend"><h3 data-bm="Blend factor α">Blend factor α</h3><div id="s-al"></div>
+        <div class="btnrow"><button id="b-lump" type="button">Lumped</button><button id="b-avg" type="button">Average</button><button id="b-cons" type="button">Consistent</button></div></div>
+      <div class="group" data-for="orth"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-neo"></div></div>
+      <div class="group" data-for="orth"><h3>Mass matrix</h3><div id="c-mass"></div></div>
+      <div class="group" data-for="orth"><h3 data-bm="Pasangan mode (i, j)">The pair of modes (i, j)</h3><div id="c-i"></div><div id="c-j"></div></div>
+      <div class="group" data-for="high"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-neh"></div></div>
+      <div class="group" data-for="high"><h3 data-bm="Toleransi">Tolerance</h3><div id="c-tol"></div></div>
+      <div class="row"><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="[K] daripada linear element, (5.18). Consistent [m] = ρAh/6 [2 1; 1 2], (5.23); lumped [m] = ρAh/2 [1 0; 0 1] (disebut dalam §5.3.2 teks, tidak digunakan); di sini [m] = ρAh/6 [3 − α, α; α, 3 − α]. ([K] − λ[M]){D} = 0 diselesaikan pada dof bebas; ω = √λ; ralat = ω/ω tepat − 1. Order diperhatikan daripada 8 dan 16 element, mode 1: 2.00 (lumped), 4.00 (average), 2.00 (consistent). Mode dalam Tab 2 mass-normalised dengan hujung bebas positif.">[K] from linear elements, (5.18). Consistent [m] = ρAh/6 [2 1; 1 2], (5.23); lumped [m] = ρAh/2 [1 0; 0 1] (mentioned in the text’s §5.3.2, not used); here [m] = ρAh/6 [3 − α, α; α, 3 − α]. ([K] − λ[M]){D} = 0 is solved on the free dofs; ω = √λ; error = ω/ω exact − 1. Orders observed from 8 and 16 elements, mode 1: 2.00 (lumped), 4.00 (average), 2.00 (consistent). The modes of Tab 2 are mass-normalised with the free end positive.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 5, §5.1–§5.4. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, EA = 200e6 * 0.04, RHOA = 76 * 0.04, L = 4, C = Math.sqrt(200e6 / 76), NES = [1, 2, 4, 8, 16, 32], ALS = [0, 0.5, 1];
+  var DEF = { ne: 4, mode: 1, alpha: 1, neo: 3, mass: "c", i: 1, j: 1, neh: 8, tol: 5 };
+  var S = JSON.parse(JSON.stringify(DEF)), TAB, seen = {}, slAl, gA = null, cache = {};
+  function exact(n) { return (2 * n - 1) * Math.PI * C / (2 * L); }
+
+  /* fixed–free bar of ne equal linear elements, [M] = α consistent + (1 − α) lumped; free dofs = nodes 2 … ne + 1 */
+  function mats(ne, al) {
+    var h = L / ne, Kr = K.zeros(ne), Mr = K.zeros(ne), k = EA / h, md = RHOA * h / 6 * (3 - al), mo = RHOA * h / 6 * al;
+    for (var e = 0; e < ne; e++) {
+      var a = e - 1, b = e; Kr[b][b] += k; Mr[b][b] += md;
+      if (a >= 0) { Kr[a][a] += k; Kr[a][b] -= k; Kr[b][a] -= k; Mr[a][a] += md; Mr[a][b] += mo; Mr[b][a] += mo; }
+    }
+    return { Kr: Kr, Mr: Mr, h: h };
+  }
+  function solve(ne, al) {
+    var key = ne + "|" + al; if (cache[key]) return cache[key];
+    var m = mats(ne, al), e = K.geneig(m.Kr, m.Mr);
+    var vec = e.vec.map(function (v) { var s = v[ne - 1] < 0 ? -1 : 1; return v.map(function (x) { return s * x; }); });   /* free end positive */
+    return (cache[key] = { om: e.val.map(Math.sqrt), phi: vec, Kr: m.Kr, Mr: m.Mr, h: m.h });
+  }
+  function err(ne, al, n) { return solve(ne, al).om[n - 1] / exact(n) - 1; }
+  function within(ne, al, tol) { var n = 0; while (n < ne && Math.abs(err(ne, al, n + 1)) <= tol) n++; return n; }
+  function order(al) { return Math.log(Math.abs(err(8, al, 1)) / Math.abs(err(16, al, 1))) / Math.LN2; }
+  function pc(v) { var p = 100 * v, a = Math.abs(p); if (a > 0 && a < 1e-4) return (p >= 0 ? "+" : "−") + K.num(a, 2) + "%"; return (p >= 0 ? "+" : "−") + a.toFixed(a < 0.001 ? 5 : a < 0.01 ? 4 : a < 0.1 ? 3 : a < 10 ? 2 : 1) + "%"; }
+  function mname(al) { return al === 0 ? "lumped" : al === 1 ? "consistent" : al === 0.5 ? "average" : "α = " + K.fix(al, 2); }
+
+  function renderBlend() {
+    var ne = S.ne, n = Math.min(S.mode, ne), al = S.alpha, acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted");
+    var pts = []; for (var q = 0; q <= 20; q++) pts.push([q / 20, 100 * err(ne, q / 20, n)]);
+    var e = err(ne, al, n), om = solve(ne, al).om[n - 1];
+    gA = K.chart(UI.$("#plotA"), { x: [0, 1], xlabel: t("α  (0 = lumped, 1 = consistent)", "α  (0 = lumped, 1 = consistent)"), ylabel: t("error of ω", "ralat ω") + K.sub(n), unit: "%", h: 250, mr: 26,
+      lines: [{ pts: pts, color: acc, lw: 2.6 }], vlines: [{ x: 0.5, color: muted, label: "α = 0.5" }], dots: [{ x: al, y: 100 * e, color: ink, label: pc(e), at: al > 0.8 ? "left" : "right", force: true }] });
+    K.grip(gA.ctx, gA.X(al), gA.c1, ink, "x");
+    var h = L / ne, a = RHOA * h / 6;
+    UI.$("#eqnB").innerHTML = "[m] = ρAh/6 · [3 − α, α; α, 3 − α] = " + K.fix(a, 4) + " × [" + K.fix(3 - al, 2) + ", " + K.fix(al, 2) + "; " + K.fix(al, 2) + ", " + K.fix(3 - al, 2) + "] &nbsp;→&nbsp; ω" + K.sub(n) + " = <span class='hl'>" + K.fix(om, 1) + "</span> rad/s, " + t("exact ", "tepat ") + K.fix(exact(n), 1);
+    var ro = UI.$("#roB"); ro.innerHTML = "";
+    K.ro(ro, "ω" + K.sub(n) + " · " + mname(al), K.fix(om, 1) + " <small>rad/s</small>", t("exact ", "tepat ") + K.fix(exact(n), 1) + " rad/s", "hot");
+    K.ro(ro, t("Error", "Ralat"), pc(e), Math.abs(e) < 1e-12 ? "" : e > 0 ? t("from above", "dari atas") : t("from below", "dari bawah"), Math.abs(e) < 1e-4 ? "good" : "");
+    K.ro(ro, "Lumped · α = 0", pc(err(ne, 0, n)), K.fix(solve(ne, 0).om[n - 1], 1) + " rad/s");
+    K.ro(ro, "Average · α = 0.5", pc(err(ne, 0.5, n)), K.fix(solve(ne, 0.5).om[n - 1], 1) + " rad/s");
+    K.ro(ro, "Consistent · α = 1", pc(err(ne, 1, n)), K.fix(solve(ne, 1).om[n - 1], 1) + " rad/s");
+    UI.$("#tabB-h").textContent = t("Error of ω", "Ralat ω") + K.sub(n) + t(" as the mesh is refined", " apabila mesh dihaluskan");
+    var rows = NES.filter(function (m) { return m >= n; }).map(function (m) { return { cls: m === ne ? "sel" : "", cells: ["" + m, pc(err(m, 0, n)), pc(err(m, 0.5, n)), pc(err(m, 1, n))] }; });
+    rows.push({ cells: ["order (8 → 16), mode 1", K.fix(order(0), 2), K.fix(order(0.5), 2), K.fix(order(1), 2)] });
+    K.table(UI.$("#tabB"), [t("elements", "element"), "lumped", "average", "consistent"], rows);
+    slAl.set(+al.toFixed(2));
+    /* milestones */
+    if (ne === 4 && n === 1) { if (al === 1) seen.c4 = 1; if (al === 0) seen.l4 = 1; if (al === 0.5) seen.a4 = 1; }
+    if (ne === 8 && n === 1 && al === 0.5) seen.a8 = 1;
+    if (seen.c4 && seen.l4) K.done("sides");
+    if (seen.a4 && seen.a8) K.done("half");
+  }
+
+  function renderOrth() {
+    var ne = S.neo, al = S.mass === "c" ? 1 : 0, r = solve(ne, al), i = Math.min(S.i, ne), j = Math.min(S.j, ne), h = r.h;
+    var cols = [UI.css("--accent"), UI.css("--teal"), UI.css("--good"), UI.css("--warn")], ink = UI.css("--ink"), muted = UI.css("--muted");
+    var lines = r.phi.map(function (v, k) { var on = k + 1 === i || k + 1 === j; return { pts: [[0, 0]].concat(v.map(function (x, q) { return [(q + 1) * h, x]; })), color: cols[k % 4], lw: on ? 3 : 1.4, dash: on ? [] : [4, 4] }; });
+    K.chart(UI.$("#plotO"), { x: [0, L], xlabel: "x (m)", ylabel: "φ", unit: "", h: 230, mr: 44, lines: lines, xticks: [0].concat(r.phi[0].map(function (_, q) { return +((q + 1) * h).toFixed(3); })),
+      dots: r.phi.map(function (v, k) { return { x: L, y: v[ne - 1], color: cols[k % 4], r: 4, label: "φ" + K.sub(k + 1), at: "right", force: true }; }) });
+    UI.$("#noteO").textContent = t("The modes of the mesh (" + (al ? "consistent" : "lumped") + " mass); the chosen pair is drawn heavier.", "Mode bagi mesh ini (" + (al ? "consistent" : "lumped") + " mass); pasangan yang dipilih dilukis lebih tebal.");
+    var names = r.phi.map(function (_, k) { return "φ" + K.sub(k + 1); });
+    function prod(Mx) { return r.phi.map(function (a) { return r.phi.map(function (b) { return K.dot(a, Mx ? K.mvec(Mx, b) : b); }); }); }
+    var G = prod(null), GM = prod(r.Mr), GK = prod(r.Kr), pick = function (a, b) { S.i = a + 1; S.j = b + 1; segs(); render(); }, hit = [i - 1, j - 1];
+    var f3 = function (v) { return K.fix(K.zero(v, 1), 3); };
+    K.cells("#m-dot", G, { fmt: f3, rows: names, cols: names, pick: pick, hit: hit, name: "plain products" });
+    K.cells("#m-M", GM, { fmt: f3, rows: names, cols: names, pick: pick, hit: hit, name: "products through [M]" });
+    K.cells("#m-K", GK, { fmt: function (v) { return K.fix(K.zero(v / 1e6, 1), 3); }, rows: names, cols: names, pick: pick, hit: hit, name: "products through [K], in millions" });
+    var a = r.phi[i - 1], b = r.phi[j - 1], terms = a.map(function (x, q) { return "(" + K.fix(x, 3) + ")(" + K.fix(b[q], 3) + ")"; }).join(" + ");
+    UI.$("#eqnO").innerHTML = "{φ" + K.sub(i) + "}ᵀ{φ" + K.sub(j) + "} = " + terms + " = <span class='hl'>" + f3(G[i - 1][j - 1]) + "</span><br>{φ" + K.sub(i) + "}ᵀ[M]{φ" + K.sub(j) + "} = <span class='hl2'>" + f3(GM[i - 1][j - 1]) + "</span>, &nbsp; {φ" + K.sub(i) + "}ᵀ[K]{φ" + K.sub(j) + "} = <span class='hl2'>"
+      + (i === j ? K.num(GK[i - 1][j - 1], 4) + "</span> = λ" + K.sub(i) + " = ω" + K.sub(i) + "² (ω = " + K.fix(r.om[i - 1], 1) + " rad/s)" : "0</span>");
+    var u0 = a.map(function (_, q) { return (q + 1) / ne; }), part = r.phi.map(function (v) { return K.dot(v, K.mvec(r.Mr, u0)); });
+    var back = u0.map(function (_, q) { var s = 0; r.phi.forEach(function (v, k) { s += part[k] * v[q]; }); return s; });
+    K.table(UI.$("#tabO"), ["k", "ω (rad/s)", "aₖ", "aₖ φₖ(L)"],
+      r.phi.map(function (v, k) { return ["" + (k + 1), K.fix(r.om[k], 1), K.fix(part[k], 4), K.fix(part[k] * v[ne - 1], 4)]; }).concat([[t("sum", "jumlah"), "", "", K.fix(back[ne - 1], 4) + " = u₀(L)"]]));
+    /* milestone: an off-diagonal pair looked at, three elements, consistent mass */
+    if (ne === 3 && al === 1 && i !== j) K.done("orth");
+  }
+
+  function renderHigh() {
+    var ne = S.neh, tol = S.tol / 100, acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted"), cols = [teal, ink, acc];
+    var lines = ALS.map(function (al, k) { var p = []; for (var n = 1; n <= ne; n++) p.push([n, 100 * err(ne, al, n)]); return { pts: p, color: cols[k], lw: 2 }; });
+    var dots = []; lines.forEach(function (l, k) { l.pts.forEach(function (q, m) { dots.push({ x: q[0], y: q[1], color: cols[k], r: ne > 16 ? 2.2 : 3.2, label: m === ne - 1 ? mname(ALS[k]) : null, at: "left", force: true }); }); });
+    var g = K.chart(UI.$("#plotH"), { x: [0.5, ne + 0.5], xlabel: t("mode number n", "nombor mode n"), ylabel: t("error of ωₙ", "ralat ωₙ"), unit: "%", h: 290, mr: 22, yrange: [-40, 25], lines: lines, dots: dots,
+      hlines: [{ y: 100 * tol, color: muted, label: "+" + S.tol + "%" }, { y: -100 * tol, color: muted, label: "−" + S.tol + "%" }], xticks: ne <= 16 ? lines[0].pts.map(function (q) { return q[0]; }) : [1, 4, 8, 12, 16, 20, 24, 28, 32] });
+    UI.$("#noteH").textContent = t("blue: lumped · dark: average · red: consistent. The dashed lines are the tolerance.", "biru: lumped · gelap: average · merah: consistent. Garis putus-putus ialah toleransi.");
+    var ro = UI.$("#roH"); ro.innerHTML = "";
+    ALS.forEach(function (al, k) { var w = within(ne, al, tol); K.ro(ro, mname(al) + t(": within ", ": dalam ") + S.tol + "%", w + " <small>" + t("of ", "daripada ") + ne + "</small>", t("highest mode ", "mode tertinggi ") + pc(err(ne, al, ne)), k === 1 ? "good" : ""); });
+    var show = []; for (var n = 1; n <= ne; n++) if (ne <= 8 || n <= 6 || n > ne - 2) show.push(n);
+    K.table(UI.$("#tabH"), ["n", t("exact ωₙ (rad/s)", "ωₙ tepat (rad/s)"), "lumped", "average", "consistent"], show.map(function (n) {
+      return { cls: "", cells: ["" + n, K.fix(exact(n), 0), pc(err(ne, 0, n)), pc(err(ne, 0.5, n)), pc(err(ne, 1, n))] }; }));
+    if (ne === 16 && S.tol === 5) K.done("high");
+  }
+  function render() { var tb = TAB.cur(); if (tb === "orth") renderOrth(); else if (tb === "high") renderHigh(); else renderBlend(); }
+
+  function segs() {
+    var o = function (a) { return a.map(function (v) { return { value: v, label: String(v) }; }); };
+    UI.seg(UI.$("#c-ne"), "ne", o(NES), S.ne, function (v) { S.ne = +v; if (S.mode > S.ne) S.mode = S.ne; segs(); render(); });
+    UI.seg(UI.$("#c-mode"), "mode", o([1, 2, 3].filter(function (m) { return m <= S.ne; })), Math.min(S.mode, S.ne), function (v) { S.mode = +v; render(); });
+    UI.seg(UI.$("#c-neo"), "neo", o([2, 3, 4]), S.neo, function (v) { S.neo = +v; S.i = Math.min(S.i, S.neo); S.j = Math.min(S.j, S.neo); segs(); render(); });
+    UI.seg(UI.$("#c-mass"), "mass", [{ value: "c", label: "consistent" }, { value: "l", label: "lumped" }], S.mass, function (v) { S.mass = v; render(); });
+    var md = []; for (var m = 1; m <= S.neo; m++) md.push(m);
+    UI.seg(UI.$("#c-i"), "mi", md.map(function (v) { return { value: v, label: "i = " + v }; }), Math.min(S.i, S.neo), function (v) { S.i = +v; render(); });
+    UI.seg(UI.$("#c-j"), "mj", md.map(function (v) { return { value: v, label: "j = " + v }; }), Math.min(S.j, S.neo), function (v) { S.j = +v; render(); });
+    UI.seg(UI.$("#c-neh"), "neh", o([4, 8, 16, 32]), S.neh, function (v) { S.neh = +v; render(); });
+    UI.seg(UI.$("#c-tol"), "tol", [{ value: 1, label: "1%" }, { value: 5, label: "5%" }], S.tol, function (v) { S.tol = +v; render(); });
+  }
+  slAl = K.slider("#s-al", { label: "α", min: 0, max: 1, step: 0.05, value: S.alpha, fmt: function (v) { return K.fix(v, 2); }, on: function (v) { S.alpha = v; render(); } });
+  [["lump", 0], ["avg", 0.5], ["cons", 1]].forEach(function (b) { UI.$("#b-" + b[0]).addEventListener("click", function () { S.alpha = b[1]; render(); }); });
+  UI.$("#b-reset").addEventListener("click", function () { S = JSON.parse(JSON.stringify(DEF)); segs(); render(); });
+  K.drag(UI.$("#plotA"), function (px, py) { if (!gA) return null; return Math.abs(px - gA.X(S.alpha)) < 22 && py > gA.c0 - 6 ? "a" : null; },
+    function (id, px) { S.alpha = Math.max(0, Math.min(1, Math.round(gA.ix(px) * 20) / 20)); render(); });
+  TAB = K.tabs(["blend", "orth", "high"], function () { render(); });
+  segs();
+  K.init({ lab: "vib-lumped", render: render });
+  TAB.start();
+
+  /* the numbers of ref/ref_vib_lumped.py, from this Explorer's own functions */
+  function values() {
+    var out = {}, k;
+    for (k = 1; k <= 3; k++) out["exact_" + k] = exact(k);
+    NES.forEach(function (ne) { ALS.forEach(function (al) {
+      var om = solve(ne, al).om; for (var m = 1; m <= Math.min(3, ne); m++) out["om_ne" + ne + "_a" + al + "_" + m] = om[m - 1];
+      out["top_ne" + ne + "_a" + al] = err(ne, al, ne); }); });
+    out["om_ne4_a0.25_1"] = solve(4, 0.25).om[0];
+    ALS.forEach(function (al) { out["order_a" + al] = order(al); out["within5_ne16_a" + al] = within(16, al, 0.05); out["within1_ne16_a" + al] = within(16, al, 0.01); });
+    [0, 1].forEach(function (al) {
+      var r = solve(3, al), u0 = [1 / 3, 2 / 3, 1];
+      for (var i = 0; i < 3; i++) {
+        for (var j = i; j < 3; j++) {
+          var tag = "ne3_a" + al + "_" + (i + 1) + (j + 1), kij = K.dot(r.phi[i], K.mvec(r.Kr, r.phi[j]));
+          out["dot_" + tag] = K.dot(r.phi[i], r.phi[j]); out["M_" + tag] = K.dot(r.phi[i], K.mvec(r.Mr, r.phi[j]));
+          if (i === j) out["K_" + tag] = kij; else out["Kn_" + tag] = kij / Math.sqrt(K.dot(r.phi[i], K.mvec(r.Kr, r.phi[i])) * K.dot(r.phi[j], K.mvec(r.Kr, r.phi[j])));
+        }
+        out["part_ne3_a" + al + "_" + (i + 1)] = K.dot(r.phi[i], K.mvec(r.Mr, u0));
+      }
+    });
+    return out;
+  }
+  /* read-only hooks for the course's own checks; set() takes tab, ne, mode, alpha, neo, mass, i, j, neh, tol */
+  window.LumpedLab = { state: function () { var o = JSON.parse(JSON.stringify(S)); o.tab = TAB.cur(); return o; }, values: values,
+    set: function (o) { for (var k in o) if (k !== "tab") S[k] = o[k]; if (S.mode > S.ne) S.mode = S.ne; S.i = Math.min(S.i, S.neo); S.j = Math.min(S.j, S.neo); segs(); if (o.tab && o.tab !== TAB.cur()) TAB.show(o.tab); else render(); } };
+})();
+</script>

@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<style>@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sitebar{background:#2b2326!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitebar a{color:#f0a6c2!important}:root:not([data-theme=light]) #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitefoot a{color:#f0a6c2!important}}:root[data-theme="dark"] #sitebar{background:#2b2326!important;border-color:#40353a!important}:root[data-theme=dark] #sitebar a{color:#f0a6c2!important}:root[data-theme=dark] #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root[data-theme=dark] #sitefoot a{color:#f0a6c2!important}</style>
+<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif"><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⌂ SEAA 4243 · Laman kursus">⌂ SEAA 4243 · Course home</a><a href="../1d-04-truss/index.html#lab-code" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⤓ Kod Python">⤓ Python code</a></nav><script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>
+<title>Stability Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout concept: a lab bench — the live plot is the instrument, tasks sit beside it like a worksheet clipped to the bench. */
+:root {
+  --bg: #f7f5f2; --surface: #fffefb; --panel: #f3eeea; --ink: #15223b; --body: #3a4354; --muted: #687385;
+  --line: #e0e3e9; --grid: #e3e2db; --axis: #c3c2b7;
+  --accent: #830f3e; --btn: #830f3e; --teal: #1f6fa3; --task: #fff4e0; --task-line: #f0cf95; --task-ink: #6b4500;
+  --good: #2e7d5b; --warn: #a2461c; --focus: #830f3e;
+  --s1: #2a78d6; --s2: #eb6834; --ref: #898781;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+    --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+    --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+    --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+    --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+  --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+  --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+  --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+  --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--body); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header.top { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; color: var(--ink); text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--body); }
+h2 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lab { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tasks" "viewer" "controls" "study"; }
+@media (min-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); grid-template-areas: "viewer tasks" "viewer controls" "study study"; align-items: start; }
+}
+.tasks { grid-area: tasks; } .viewer { grid-area: viewer; } .controls { grid-area: controls; } .study { grid-area: study; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tasks { background: var(--task); border: 1px solid var(--task-line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tasks h2 { font-size: 20px; }
+.tasks ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.tasks li { color: var(--ink); }
+.tasks li::marker { font-weight: 600; color: var(--task-ink); }
+details { margin-top: 4px; }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--task-ink); width: fit-content; border-radius: 6px; }
+summary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .seg label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+details p { margin: 6px 0 0; font-size: 15px; color: var(--body); }
+.canvas-wrap { position: relative; width: 100%; }
+canvas { display: block; width: 100%; border-radius: 10px; background: var(--surface); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ro { background: var(--panel); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ro .v { font-family: var(--f-mono); font-size: 20px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ro .s { font-size: 13px; color: var(--body); }
+.ro.flag .v { color: var(--warn); }
+.legend { display: flex; flex-direction: column; gap: 4px; }
+.legend .bar { height: 12px; border-radius: 6px; border: 1px solid var(--line); }
+.legend .ticks { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend .cap { font-size: 13px; color: var(--body); }
+.group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--body); font-size: 14px; font-weight: 500; user-select: none; }
+.seg input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.field input, .field select { font: 500 15px var(--f-mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+button { font: 600 14px var(--f-body); color: var(--surface); background: var(--btn); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--btn); border: 1px solid var(--line); }
+button:disabled { opacity: 0.55; cursor: progress; }
+.notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--warn); color: var(--ink); font-size: 15px; }
+.notice[hidden] { display: none !important; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td { font-family: var(--f-mono); color: var(--ink); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--body); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { display: inline-block; width: 18px; height: 2px; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--body); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; }
+.tip b { font-family: var(--f-mono); color: var(--ink); }
+.tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip i { display: inline-block; width: 14px; height: 2px; }
+.study-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .study-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+footer.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+footer.foot p { margin: 0 0 6px; }
+.kbd { font-family: var(--f-mono); font-size: 13px; background: var(--panel); border-radius: 6px; padding: 1px 6px; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 520px) { th, td { padding: 5px 6px; font-size: 13px; } .ro .v { font-size: 18px; } }
+
+/* the lecturer's avatar, standing at the right of the header */
+header.top { position: relative; padding-right: 128px; min-height: 120px; }
+header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; width: auto; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+@media (max-width: 520px) { header.top { padding-right: 84px; min-height: 96px; } header.top .labava { height: 100px; } }
+
+/* the floating QR button (shared/rz-share.js, bottom left) sits over the foot of the page on a phone: leave room under the last line */
+@media (max-width: 640px) { body { padding-bottom: 96px; } }
+/* every Explorer: the BM/EN button in the header (lab_ui.js, UI.i18n) */
+#k-lang { position: absolute; top: 0; right: 132px; padding: 5px 12px; font: 600 13px var(--f-mono); }
+@media (max-width: 520px) { #k-lang { right: 88px; } }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
+/* a derivative as a stacked fraction, in an equation on its own line (UI.dd, UI.frac) */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; font-size: 0.92em; margin: 0 2px; white-space: nowrap; }
+.fr > span { padding: 0 3px; }
+.fr > span:first-child { border-bottom: 1px solid currentColor; }
+
+.fr, .fr > span { text-indent: 0; }
+
+/* lab_kit.css — the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text) */
+.lvl { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid currentColor; font: 600 12px/1.5 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; }
+.lvl.l1 { color: var(--good); } .lvl.l2 { color: var(--teal); } .lvl.l3 { color: var(--accent); }
+.fits { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+.fits a { color: var(--accent); font-weight: 600; text-decoration: none; } .fits a:hover { text-decoration: underline; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
+.tabs .tab:hover { border-color: var(--axis); color: var(--ink); }
+.tabs .tab[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tabs .tab[aria-selected="true"] .n { color: var(--surface); opacity: 0.75; }
+@media (max-width: 640px) { .tabs .tab { border-radius: 10px; padding: 9px 12px; } }
+@media (min-width: 1000px) { .lab { grid-template-rows: auto 1fr; } }
+[data-for][hidden] { display: none !important; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ptitle { display: flex; flex-direction: column; gap: 2px; } .ptitle h2 { font-size: 20px; } .ptitle p { margin: 0; font-size: 14px; color: var(--muted); }
+.tasks li .ok { display: none; margin-left: 6px; color: var(--good); font-weight: 600; }
+.tasks li.done .ok { display: inline; }
+.sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.blk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.say { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--teal); color: var(--ink); font-size: 15px; }
+.say p { margin: 0 0 6px; } .say p:last-child { margin: 0; }
+.say b, .eqn b { font-weight: 600; }
+.eqn { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--panel); color: var(--ink); font: 500 15px/1.6 var(--f-mono); overflow-x: auto; white-space: nowrap; }
+.eqn .hl { color: var(--accent); font-weight: 600; } .eqn .hl2 { color: var(--teal); font-weight: 600; }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+.slider { display: grid; grid-template-columns: minmax(0, auto) minmax(90px, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; color: var(--body); }
+.slider input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); height: 28px; }
+.slider output { font: 600 14px var(--f-mono); color: var(--ink); min-width: 8ch; text-align: right; font-variant-numeric: tabular-nums; }
+.ro.good .v { color: var(--good); } .ro.hot .v { color: var(--accent); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.viewer th { text-transform: none; letter-spacing: 0.02em; }
+tr.sel td { background: var(--task); } tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel); }
+td.good, .good-t { color: var(--good); font-weight: 600; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.btnrow button { padding: 7px 13px; font-size: 13.5px; }
+.steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.steps .cnt { font: 600 14px var(--f-mono); color: var(--ink); }
+table.cells { border-collapse: separate; border-spacing: 3px; width: auto; }
+table.cells td, table.cells th { text-align: center; white-space: nowrap; padding: 4px 6px; border: 0; }
+table.cells th { font: 600 12px var(--f-mono); color: var(--muted); letter-spacing: 0; text-transform: none; }
+table.cells td { background: var(--panel); border-radius: 6px; min-width: 62px; font: 600 14px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+table.cells td.pick { cursor: pointer; } table.cells td.pick:hover { box-shadow: inset 0 0 0 2px var(--axis); }
+table.cells td.hit { background: var(--task); box-shadow: inset 0 0 0 2px var(--task-line); color: var(--task-ink); }
+table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
+@media (max-width: 520px) { table.cells td { min-width: 44px; padding: 3px 3px; font-size: 12.5px; } .slider { grid-template-columns: 1fr auto; } .slider label { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
+/* symbols keep their case: a₃ is not A₃ */
+.controls h3, .ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+
+.eqn { white-space: normal; overflow-wrap: anywhere; }
+</style>
+<div class="wrap">
+  <header class="top"><img class="labava" src="data:image/webp;base64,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" alt="" title="Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin">
+    <p class="eyebrow">SEAA 4243 · Plane Truss · Explorer</p>
+    <h1>Stability Explorer</h1>
+    <span class="lvl l3">3 · Beyond the text</span>
+    <p class="lede" data-bm="Teks menyelesaikan [K]{U} = {R} dan sentiasa mendapat jawapan. Di sini ada dua soalan yang teks tidak tanya: bilakah [K] tidak boleh diselesaikan langsung, dan bilakah ia hampir tidak boleh diselesaikan? Satu truss cetek, dan satu panel dengan serta tanpa diagonal, menunjukkan apa yang [K] beritahu sebelum apa-apa load dikenakan.">The text solves [K]{U} = {R} and always gets an answer. Here are two questions it does not ask: when can [K] not be solved at all, and when can it only just be solved? A shallow truss, and a panel with and without its diagonal, show what [K] tells you before any load is applied.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-04-truss/index.html#notes-n4" target="_top" data-bm="Nota §4–§6">Notes §4–§6</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="truss-tkt.html">Transformation Explorer</a></span><span><span data-bm="Explorer utama">Main Explorer</span>: <a href="truss.html#joints" data-bm="Truss Explorer, tab Joints">Truss Explorer, Joints tab</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-shallow" data-tab="shallow" type="button"><span class="n">1</span><span data-bm="Truss cetek">A shallow truss</span></button>
+    <button class="tab" role="tab" id="tab-panel" data-tab="panel" type="button"><span class="n">2</span><span data-bm="Panel dan diagonal-nya">A panel and its diagonal</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="shallow"><span data-bm="Tab 1. Turunkan apex dari h = 4 m ke 0.5 m (seret apex, atau guna slider). Berapa kali ganda N dan deflection membesar? Kemudian cuba h = 0.1 m.">Tab 1. Lower the apex from h = 4 m to 0.5 m (drag it, or use the slider). By what factors do N and the deflection grow? Then try h = 0.1 m.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Pada h = 4 m: N = −7.07 kN, v = −0.0071 mm. Pada h = 0.5 m: N = −40.31 kN (× 5.7) dan v = −0.164 mm (× 23). Pada h = 0.1 m: N = −200.1 kN (× 28) dan v = −4.00 mm (× 566), untuk load 10 kN yang sama. N = −P/(2 sin β) membesar seperti 1/sin β, v = −PL/(2EA sin²β) seperti 1/sin²β. [K] sudah memberi amaran: K<sub>yy</sub> = 2EA s²/L mengecil manakala K<sub>xx</sub> kekal, dan condition number K<sub>xx</sub>/K<sub>yy</sub> = (a/h)² naik dari 1 ke 64 ke 1600. Truss cetek sah dari segi statik, tetapi ia kaku pada satu arah dan sangat lembut pada arah yang lain.">At h = 4 m: N = −7.07 kN, v = −0.0071 mm. At h = 0.5 m: N = −40.31 kN (× 5.7) and v = −0.164 mm (× 23). At h = 0.1 m: N = −200.1 kN (× 28) and v = −4.00 mm (× 566), for the same 10 kN load. N = −P/(2 sin β) grows like 1/sin β, v = −PL/(2EA sin²β) like 1/sin²β. [K] has already given the warning: K<sub>yy</sub> = 2EA s²/L shrinks while K<sub>xx</sub> stays, and the condition number K<sub>xx</sub>/K<sub>yy</sub> = (a/h)² climbs from 1 to 64 to 1600. A shallow truss is statically sound, but it is stiff one way and very soft the other.</p></details></li>
+        <li data-ms="flat"><span data-bm="Tab 1. Jadikan h = 0: dua bar dalam satu garis. Apa yang [K] katakan? Adakah mana-mana load P boleh ditanggung?">Tab 1. Make h = 0: the two bars in one line. What does [K] say? Can any load P be carried?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="K<sub>yy</sub> = 0: [K] singular, det = 0. Apex boleh bergerak ke atas atau ke bawah tanpa memanjangkan mana-mana bar (first order): satu mechanism. Tiada penyelesaian bagi load menegak; kod kursus berhenti dengan “the reduced [K] is singular”. Load mendatar masih boleh ditanggung (K<sub>xx</sub> = 2EA/a). Dalam dunia sebenar bar itu akan melendut banyak dan menanggung load sebagai kabel melalui tension, tetapi itu teori large displacement (nonlinear), di luar kursus ini. Dalam teori linear, susunan ini tidak boleh dianalisis.">K<sub>yy</sub> = 0: [K] is singular, det = 0. The apex can move up or down without stretching either bar (to first order): a mechanism. There is no solution for a vertical load; the course code stops with “the reduced [K] is singular”. A horizontal load can still be carried (K<sub>xx</sub> = 2EA/a). In the real world the bars would sag a lot and carry the load as a cable in tension, but that is large-displacement (nonlinear) theory, outside this course. In linear theory this arrangement cannot be analysed.</p></details></li>
+        <li data-ms="mech"><span data-bm="Tab 2. Pilih <b>Tiada diagonal</b>. Berapa banyak eigenvalue [K] yang sifar, dan pergerakan apa yang dilukis oleh eigenvector-nya? Kemudian pulangkan <b>Satu diagonal</b>.">Tab 2. Choose <b>No diagonal</b>. How many eigenvalues of [K] are zero, and what motion does the eigenvector draw? Then put <b>One diagonal</b> back.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Satu eigenvalue sifar daripada lima. Eigenvector-nya ialah u₃ = u₄ = 1 dengan yang lain sifar: node 3 dan 4 bergerak ke sisi bersama-sama, panel menjadi parallelogram, dan tiada member yang berubah panjang (first order). Pergerakan itu tidak memerlukan force, jadi H tidak boleh ditanggung: m + r = 4 + 3 = 7 &lt; 2j = 8. Dengan diagonal 1–3, eigenvalue terkecil menjadi 2.37 × 10⁵ kN/m dan truss selesai: diagonal +14.14 kN (tension), member 2–3 dan 3–4 −10 kN, sway node 4 = 0.0241 mm. Eigenvalue sifar ialah mechanism; eigenvector-nya menunjukkan bentuknya.">One zero eigenvalue out of five. Its eigenvector is u₃ = u₄ = 1 with the rest zero: nodes 3 and 4 move sideways together, the panel becomes a parallelogram, and no member changes length (to first order). That motion needs no force, so H cannot be carried: m + r = 4 + 3 = 7 &lt; 2j = 8. With the diagonal 1–3 the smallest eigenvalue becomes 2.37 × 10⁵ kN/m and the truss solves: diagonal +14.14 kN (tension), members 2–3 and 3–4 −10 kN, sway of node 4 = 0.0241 mm. A zero eigenvalue is a mechanism; its eigenvector shows its shape.</p></details></li>
+        <li data-ms="count"><span data-bm="Tab 2. Pilih <b>Dua diagonal</b>, kemudian <b>Tiada diagonal, pin di kedua-dua kaki</b>. Kira m + r dan 2j bagi setiap satu. Adakah kiraan itu memberitahu sama ada truss stabil?">Tab 2. Choose <b>Two diagonals</b>, then <b>No diagonal, pins at both feet</b>. Count m + r against 2j for each. Does the count tell you whether the truss is stable?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Dua diagonal: m + r = 6 + 3 = 9 &gt; 8: stabil, dengan satu member lebihan (statically indeterminate). Method of joints tidak boleh menyelesaikannya, tetapi finite element menyelesaikannya dengan cara yang sama: diagonal ±7.07 kN, sway 0.0121 mm, separuh daripada sebelumnya. Pin di kedua-dua kaki tanpa diagonal: m + r = 4 + 4 = 8 = 2j, jadi kiraan mengatakan “cukup”, tetapi [K] masih mempunyai satu eigenvalue sifar dan mechanism sway yang sama. Member 1–2 terletak di antara dua pin dan tidak berbuat apa-apa; reaction tambahan itu tidak menggantikan diagonal. m + r ≥ 2j adalah syarat perlu, bukan syarat cukup: susunan yang menentukan, dan [K] (rank atau eigenvalue-nya) ialah ujian yang sebenar.">Two diagonals: m + r = 6 + 3 = 9 &gt; 8: stable, with one member to spare (statically indeterminate). The method of joints cannot solve it, but finite elements solve it in the same way: diagonals ±7.07 kN, sway 0.0121 mm, half of before. Pins at both feet with no diagonal: m + r = 4 + 4 = 8 = 2j, so the count says “enough”, yet [K] still has one zero eigenvalue and the same sway mechanism. Member 1–2 lies between two pins and does nothing; the extra reaction does not replace the diagonal. m + r ≥ 2j is necessary, not sufficient: the arrangement decides, and [K] (its rank, or its eigenvalues) is the real test.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" data-for="shallow">
+        <div class="ptitle"><h2 data-bm="Truss dua bar: apabila rise mengecil">A two-bar truss: as the rise falls</h2><p data-bm="Support pada (−4, 0) dan (4, 0) m, apex pada (0, h); EA = 8 × 10⁶ kN; P = 10 kN ke bawah pada apex. Teori linear (small displacement), seperti dalam kursus.">Supports at (−4, 0) and (4, 0) m, apex at (0, h); EA = 8 × 10⁶ kN; P = 10 kN downwards at the apex. Linear (small-displacement) theory, as in the course.</p></div>
+        <div class="canvas-wrap"><canvas id="plotS" aria-label="A symmetric two-bar truss with a load at its apex; the apex can be dragged up and down"></canvas></div>
+        <p class="notice" id="singS" hidden></p>
+        <p class="eqn" id="eqS" aria-live="polite"></p>
+        <div class="readouts" id="roS"></div>
+        <div class="blk"><p class="sub" data-bm="[K] pada apex (× 10⁵ kN/m)">[K] at the apex (× 10⁵ kN/m)</p><div id="kS"></div></div>
+        <div class="blk"><p class="sub" data-bm="Berapa kali ganda berbanding h = 4 m">How many times larger than at h = 4 m</p>
+          <div class="canvas-wrap"><canvas id="plotC" aria-label="Growth of the member force and of the deflection against the rise h"></canvas></div>
+          <p class="cv-note" id="noteC"></p></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" data-for="panel">
+        <div class="ptitle"><h2 data-bm="Panel segi empat, diagonal-nya dan support-nya">A square panel, its diagonals and its supports</h2><p data-bm="Panel 4 m × 4 m, EA = 8 × 10⁶ kN bagi setiap member, H = 10 kN pada node 4. j = 4 joint, jadi 2j = 8 persamaan. Teori linear (small displacement).">Panel 4 m × 4 m, EA = 8 × 10⁶ kN for every member, H = 10 kN at node 4. j = 4 joints, so 2j = 8 equations. Linear (small-displacement) theory.</p></div>
+        <div class="canvas-wrap"><canvas id="plotP" aria-label="A square truss panel with its supports, the load H, and either its member forces and displaced shape or its mechanism"></canvas></div>
+        <p class="cv-note" id="noteP"></p>
+        <p class="notice" id="singP" hidden></p>
+        <div class="readouts" id="roP"></div>
+        <p class="eqn" id="eqP"></p>
+        <div id="tblP"></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="shallow"><h3 data-bm="Rise h bagi apex">Rise h of the apex</h3><div id="s-h"></div>
+        <div class="btnrow"><button id="b-h4" type="button">h = 4 m</button><button id="b-h05" type="button">0.5 m</button><button id="b-h01" type="button">0.1 m</button><button id="b-h0" type="button">0</button></div></div>
+      <div class="group" data-for="panel"><h3 data-bm="Susunan">Arrangement</h3><div id="c-arr"></div></div>
+      <div class="row"><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Kedua-dua tab menggunakan bar element (4.13) dengan EA = 8 × 10⁶ kN dan teori linear kursus ini: geometri asal, small displacement. Tab 1: N = −P/(2 sin β), v = −PL/(2EA sin²β), [K] apex = (2EA/L) diag(c², s²); snap-through truss cetek yang sebenar ialah kesan nonlinear dan tidak ditunjukkan. Tab 2: [K] dipasang seperti dalam §4.2.2, baris dan lajur dof yang dipegang dibuang, dan eigenvalue [K] terturun dikira; eigenvalue sifar (di bawah 10⁻⁹ daripada yang terbesar) ialah mechanism, dan eigenvector-nya dilukis dengan u pada node 4 = 1. m = member, r = komponen reaction, j = joint. Member force: tension positif.">Both tabs use the bar element (4.13) with EA = 8 × 10⁶ kN and the linear theory of this course: the original geometry, small displacements. Tab 1: N = −P/(2 sin β), v = −PL/(2EA sin²β), [K] at the apex = (2EA/L) diag(c², s²); the snap-through of a real shallow truss is a nonlinear effect and is not shown. Tab 2: [K] is assembled as in §4.2.2, the rows and columns of the held dofs are struck out, and the eigenvalues of the reduced [K] are found; a zero eigenvalue (below 10⁻⁹ of the largest) is a mechanism, and its eigenvector is drawn with u at node 4 = 1. m = members, r = reaction components, j = joints. Member forces: tension positive.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 4, §4.1–§4.2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/* fe_core.js — SEAA 4243 FE labs.
+   Banded Cholesky solver, 4- and 8-node rectangular plane elements, 4-node heat element,
+   structured meshes, stress recovery and perceptual colour ramps.
+   Notation follows Mohd Yassin et al. (2020): nodes 1-2-3-4 anticlockwise from the bottom-left,
+   mid-side nodes 5 (bottom), 6 (right), 7 (top), 8 (left). */
+var FE = (function () {
+  "use strict";
+
+  function SingularError(message, kind) { this.name = "SingularError"; this.message = message; this.kind = kind || "singular"; this.singular = true; }
+  SingularError.prototype = Object.create(Error.prototype);
+
+  /* ---------------- banded symmetric matrix (upper band, row-major) ---------------- */
+  function band(n, hb) { return { n: n, hb: hb, w: hb + 1, a: new Float64Array(n * (hb + 1)) }; }
+  function bAdd(K, i, j, v) { if (j < i) { var t = i; i = j; j = t; } K.a[i * K.w + (j - i)] += v; }
+  function bGet(K, i, j) { if (j < i) { var t = i; i = j; j = t; } var d = j - i; return d > K.hb ? 0 : K.a[i * K.w + d]; }
+  function bCopy(K) { return { n: K.n, hb: K.hb, w: K.w, a: K.a.slice() }; }
+  function bMul(K, x) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, y = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      var base = i * w; y[i] += a[base] * x[i];
+      var jmax = Math.min(n - 1, i + hb);
+      for (var j = i + 1; j <= jmax; j++) { var v = a[base + j - i]; if (v !== 0) { y[i] += v * x[j]; y[j] += v * x[i]; } }
+    }
+    return y;
+  }
+  /* fixed: array of [dof, value]; modifies K and F in place */
+  function bDirichlet(K, F, fixed) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, k, j;
+    for (k = 0; k < fixed.length; k++) {
+      var p = fixed[k][0], g = fixed[k][1];
+      if (g !== 0) for (j = Math.max(0, p - hb); j <= Math.min(n - 1, p + hb); j++) if (j !== p) F[j] -= bGet(K, j, p) * g;
+    }
+    for (k = 0; k < fixed.length; k++) {
+      var q = fixed[k][0];
+      for (j = Math.max(0, q - hb); j < q; j++) a[j * w + (q - j)] = 0;
+      for (var d = 1; d <= hb && q + d < n; d++) a[q * w + d] = 0;
+      a[q * w] = 1; F[q] = fixed[k][1];
+    }
+  }
+  /* Cholesky K = U^T U on the band; returns x with K x = F. Throws SingularError for a non-positive pivot. */
+  function bSolve(K, F) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a.slice(), i, j, k, s;
+    for (i = 0; i < n; i++) {
+      var jmax = Math.min(n - 1, i + hb), ref = Math.abs(K.a[i * w]) || 1;
+      for (j = i; j <= jmax; j++) {
+        s = a[i * w + (j - i)];
+        for (k = Math.max(0, j - hb); k < i; k++) s -= a[k * w + (i - k)] * a[k * w + (j - k)];
+        if (j === i) {
+          if (!(s > 1e-10 * ref)) throw new SingularError("The stiffness matrix is singular at equation " + (i + 1) + ".", "pivot");
+          a[i * w] = Math.sqrt(s);
+        } else a[i * w + (j - i)] = s / a[i * w];
+      }
+    }
+    var x = Float64Array.from(F);
+    for (i = 0; i < n; i++) { s = x[i]; for (k = Math.max(0, i - hb); k < i; k++) s -= a[k * w + (i - k)] * x[k]; x[i] = s / a[i * w]; }
+    for (i = n - 1; i >= 0; i--) { s = x[i]; var jm = Math.min(n - 1, i + hb); for (j = i + 1; j <= jm; j++) s -= a[i * w + (j - i)] * x[j]; x[i] = s / a[i * w]; }
+    return x;
+  }
+
+  /* ---------------- shape functions on the natural square [-1, 1]^2 ---------------- */
+  var XI = [-1, 1, 1, -1, 0, 1, 0, -1], ETA = [-1, -1, 1, 1, -1, 0, 1, 0];
+  function shapeQ4(xi, eta) {
+    var N = new Float64Array(4), dx = new Float64Array(4), de = new Float64Array(4);
+    for (var i = 0; i < 4; i++) {
+      N[i] = 0.25 * (1 + XI[i] * xi) * (1 + ETA[i] * eta);
+      dx[i] = 0.25 * XI[i] * (1 + ETA[i] * eta);
+      de[i] = 0.25 * ETA[i] * (1 + XI[i] * xi);
+    }
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shapeQ8(xi, eta) {
+    var N = new Float64Array(8), dx = new Float64Array(8), de = new Float64Array(8), i;
+    for (i = 0; i < 4; i++) {
+      var cx = XI[i], cy = ETA[i];
+      N[i] = 0.25 * (1 + cx * xi) * (1 + cy * eta) * (cx * xi + cy * eta - 1);
+      dx[i] = 0.25 * cx * (1 + cy * eta) * (2 * cx * xi + cy * eta);
+      de[i] = 0.25 * cy * (1 + cx * xi) * (cx * xi + 2 * cy * eta);
+    }
+    N[4] = 0.5 * (1 - xi * xi) * (1 - eta); dx[4] = -xi * (1 - eta); de[4] = -0.5 * (1 - xi * xi);
+    N[5] = 0.5 * (1 + xi) * (1 - eta * eta); dx[5] = 0.5 * (1 - eta * eta); de[5] = -eta * (1 + xi);
+    N[6] = 0.5 * (1 - xi * xi) * (1 + eta); dx[6] = -xi * (1 + eta); de[6] = 0.5 * (1 - xi * xi);
+    N[7] = 0.5 * (1 - xi) * (1 - eta * eta); dx[7] = -0.5 * (1 - eta * eta); de[7] = -eta * (1 - xi);
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shape(nen, xi, eta) { return nen === 8 ? shapeQ8(xi, eta) : shapeQ4(xi, eta); }
+
+  /* strain-displacement matrix of a rectangular a x b element at (xi, eta); row-major 3 x 2nen */
+  function Bmat(nen, a, b, xi, eta) {
+    var s = shape(nen, xi, eta), m = 2 * nen, B = new Float64Array(3 * m);
+    for (var i = 0; i < nen; i++) {
+      var dNdx = s.dxi[i] * 2 / a, dNdy = s.deta[i] * 2 / b;
+      B[2 * i] = dNdx; B[m + 2 * i + 1] = dNdy; B[2 * m + 2 * i] = dNdy; B[2 * m + 2 * i + 1] = dNdx;
+    }
+    return { B: B, N: s.N };
+  }
+  function Dmat(E, nu, plane) {
+    var c;
+    if (plane === "strain") {
+      c = E / ((1 + nu) * (1 - 2 * nu));
+      return [c * (1 - nu), c * nu, 0, c * nu, c * (1 - nu), 0, 0, 0, c * (1 - 2 * nu) / 2];
+    }
+    c = E / (1 - nu * nu);
+    return [c, c * nu, 0, c * nu, c, 0, 0, 0, c * (1 - nu) / 2];
+  }
+  var G2 = [[-1 / Math.sqrt(3), 1], [1 / Math.sqrt(3), 1]];
+  var G3 = [[-Math.sqrt(0.6), 5 / 9], [0, 8 / 9], [Math.sqrt(0.6), 5 / 9]];
+  function kPlane(nen, a, b, D, t) {
+    var m = 2 * nen, k = new Float64Array(m * m), g = nen === 8 ? G3 : G2, DB = new Float64Array(3 * m);
+    for (var p = 0; p < g.length; p++) for (var q = 0; q < g.length; q++) {
+      var B = Bmat(nen, a, b, g[p][0], g[q][0]).B, f = t * (a / 2) * (b / 2) * g[p][1] * g[q][1], r, c, i, j;
+      for (r = 0; r < 3; r++) for (c = 0; c < m; c++) DB[r * m + c] = D[r * 3] * B[c] + D[r * 3 + 1] * B[m + c] + D[r * 3 + 2] * B[2 * m + c];
+      for (i = 0; i < m; i++) for (j = 0; j < m; j++) k[i * m + j] += f * (B[i] * DB[j] + B[m + i] * DB[m + j] + B[2 * m + i] * DB[2 * m + j]);
+    }
+    return k;
+  }
+  /* 4-node heat element, text (2.49) */
+  function kHeat(a, b, kx, ky) {
+    var s1 = b * kx / (3 * a) + a * ky / (3 * b), s2 = -b * kx / (3 * a) + a * ky / (6 * b),
+        s3 = -b * kx / (6 * a) - a * ky / (6 * b), s4 = b * kx / (6 * a) - a * ky / (3 * b);
+    return [s1, s2, s3, s4, s2, s1, s4, s3, s3, s4, s1, s2, s4, s3, s2, s1];
+  }
+
+  /* ---------------- structured meshes (numbered by columns to keep the band narrow) ---------------- */
+  function meshPlane(nen, L, H, Nx, Ny) {
+    var a = L / Nx, b = H / Ny, X = [], Y = [], conn = [], i, j;
+    if (nen === 4) {
+      for (i = 0; i <= Nx; i++) for (j = 0; j <= Ny; j++) { X.push(i * a); Y.push(j * b); }
+      var id = function (i, j) { return i * (Ny + 1) + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    } else {
+      var S = 3 * Ny + 2;
+      for (i = 0; i <= Nx; i++) {
+        for (j = 0; j <= 2 * Ny; j++) { X.push(i * a); Y.push(j * b / 2); }
+        if (i < Nx) for (j = 0; j <= Ny; j++) { X.push((i + 0.5) * a); Y.push(j * b); }
+      }
+      var full = function (i, j2) { return i * S + j2; }, mid = function (i, j) { return i * S + 2 * Ny + 1 + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++)
+        conn.push(full(i, 2 * j), full(i + 1, 2 * j), full(i + 1, 2 * j + 2), full(i, 2 * j + 2), mid(i, j), full(i + 1, 2 * j + 1), mid(i, j + 1), full(i, 2 * j + 1));
+    }
+    return { nen: nen, L: L, H: H, Nx: Nx, Ny: Ny, a: a, b: b, nn: X.length, ne: Nx * Ny, X: Float64Array.from(X), Y: Float64Array.from(Y), conn: Int32Array.from(conn) };
+  }
+  function findNode(m, x, y) {
+    var best = -1, d = Infinity;
+    for (var i = 0; i < m.nn; i++) { var dd = Math.hypot(m.X[i] - x, m.Y[i] - y); if (dd < d) { d = dd; best = i; } }
+    return best;
+  }
+  /* element containing (X, Y) and its natural coordinates */
+  function locate(m, X, Y) {
+    var i = Math.min(m.Nx - 1, Math.max(0, Math.floor(X / m.a))), j = Math.min(m.Ny - 1, Math.max(0, Math.floor(Y / m.b)));
+    var e = j * m.Nx + i, x0 = i * m.a, y0 = j * m.b;
+    return { e: e, i: i, j: j, x: X - x0, y: Y - y0, xi: 2 * (X - x0) / m.a - 1, eta: 2 * (Y - y0) / m.b - 1 };
+  }
+
+  /* ---------------- plane stress / plane strain cantilever ---------------- */
+  /* o: {nen, L, H, Nx, Ny, E, nu, t, plane, q (N/m, + up), load: 'edge'|'point', support: 'fixed'|'vonly'} */
+  function solvePlane(o) {
+    var m = meshPlane(o.nen, o.L, o.H, o.Nx, o.Ny), nen = o.nen, nd = 2 * m.nn, D = Dmat(o.E, o.nu, o.plane);
+    var ke = kPlane(nen, m.a, m.b, D, o.t), e, i, j, hb = 0, dofs = new Int32Array(2 * nen);
+    for (e = 0; e < m.ne; e++) {
+      var lo = Infinity, hi = -Infinity;
+      for (i = 0; i < nen; i++) { var nd_ = m.conn[e * nen + i]; lo = Math.min(lo, 2 * nd_); hi = Math.max(hi, 2 * nd_ + 1); }
+      hb = Math.max(hb, hi - lo);
+    }
+    var K = band(nd, hb), F = new Float64Array(nd), M = 2 * nen;
+    for (e = 0; e < m.ne; e++) {
+      for (i = 0; i < nen; i++) { dofs[2 * i] = 2 * m.conn[e * nen + i]; dofs[2 * i + 1] = 2 * m.conn[e * nen + i] + 1; }
+      for (i = 0; i < M; i++) for (j = i; j < M; j++) bAdd(K, dofs[i], dofs[j], ke[i * M + j]);
+    }
+    var P = o.q * o.H; /* total end force (N), negative = downward */
+    if (o.load === "point") F[2 * findNode(m, o.L, o.H) + 1] += P;
+    else for (j = 0; j < m.Ny; j++) {
+      e = j * m.Nx + (m.Nx - 1);
+      var c = m.conn.subarray(e * nen, e * nen + nen);
+      if (nen === 4) { F[2 * c[1] + 1] += o.q * m.b / 2; F[2 * c[2] + 1] += o.q * m.b / 2; }
+      else { F[2 * c[1] + 1] += o.q * m.b / 6; F[2 * c[5] + 1] += 2 * o.q * m.b / 3; F[2 * c[2] + 1] += o.q * m.b / 6; }
+    }
+    var fixed = [];
+    for (i = 0; i < m.nn; i++) if (Math.abs(m.X[i]) < 1e-12) { if (o.support !== "vonly") fixed.push([2 * i, 0]); fixed.push([2 * i + 1, 0]); }
+    var res = { o: o, mesh: m, D: D, F: F, fixed: fixed, nd: nd, hb: hb, P: P };
+    if (o.support === "vonly") {
+      res.error = new SingularError("Nothing stops the plate from sliding in x: a rigid-body mode, so [K] is singular.", "rigid");
+      return res;
+    }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.U = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KU = bMul(K0, res.U), Rx = 0, Ry = 0, Mz = 0;
+    for (i = 0; i < fixed.length; i++) {
+      var p = fixed[i][0], r = KU[p] - F0[p], node = p >> 1;
+      if (p % 2 === 0) { Rx += r; Mz += -(m.Y[node] - o.H / 2) * r; } else { Ry += r; Mz += m.X[node] * r; }
+    }
+    res.reaction = { Rx: Rx, Ry: Ry, M: Mz };
+    res.tipNode = findNode(m, o.L, o.H);
+    res.tip = res.U[2 * res.tipNode + 1];
+    return res;
+  }
+  function elemDofs(res, e) {
+    var nen = res.mesh.nen, d = new Int32Array(2 * nen);
+    for (var i = 0; i < nen; i++) { var n = res.mesh.conn[e * nen + i]; d[2 * i] = 2 * n; d[2 * i + 1] = 2 * n + 1; }
+    return d;
+  }
+  function stressInElement(res, e, xi, eta) {
+    var m = res.mesh, nen = m.nen, M = 2 * nen, B = Bmat(nen, m.a, m.b, xi, eta).B, d = elemDofs(res, e), D = res.D;
+    var eps = [0, 0, 0];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < M; c++) eps[r] += B[r * M + c] * res.U[d[c]];
+    var sig = [D[0] * eps[0] + D[1] * eps[1], D[3] * eps[0] + D[4] * eps[1], D[8] * eps[2]];
+    return { eps: eps, sig: sig };
+  }
+  function stressAt(res, X, Y) { var L = locate(res.mesh, X, Y), s = stressInElement(res, L.e, L.xi, L.eta); s.loc = L; return s; }
+  function displacementAt(res, X, Y) {
+    var m = res.mesh, L = locate(m, X, Y), N = shape(m.nen, L.xi, L.eta).N, u = 0, v = 0;
+    for (var i = 0; i < m.nen; i++) { var n = m.conn[L.e * m.nen + i]; u += N[i] * res.U[2 * n]; v += N[i] * res.U[2 * n + 1]; }
+    return [u, v];
+  }
+  function derived(s) {
+    var c = (s[0] + s[1]) / 2, R = Math.hypot((s[0] - s[1]) / 2, s[2]);
+    return { s1: c + R, s2: c - R, c: c, R: R, theta: 0.5 * Math.atan2(2 * s[2], s[0] - s[1]) * 180 / Math.PI,
+             vm: Math.sqrt(s[0] * s[0] - s[0] * s[1] + s[1] * s[1] + 3 * s[2] * s[2]) };
+  }
+  /* nodal stresses: per element (unaveraged) and averaged over the elements sharing a node */
+  function nodalStresses(res) {
+    var m = res.mesh, nen = m.nen, ne = m.ne, un = new Float64Array(ne * nen * 3), av = new Float64Array(m.nn * 3), cnt = new Float64Array(m.nn);
+    var cen = new Float64Array(ne * 3);
+    for (var e = 0; e < ne; e++) {
+      for (var i = 0; i < nen; i++) {
+        var s = stressInElement(res, e, XI[i], ETA[i]).sig, n = m.conn[e * nen + i];
+        for (var k = 0; k < 3; k++) { un[(e * nen + i) * 3 + k] = s[k]; av[n * 3 + k] += s[k]; }
+        cnt[n] += 1;
+      }
+      var sc = stressInElement(res, e, 0, 0).sig; cen[e * 3] = sc[0]; cen[e * 3 + 1] = sc[1]; cen[e * 3 + 2] = sc[2];
+    }
+    for (var p = 0; p < m.nn; p++) for (var q = 0; q < 3; q++) av[p * 3 + q] /= cnt[p];
+    return { unav: un, avg: av, cen: cen };
+  }
+
+  /* ---------------- steady heat conduction on a square plate ---------------- */
+  /* o: {L, n, k, q, edges: {bottom, right, top, left}: {type: 'T'|'ins'|'flux', value}} */
+  function solveHeat(o) {
+    var n = o.n, L = o.L, a = L / n, nn = (n + 1) * (n + 1), id = function (i, j) { return j * (n + 1) + i; };
+    var X = new Float64Array(nn), Y = new Float64Array(nn), i, j, e, conn = [];
+    for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { X[id(i, j)] = i * a; Y[id(i, j)] = j * a; }
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    var ke = kHeat(a, a, o.k, o.k), K = band(nn, n + 2), F = new Float64Array(nn), fq = o.q * a * a / 4;
+    for (e = 0; e < n * n; e++) for (var p = 0; p < 4; p++) {
+      F[conn[4 * e + p]] += fq;
+      for (var q = p; q < 4; q++) bAdd(K, conn[4 * e + p], conn[4 * e + q], ke[p * 4 + q]);
+    }
+    var sides = {
+      bottom: function (s) { return id(s, 0); }, top: function (s) { return id(s, n); },
+      left: function (s) { return id(0, s); }, right: function (s) { return id(n, s); }
+    };
+    var fluxIn = 0, fixedVal = {}, order = ["top", "left", "right", "bottom"];
+    for (var name in sides) {
+      var ed = o.edges[name];
+      if (ed.type === "flux") { for (var s = 0; s < n; s++) { F[sides[name](s)] += ed.value * a / 2; F[sides[name](s + 1)] += ed.value * a / 2; } fluxIn += ed.value * L; }
+    }
+    order.forEach(function (name) {
+      var ed = o.edges[name];
+      if (ed.type === "T") for (var s = 0; s <= n; s++) { var node = sides[name](s); if (!(node in fixedVal)) fixedVal[node] = ed.value; }
+    });
+    var fixed = Object.keys(fixedVal).map(function (k) { return [+k, fixedVal[k]]; });
+    var res = { n: n, L: L, a: a, nn: nn, X: X, Y: Y, conn: Int32Array.from(conn), generated: o.q * L * L, fluxIn: fluxIn, fixed: fixed, k: o.k };
+    if (!fixed.length) { res.error = new SingularError("No edge has a fixed temperature, so the temperature level is undetermined and [K] is singular.", "float"); return res; }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.T = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KT = bMul(K0, res.T), R = 0;
+    for (i = 0; i < fixed.length; i++) R += KT[fixed[i][0]] - F0[fixed[i][0]];
+    res.reaction = R;
+    var imax = 0; for (i = 1; i < nn; i++) if (res.T[i] > res.T[imax]) imax = i;
+    res.imax = imax;
+    return res;
+  }
+  function heatAt(res, X, Y) {
+    var n = res.n, a = res.a, i = Math.min(n - 1, Math.max(0, Math.floor(X / a))), j = Math.min(n - 1, Math.max(0, Math.floor(Y / a)));
+    var e = j * n + i, xi = 2 * (X - i * a) / a - 1, eta = 2 * (Y - j * a) / a - 1, s = shapeQ4(xi, eta), T = 0, gx = 0, gy = 0;
+    for (var p = 0; p < 4; p++) { var t = res.T[res.conn[4 * e + p]]; T += s.N[p] * t; gx += s.dxi[p] * 2 / a * t; gy += s.deta[p] * 2 / a * t; }
+    return { T: T, gx: gx, gy: gy, qx: -res.k * gx, qy: -res.k * gy, e: e };
+  }
+
+  /* ---------------- reference beam theory for the cantilever ---------------- */
+  function timoshenko(o) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, A = o.t * o.H, G = o.E / (2 * (1 + o.nu));
+    var Eb = o.plane === "strain" ? o.E / (1 - o.nu * o.nu) : o.E;
+    var bend = P * Math.pow(o.L, 3) / (3 * Eb * I), shear = P * o.L / (5 / 6 * G * A);
+    return { bend: bend, shear: shear, total: bend + shear, I: I };
+  }
+  function beamStress(o, X, Y) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, c = o.H / 2, yp = Y - c;
+    return { sxx: P * (o.L - X) * yp / I, sxy: -P * (c * c - yp * yp) / (2 * I) };
+  }
+
+  /* ---------------- colour: OKLab interpolation of anchor ramps ---------------- */
+  function hex2rgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; }
+  function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  function toLab(hex) {
+    var c = hex2rgb(hex).map(lin);
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromLab(L) {
+    var l = Math.pow(L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2], 3), m = Math.pow(L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2], 3), s = Math.pow(L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2], 3);
+    var r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+    return [r, g, b].map(function (v) { return Math.round(255 * Math.min(1, Math.max(0, gam(v)))); });
+  }
+  /* returns a 256-entry Uint8ClampedArray LUT (rgb triplets) for anchor hex colours */
+  function makeLUT(anchors) {
+    var labs = anchors.map(toLab), lut = new Uint8ClampedArray(256 * 3), nseg = labs.length - 1;
+    for (var i = 0; i < 256; i++) {
+      var t = i / 255 * nseg, k = Math.min(nseg - 1, Math.floor(t)), f = t - k, A = labs[k], B = labs[k + 1];
+      var rgb = fromLab([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]);
+      lut[3 * i] = rgb[0]; lut[3 * i + 1] = rgb[1]; lut[3 * i + 2] = rgb[2];
+    }
+    return lut;
+  }
+  var RAMPS = {
+    heat: { light: ["#fdf3e6", "#f8c99c", "#ef9156", "#d4562b", "#9b2c17", "#5c1a0f"], dark: ["#2e1a14", "#6e2b17", "#b4472a", "#e57a48", "#f6b98c", "#fde9d6"] },
+    mag: { light: ["#e6f0fc", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"], dark: ["#16253a", "#1c4a85", "#2f7bd8", "#86b6ef", "#dce9fb"] },
+    div: { light: ["#0d366b", "#3987e5", "#b7d3f6", "#f0efec", "#f5c1b7", "#e05544", "#7d1d18"], dark: ["#b7d3f6", "#4f94e6", "#21487a", "#383835", "#7a302a", "#e2604f", "#f6c1b7"] }
+  };
+  var lutCache = {};
+  function lut(name, mode) { var key = name + mode; if (!lutCache[key]) lutCache[key] = makeLUT(RAMPS[name][mode]); return lutCache[key]; }
+  function cssGradient(name, mode) {
+    var L = lut(name, mode), stops = [];
+    for (var i = 0; i <= 10; i++) { var k = Math.round(i * 25.5); stops.push("rgb(" + L[3 * k] + "," + L[3 * k + 1] + "," + L[3 * k + 2] + ") " + (i * 10) + "%"); }
+    return "linear-gradient(90deg, " + stops.join(", ") + ")";
+  }
+
+  return {
+    SingularError: SingularError, band: band, bAdd: bAdd, bGet: bGet, bMul: bMul, bDirichlet: bDirichlet, bSolve: bSolve,
+    shapeQ4: shapeQ4, shapeQ8: shapeQ8, shape: shape, XI: XI, ETA: ETA, Bmat: Bmat, Dmat: Dmat, kPlane: kPlane, kHeat: kHeat,
+    meshPlane: meshPlane, findNode: findNode, locate: locate, solvePlane: solvePlane, stressAt: stressAt, stressInElement: stressInElement,
+    displacementAt: displacementAt, derived: derived, nodalStresses: nodalStresses, solveHeat: solveHeat, heatAt: heatAt,
+    timoshenko: timoshenko, beamStress: beamStress, lut: lut, cssGradient: cssGradient, RAMPS: RAMPS
+  };
+})();
+if (typeof module !== "undefined") module.exports = FE;
+</script>
+<script>/* lab_ui.js — shared UI helpers for the SEAA 4243 FE labs */
+var UI = (function () {
+  "use strict";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function mode() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function onTheme(cb) {
+    if (mq && mq.addEventListener) mq.addEventListener("change", cb);
+    new MutationObserver(cb).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmt(x, d) {
+    if (x == null || !isFinite(x)) return "—";
+    var s = Math.abs(x) >= 1e5 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(Math.max(1, d - 1)) : x.toFixed(d);
+    return s.replace("-", "−");
+  }
+  function fmtSig(x, sig) {
+    if (x == null || !isFinite(x)) return "—";
+    if (x === 0) return "0";
+    var d = Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(x))));
+    return fmt(x, Math.min(d, 6));
+  }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function pct(x) { return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(Math.abs(x) < 1 ? 2 : 1) + "%"; }
+  /* size a canvas to its container width with a given aspect; returns {ctx, w, h, dpr} in CSS pixels */
+  function fitCanvas(canvas, aspect, maxH) {
+    var w = Math.max(240, Math.floor(canvas.parentElement.clientWidth));
+    var h = Math.round(w / aspect); if (maxH && h > maxH) { h = maxH; }
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.style.height = h + "px"; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+  /* world -> screen transform fitting box [x0,x1]x[y0,y1] into w x h with padding */
+  function view(box, w, h, pad) {
+    var sx = (w - 2 * pad) / (box[1] - box[0]), sy = (h - 2 * pad) / (box[3] - box[2]), s = Math.min(sx, sy);
+    var ox = pad + ((w - 2 * pad) - s * (box[1] - box[0])) / 2 - s * box[0];
+    var oy = h - pad - ((h - 2 * pad) - s * (box[3] - box[2])) / 2 + s * box[2];
+    return { s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; }, inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; } };
+  }
+  /* fill the screen rectangle covering world box with a scalar field; val(x, y) returns a number or NaN */
+  function paintField(ctx, V, box, dpr, val, lo, hi, lutArr) {
+    var px0 = Math.floor(V.X(box[0]) * dpr), px1 = Math.ceil(V.X(box[1]) * dpr), py0 = Math.floor(V.Y(box[3]) * dpr), py1 = Math.ceil(V.Y(box[2]) * dpr);
+    var W = Math.max(1, px1 - px0), H = Math.max(1, py1 - py0), img = ctx.createImageData(W, H), d = img.data, span = hi - lo || 1;
+    for (var j = 0; j < H; j++) {
+      var wy = (V.Y(0) * dpr - (py0 + j + 0.5)) / (V.s * dpr);
+      if (wy < box[2] || wy > box[3]) continue;
+      for (var i = 0; i < W; i++) {
+        var wx = ((px0 + i + 0.5) / dpr - V.X(0)) / V.s;
+        if (wx < box[0] || wx > box[1]) continue;
+        var v = val(wx, wy); if (!(v === v)) continue;
+        var k = Math.max(0, Math.min(255, Math.round((v - lo) / span * 255))) * 3, o = (j * W + i) * 4;
+        d[o] = lutArr[k]; d[o + 1] = lutArr[k + 1]; d[o + 2] = lutArr[k + 2]; d[o + 3] = 255;
+      }
+    }
+    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; tmp.getContext("2d").putImageData(img, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, px0, py0); ctx.restore();
+  }
+  /* marching squares on a sampled grid; returns array of segments [x1,y1,x2,y2] in world coordinates */
+  function contours(val, box, nx, ny, level) {
+    var segs = [], dx = (box[1] - box[0]) / nx, dy = (box[3] - box[2]) / ny, g = [], i, j;
+    for (j = 0; j <= ny; j++) { g.push([]); for (i = 0; i <= nx; i++) g[j].push(val(box[0] + i * dx, box[2] + j * dy) - level); }
+    function lerp(x1, y1, v1, x2, y2, v2) { var t = v1 / (v1 - v2); return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; }
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      var x = box[0] + i * dx, y = box[2] + j * dy, a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], d = g[j + 1][i], pts = [];
+      if ((a > 0) !== (b > 0)) pts.push(lerp(x, y, a, x + dx, y, b));
+      if ((b > 0) !== (c > 0)) pts.push(lerp(x + dx, y, b, x + dx, y + dy, c));
+      if ((c > 0) !== (d > 0)) pts.push(lerp(x + dx, y + dy, c, x, y + dy, d));
+      if ((d > 0) !== (a > 0)) pts.push(lerp(x, y + dy, d, x, y, a));
+      if (pts.length >= 2) segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+      if (pts.length === 4) segs.push([pts[2][0], pts[2][1], pts[3][0], pts[3][1]]);
+    }
+    return segs;
+  }
+  function legend(host, ramp, lo, hi, caption, n) {
+    host.innerHTML = "";
+    var bar = el("div", { class: "bar" }); bar.style.background = FE.cssGradient(ramp, mode());
+    var ticks = el("div", { class: "ticks" }); n = n || 5;
+    for (var i = 0; i < n; i++) ticks.appendChild(el("span", null, fmtSig(lo + (hi - lo) * i / (n - 1), 3)));
+    host.appendChild(el("div", { class: "cap" }, caption)); host.appendChild(bar); host.appendChild(ticks);
+  }
+  /* bind a radio-group "seg" control */
+  function seg(host, name, options, value, onChange) {
+    host.innerHTML = ""; host.classList.add("seg"); host.setAttribute("role", "radiogroup");
+    options.forEach(function (o, k) {
+      var id = name + "-" + k, inp = el("input", { type: "radio", name: name, id: id, value: String(o.value) });
+      if (String(o.value) === String(value)) inp.checked = true;
+      inp.addEventListener("change", function () { if (inp.checked) onChange(o.value); });
+      var lab = el("label", { for: id }); lab.innerHTML = o.label;
+      host.appendChild(inp); host.appendChild(lab);
+    });
+  }
+  /* SVG line chart. series: [{name, color, points: [{x, y}]}]; opt: {xlog, xlabel, ylabel, ref: {y, label}, yfmt, xfmt, height} */
+  function lineChart(host, series, opt) {
+    host.innerHTML = ""; opt = opt || {};
+    var W = Math.max(280, host.clientWidth), H = opt.height || 260, m = { l: 62, r: 16, t: 14, b: 44 };
+    var all = []; series.forEach(function (s) { s.points.forEach(function (p) { all.push(p); }); });
+    if (!all.length) return;
+    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; });
+    if (opt.ref) ys.push(opt.ref.y);
+    var fx = opt.xlog ? function (v) { return Math.log10(v); } : function (v) { return v; };
+    var x0 = Math.min.apply(null, xs.map(fx)), x1 = Math.max.apply(null, xs.map(fx)); if (x1 === x0) { x0 -= 0.5; x1 += 0.5; }
+    var padx = (x1 - x0) * 0.06; x0 -= padx; x1 += padx;
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pady = (y1 - y0) * 0.12 || Math.abs(y1) * 0.1 || 1; y0 -= pady; y1 += pady;
+    var SX = function (v) { return m.l + (fx(v) - x0) / (x1 - x0) * (W - m.l - m.r); }, SY = function (v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); };
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", opt.aria || "Convergence chart");
+    function add(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
+    function txt(x, y, s, at) { var e = add("text", Object.assign({ x: x, y: y, fill: css("--muted"), "font-size": 12, "font-family": "IBM Plex Sans, system-ui, sans-serif" }, at || {})); e.textContent = s; return e; }
+    var step = niceStep((y1 - y0) / 4), yt = Math.ceil(y0 / step) * step;
+    for (; yt <= y1 + 1e-12; yt += step) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(yt), y2: SY(yt), stroke: css("--grid"), "stroke-width": 1 });
+      txt(m.l - 8, SY(yt) + 4, (opt.yfmt || function (v) { return fmtSig(v, 3); })(yt), { "text-anchor": "end" });
+    }
+    var xticks = (opt.xticks || xs.filter(function (v, k) { return xs.indexOf(v) === k; })).filter(function (v) { var u = fx(v); return u >= x0 && u <= x1; });
+    xticks.forEach(function (v) { txt(SX(v), H - m.b + 18, (opt.xfmt || String)(v), { "text-anchor": "middle" }); });
+    add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 });
+    if (opt.xlabel) txt((m.l + W - m.r) / 2, H - 6, opt.xlabel, { "text-anchor": "middle" });
+    if (opt.ylabel) txt(14, (m.t + H - m.b) / 2, opt.ylabel, { "text-anchor": "middle", transform: "rotate(-90 14 " + ((m.t + H - m.b) / 2) + ")" });
+    if (opt.ref) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(opt.ref.y), y2: SY(opt.ref.y), stroke: css("--ref"), "stroke-width": 1.5 });
+      var above = all.filter(function (p) { return p.y > opt.ref.y; }).length, below = all.length - above;
+      txt(W - m.r, SY(opt.ref.y) + (above > below ? 16 : -7), opt.ref.label, { "text-anchor": "end", fill: css("--body") });
+    }
+    series.forEach(function (s) {
+      if (!s.points.length) return;
+      var d = s.points.map(function (p, k) { return (k ? "L" : "M") + SX(p.x).toFixed(1) + " " + SY(p.y).toFixed(1); }).join(" ");
+      add("path", { d: d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      s.points.forEach(function (p) { add("circle", { cx: SX(p.x), cy: SY(p.y), r: 4.5, fill: s.color, stroke: css("--surface"), "stroke-width": 2 }); });
+    });
+    var cross = add("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" });
+    host.appendChild(svg);
+    if (series.length > 1) {
+      var lg = el("div", { class: "chart-legend" });
+      series.forEach(function (s) { var sp = el("span"); var i = el("i"); i.style.background = s.color; sp.appendChild(i); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); });
+      host.insertBefore(lg, svg);
+    }
+    var tip = el("div", { class: "tip" }); tip.hidden = true; host.appendChild(tip);
+    function show(evt) {
+      var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width, best = null, bd = Infinity;
+      xs.forEach(function (v) { var dd = Math.abs(SX(v) - px); if (dd < bd) { bd = dd; best = v; } });
+      if (best == null || bd > 40) { hide(); return; }
+      cross.setAttribute("x1", SX(best)); cross.setAttribute("x2", SX(best)); cross.setAttribute("visibility", "visible");
+      tip.innerHTML = ""; tip.appendChild(el("div", null, (opt.xname || "x") + " " + (opt.xfmt || String)(best)));
+      series.forEach(function (s) {
+        var p = s.points.filter(function (q) { return q.x === best; })[0]; if (!p) return;
+        var row = el("div", { class: "r" }), left = el("span"), key = el("i"); key.style.background = s.color;
+        left.appendChild(key); left.appendChild(document.createTextNode(" " + (p.label || s.name)));
+        var b = el("b", null, (opt.yfmt || function (v) { return fmtSig(v, 4); })(p.y)); row.appendChild(b); row.appendChild(left); tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var tx = SX(best) / W * r.width + 12; if (tx > r.width - 170) tx = SX(best) / W * r.width - 170;
+      tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (svg.offsetTop + 8) + "px";
+    }
+    function hide() { tip.hidden = true; cross.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
+  }
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function table(host, head, rows) {
+    host.innerHTML = ""; var wrap = el("div", { class: "table-wrap" }), t = el("table"), tr = el("tr");
+    head.forEach(function (h) { tr.appendChild(el("th", { scope: "col" }, h)); }); t.appendChild(tr);
+    rows.forEach(function (r) { var row = el("tr"); r.forEach(function (c) { row.appendChild(el("td", null, c)); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  }
+  function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
+  function halo(ctx, s, x, y, color, align, size, weight) {
+    ctx.font = (weight || 600) + " " + (size || 13) + "px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = css("--surface"); ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y);
+  }
+  /* Milestones: a task the lab can see completed from its own state. Recorded in this browser
+     (so a part page opened later can read it) and posted to a parent page if there is one. */
+  var _ms = {};
+  function milestone(lab, id) {
+    if (_ms[id]) return; _ms[id] = true;
+    var key = "seaa4243-lab-" + lab, rec = {};
+    try { rec = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { rec = {}; }
+    rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
+  }
+  /* Language and theme: every Explorer follows the course preference (localStorage "seaa4243-prefs") and has its own
+     BM/EN button in the header. In the page: <tag data-bm="Malay">English</tag> (data-bm-aria for an aria-label);
+     in the script: UI.t(en, ms). UI.i18n(render) starts it; render is called again when the language changes.
+     Malay narration, English technical terms. */
+  var PREFS = "seaa4243-prefs", _render = function () {};
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  var _lang = prefs().lang === "ms" ? "ms" : "en";
+  function t(en, ms) { return _lang === "ms" && ms != null ? ms : en; }
+  function applyLang() {
+    var root = document.documentElement; root.setAttribute("data-lang", _lang); root.setAttribute("lang", _lang);
+    $$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = _lang === "ms" ? n.getAttribute("data-bm") : n._en; });
+    $$("[data-bm-aria]").forEach(function (n) { if (n._enA == null) n._enA = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", _lang === "ms" ? n.getAttribute("data-bm-aria") : n._enA); });
+    var b = $("#k-lang"); if (b) { b.textContent = _lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", _lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
+  }
+  function applyTheme() { var th = prefs().theme, root = document.documentElement; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
+  function setLang(l) {
+    _lang = l === "ms" ? "ms" : "en";
+    var p = prefs(); p.lang = _lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
+    applyLang(); _render();
+  }
+  function i18n(render) {
+    _render = render || _render;
+    var top = $("header.top");
+    if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
+    applyTheme(); applyLang();
+    /* the site's own bar and footer around an Explorer are parsed after this script: give them their language too */
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLang);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== PREFS) return;
+      var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }
+    });
+  }
+  /* Derivatives are written as fractions, as in the notes: du/dx in a sentence, on a canvas and in a table head;
+     stacked in an equation that stands on its own line. UI.dd("u", "x", 2) is the stacked d²u/dx², as HTML;
+     UI.frac(a, b) any stacked fraction. A fourth argument "∂" gives a partial derivative. */
+  var SUPS = ["", "", "²", "³", "⁴"];
+  function frac(a, b) { return '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function dd(f, x, n, d) { d = d || "d"; n = n || 1; return frac(d + SUPS[n] + f, d + x + SUPS[n]); }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, t: t, lang: function () { return _lang; }, setLang: setLang, i18n: i18n, applyLang: applyLang, frac: frac, dd: dd, fitCanvas: fitCanvas, view: view,
+           paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
+})();
+</script>
+<script>/* lab_kit.js — shared kit of the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text).
+   Language (follows the course preference, with its own BM/EN button), theme, tasks that tick themselves,
+   a chart with draggable handles, the physics of the text's bar, and for Weeks 3–7 small matrices, two eigen-solvers,
+   the Hermite shape functions and drawings in x–y. Needs lab_ui.js (UI). */
+var K = (function () {
+  "use strict";
+  var PREFS = "seaa4243-prefs", LAB = null, render = function () {};
+  function ld(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+
+  /* ---- language and theme: those of lab_ui.js. <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
+  var t = UI.t;
+
+  /* ---- tasks: ticks from this browser's record; a milestone counts only after the student has acted ---- */
+  var acted = false;
+  ["pointerdown", "keydown", "change", "input"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted !== false) acted = true; }, true); });
+  function ticks() { var rec = ld("seaa4243-lab-" + LAB); UI.$$(".tasks li[data-ms]").forEach(function (li) { li.classList.toggle("done", !!rec[li.getAttribute("data-ms")]); }); }
+  function done(id) { if (!acted || !LAB) return; UI.milestone(LAB, id); ticks(); }
+
+  /* ---- start: K.init({ lab: "bar-knob", render: fn }) ---- */
+  function init(o) {
+    LAB = o.lab; render = o.render;
+    UI.i18n(function () { render(); }); ticks();
+    window.addEventListener("storage", function (e) { if (e.key !== PREFS) ticks(); });
+    UI.onTheme(function () { render(); });
+    var host = UI.$(".viewer") || document.body, lastW = 0, onR = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }, 80);
+    if (window.ResizeObserver) new ResizeObserver(onR).observe(host); else window.addEventListener("resize", onR);
+    /* tell a part page which Explorer its frame is showing (the student may follow a link from one layer to the next) */
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab-hello", lab: LAB }, "*"); } catch (e) {}
+    render();
+  }
+
+  /* ---- tabs inside an Explorer, routed by its own location.hash ---- */
+  function tabs(ids, onShow) {
+    var btns = UI.$$(".tabs .tab"), cur = ids[0];
+    function show(id) {
+      if (ids.indexOf(id) < 0) id = ids[0]; cur = id;
+      btns.forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      UI.$$("[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for").split(" ").indexOf(id) < 0; });
+      if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+      onShow(id);
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length]; n.focus(); show(n.getAttribute("data-tab")); });
+    });
+    window.addEventListener("hashchange", function () { show((location.hash || "").slice(1)); });
+    return { show: show, cur: function () { return cur; }, start: function () { show((location.hash || "").slice(1) || ids[0]); } };
+  }
+
+  /* ---- numbers ---- */
+  var GX = [-0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498, 0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363];
+  var GW = [0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.3626837833783620, 0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
+  function gauss(f, a, b) { var s = 0; for (var i = 0; i < 8; i++) s += GW[i] * f(0.5 * (b - a) * GX[i] + 0.5 * (b + a)); return 0.5 * (b - a) * s; }
+  function integ(f, a, b, n) { n = n || 8; var h = (b - a) / n, s = 0; for (var k = 0; k < n; k++) s += gauss(f, a + k * h, a + (k + 1) * h); return s; }
+  function solve(A, b) {   /* Gaussian elimination with partial pivoting; A, b copied */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k;
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var tmp = M[k]; M[k] = M[p]; M[p] = tmp;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+  /* Gauss–Legendre points and weights on [-1, 1], n = 1 … 6 */
+  var GL = { 1: [[0], [2]], 2: [[-0.5773502691896257, 0.5773502691896257], [1, 1]],
+    3: [[-0.7745966692414834, 0, 0.7745966692414834], [0.5555555555555556, 0.8888888888888888, 0.5555555555555556]],
+    4: [[-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526], [0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538]],
+    5: [[-0.9061798459386640, -0.5384693101056831, 0, 0.5384693101056831, 0.9061798459386640], [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891]],
+    6: [[-0.9324695142031521, -0.6612093864662645, -0.2386191860831969, 0.2386191860831969, 0.6612093864662645, 0.9324695142031521], [0.1713244923791704, 0.3607615730481386, 0.4679139345726910, 0.4679139345726910, 0.3607615730481386, 0.1713244923791704]] };
+
+  /* ---- the text's bar: fixed at x = 0, end load P at x = L, axial load q(x) along +x ---- */
+  var DEF = { load: "uniform", E: 200e6, A: 0.04, L: 5, P: 10, q0: 2 };
+  var LOADS = [["uniform", "uniform", "uniform"], ["triangular", "triangular", "triangular"], ["parabolic", "parabolic", "parabolic"], ["sine", "sine", "sine"]];
+  function bar(S) {
+    var L = S.L, q0 = S.q0, P = S.P, EA = S.E * S.A, ld_ = S.load;
+    function q(x) { var s = x / L; return q0 * (ld_ === "uniform" ? 1 : ld_ === "triangular" ? s : ld_ === "parabolic" ? s * s : Math.sin(Math.PI * s)); }
+    function Q(x) { var s = x / L; return q0 * ({ uniform: x, triangular: x * s / 2, parabolic: x * s * s / 3, sine: L / Math.PI * (1 - Math.cos(Math.PI * s)) })[ld_]; }   /* ∫0^x q */
+    function G(x) { var s = x / L; return q0 * ({ uniform: x * x / 2, triangular: x * x * s / 6, parabolic: x * x * s * s / 12, sine: L / Math.PI * (x - L / Math.PI * Math.sin(Math.PI * s)) })[ld_]; }   /* ∫0^x Q */
+    var Qt = Q(L);
+    return { L: L, P: P, EA: EA, q: q, Q: Q, G: G, Qt: Qt, M1: L * Qt - G(L),   /* total load, and its first moment ∫ x q dx */
+             F: function (x) { return P + Qt - Q(x); }, u: function (x) { return ((P + Qt) * x - G(x)) / EA; } };
+  }
+  var QNAME = { uniform: "q₀", triangular: "q₀x/L", parabolic: "q₀(x/L)²", sine: "q₀ sin(πx/L)" };
+
+  /* ---- formatting ---- */
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function trimz(s) { return s.indexOf(".") >= 0 ? s.replace(/0+$/, "").replace(/\.$/, "") : s; }
+  /* a number to `sig` significant figures; small and large ones as m×10ⁿ */
+  function num(v, sig) {
+    sig = sig || 4; if (v == null || !isFinite(v)) return "—"; if (v === 0) return "0";
+    var e = Math.floor(Math.log10(Math.abs(v)));
+    if (e >= -3 && e <= 4) return minus(trimz((+v.toPrecision(sig)).toFixed(Math.max(0, sig - 1 - e))));
+    var m = +(v / Math.pow(10, e)).toPrecision(sig); if (Math.abs(m) >= 10) { m /= 10; e += 1; }
+    return minus(m + "×10" + sup(e));
+  }
+  function fix(v, d) { var s = (+v).toFixed(d); return minus(/^-0(\.0*)?$/.test(s) ? s.slice(1) : s); }
+  function zero(v, scale) { return Math.abs(v) < 1e-10 * (scale || 1) ? 0 : v; }
+  function pct(a, e) { if (Math.abs(e) < 1e-300) return "—"; var p = 100 * (a - e) / e; return Math.abs(p) < 0.0005 ? t("exact", "exact") : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 0.1 ? 3 : Math.abs(p) < 10 ? 2 : 1) + "%"; }
+  function ro(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s || ""; d.appendChild(ss); host.appendChild(d); }
+  function table(host, head, rows, cls) {
+    host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", cls ? { class: cls } : null), tr = UI.el("tr");
+    head.forEach(function (h) { var th = UI.el("th", { scope: "col" }); th.innerHTML = h; tr.appendChild(th); }); tb.appendChild(tr);
+    rows.forEach(function (r) { var row = UI.el("tr"); if (r.cls) row.className = r.cls; (r.cells || r).forEach(function (c) { var td = UI.el("td"); td.innerHTML = c; row.appendChild(td); }); tb.appendChild(row); });
+    wrap.appendChild(tb); host.appendChild(wrap); return tb;
+  }
+  /* a labelled slider: K.slider("#host", { label, min, max, step, value, fmt, on }) → { set(v) } */
+  function slider(host, o) {
+    host = typeof host === "string" ? UI.$(host) : host; host.innerHTML = ""; host.classList.add("slider");
+    var id = "sl-" + (host.id || Math.random().toString(36).slice(2)), lab = UI.el("label", { for: id }); lab.innerHTML = o.label;
+    var inp = UI.el("input", { type: "range", id: id, min: o.min, max: o.max, step: o.step, value: o.value }), out = UI.el("output", { for: id });
+    function show(v) { out.innerHTML = o.fmt ? o.fmt(v) : String(v); }
+    inp.addEventListener("input", function () { show(+inp.value); o.on(+inp.value); });
+    host.appendChild(lab); host.appendChild(inp); host.appendChild(out); show(+o.value);
+    return { set: function (v) { inp.value = v; show(v); }, el: inp };
+  }
+
+  /* ---- chart on a canvas ------------------------------------------------------------------------------
+     o = { x: [x0, x1], xlabel, ylabel, unit, h (px) | aspect, top (px kept free above the chart),
+           lines: [{ f | pts: [[x, y] …], color, lw, dash, n }], fills: [{ f, x0, x1, pos, neg }]  (area between f and 0),
+           dots: [{ x, y, color, kind: "o" | "sq" | "ring", r, label, at }], vlines: [{ x, color, dash, label }],
+           hlines: [{ y, color, dash, label }], bands: [{ x0, x1, color }], yzero: bool, yrange: [lo, hi], xticks: [..] }
+     returns { ctx, W, H, X, Y, ix, iy, c0, c1, ml, mr, lab } — c0, c1 are the top and the bottom of the chart area */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function Labels(ctx) { this.ctx = ctx; this.box = []; }
+  Labels.prototype.put = function (s, x, y, color, align, size, force) {
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px IBM Plex Sans, system-ui, sans-serif";
+    var w = ctx.measureText(s).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2, r = [x0 - 2, y - size / 2 - 2, x0 + w + 2, y + size / 2 + 2];
+    if (!force && this.box.some(function (b) { return r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]; })) return false;
+    this.box.push(r); UI.halo(ctx, s, x, y, color, align || "center", size, 600); return true;
+  };
+  function sample(l, x0, x1) {
+    if (l.pts) return l.pts;
+    var n = l.n || 200, a = l.x0 != null ? l.x0 : x0, b = l.x1 != null ? l.x1 : x1, p = [];
+    for (var i = 0; i <= n; i++) { var x = a + (b - a) * i / n; p.push([x, l.f(x)]); }
+    return p;
+  }
+  function chart(cv, o) {
+    var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), top = o.top || 0;
+    var hh = o.h ? o.h + top : Math.round(Math.min(o.maxh || 460, Math.max(w0 / (o.aspect || 1.7), 250))) + top;
+    var f = UI.fitCanvas(cv, w0 / hh, hh), ctx = f.ctx, W = f.w, H = f.h;
+    var ink = UI.css("--ink"), muted = UI.css("--muted");
+    ctx.clearRect(0, 0, W, H);
+    var x0 = o.x[0], x1 = o.x[1], lines = (o.lines || []).map(function (l) { return { l: l, p: sample(l, x0, x1) }; });
+    var fills = (o.fills || []).map(function (l) { return { l: l, p: sample({ f: l.f, x0: l.x0, x1: l.x1, n: l.n }, x0, x1) }; });
+    var ys = []; lines.concat(fills).forEach(function (s) { s.p.forEach(function (q) { if (isFinite(q[1])) ys.push(q[1]); }); });
+    (o.dots || []).forEach(function (d) { if (isFinite(d.y)) ys.push(d.y); }); (o.hlines || []).forEach(function (h) { ys.push(h.y); });
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (o.yzero !== false) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (o.yrange) { lo = o.yrange[0]; hi = o.yrange[1]; }
+    else { if (!(hi - lo > 1e-14 * Math.max(1e-300, Math.abs(hi), Math.abs(lo)))) { var m0 = Math.abs(hi) || 1; hi += 0.5 * m0; lo -= 0.5 * m0; } var pad = (hi - lo) * 0.09; lo -= pad; hi += pad; }
+    var dmax = Math.max(Math.abs(lo), Math.abs(hi)), e10 = 0; if (dmax > 0) { var ee = Math.floor(Math.log10(dmax)); if (ee < -2 || ee > 4) e10 = ee; }
+    var sc = Math.pow(10, e10), c0 = top + 14, c1 = H - 38, st = niceStep((hi - lo) / Math.max(3, Math.min(6, Math.floor((c1 - c0) / 44)))), ticks = [];
+    var tdec = Math.max(0, -Math.floor(Math.log10(st / sc) + 1e-9)), tf = function (v) { return fix(v / sc, tdec); };
+    for (var yt = Math.ceil(lo / st - 1e-9) * st; yt <= hi + 1e-9 * st; yt += st) ticks.push(Math.abs(yt) < st * 1e-6 ? 0 : yt);
+    ctx.font = "12px IBM Plex Sans, system-ui, sans-serif";
+    var tw = Math.max.apply(null, ticks.map(function (v) { return ctx.measureText(tf(v)).width; }).concat([10]));
+    var ml = Math.max(46, Math.ceil(tw) + 32), mr = o.mr != null ? o.mr : 18;
+    var X = function (x) { return ml + (x - x0) / (x1 - x0) * (W - ml - mr); }, Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    (o.bands || []).forEach(function (b) { ctx.fillStyle = b.color; ctx.globalAlpha = b.alpha || 0.14; ctx.fillRect(X(b.x0), c0, X(b.x1) - X(b.x0), c1 - c0); ctx.globalAlpha = 1; });
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ticks.forEach(function (v) { ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(v)); ctx.lineTo(W - mr, Y(v)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(tf(v), ml - 6, Y(v)); });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var xt = o.xticks; if (!xt) { var xs_ = niceStep((x1 - x0) / 5); if ((W - ml - mr) / ((x1 - x0) / xs_) < 34) xs_ *= 2; xt = []; for (var v = Math.ceil(x0 / xs_ - 1e-9) * xs_; v <= x1 + 1e-9; v += xs_) xt.push(+v.toPrecision(12)); }
+    xt.forEach(function (v) { ctx.fillStyle = muted; ctx.fillText(minus(String(v)), X(v), c1 + 6); });
+    if (o.xlabel) ctx.fillText(o.xlabel, (ml + W - mr) / 2, c1 + 21);
+    var yz = Math.max(lo, Math.min(hi, 0)); ctx.strokeStyle = UI.css("--axis"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ml, Y(yz)); ctx.lineTo(W - mr, Y(yz)); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(ml - 1, c0 - 6, W - ml - mr + 2, c1 - c0 + 12); ctx.clip();
+    fills.forEach(function (s) {
+      [[1, s.l.pos || UI.css("--accent")], [-1, s.l.neg || UI.css("--teal")]].forEach(function (sg) {
+        var p = s.p; ctx.fillStyle = sg[1]; ctx.globalAlpha = s.l.alpha || 0.2; ctx.beginPath(); ctx.moveTo(X(p[0][0]), Y(0));
+        p.forEach(function (q) { ctx.lineTo(X(q[0]), Y(sg[0] > 0 ? Math.max(0, q[1]) : Math.min(0, q[1]))); });
+        ctx.lineTo(X(p[p.length - 1][0]), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; });
+    });
+    (o.vlines || []).forEach(function (l) { ctx.strokeStyle = l.color || UI.css("--axis"); ctx.lineWidth = l.lw || 1.4; ctx.setLineDash(l.dash || [4, 4]); ctx.beginPath(); ctx.moveTo(X(l.x), c0 - 4); ctx.lineTo(X(l.x), c1); ctx.stroke(); ctx.setLineDash([]); });
+    (o.hlines || []).forEach(function (l) { ctx.strokeStyle = l.color || UI.css("--axis"); ctx.lineWidth = l.lw || 1.4; ctx.setLineDash(l.dash || [4, 4]); ctx.beginPath(); ctx.moveTo(ml, Y(l.y)); ctx.lineTo(W - mr, Y(l.y)); ctx.stroke(); ctx.setLineDash([]); });
+    lines.forEach(function (s) {
+      ctx.strokeStyle = s.l.color || ink; ctx.lineWidth = s.l.lw || 2.4; ctx.setLineDash(s.l.dash || []); ctx.lineJoin = "round"; ctx.beginPath();
+      var pen = false; s.p.forEach(function (q) { if (!isFinite(q[1])) { pen = false; return; } if (pen) ctx.lineTo(X(q[0]), Y(q[1])); else { ctx.moveTo(X(q[0]), Y(q[1])); pen = true; } });
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+    ctx.restore();
+    (o.dots || []).forEach(function (d) {
+      var r = d.r || 5, px = X(d.x), py = Y(d.y); ctx.beginPath(); if (d.kind === "sq") ctx.rect(px - r, py - r, 2 * r, 2 * r); else ctx.arc(px, py, r, 0, 2 * Math.PI);
+      ctx.fillStyle = d.kind === "ring" ? UI.css("--surface") : d.color || ink; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = d.kind === "ring" ? d.color || ink : UI.css("--surface"); ctx.stroke();
+    });
+    var LB = new Labels(ctx);
+    (o.dots || []).forEach(function (d) { if (d.label) LB.put(d.label, X(d.x) + (d.at === "left" ? -10 : d.at === "right" ? 10 : 0), Y(d.y) + (d.at === "below" ? 16 : d.at === "left" || d.at === "right" ? 0 : -15), d.color || ink, d.at === "left" ? "right" : d.at === "right" ? "left" : "center", 12.5, d.force); });
+    (o.vlines || []).forEach(function (l) { if (l.label) LB.put(l.label, Math.max(ml + 4, Math.min(W - mr - 4, X(l.x))), c0 + 4, l.color || muted, X(l.x) > W - mr - 50 ? "right" : X(l.x) < ml + 50 ? "left" : "center", 12.5); });
+    (o.hlines || []).forEach(function (l) { if (l.label) LB.put(l.label, W - mr - 4, Y(l.y) - 9, l.color || muted, "right", 12.5); });
+    if (o.ylabel) { var yl = o.ylabel + " (" + (e10 ? "×10" + sup(e10) + " " : "") + (o.unit || "") + ")"; if (!o.unit && !e10) yl = o.ylabel;
+      ctx.save(); ctx.translate(13, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(yl, 0, 0); ctx.restore(); }
+    return { ctx: ctx, W: W, H: H, X: X, Y: Y, ix: function (px) { return x0 + (px - ml) / (W - ml - mr) * (x1 - x0); }, iy: function (py) { return lo + (c1 - py) / (c1 - c0) * (hi - lo); }, c0: c0, c1: c1, ml: ml, mr: mr, lab: LB, lo: lo, hi: hi };
+  }
+  /* a handle drawn on a chart: a grip the student can drag */
+  function grip(ctx, x, y, color, dir) {
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = UI.css("--surface"); ctx.stroke();
+    ctx.strokeStyle = UI.css("--surface"); ctx.lineWidth = 1.6; ctx.beginPath();
+    if (dir === "y") { ctx.moveTo(x - 3, y - 1.5); ctx.lineTo(x, y - 5); ctx.lineTo(x + 3, y - 1.5); ctx.moveTo(x - 3, y + 1.5); ctx.lineTo(x, y + 5); ctx.lineTo(x + 3, y + 1.5); }
+    else { ctx.moveTo(x - 1.5, y - 3); ctx.lineTo(x - 5, y); ctx.lineTo(x - 1.5, y + 3); ctx.moveTo(x + 1.5, y - 3); ctx.lineTo(x + 5, y); ctx.lineTo(x + 1.5, y + 3); }
+    ctx.stroke();
+  }
+  /* dragging on a canvas: hit(px, py) → an id or null; move(id, px, py). A touch that starts on a handle does not scroll the page. */
+  function drag(cv, hit, move, end) {
+    var cur = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    cv.addEventListener("touchstart", function (e) { var tc = e.touches[0], r = cv.getBoundingClientRect(); if (hit(tc.clientX - r.left, tc.clientY - r.top) != null) e.preventDefault(); }, { passive: false });
+    cv.addEventListener("pointerdown", function (e) { var p = pos(e); cur = hit(p[0], p[1]); if (cur != null) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); move(cur, p[0], p[1]); } });
+    cv.addEventListener("pointermove", function (e) { var p = pos(e); if (cur != null) { move(cur, p[0], p[1]); e.preventDefault(); } else cv.style.cursor = hit(p[0], p[1]) != null ? "grab" : ""; });
+    function up() { if (cur != null && end) end(cur); cur = null; }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  /* the bar drawn above a chart, on the chart's own x scale: wall, bar, load arrows, end load */
+  function arrowH(ctx, x1, y, x2, color, lw) { var d = x2 > x1 ? 1 : -1; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - d * 5, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - d * 8, y - 4); ctx.lineTo(x2 - d * 8, y + 4); ctx.closePath(); ctx.fill(); }
+  function wall(ctx, x, yc, half, side, ink) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x, yc - half); ctx.lineTo(x, yc + half); ctx.stroke();
+    ctx.lineWidth = 1; for (var h = -half + 2; h < half; h += 8) { ctx.beginPath(); ctx.moveTo(x + side * 10, yc + h + 8); ctx.lineTo(x, yc + h); ctx.stroke(); }
+  }
+  function barSketch(g, B, yb, o) {
+    o = o || {}; var ctx = g.ctx, ink = UI.css("--ink"), teal = UI.css("--teal"), acc = UI.css("--accent"), X = g.X, L = B.L;
+    ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillRect(X(0), yb - 9, X(L) - X(0), 18); ctx.strokeRect(X(0), yb - 9, X(L) - X(0), 18);
+    wall(ctx, X(0), yb, 24, -1, ink);
+    var qm = 0, k; for (k = 0; k <= 20; k++) qm = Math.max(qm, Math.abs(B.q(k / 20 * L)));
+    if (qm > 0) { for (k = 0; k < 14; k++) { var xa = (k + 0.5) / 14 * L, len = 26 * B.q(xa) / qm; if (Math.abs(len) < 2) continue; arrowH(ctx, X(xa) - len / 2, yb - 20, X(xa) + len / 2, teal, 1.5); }
+      if (!o.noq) g.lab.put("q(x)", X(L * 0.5), yb - 35, teal, "center", 13, true); }
+    if (B.P && !o.noP) { arrowH(ctx, X(L), yb, X(L) + Math.min(44, g.mr - 4), acc, 2.6); g.lab.put("P", X(L) + Math.min(30, g.mr - 12), yb - 14, acc, "center", 13, true); }
+  }
+
+  /* ---- small dense matrices (arrays of rows), for the Explorers of Weeks 3–7 ---- */
+  function zeros(n, m) { var a = []; for (var i = 0; i < n; i++) { a.push([]); for (var j = 0; j < (m == null ? n : m); j++) a[i].push(0); } return a; }
+  function mT(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+  function mmul(A, B_) { return A.map(function (r) { return B_[0].map(function (_, j) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * B_[k][j]; return s; }); }); }
+  function mvec(A, x) { return A.map(function (r) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * x[k]; return s; }); }
+  function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function sub2(A, idx) { return idx.map(function (i) { return idx.map(function (j) { return A[i][j]; }); }); }   /* rows and columns idx of A */
+  function det(A) {
+    var n = A.length, M = A.map(function (r) { return r.slice(); }), d = 1, i, j, k;
+    for (k = 0; k < n; k++) { var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      if (M[p][k] === 0) return 0; if (p !== k) { var t_ = M[k]; M[k] = M[p]; M[p] = t_; d = -d; }
+      d *= M[k][k]; for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j < n; j++) M[i][j] -= f * M[k][j]; } }
+    return d;
+  }
+  /* symmetric eigenproblem by cyclic Jacobi: { val: ascending, vec: vec[k] is the unit eigenvector of val[k] } */
+  function eigsym(A) {
+    var n = A.length, a = A.map(function (r) { return r.slice(); }), V = zeros(n), i, j, k, sweep;
+    for (i = 0; i < n; i++) V[i][i] = 1;
+    for (sweep = 0; sweep < 100; sweep++) {
+      var off = 0, dia = 0; for (i = 0; i < n; i++) { dia += a[i][i] * a[i][i]; for (j = i + 1; j < n; j++) off += a[i][j] * a[i][j]; }
+      if (off <= 1e-30 * (dia + off) || off === 0) break;
+      for (i = 0; i < n - 1; i++) for (j = i + 1; j < n; j++) {
+        if (a[i][j] === 0) continue;
+        var th = (a[j][j] - a[i][i]) / (2 * a[i][j]), t_ = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t_ * t_ + 1), s = t_ * c;
+        for (k = 0; k < n; k++) { var aki = a[k][i], akj = a[k][j]; a[k][i] = c * aki - s * akj; a[k][j] = s * aki + c * akj; }
+        for (k = 0; k < n; k++) { var aik = a[i][k], ajk = a[j][k]; a[i][k] = c * aik - s * ajk; a[j][k] = s * aik + c * ajk; }
+        for (k = 0; k < n; k++) { var vki = V[k][i], vkj = V[k][j]; V[k][i] = c * vki - s * vkj; V[k][j] = s * vki + c * vkj; }
+      }
+    }
+    var ord = []; for (i = 0; i < n; i++) ord.push(i); ord.sort(function (p, q) { return a[p][p] - a[q][q]; });
+    return { val: ord.map(function (i) { return a[i][i]; }), vec: ord.map(function (i) { return V.map(function (r) { return r[i]; }); }) };
+  }
+  /* [A]{x} = λ[B]{x}, A symmetric, B symmetric positive definite: B = C Cᵀ, then C⁻¹ A C⁻ᵀ y = λ y.
+     { val: ascending, vec: vec[k] with {x}ᵀ[B]{x} = 1 } */
+  function geneig(A, B_) {
+    var n = A.length, C = zeros(n), i, j, k, s;
+    for (i = 0; i < n; i++) for (j = 0; j <= i; j++) { s = B_[i][j]; for (k = 0; k < j; k++) s -= C[i][k] * C[j][k]; if (i === j) { if (!(s > 0)) throw new Error("geneig: [B] is not positive definite"); C[i][i] = Math.sqrt(s); } else C[i][j] = s / C[j][j]; }
+    function fsub(b) { var y = new Array(n); for (var i = 0; i < n; i++) { var s = b[i]; for (var k = 0; k < i; k++) s -= C[i][k] * y[k]; y[i] = s / C[i][i]; } return y; }
+    function bsubT(b) { var y = new Array(n); for (var i = n - 1; i >= 0; i--) { var s = b[i]; for (var k = i + 1; k < n; k++) s -= C[k][i] * y[k]; y[i] = s / C[i][i]; } return y; }
+    var W = mT(mT(A).map(fsub)).map(fsub);          /* C⁻¹ A C⁻ᵀ, column by column and then row by row */
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) W[i][j] = W[j][i] = 0.5 * (W[i][j] + W[j][i]);
+    var e = eigsym(W); return { val: e.val, vec: e.vec.map(bsubT) };
+  }
+  /* Hermite shape functions of the two-node beam element, (3.19): hermite(L, x, d) → [N1, N2, N3, N4] or their d-th derivative */
+  function hermite(L, x, d) {
+    var s = x / L;
+    if (!d) return [1 - 3 * s * s + 2 * s * s * s, x * (1 - 2 * s + s * s), 3 * s * s - 2 * s * s * s, x * (s * s - s)];
+    if (d === 1) return [(-6 * s + 6 * s * s) / L, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / L, 3 * s * s - 2 * s];
+    if (d === 2) return [(-6 + 12 * s) / (L * L), (-4 + 6 * s) / L, (6 - 12 * s) / (L * L), (6 * s - 2) / L];
+    if (d === 3) return [12 / (L * L * L), 6 / (L * L), -12 / (L * L * L), 6 / (L * L)];
+    return [0, 0, 0, 0];
+  }
+  function kBeam(EI, L) { var a = EI / (L * L * L); return [[12 * a, 6 * L * a, -12 * a, 6 * L * a], [6 * L * a, 4 * L * L * a, -6 * L * a, 2 * L * L * a], [-12 * a, -6 * L * a, 12 * a, -6 * L * a], [6 * L * a, 2 * L * L * a, -6 * L * a, 4 * L * L * a]]; }
+
+  /* ---- a drawing in x–y with equal scales (trusses, frames, a column): K.scene(cv, [x0, y0, x1, y1], { h | aspect, maxh, pad })
+     returns { ctx, W, H, X, Y, s (px per unit), inv(px, py) → [x, y], lab } ---- */
+  function scene(cv, box, o) {
+    o = o || {}; var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth));
+    var hh = o.h || Math.round(Math.min(o.maxh || 460, Math.max(w0 / (o.aspect || 1.6), 240)));
+    var f = UI.fitCanvas(cv, w0 / hh, hh), ctx = f.ctx, W = f.w, H = f.h, pad = o.pad == null ? 34 : o.pad;
+    ctx.clearRect(0, 0, W, H);
+    var s = Math.min((W - 2 * pad) / (box[2] - box[0]), (H - 2 * pad) / (box[3] - box[1]));
+    var ox = (W - s * (box[2] - box[0])) / 2 - s * box[0], oy = (H + s * (box[3] - box[1])) / 2 + s * box[1];
+    return { ctx: ctx, W: W, H: H, s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; },
+             inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; }, lab: new Labels(ctx) };
+  }
+  /* an arrow between two points in pixels */
+  function arrow(ctx, x1, y1, x2, y2, color, lw, head) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); if (len < 0.5) return; var ux = dx / len, uy = dy / len, h = Math.min(head || 9, len);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * h * 0.6, y2 - uy * h * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * h - uy * h * 0.45, y2 - uy * h + ux * h * 0.45); ctx.lineTo(x2 - ux * h + uy * h * 0.45, y2 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  /* a couple: an arc with an arrow head, counter-clockwise when ccw is true */
+  function couple(ctx, x, y, r, ccw, color, lw) {
+    var a0 = ccw ? Math.PI * 0.25 : -Math.PI * 0.25, a1 = ccw ? -Math.PI * 1.15 : Math.PI * 1.15;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.arc(x, y, r, a0, a1, ccw); ctx.stroke();
+    var ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1), tx = (ccw ? 1 : -1) * Math.sin(a1), ty = (ccw ? -1 : 1) * Math.cos(a1);
+    ctx.beginPath(); ctx.moveTo(ex + tx * 8, ey + ty * 8); ctx.lineTo(ex - ty * 4.5, ey + tx * 4.5); ctx.lineTo(ex + ty * 4.5, ey - tx * 4.5); ctx.closePath(); ctx.fill();
+  }
+  /* a support at a point in pixels: "pin" (triangle), "roller" (triangle on wheels), "fixed" (hatched line across direction ang, radians) */
+  function support(ctx, x, y, kind, ang) {
+    var ink = UI.css("--ink"); ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0); ctx.strokeStyle = ink; ctx.fillStyle = UI.css("--panel"); ctx.lineWidth = 1.6;
+    if (kind === "fixed") { ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.stroke(); ctx.lineWidth = 1; for (var h = -14; h <= 14; h += 7) { ctx.beginPath(); ctx.moveTo(h, 0); ctx.lineTo(h - 6, 9); ctx.stroke(); } }
+    else { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, 15); ctx.lineTo(10, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (kind === "roller") { ctx.beginPath(); ctx.arc(-5, 19, 3.2, 0, 2 * Math.PI); ctx.moveTo(8.2, 19); ctx.arc(5, 19, 3.2, 0, 2 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-14, 23.5); ctx.lineTo(14, 23.5); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(-14, 15); ctx.lineTo(14, 15); ctx.stroke(); } }
+    ctx.restore();
+  }
+  /* a matrix as a grid of cells: K.cells(host, M, { fmt, rows: [labels], cols: [labels], pick: fn(i, j), hit: [i, j] | fn(i, j) → bool, name }) */
+  function cells(host, M, o) {
+    o = o || {}; host = typeof host === "string" ? UI.$(host) : host; host.innerHTML = "";
+    var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", { class: "cells" }), fmt_ = o.fmt || function (v) { return num(v, 4); };
+    if (o.name) tb.setAttribute("aria-label", o.name);
+    if (o.cols) { var hr = UI.el("tr"); if (o.rows) hr.appendChild(UI.el("th")); o.cols.forEach(function (c) { var th = UI.el("th", { scope: "col" }); th.innerHTML = c; hr.appendChild(th); }); tb.appendChild(hr); }
+    M.forEach(function (r, i) {
+      var tr = UI.el("tr"); if (o.rows) { var th = UI.el("th", { scope: "row" }); th.innerHTML = o.rows[i]; tr.appendChild(th); }
+      r.forEach(function (v, j) {
+        var td = UI.el("td"); td.innerHTML = typeof v === "string" ? v : fmt_(v, i, j);
+        var on = typeof o.hit === "function" ? o.hit(i, j) : o.hit && o.hit[0] === i && o.hit[1] === j; if (on) td.classList.add("hit");
+        if (o.pick) { td.classList.add("pick"); td.tabIndex = 0; td.setAttribute("role", "button"); td.addEventListener("click", function () { o.pick(i, j); }); td.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.pick(i, j); } }); }
+        tr.appendChild(td); });
+      tb.appendChild(tr); });
+    wrap.appendChild(tb); host.appendChild(wrap); return tb;
+  }
+
+  return { init: init, t: t, lang: UI.lang, setLang: UI.setLang, done: done, ticks: ticks, tabs: tabs,
+           gauss: gauss, integ: integ, solve: solve, GL: GL, DEF: DEF, LOADS: LOADS, QNAME: QNAME, bar: bar,
+           sup: sup, sub: sub, minus: minus, num: num, fix: fix, zero: zero, pct: pct, ro: ro, table: table, slider: slider,
+           chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep,
+           zeros: zeros, mT: mT, mmul: mmul, mvec: mvec, dot: dot, sub2: sub2, det: det, eigsym: eigsym, geneig: geneig, hermite: hermite, kBeam: kBeam,
+           scene: scene, arrow: arrow, couple: couple, support: support, cells: cells };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, EA = 8e6, P = 10, H = 10, AH = 4, SIDE = 4, TABS = ["shallow", "panel"], tabs = null, lastLang = null;
+  var DEF = { h: 4, arr: "B" }, S = copy(DEF), seen = {}, GS = null, slH;
+  var PN = [[0, 0], [SIDE, 0], [SIDE, SIDE], [0, SIDE]], SIDES = [[1, 2], [2, 3], [3, 4], [4, 1]];
+  var ARR = { A: { m: SIDES, fixed: [1, 2, 4] }, B: { m: SIDES.concat([[1, 3]]), fixed: [1, 2, 4] }, C: { m: SIDES.concat([[1, 3], [2, 4]]), fixed: [1, 2, 4] }, D: { m: SIDES, fixed: [1, 2, 3, 4] } };
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function f5(v, d) { return K.fix(Math.abs(v) < 1e-6 ? 0 : v / 1e5, d == null ? 2 : d); }
+
+  /* ---- Tab 1: the two-bar truss in closed form ---- */
+  function shallow(h) {
+    var L = Math.hypot(AH, h), c = AH / L, s = h / L, o = { L: L, c: c, s: s, beta: Math.atan2(h, AH) * 180 / Math.PI, Kxx: 2 * EA * c * c / L, Kyy: 2 * EA * s * s / L };
+    if (h > 0) { o.N = -P / (2 * s); o.v = -P * L / (2 * EA * s * s); o.cond = Math.max(o.Kxx, o.Kyy) / Math.min(o.Kxx, o.Kyy); }
+    return o;
+  }
+  function renderShallow() {
+    var h = S.h, m = shallow(h), m4 = shallow(4), acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted");
+    var cv = UI.$("#plotS"), g = K.scene(cv, [-5.2, -1.5, 5.2, 5.3], { h: Math.round(Math.max(250, Math.min(400, cv.parentElement.clientWidth * 0.6))), pad: 20 }), ctx = g.ctx;
+    var A = [g.X(-AH), g.Y(0)], B = [g.X(AH), g.Y(0)], C = [g.X(0), g.Y(h)];
+    ctx.strokeStyle = UI.css("--axis"); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.moveTo(C[0], g.Y(0)); ctx.lineTo(C[0], g.Y(4.6)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.lineCap = "butt";
+    K.support(ctx, A[0], A[1], "pin"); K.support(ctx, B[0], B[1], "pin");
+    var pl = Math.min(58, 0.17 * g.H); K.arrow(ctx, C[0], C[1] - pl - 12, C[0], C[1] - 12, teal, 2.8, 11); g.lab.put("P = 10 kN", C[0] + 8, C[1] - pl - 6, teal, "left", 12.5, true);
+    K.grip(ctx, C[0], C[1], acc, "y");
+    if (h > 0) { var lx = (A[0] + C[0]) / 2, ly = (A[1] + C[1]) / 2; g.lab.put("N = " + K.fix(m.N, 2) + " kN", lx - 8, ly - 16 - 10 * m.s, ink, "right", 12.5, true); g.lab.put("N = " + K.fix(m.N, 2) + " kN", g.W - lx + 8, ly - 16 - 10 * m.s, ink, "left", 12.5, true); }
+    g.lab.put("h = " + K.fix(h, 2) + " m · β = " + K.fix(m.beta, 2) + "°", g.W / 2, g.H - 10, muted, "center", 12.5, true);
+    GS = { g: g, C: C };
+    var sing = UI.$("#singS"); sing.hidden = h > 0;
+    sing.textContent = t("h = 0: K_yy = 0 and [K] is singular. The apex can move up or down without stretching either bar (to first order): a mechanism. No vertical load can be carried in linear theory; fe_truss.py stops with “the reduced [K] is singular”.", "h = 0: K_yy = 0 dan [K] singular. Apex boleh bergerak ke atas atau ke bawah tanpa memanjangkan mana-mana bar (first order): satu mechanism. Tiada load menegak boleh ditanggung dalam teori linear; fe_truss.py berhenti dengan “the reduced [K] is singular”.");
+    UI.$("#eqS").innerHTML = h > 0 ? "N = −P/(2 sin β) = −10/(2 × " + K.fix(m.s, 4) + ") = <span class='hl'>" + K.fix(m.N, 2) + "</span> kN &nbsp;·&nbsp; v = −PL/(2EA sin²β) = <span class='hl'>" + K.num(m.v * 1e3, 4) + "</span> mm"
+      : "sin β = 0: N = −P/(2 sin β) " + t("and", "dan") + " v = −PL/(2EA sin²β) " + t("have no value", "tiada nilai");
+    var ro = UI.$("#roS"); ro.innerHTML = "";
+    K.ro(ro, t("Member force N", "Member force N"), h > 0 ? K.fix(m.N, 2) + " <small>kN</small>" : "—", h > 0 ? "× " + K.num(m.N / m4.N, 3) + t(" of h = 4 m", " berbanding h = 4 m") : "", "hot");
+    K.ro(ro, t("Deflection v of the apex", "Deflection v pada apex"), h > 0 ? K.num(m.v * 1e3, 4) + " <small>mm</small>" : "—", h > 0 ? "× " + K.num(m.v / m4.v, 3) + t(" of h = 4 m", " berbanding h = 4 m") : "", "hot");
+    K.ro(ro, "K_yy = 2EA s²/L", f5(m.Kyy, m.Kyy < 1e5 ? 4 : 2) + " <small>× 10⁵</small>", t("kN/m, vertical stiffness", "kN/m, stiffness menegak"), h > 0 ? "" : "hot");
+    K.ro(ro, "K_xx = 2EA c²/L", f5(m.Kxx) + " <small>× 10⁵</small>", t("kN/m, horizontal stiffness", "kN/m, stiffness mendatar"));
+    K.ro(ro, t("Condition number", "Condition number"), h > 0 ? K.num(m.cond, 4) : "∞", h > 0 && h < AH ? "K_xx/K_yy = (a/h)²" : h > 0 ? t("stiffest / softest direction", "arah paling kaku / paling lembut") : t("singular", "singular"));
+    K.cells("#kS", [[m.Kxx, 0], [0, m.Kyy]], { rows: ["u", "v"], cols: ["u", "v"], fmt: function (v, i, j) { return f5(v, i === 1 && j === 1 && v < 1e5 && v > 0 ? 4 : 2); }, hit: [1, 1] });
+    /* growth against the rise */
+    var fN = function (x) { return x > 1e-9 ? shallow(x).N / m4.N : NaN; }, fv = function (x) { return x > 1e-9 ? shallow(x).v / m4.v : NaN; };
+    K.chart(UI.$("#plotC"), { x: [0, 4], xlabel: "h (m)", ylabel: t("times the value at h = 4 m", "kali ganda nilai pada h = 4 m"), h: 220, yrange: [0, 30], n: 400,
+      lines: [{ f: fv, color: acc, lw: 2.4, n: 400 }, { f: fN, color: teal, lw: 2.4, n: 400 }], vlines: [{ x: h, color: ink, label: "h" }],
+      dots: h > 0 ? [{ x: h, y: Math.min(fN(h), 30), color: teal, label: "N × " + K.num(fN(h), 3), at: h < 2 ? "right" : "left", force: true }].concat(fv(h) <= 30 ? [{ x: h, y: fv(h), color: acc, label: "v × " + K.num(fv(h), 3), at: h < 2 ? "right" : "left" }] : []) : [] });
+    UI.$("#noteC").textContent = t("blue: N, like 1/sin β · red: deflection, like 1/sin²β (off the chart above × 30)", "biru: N, seperti 1/sin β · merah: deflection, seperti 1/sin²β (keluar carta di atas × 30)");
+    slH.set(h);
+    if (h > 0 && h <= 0.5 + 1e-9) K.done("shallow");
+    if (h === 0) K.done("flat");
+  }
+
+  /* ---- Tab 2: a small plane truss, assembled and tested by its eigenvalues ---- */
+  function truss(nodes, members, fixed, loads) {
+    var n = 2 * nodes.length, Kg = K.zeros(n), geo = members.map(function (mb) {
+      var a = nodes[mb[0] - 1], b = nodes[mb[1] - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), c = dx / L, s = dy / L, d = [2 * mb[0] - 2, 2 * mb[0] - 1, 2 * mb[1] - 2, 2 * mb[1] - 1], tt = [c, s, c, s];
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) Kg[d[i]][d[j]] += EA / L * tt[i] * tt[j] * ((i < 2) === (j < 2) ? 1 : -1);
+      return { L: L, c: c, s: s, d: d }; });
+    var free = []; for (var q = 0; q < n; q++) if (fixed.indexOf(q + 1) < 0) free.push(q);
+    var Kr = K.sub2(Kg, free), e = K.eigsym(Kr), lmax = e.val[e.val.length - 1], nz = e.val.filter(function (v) { return v < 1e-9 * lmax; }).length;
+    var o = { n: n, free: free, ev: e.val, nzero: nz, lmin: nz ? 0 : e.val[0], lmax: lmax, geo: geo };
+    if (nz) { var full = new Array(n).fill(0); free.forEach(function (d, k) { full[d] = e.vec[0][k]; }); var sc = full[6]; o.mode = full.map(function (v) { v /= sc; return Math.abs(v) < 1e-9 ? 0 : v; }); }
+    else {
+      var R = new Array(n).fill(0); Object.keys(loads).forEach(function (d) { R[d - 1] = loads[d]; });
+      var Uf = K.solve(Kr, free.map(function (d) { return R[d]; })), U = new Array(n).fill(0); free.forEach(function (d, k) { U[d] = Math.abs(Uf[k]) < 1e-15 ? 0 : Uf[k]; });
+      var KU = K.mvec(Kg, U); o.U = U; o.B = {}; fixed.forEach(function (d) { var b = KU[d - 1] - R[d - 1]; o.B[d] = Math.abs(b) < 1e-9 ? 0 : b; });
+      o.N = geo.map(function (gm) { var N = EA / gm.L * ((U[gm.d[2]] - U[gm.d[0]]) * gm.c + (U[gm.d[3]] - U[gm.d[1]]) * gm.s); return Math.abs(N) < 1e-9 ? 0 : N; });
+    }
+    return o;
+  }
+  function arrNames() { return { A: t("No diagonal", "Tiada diagonal"), B: t("One diagonal", "Satu diagonal"), C: t("Two diagonals", "Dua diagonal"), D: t("No diagonal, pins at both feet", "Tiada diagonal, pin di kedua-dua kaki") }; }
+  function segs() { var nm = arrNames(); UI.seg(UI.$("#c-arr"), "arr", ["A", "B", "C", "D"].map(function (a) { return { value: a, label: nm[a] }; }), S.arr, function (v) { S.arr = v; render(); }); }
+  function renderPanel() {
+    var a = ARR[S.arr], r = truss(PN, a.m, a.fixed, { 7: H }), acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted"), good = UI.css("--good");
+    var cv = UI.$("#plotP"), g = K.scene(cv, [-2.4, -1.5, 6.4, 5.3], { h: Math.round(Math.max(280, Math.min(430, cv.parentElement.clientWidth * 0.66))), pad: 20 }), ctx = g.ctx;
+    var px = PN.map(function (p) { return [g.X(p[0]), g.Y(p[1])]; }), shape = r.nzero ? r.mode : r.U, big = Math.max.apply(null, shape.map(Math.abs)) || 1, mag = (r.nzero ? 0.75 : 0.55) / big;
+    var dp = PN.map(function (p, k) { return [g.X(p[0] + mag * shape[2 * k]), g.Y(p[1] + mag * shape[2 * k + 1])]; });
+    /* displaced shape or mechanism (dashed) */
+    ctx.strokeStyle = r.nzero ? acc : muted; ctx.lineWidth = 1.8; ctx.setLineDash([6, 5]);
+    a.m.forEach(function (mb) { ctx.beginPath(); ctx.moveTo(dp[mb[0] - 1][0], dp[mb[0] - 1][1]); ctx.lineTo(dp[mb[1] - 1][0], dp[mb[1] - 1][1]); ctx.stroke(); }); ctx.setLineDash([]);
+    /* members, coloured by their force when the truss solves */
+    a.m.forEach(function (mb, e) {
+      var p0 = px[mb[0] - 1], p1 = px[mb[1] - 1], N = r.nzero ? null : r.N[e], colr = N == null || Math.abs(N) < 5e-4 ? ink : N > 0 ? acc : teal;
+      ctx.strokeStyle = colr; ctx.lineWidth = 4.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.lineCap = "butt";
+      if (N != null) { var f = e >= 4 ? (e === 4 ? 0.3 : 0.7) : 0.5, lx = p0[0] + f * (p1[0] - p0[0]), ly = p0[1] + f * (p1[1] - p0[1]), gm = r.geo[e], out = e === 0 ? [0, 15] : e === 1 ? [30, 0] : e === 2 ? [0, -14] : e === 3 ? [-30, 0] : [26, e === 4 ? 12 : 12];
+        g.lab.put(K.fix(N, 2), lx + out[0], ly + out[1], colr, "center", 12.5, true); }
+    });
+    if (r.nzero) PN.forEach(function (p, k) { if (Math.hypot(shape[2 * k], shape[2 * k + 1]) > 1e-9) K.arrow(ctx, px[k][0], px[k][1], dp[k][0], dp[k][1], acc, 2.4, 10); });
+    K.support(ctx, px[0][0], px[0][1], "pin"); K.support(ctx, px[1][0], px[1][1], S.arr === "D" ? "pin" : "roller");
+    K.arrow(ctx, px[3][0] - Math.min(60, 0.15 * g.W), px[3][1], px[3][0] - 8, px[3][1], good, 2.8, 11); g.lab.put("H = 10 kN", px[3][0] - Math.min(60, 0.15 * g.W), px[3][1] - 13, good, "center", 12.5, true);
+    px.forEach(function (p, k) { ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+      g.lab.put(String(k + 1), p[0] + (k === 1 || k === 2 ? 15 : -15), p[1] + (k < 2 ? -13 : -15) + (k === 3 ? 30 : 0) + (k === 2 ? 0 : 0), ink, "center", 12.5, true); });
+    UI.$("#noteP").textContent = r.nzero ? t("Red, dashed: the mechanism, the eigenvector of the zero eigenvalue (any size; it costs no force).", "Merah, putus-putus: mechanism, iaitu eigenvector bagi eigenvalue sifar (sebarang saiz; ia tidak memerlukan force).")
+      : t("Member forces in kN: red tension, blue compression, dark zero. Dashed: the displaced shape, magnified.", "Member force dalam kN: merah tension, biru compression, gelap sifar. Putus-putus: bentuk selepas displacement, dibesarkan.");
+    var sing = UI.$("#singP"); sing.hidden = !r.nzero;
+    sing.textContent = S.arr === "D" ? t("m + r = 2j, yet [K] is singular: one zero eigenvalue. Member 1–2 lies between two pins and does nothing; the panel can still sway. The equations cannot be solved.", "m + r = 2j, tetapi [K] singular: satu eigenvalue sifar. Member 1–2 terletak di antara dua pin dan tidak berbuat apa-apa; panel masih boleh sway. Persamaan tidak boleh diselesaikan.")
+      : t("[K] is singular: one zero eigenvalue. Nodes 3 and 4 can sway together with no member changing length (to first order), so H cannot be carried. The equations cannot be solved.", "[K] singular: satu eigenvalue sifar. Node 3 dan 4 boleh sway bersama-sama tanpa mana-mana member berubah panjang (first order), jadi H tidak boleh ditanggung. Persamaan tidak boleh diselesaikan.");
+    var m = a.m.length, rr = a.fixed.length, cnt = m + rr - 8, ro = UI.$("#roP"); ro.innerHTML = "";
+    K.ro(ro, t("Members m", "Member m"), String(m), t("reactions r = ", "reaction r = ") + rr);
+    K.ro(ro, "m + r", String(m + rr), cnt < 0 ? t("< 2j = 8: too few", "< 2j = 8: tidak cukup") : cnt === 0 ? t("= 2j = 8: the count is met", "= 2j = 8: kiraan dipenuhi") : t("> 2j = 8: one to spare", "> 2j = 8: lebih satu"), cnt < 0 ? "hot" : "");
+    K.ro(ro, t("Zero eigenvalues of [K]", "Eigenvalue sifar [K]"), String(r.nzero), r.nzero ? t("a mechanism: unstable", "satu mechanism: tidak stabil") : t("none: stable", "tiada: stabil"), r.nzero ? "hot" : "good");
+    K.ro(ro, t("Smallest eigenvalue", "Eigenvalue terkecil"), f5(r.lmin) + " <small>× 10⁵</small>", t("kN/m; largest ", "kN/m; terbesar ") + f5(r.lmax));
+    K.ro(ro, t("Sway of node 4", "Sway node 4"), r.nzero ? "—" : K.fix(r.U[6] * 1e3, 4) + " <small>mm</small>", r.nzero ? t("no solution", "tiada penyelesaian") : "U₇");
+    UI.$("#eqP").innerHTML = t("Eigenvalues of the reduced [K] (× 10⁵ kN/m): ", "Eigenvalue [K] terturun (× 10⁵ kN/m): ") + r.ev.map(function (v, k) { return k < r.nzero ? "<span class='hl'>0</span>" : f5(v); }).join(" · ");
+    var host = UI.$("#tblP");
+    if (r.nzero) host.innerHTML = "";
+    else K.table(host, [t("Member", "Member"), "L (m)", "N (kN)", t("State", "Keadaan")], a.m.map(function (mb, e) { var N = r.N[e]; return [mb[0] + "–" + mb[1], K.fix(r.geo[e].L, 3), K.fix(N, 2), Math.abs(N) < 5e-4 ? t("zero", "sifar") : N > 0 ? "tension" : "compression"]; })
+      );
+    if (!r.nzero) { var pr = UI.el("p", { class: "hint" }); pr.innerHTML = t("Reactions (kN): ", "Reaction (kN): ") + Object.keys(r.B).map(function (d) { return "B" + K.sub(d) + " = " + K.fix(r.B[d], 2); }).join(", "); host.appendChild(pr); }
+    seen[S.arr] = 1; if (S.arr !== "B") seen.notB = 1;
+    if (seen.A && S.arr === "B") K.done("mech");
+    if (seen.C && seen.D) K.done("count");
+  }
+
+  var RENDER = { shallow: renderShallow, panel: renderPanel };
+  function render() { if (K.lang() !== lastLang) { lastLang = K.lang(); segs(); } if (tabs) RENDER[tabs.cur()](); }
+  slH = K.slider("#s-h", { label: "h", min: 0, max: 4, step: 0.05, value: S.h, fmt: function () { return K.fix(S.h, 2) + " m"; }, on: function (v) { S.h = v; render(); } });
+  [["#b-h4", 4], ["#b-h05", 0.5], ["#b-h01", 0.1], ["#b-h0", 0]].forEach(function (b) { UI.$(b[0]).addEventListener("click", function () { S.h = b[1]; render(); }); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); segs(); render(); });
+  K.drag(UI.$("#plotS"), function (px, py) { return GS && Math.hypot(px - GS.C[0], py - GS.C[1]) < 24 ? "h" : null; },
+    function (id, px, py) { var h = GS.g.inv(px, py)[1]; S.h = Math.max(0, Math.min(4, Math.round(h * 20) / 20)); render(); });
+  tabs = K.tabs(TABS, function () { render(); });
+  K.init({ lab: "truss-stable", render: render });
+  tabs.start();
+
+  /* read-only hook for the course's checks: values() has the names of ref/ref_truss_stable.py */
+  function values() {
+    var out = {}, tag = function (h) { return "h" + String(h).replace(".", "p"); };
+    [4, 2, 1, 0.5, 0.1].forEach(function (h) { var m = shallow(h), k = tag(h); out[k + "_N"] = m.N; out[k + "_v"] = m.v; out[k + "_Kxx"] = m.Kxx; out[k + "_Kyy"] = m.Kyy; out[k + "_cond"] = m.cond; out[k + "_beta"] = m.beta; });
+    out.ratio_N_0p5 = out.h0p5_N / out.h4_N; out.ratio_v_0p5 = out.h0p5_v / out.h4_v; out.ratio_N_0p1 = out.h0p1_N / out.h4_N; out.ratio_v_0p1 = out.h0p1_v / out.h4_v;
+    var z = shallow(0); out.h0_Kxx = z.Kxx; out.h0_Kyy = z.Kyy;
+    Object.keys(ARR).forEach(function (a) {
+      var r = truss(PN, ARR[a].m, ARR[a].fixed, { 7: H });
+      out[a + "_m"] = ARR[a].m.length; out[a + "_r"] = ARR[a].fixed.length; out[a + "_count"] = ARR[a].m.length + ARR[a].fixed.length - 8; out[a + "_nzero"] = r.nzero; out[a + "_lmin"] = r.lmin; out[a + "_lmax"] = r.lmax;
+      if (r.nzero) r.mode.forEach(function (v, d) { out[a + "_mode" + (d + 1)] = v; });
+      else { r.U.forEach(function (v, d) { out[a + "_U" + (d + 1)] = v; }); r.N.forEach(function (v, e) { out[a + "_N" + (e + 1)] = v; }); Object.keys(r.B).forEach(function (d) { out[a + "_B" + d] = r.B[d]; }); }
+    });
+    return out;
+  }
+  window.StableLab = { state: function () { return copy(S); }, tab: function () { return tabs.cur(); }, values: values, set: function (o) { for (var k in o) S[k] = o[k]; segs(); render(); } };
+})();
+</script>
+<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px"><span data-bm="© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Bebas dikongsi dan diubah suai untuk pengajaran dan pembelajaran bukan komersial, dengan kredit (CC BY-NC-SA 4.0); kod di bawah lesen MIT. Avatar pensyarah dan beberapa item lain dikecualikan: lihat <a href='https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md' target='_blank' rel='noopener' style='color:#830f3e'>lesen</a>.">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. The lecturer's avatar and some other items are excepted: see the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</span></footer><script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>
+<script src="../shared/rz-share.js"></script>
+
+</body>
+</html>

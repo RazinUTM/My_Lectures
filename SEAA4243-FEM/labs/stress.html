@@ -7,7 +7,7 @@
 </head>
 <body>
 <style>@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sitebar{background:#2b2326!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitebar a{color:#f0a6c2!important}:root:not([data-theme=light]) #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitefoot a{color:#f0a6c2!important}}:root[data-theme="dark"] #sitebar{background:#2b2326!important;border-color:#40353a!important}:root[data-theme=dark] #sitebar a{color:#f0a6c2!important}:root[data-theme=dark] #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root[data-theme=dark] #sitefoot a{color:#f0a6c2!important}</style>
-<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif"><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600">⌂ SEAA 4243 · Course home</a><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600">⤓ Python code</a></nav><script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>
+<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif"><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⌂ SEAA 4243 · Laman kursus">⌂ SEAA 4243 · Course home</a><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⤓ Kod Python">⤓ Python code</a></nav><script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>
 <title>Stress Recovery Explorer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +127,17 @@ header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; 
 
 /* the floating QR button (shared/rz-share.js, bottom left) sits over the foot of the page on a phone: leave room under the last line */
 @media (max-width: 640px) { body { padding-bottom: 96px; } }
+/* every Explorer: the BM/EN button in the header (lab_ui.js, UI.i18n) */
+#k-lang { position: absolute; top: 0; right: 132px; padding: 5px 12px; font: 600 13px var(--f-mono); }
+@media (max-width: 520px) { #k-lang { right: 88px; } }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
+/* a derivative as a stacked fraction, in an equation on its own line (UI.dd, UI.frac) */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; font-size: 0.92em; margin: 0 2px; white-space: nowrap; }
+.fr > span { padding: 0 3px; }
+.fr > span:first-child { border-bottom: 1px solid currentColor; }
+
+.fr, .fr > span { text-indent: 0; }
 
 #plot { cursor: crosshair; }
 .probe-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
@@ -712,7 +723,45 @@ var UI = (function () {
     rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
   }
-  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, fitCanvas: fitCanvas, view: view,
+  /* Language and theme: every Explorer follows the course preference (localStorage "seaa4243-prefs") and has its own
+     BM/EN button in the header. In the page: <tag data-bm="Malay">English</tag> (data-bm-aria for an aria-label);
+     in the script: UI.t(en, ms). UI.i18n(render) starts it; render is called again when the language changes.
+     Malay narration, English technical terms. */
+  var PREFS = "seaa4243-prefs", _render = function () {};
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  var _lang = prefs().lang === "ms" ? "ms" : "en";
+  function t(en, ms) { return _lang === "ms" && ms != null ? ms : en; }
+  function applyLang() {
+    var root = document.documentElement; root.setAttribute("data-lang", _lang); root.setAttribute("lang", _lang);
+    $$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = _lang === "ms" ? n.getAttribute("data-bm") : n._en; });
+    $$("[data-bm-aria]").forEach(function (n) { if (n._enA == null) n._enA = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", _lang === "ms" ? n.getAttribute("data-bm-aria") : n._enA); });
+    var b = $("#k-lang"); if (b) { b.textContent = _lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", _lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
+  }
+  function applyTheme() { var th = prefs().theme, root = document.documentElement; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
+  function setLang(l) {
+    _lang = l === "ms" ? "ms" : "en";
+    var p = prefs(); p.lang = _lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
+    applyLang(); _render();
+  }
+  function i18n(render) {
+    _render = render || _render;
+    var top = $("header.top");
+    if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
+    applyTheme(); applyLang();
+    /* the site's own bar and footer around an Explorer are parsed after this script: give them their language too */
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLang);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== PREFS) return;
+      var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }
+    });
+  }
+  /* Derivatives are written as fractions, as in the notes: du/dx in a sentence, on a canvas and in a table head;
+     stacked in an equation that stands on its own line. UI.dd("u", "x", 2) is the stacked d²u/dx², as HTML;
+     UI.frac(a, b) any stacked fraction. A fourth argument "∂" gives a partial derivative. */
+  var SUPS = ["", "", "²", "³", "⁴"];
+  function frac(a, b) { return '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function dd(f, x, n, d) { d = d || "d"; n = n || 1; return frac(d + SUPS[n] + f, d + x + SUPS[n]); }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, t: t, lang: function () { return _lang; }, setLang: setLang, i18n: i18n, applyLang: applyLang, frac: frac, dd: dd, fitCanvas: fitCanvas, view: view,
            paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
 })();
 </script>
@@ -875,7 +924,7 @@ var UI = (function () {
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(cv.parentElement); else window.addEventListener("resize", onResize);
 })();
 </script>
-<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. The lecturer's avatar and some other items are excepted: see the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</footer><script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>
+<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px"><span data-bm="© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Bebas dikongsi dan diubah suai untuk pengajaran dan pembelajaran bukan komersial, dengan kredit (CC BY-NC-SA 4.0); kod di bawah lesen MIT. Avatar pensyarah dan beberapa item lain dikecualikan: lihat <a href='https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md' target='_blank' rel='noopener' style='color:#830f3e'>lesen</a>.">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. The lecturer's avatar and some other items are excepted: see the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</span></footer><script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>
 <script src="../shared/rz-share.js"></script>
 
 </body>

@@ -4,7 +4,7 @@ and fixed supports, solution, reactions, member end forces N, V, M and the momen
 Example 4.2 in full, and classical checks (propped cantilever, portal frames).
 Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab),
 MSNM 2018, §4.3 (book pp. 121-150). Every number is printed by code/fe_frame.py (see src/mj/eqs_frame.py)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME, MORE
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -19,6 +19,18 @@ PART = {
             "di-assemble menjadi plane frame, diselesaikan, dan dibawa kembali kepada member sebagai N, V dan M, dengan Worked Example 4.2 sepenuhnya dan dua semakan klasik."),
     "pdf": "pdf/frame-slides.pdf",
     "lab": {"id": "frame", "file": "../labs/frame.html", "name": "Frame Explorer", "inclass": "we42"},
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "frame-joint", "level": 1, "name": "Rigid Joint Explorer", "min": 10, "secs": "§1–§2",
+         "blurb": ("Move and turn one rigid joint by hand until the column and the beam balance the load: the joint has three dofs, and the members share a moment by their stiffness.",
+                   "Gerakkan dan putar satu rigid joint dengan tangan sehingga tiang dan beam mengimbangi load: joint mempunyai tiga dof, dan member berkongsi moment mengikut stiffness masing-masing.")},
+        {"id": "frame-tkt", "level": 2, "name": "Frame Transformation Explorer", "min": 15, "secs": "§2–§3",
+         "blurb": ("Turn the member and click a cell of [k] = [T]<sup>T</sup>[k′][T]: see its bar part and its beam part, term by term. Then turn a load on the member into {q}.",
+                   "Pusingkan member dan klik satu sel [k] = [T]<sup>T</sup>[k′][T]: lihat bahagian bar dan bahagian beam, term demi term. Kemudian tukar load pada member kepada {q}.")},
+        {"id": "frame-hinge", "level": 3, "name": "Release Explorer", "min": 15, "secs": "§5–§6",
+         "blurb": ("Hinges without a new element: release an end rotation by static condensation, put hinges in the portal, and find the mechanism as a zero eigenvalue of [K].",
+                   "Hinge tanpa element baharu: release rotation hujung dengan static condensation, letak hinge pada portal, dan cari mechanism sebagai eigenvalue sifar bagi [K].")},
+    ],
     "minutes": {"n1": 11, "n2": 15, "n3": 15, "n4": 12, "n5": 17, "n6": 12},
     "target_min": 40,
     "code": "frame",
@@ -133,6 +145,7 @@ def notes(A):
         + A.eq("f_we_q") + A.eq("f_we_r")
         + SB(P("b′<sup>1</sup><sub>1</sub>, b′<sup>1</sup><sub>2</sub> (at the pin) and b′<sup>2</sup><sub>4</sub>, b′<sup>2</sup><sub>5</sub>, b′<sup>2</sup><sub>6</sub> (at the clamp) are unknown end forces at supports; the end forces at the knee cancel between the two members when they are assembled, as at every joint without a load.",
                "b′<sup>1</sup><sub>1</sub>, b′<sup>1</sup><sub>2</sub> (pada pin) dan b′<sup>2</sup><sub>4</sub>, b′<sup>2</sup><sub>5</sub>, b′<sup>2</sup><sub>6</sub> (pada clamp) ialah end force yang tidak diketahui pada support; end force pada knee saling membatalkan di antara dua member apabila di-assemble, seperti pada setiap joint tanpa load."))
+        + MORE("frame-joint")
         + KP([("[k′] (4.43): bar terms EA/L in rows/columns 1, 4; beam terms 12EI/L³, 6EI/L², 4EI/L, 2EI/L in 2, 3, 5, 6.", "[k′] (4.43): term bar EA/L dalam baris/lajur 1, 4; term beam 12EI/L³, 6EI/L², 4EI/L, 2EI/L dalam 2, 3, 5, 6."),
               ("{r′} = {q′} + {b′}; uniform q across: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}.", "{r′} = {q′} + {b′}; q seragam merentasi: {0, qL/2, qL²/12, 0, qL/2, −qL²/12}."),
               ("q is positive along +y′; joint loads go straight into {R}.", "q positif dalam arah +y′; joint load terus ke dalam {R}."),
@@ -182,6 +195,7 @@ def notes(A):
         + SB(P("The global nodal forces turn out to be just half the total load at each end; only the moments, qL²/12, use the component across the member. Example 3 uses this on a member at 36.87°.",
                "Nodal force global ternyata hanya separuh daripada jumlah load pada setiap hujung; hanya moment, qL²/12, menggunakan komponen yang merentasi member. Contoh 3 menggunakannya pada member pada 36.87°."))
         + TRY("rot90")
+        + MORE("frame-tkt")
         + KP([("[T] (4.51): the bar’s 2 × 2 rotation on the translations of each node, 1 on each rotation.", "[T] (4.51): rotation 2 × 2 bar pada translation setiap node, 1 pada setiap rotation."),
               ("{d′} = [T]{d}, {r} = [T]<sup>T</sup>{r′}, [k] = [T]<sup>T</sup>[k′][T]; [T]<sup>−1</sup> = [T]<sup>T</sup>.", "{d′} = [T]{d}, {r} = [T]<sup>T</sup>{r′}, [k] = [T]<sup>T</sup>[k′][T]; [T]<sup>−1</sup> = [T]<sup>T</sup>."),
               ("β = 90°: EA/L and 12EI/L³ swap rows; Worked Example 4.2: k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³).", "β = 90°: EA/L dan 12EI/L³ bertukar baris; Worked Example 4.2: k<sub>11</sub> = 2.56, k<sub>22</sub> = 1600, k<sub>13</sub> = −6.40 (× 10³)."),
@@ -319,6 +333,7 @@ def notes(A):
         + SB(P("The text’s MATLAB code (§4.4.2) builds [T], [k′], [K] and {F} and stops at {D}; its comment gives E in kN m<sup>−1</sup>, which should be kN m<sup>−2</sup>. The course code <code>fe_frame.py</code> (Explorer tab) follows the same steps and carries on to the reactions, {b′}, N, V, M, the moment diagram and the checks above; the Frame Explorer does all of it live.",
                "Kod MATLAB dalam teks (§4.4.2) membina [T], [k′], [K] dan {F} dan berhenti pada {D}; komennya memberi E dalam kN m<sup>−1</sup>, yang sepatutnya kN m<sup>−2</sup>. Kod kursus <code>fe_frame.py</code> (tab Explorer) mengikut langkah yang sama dan meneruskan kepada reaction, {b′}, N, V, M, rajah moment dan semakan di atas; Frame Explorer melakukan semuanya secara langsung."))
         + TRY("portal")
+        + MORE("frame-hinge")
         + H3("Next week", "Minggu hadapan")
         + SB(P("Next week (Week 6): buckling, the first eigenproblem. Before class, read text §5.1–§5.2 and §5.5. Finish Assignment 2; Assignment 3 is released in Week 6.",
                "Minggu hadapan (Minggu 6): buckling, eigenproblem yang pertama. Sebelum kelas, baca teks §5.1–§5.2 dan §5.5. Siapkan Assignment 2; Assignment 3 dikeluarkan pada Minggu 6."))

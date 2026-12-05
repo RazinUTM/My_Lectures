@@ -1,0 +1,213 @@
+<title>Node Balance Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+#s-nodes { display: flex; flex-direction: column; gap: 6px; }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="Bar Element, Bahagian 2">Bar Element, Part 2</span> · Explorer</p>
+    <h1>Node Balance Explorer</h1>
+    <span class="lvl l1">1 · Foundation</span>
+    <p class="lede" data-bm="Lupakan matrix sekejap. Bar dibahagi kepada element, dan anda sendiri yang menggerakkan setiap node. Setiap element yang diregang menarik node di hujungnya; load pula menolak node itu. Jika dua-dua tidak seimbang, node itu “mahu bergerak”. Finite element solution hanyalah kedudukan node di mana semua node berhenti mahu bergerak.">Forget the matrices for a moment. The bar is cut into elements, and you move each node yourself. Every stretched element pulls on the nodes at its ends; the load pushes on them. Where the two do not balance, the node “wants to move”. The finite element solution is simply the set of nodal displacements at which every node stops wanting to move.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-02-bar-2/index.html#notes-n2" target="_top" data-bm="Nota §2">Notes §2</a> <span data-bm="dan">and</span> <a href="../1d-02-bar-2/index.html#notes-n5" target="_top">§5</a></span><span><span data-bm="Explorer utama">Core Explorer</span>: <a href="bar.html#elements">Bar Explorer</a></span><span><span data-bm="Selepas ini">After this</span>: <a href="bar-weak.html">Weak Form Explorer</a></span></p>
+  </header>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="one"><span data-bm="<b>Satu</b> element, load uniform. Seret U₂ (titik pada graf, atau slider) sehingga node 2 seimbang: anak panahnya bertukar menjadi tanda hijau. Berapakah U₂, dan apa yang dibekalkan oleh support?"><b>One</b> element, uniform load. Drag U₂ (the grip on the plot, or the slider) until node 2 is balanced: its arrow turns into a green mark. What is U₂, and what does the support supply?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="U₂ = 9.375 × 10⁻⁶ m, iaitu tip displacement yang tepat. Node 2 seimbang apabila element menariknya balik dengan force yang sama dengan load pada node itu: EA·U₂/L = R₂ = P + q₀L/2 = 15 kN. Ketika itu support membekalkan B₁ = −20 kN: ia menarik bar ke arah −x dengan jumlah load, 10 + 2 × 5 kN. Tiada apa-apa yang “diselesaikan”: anda hanya mencari displacement di mana node itu berhenti mahu bergerak.">U₂ = 9.375 × 10⁻⁶ m, the exact tip displacement. Node 2 is balanced when the element pulls it back with the same force as the load on that node: EA·U₂/L = R₂ = P + q₀L/2 = 15 kN. The support then supplies B₁ = −20 kN: it pulls the bar towards −x with the total load, 10 + 2 × 5 kN. Nothing was “solved”: you only looked for the displacement at which the node stops wanting to move.</p></details></li>
+        <li data-ms="couple"><span data-bm="<b>Dua</b> element. Tekan <b>Zero</b>, kemudian <b>Balance node 2</b>, kemudian <b>Balance node 3</b>. Tengok node 2 sekali lagi. Kenapa ia tidak seimbang, padahal baru sahaja diseimbangkan?"><b>Two</b> elements. Press <b>Zero</b>, then <b>Balance node 2</b>, then <b>Balance node 3</b>. Look at node 2 again. Why is it out of balance, when you had just balanced it?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Selepas dua tekanan itu: U₂ = 0.781 × 10⁻⁶ m, U₃ = 4.688 × 10⁻⁶ m, dan node 2 kembali tidak seimbang sebanyak 15 kN. Persamaan node 2, R₂ − (EA/Lₑ)(−U₁ + 2U₂ − U₃) = 0, mengandungi U₃: apabila node 3 bergerak, element 2 teregang dan menarik node 2. Persamaan setiap node mengandungi node jirannya, jadi semua persamaan mesti dipenuhi serentak: simultaneous equation [K]{U} = {R}. Baris 2 dalam [K] ialah persamaan ini.">After the two presses: U₂ = 0.781 × 10⁻⁶ m, U₃ = 4.688 × 10⁻⁶ m, and node 2 is out of balance again, by 15 kN. Node 2’s equation, R₂ − (EA/Lₑ)(−U₁ + 2U₂ − U₃) = 0, contains U₃: when node 3 moves, element 2 stretches and pulls on node 2. Every node’s equation contains its neighbours, so all the equations must hold together: the simultaneous equations [K]{U} = {R}. Row 2 of [K] is this equation.</p></details></li>
+        <li data-ms="energy"><span data-bm="Masih dua element: tekan <b>Zero</b>, kemudian <b>Sweep all nodes once</b> berulang kali sehingga out-of-balance force terbesar di bawah 1% daripada jumlah load. Berapa sweep? Perhatikan potential energy Π sepanjang masa.">Still two elements: press <b>Zero</b>, then <b>Sweep all nodes once</b> again and again until the largest out-of-balance force is below 1% of the total load. How many sweeps? Watch the potential energy Π all the while.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="8 sweep: out-of-balance force pada node 2 menjadi separuh setiap kali, 15, 7.5, 3.75, … kN. Π turun pada setiap langkah balance dan tidak pernah naik: daripada 0 kepada −72.27 × 10⁻⁶ kN m pada penyelesaian, iaitu −½{U}ᵀ{R}. Bar yang seimbang ialah bar dengan potential energy paling rendah. Tiga element perlukan 15 sweep dan empat perlukan 25: cara node demi node ini semakin perlahan apabila mesh bertambah, sebab itu komputer menyelesaikan semua persamaan serentak. Satu element hanya sampai −70.31, empat sampai −72.75, dan bar yang tepat ialah −72.92 × 10⁻⁶ kN m: lebih banyak element, lebih rendah Π yang boleh dicapai.">8 sweeps: the out-of-balance force at node 2 halves each time, 15, 7.5, 3.75, … kN. Π falls at every balancing step and never rises: from 0 to −72.27 × 10⁻⁶ kN m at the solution, which is −½{U}ᵀ{R}. The balanced bar is the bar with the lowest potential energy. Three elements need 15 sweeps and four need 25: going node by node gets slower as the mesh grows, which is why a computer solves all the equations at once. One element only reaches −70.31, four reach −72.75, and the exact bar has −72.92 × 10⁻⁶ kN m: more elements can reach a lower Π.</p></details></li>
+        <li data-ms="we21"><span data-bm="Dua element, load uniform: tekan <b>Solve</b>. Bandingkan U₂ dan U₃ dengan Worked Example 2.1, dan dengan lengkung tepat.">Two elements, uniform load: press <b>Solve</b>. Compare U₂ and U₃ with Worked Example 2.1, and with the exact curve.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="U₂ = 5.469 × 10⁻⁶ m dan U₃ = 9.375 × 10⁻⁶ m: nilai Worked Example 2.1, yang di sana diperoleh dengan menyelesaikan dua persamaan serentak. Kedua-duanya terletak tepat di atas lengkung tepat; di antara node, garis lurus tersasar daripada lengkung. Semua node seimbang, tetapi element force 17.5 dan 12.5 kN adalah malar dalam setiap element, sedangkan force yang tepat turun daripada 20 ke 10 kN: equilibrium dipenuhi pada node, bukan di dalam element. B₁ = −20 kN.">U₂ = 5.469 × 10⁻⁶ m and U₃ = 9.375 × 10⁻⁶ m: the values of Worked Example 2.1, found there by solving the two equations together. Both lie exactly on the exact curve; between the nodes the straight lines miss it. Every node is balanced, yet the element forces 17.5 and 12.5 kN are constant in each element while the exact force falls from 20 to 10 kN: equilibrium holds at the nodes, not inside an element. B₁ = −20 kN.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <div class="ptitle"><h2 data-bm="Displacement: u(x) = Σ NᵢUᵢ, garis lurus antara node">Displacement: u(x) = Σ NᵢUᵢ, straight lines between the nodes</h2><p data-bm="Bar dalam teks: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Seret node ke atas dan ke bawah.">The text’s bar: EA = 8 × 10⁶ kN, L = 5 m, P = 10 kN, q₀ = 2 kN/m. Drag the nodes up and down.</p></div>
+      <div class="canvas-wrap"><canvas id="plotU" aria-label="The bar with its nodes, and the displacement along it: exact, and the straight lines through the nodal displacements"></canvas></div>
+      <p class="cv-note" id="noteU"></p>
+      <div class="blk"><p class="sub" data-bm="Force: element menarik, load menolak">Forces: the elements pull, the load pushes</p>
+        <div class="canvas-wrap"><canvas id="plotF" aria-label="The out-of-balance force at each node, and the axial force along the bar: exact, and constant in each element"></canvas></div>
+        <p class="cv-note" id="noteF"></p></div>
+      <p class="eqn" id="eqn" aria-live="polite"></p>
+      <div class="readouts" id="ro"></div>
+      <div class="blk"><p class="sub" data-bm="Node demi node">Node by node</p><div id="tab"></div></div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-ne"></div></div>
+      <div class="group"><h3 data-bm="Load q(x)">Load q(x)</h3><div id="c-load"></div></div>
+      <div class="group"><h3 data-bm="Nodal displacement">Nodal displacements</h3><div id="s-nodes"></div></div>
+      <div class="group"><h3 data-bm="Seimbangkan satu node, yang lain tidak bergerak">Balance one node, the others held</h3><div class="btnrow" id="b-nodes"></div></div>
+      <div class="row"><button id="b-sweep" type="button">Sweep all nodes once</button><button id="b-solve" type="button">Solve</button><button id="b-zero" class="ghost" type="button">Zero</button></div>
+      <p class="hint" id="swp"></p>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Linear element (2.16) dengan [k] = (EA/Lₑ)[1 −1; −1 1], (2.41a); nodal load Rᵢ ialah jumlah qᵢ = ∫Nᵢq dx daripada element di kiri dan kanan node (8-point Gauss quadrature), ditambah P pada node terakhir; assembly (2.44b); U₁ = 0 pada support, (2.50)–(2.51). Out-of-balance force: rᵢ = Rᵢ − Σⱼ KᵢⱼUⱼ. Force yang dibekalkan oleh support: B₁ = Σⱼ K₁ⱼUⱼ − R₁. Potential energy: Π = ½{U}ᵀ[K]{U} − {U}ᵀ{R}. “Balance node i” menyelesaikan baris i untuk Uᵢ dengan node lain tidak bergerak (satu langkah Gauss–Seidel); satu sweep melakukannya untuk node 2, 3, … mengikut turutan.">Linear elements (2.16) with [k] = (EA/Lₑ)[1 −1; −1 1], (2.41a); the nodal load Rᵢ is the sum of qᵢ = ∫Nᵢq dx from the elements to the left and right of the node (8-point Gauss quadrature), plus P at the last node; assembly (2.44b); U₁ = 0 at the support, (2.50)–(2.51). Out-of-balance force: rᵢ = Rᵢ − Σⱼ KᵢⱼUⱼ. Force supplied by the support: B₁ = Σⱼ K₁ⱼUⱼ − R₁. Potential energy: Π = ½{U}ᵀ[K]{U} − {U}ᵀ{R}. “Balance node i” solves row i for Uᵢ with the other nodes held (one Gauss–Seidel step); a sweep does it for nodes 2, 3, … in turn.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, UMAX = 13e-6, MU = 1e6;   /* displacements are shown in 10⁻⁶ m */
+  var S = { load: "uniform", ne: 1, U: [0, 0], sweeps: 0, bal: 0, seq: 0, last: 1, solved: false, piMin: 0 }, B, M, gU = null, sl = [];
+
+  /* ---- the mesh: [K], {R} of ne equal linear elements (any load of the text's bar) ---- */
+  function mesh(load, ne) {
+    var o = JSON.parse(JSON.stringify(K.DEF)); o.load = load; var b = K.bar(o);
+    var Le = b.L / ne, k = b.EA / Le, n = ne + 1, Km = [], R = [], i, e;
+    for (i = 0; i < n; i++) { Km.push(new Array(n).fill(0)); R.push(0); }
+    for (e = 0; e < ne; e++) {
+      var x1 = e * Le;
+      Km[e][e] += k; Km[e][e + 1] -= k; Km[e + 1][e] -= k; Km[e + 1][e + 1] += k;
+      R[e] += K.gauss(function (s) { return b.q(x1 + s) * (Le - s) / Le; }, 0, Le);
+      R[e + 1] += K.gauss(function (s) { return b.q(x1 + s) * s / Le; }, 0, Le);
+    }
+    R[n - 1] += b.P;
+    var xn = []; for (i = 0; i < n; i++) xn.push(i * Le);
+    return { b: b, ne: ne, Le: Le, k: k, n: n, K: Km, R: R, xn: xn, total: b.P + b.Qt };
+  }
+  function KU(m, U) { return m.K.map(function (row) { var s = 0; for (var j = 0; j < m.n; j++) s += row[j] * U[j]; return s; }); }
+  function resid(m, U) { var ku = KU(m, U); return m.R.map(function (r, i) { return r - ku[i]; }); }   /* rᵢ = Rᵢ − (KU)ᵢ; at node 1 this is −B₁ */
+  function energy(m, U) { var ku = KU(m, U), s = 0; for (var i = 0; i < m.n; i++) s += U[i] * (0.5 * ku[i] - m.R[i]); return s; }
+  function maxr(m, U) { var r = resid(m, U), v = 0; for (var i = 1; i < m.n; i++) v = Math.max(v, Math.abs(r[i])); return v; }
+  function balance(m, U, i) { var s = m.R[i]; for (var j = 0; j < m.n; j++) if (j !== i) s -= m.K[i][j] * U[j]; U[i] = s / m.K[i][i]; }
+  function sweep(m, U) { for (var i = 1; i < m.n; i++) balance(m, U, i); }
+  function solveFE(m) {
+    var f = []; for (var i = 1; i < m.n; i++) f.push(i);
+    var Uf = K.solve(f.map(function (I) { return f.map(function (J) { return m.K[I][J]; }); }), f.map(function (I) { return m.R[I]; }));
+    return [0].concat(Uf);
+  }
+  function sweepsToBalance(m) { var U = new Array(m.n).fill(0), k = 0; do { sweep(m, U); k++; } while (maxr(m, U) >= 0.01 * m.total && k < 10000); return k; }
+
+  /* ---- controls that depend on the number of elements ---- */
+  function controls() {
+    var hs = UI.$("#s-nodes"), hb = UI.$("#b-nodes"); hs.innerHTML = ""; hb.innerHTML = ""; sl = [];
+    for (var i = 1; i <= S.ne; i++) (function (i) {
+      var d = UI.el("div", { id: "s-u" + (i + 1) }); hs.appendChild(d);
+      sl[i] = K.slider(d, { label: "U" + K.sub(i + 1), min: 0, max: UMAX * MU, step: 0.005, value: S.U[i] * MU, fmt: function (v) { return K.fix(v, 3) + " ×10⁻⁶ m"; },
+        on: function (v) { S.U[i] = v / MU; S.last = i; S.solved = false; S.seq = 0; render(); } });
+      var b = UI.el("button", { type: "button", id: "b-bal" + (i + 1), class: "ghost" }, "Balance node " + (i + 1));
+      b.addEventListener("click", function () {
+        balance(M, S.U, i); S.last = i; S.solved = false; S.bal++;
+        S.seq = S.ne === 2 ? (i === 1 ? 1 : (S.seq === 1 ? 2 : 0)) : 0;
+        render();
+      });
+      hb.appendChild(b);
+    })(i);
+  }
+  function reset(ne) { S.ne = ne; S.U = new Array(ne + 1).fill(0); S.sweeps = 0; S.bal = 0; S.seq = 0; S.last = 1; S.solved = false; S.piMin = 0; }
+
+  function render() {
+    M = mesh(S.load, S.ne); B = M.b;
+    var L = B.L, n = M.n, U = S.U, r = resid(M, U), Pi = energy(M, U), mr = maxr(M, U), tol = 0.01 * M.total;
+    var acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), good = UI.css("--good"), warn = UI.css("--warn"), muted = UI.css("--muted");
+    S.piMin = Math.min(S.piMin, Pi);
+    /* ---- u(x) ---- */
+    var lines = [{ f: function (x) { return B.u(x) * MU; }, color: ink, lw: 2.6 }], i;
+    for (i = 1; i < n; i++) lines.push({ pts: [[M.xn[i - 1], 0], [M.xn[i], U[i] * MU]].concat(i < n - 1 ? [[M.xn[i + 1], 0]] : []), color: teal, lw: 1.2, dash: [3, 3] });
+    lines.push({ pts: M.xn.map(function (x, k) { return [x, U[k] * MU]; }), color: acc, lw: 2.4 });
+    gU = K.chart(UI.$("#plotU"), { x: [0, L], top: 78, mr: 56, xlabel: "x (m)", ylabel: "u(x)", unit: "×10⁻⁶ m", yrange: [-0.8, 14.2], aspect: 1.9, maxh: 400, lines: lines,
+      dots: [{ x: 0, y: 0, color: ink, kind: "sq", r: 4.5 }] });
+    K.barSketch(gU, B, 40, { noq: true });
+    var ctx = gU.ctx;
+    for (i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(gU.X(M.xn[i]), 40, 5, 0, 2 * Math.PI); ctx.fillStyle = acc; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = UI.css("--surface"); ctx.stroke();
+      gU.lab.put(String(i + 1), gU.X(M.xn[i]) + (i === 0 ? 9 : 0), 62, acc, "center", 13, true); }
+    for (i = 0; i < S.ne; i++) gU.lab.put("(" + (i + 1) + ")", gU.X((i + 0.5) * M.Le), 62, muted, "center", 12.5);
+    for (i = 1; i < n; i++) { var gx = gU.X(M.xn[i]), gy = gU.Y(U[i] * MU); K.grip(ctx, gx, gy, acc, "y"); gU.lab.put("U" + K.sub(i + 1), gx - 14, gy - 14, acc, "right", 13, true); }
+    UI.$("#noteU").textContent = t("dark solid: exact u(x) · red: u = Σ NᵢUᵢ through your nodal values · dotted blue: each NᵢUᵢ on its own (a “hat”); the red line is their sum · on the bar: node numbers, element numbers in brackets",
+      "garis gelap: u(x) tepat · merah: u = Σ NᵢUᵢ melalui nilai node anda · titik-titik biru: setiap NᵢUᵢ secara berasingan (satu “hat”); garis merah ialah jumlahnya · pada bar: nombor node, nombor element dalam kurungan");
+    /* ---- forces: out-of-balance at the nodes (strip on top), element forces against the exact F(x) ---- */
+    var Fe = []; for (i = 0; i < S.ne; i++) Fe.push(M.k * (U[i + 1] - U[i]));
+    var flo = Math.max(-60, Math.min(-4, Math.min.apply(null, Fe))), fhi = Math.min(110, Math.max(24, Math.max.apply(null, Fe)));
+    var fl = [{ f: B.F, color: ink, lw: 2.6 }]; Fe.forEach(function (v, e) { fl.push({ pts: [[e * M.Le, v], [(e + 1) * M.Le, v]], color: acc, lw: 2.6 }); });
+    var gF = K.chart(UI.$("#plotF"), { x: [0, L], top: 92, mr: 56, xlabel: "x (m)", ylabel: "F(x)", unit: "kN", yrange: [flo - 3, fhi + 3], h: 190, lines: fl });
+    ctx = gF.ctx; var yb = 48;
+    ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gF.X(0), yb); ctx.lineTo(gF.X(L), yb); ctx.stroke();
+    K.wall(ctx, gF.X(0), yb, 16, -1, ink);
+    for (i = 0; i < n; i++) {
+      var px = gF.X(M.xn[i]), up = i % 2 === 0, ly = up ? 20 : 76;
+      if (i === 0) {   /* the support: the force it supplies, B₁ = (KU)₁ − R₁ = −r₁ */
+        var B1 = -r[0], len0 = Math.max(10, Math.min(34, Math.abs(B1) / M.total * 34));
+        if (Math.abs(B1) > 1e-9) K.arrowH(ctx, px + (B1 < 0 ? -14 : -14 - len0), yb, px + (B1 < 0 ? -14 - len0 : -14), ink, 2.2);
+        gF.lab.put("B₁ = " + K.fix(K.zero(B1, 1), 2), 4, 14, ink, "left", 12.5, true);
+        continue;
+      }
+      var ok = Math.abs(r[i]) < tol, col = ok ? good : warn;
+      ctx.beginPath(); ctx.arc(px, yb, 5.5, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = UI.css("--surface"); ctx.stroke();
+      if (!ok) { var len = Math.max(12, Math.min(40, Math.abs(r[i]) / M.total * 44)) * (r[i] > 0 ? 1 : -1); K.arrowH(ctx, px + (len > 0 ? 7 : -7), yb, px + len + (len > 0 ? 7 : -7), col, 2.4); }
+      gF.lab.put((ok ? "✓ " : "") + (r[i] > 0 && !ok ? "+" : "") + K.fix(K.zero(r[i], 1), 2), Math.min(px, gF.W - 30), ly, col, "center", 12.5, true);
+    }
+    UI.$("#noteF").textContent = t("on top: the out-of-balance force rᵢ at each node in kN (the arrow shows which way the node wants to move; green ✓ = balanced to 1% of the total load), and B₁, the force the support supplies · below, dark: exact F(x) · red: EA du/dx, constant in each element",
+      "di atas: out-of-balance force rᵢ pada setiap node dalam kN (anak panah menunjukkan arah node itu mahu bergerak; ✓ hijau = seimbang dalam 1% jumlah load), dan B₁, force yang dibekalkan oleh support · di bawah, gelap: F(x) tepat · merah: EA du/dx, malar dalam setiap element");
+    /* ---- the equation of the node last touched ---- */
+    var a = Math.max(1, Math.min(n - 1, S.last)), last = a === n - 1, br = last ? (-U[a - 1] + U[a]) : (-U[a - 1] + 2 * U[a] - U[a + 1]), s2 = K.sub(a + 1);
+    UI.$("#eqn").innerHTML = "Node " + (a + 1) + ": r" + s2 + " = R" + s2 + " − (EA/Lₑ)(" + (last ? "−U" + K.sub(a) + " + U" + s2 : "−U" + K.sub(a) + " + 2U" + s2 + " − U" + K.sub(a + 2)) + ") = " +
+      K.fix(M.R[a], 3) + " − " + K.num(M.k, 4) + " × (" + K.fix(br * MU, 3) + "×10⁻⁶) = <span class='hl'>" + K.fix(K.zero(r[a], 1), 2) + "</span> kN";
+    /* ---- readouts ---- */
+    var ro = UI.$("#ro"); ro.innerHTML = "";
+    K.ro(ro, "Potential energy Π", K.fix(Pi * MU, 2), "×10⁻⁶ kN m · ½{U}ᵀ[K]{U} − {U}ᵀ{R}", "hot");
+    K.ro(ro, t("Lowest Π so far", "Π terendah setakat ini"), K.fix(S.piMin * MU, 2), "×10⁻⁶ kN m · " + (Pi <= S.piMin + 1e-15 ? t("you are at the lowest", "anda di tahap terendah") : t("you have been lower", "tadi lebih rendah")));
+    K.ro(ro, t("Largest out-of-balance", "Out-of-balance terbesar"), K.fix(K.zero(mr, 1), 2) + " <small>kN</small>", K.fix(100 * mr / M.total, 1) + t("% of the total load ", "% daripada jumlah load ") + K.fix(M.total, 2) + " kN", mr < tol ? "good" : "");
+    K.ro(ro, t("Tip displacement", "Tip displacement"), K.fix(U[n - 1] * MU, 3), "×10⁻⁶ m · " + t("exact ", "tepat ") + K.fix(B.u(L) * MU, 3) + " · " + K.pct(U[n - 1], B.u(L)), Math.abs(U[n - 1] / B.u(L) - 1) < 0.003 ? "good" : "");
+    K.ro(ro, "Sweeps", String(S.sweeps), t("since Zero", "sejak Zero"));
+    /* ---- node table ---- */
+    var ku = KU(M, U);
+    K.table(UI.$("#tab"), ["Node", "x (m)", "U (×10⁻⁶ m)", t("exact u", "u tepat"), "R (kN)", "Σ KU (kN)", "r = R − Σ KU (kN)"], M.xn.map(function (x, k) {
+      return { cls: k === a ? "sel" : "", cells: [String(k + 1), K.fix(x, 3), K.fix(U[k] * MU, 3), K.fix(B.u(x) * MU, 3), k === 0 ? K.fix(M.R[0], 3) + " + B₁" : K.fix(M.R[k], 3), K.fix(K.zero(ku[k], 1), 3),
+        k === 0 ? "B₁ = " + K.fix(K.zero(-r[0], 1), 2) : "<span class='" + (Math.abs(r[k]) < tol ? "good-t" : "") + "'>" + K.fix(K.zero(r[k], 1), 2) + "</span>"] }; }));
+    UI.$("#swp").textContent = S.solved ? t("Solve has put every node at the finite element solution.", "Solve telah meletakkan setiap node pada finite element solution.") : t("A sweep balances node 2, then 3, … once each.", "Satu sweep menyeimbangkan node 2, kemudian 3, … sekali setiap satu.");
+    for (i = 1; i < n; i++) if (sl[i]) sl[i].set(+Math.max(0, Math.min(UMAX * MU, U[i] * MU)).toFixed(3));
+    /* ---- milestones ---- */
+    if (S.ne === 1 && S.load === "uniform" && !S.solved && Math.abs(r[1]) < tol) K.done("one");
+    if (S.ne === 2 && S.seq === 2) K.done("couple");
+    if (S.ne >= 2 && !S.solved && (S.sweeps >= 1 || S.bal >= 2) && mr < tol) K.done("energy");
+    if (S.ne === 2 && S.load === "uniform" && S.solved) K.done("we21");
+  }
+  UI.seg(UI.$("#c-ne"), "ne", [1, 2, 3, 4].map(function (d) { return { value: d, label: String(d) }; }), S.ne, function (v) { reset(+v); controls(); render(); });
+  UI.seg(UI.$("#c-load"), "load", K.LOADS.map(function (l) { return { value: l[0], label: l[1] }; }), S.load, function (v) { S.load = v; S.solved = false; S.seq = 0; S.piMin = Math.min(0, energy(mesh(v, S.ne), S.U)); render(); });
+  UI.$("#b-sweep").addEventListener("click", function () { sweep(M, S.U); S.sweeps++; S.solved = false; S.seq = 0; S.last = S.ne; render(); });
+  UI.$("#b-solve").addEventListener("click", function () { S.U = solveFE(M); S.solved = true; S.seq = 0; render(); });
+  UI.$("#b-zero").addEventListener("click", function () { reset(S.ne); render(); });
+  K.drag(UI.$("#plotU"), function (px, py) {
+    if (!gU) return null;
+    for (var i = 1; i < M.n; i++) if (Math.hypot(px - gU.X(M.xn[i]), py - gU.Y(S.U[i] * MU)) < 24) return i;
+    return null;
+  }, function (i, px, py) { S.U[i] = Math.max(0, Math.min(UMAX, gU.iy(py) / MU)); S.last = i; S.solved = false; S.seq = 0; render(); });
+  controls();
+  K.init({ lab: "bar-nodes", render: render });
+
+  /* read-only hook for the course's own checks: the numbers of ref/ref_bar_nodes.py, from this Explorer's own functions */
+  function values() {
+    var o = {}, m, U, ne;
+    m = mesh("uniform", 1); o.total = m.total;
+    for (ne = 1; ne <= 4; ne++) { m = mesh("uniform", ne); U = solveFE(m); o["pi" + ne] = energy(m, U); o["sweeps" + ne] = sweepsToBalance(m); o["B1_" + ne] = -resid(m, U)[0]; o["tip" + ne] = U[ne]; }
+    m = mesh("uniform", 1); o.U2_ne1 = solveFE(m)[1];
+    m = mesh("uniform", 2); U = solveFE(m); o.U2_ne2 = U[1]; o.U3_ne2 = U[2]; o.R2_ne2 = m.R[1]; o.R3_ne2 = m.R[2]; o.k_ne2 = m.k;
+    var V = [0, 0, 0]; balance(m, V, 1); o.gs_U2_first = V[1]; balance(m, V, 2); o.gs_U3_first = V[2]; o.gs_r2_after = resid(m, V)[1];
+    [2, 3].forEach(function (k) { var W = [0, 0, 0]; for (var s = 0; s < k; s++) sweep(m, W); o["gs_r2_s" + k] = resid(m, W)[1]; });
+    o.Fe1_ne2 = m.k * (U[1] - U[0]); o.Fe2_ne2 = m.k * (U[2] - U[1]);
+    var b = m.b; o.pi_exact = -0.5 * (b.P * b.u(b.L) + K.integ(function (x) { return b.q(x) * b.u(x); }, 0, b.L, 4));
+    o.u_exact_L = b.u(b.L); o.u_exact_mid = b.u(b.L / 2);
+    return o;
+  }
+  window.NodesLab = { state: function () { return JSON.parse(JSON.stringify(S)); }, values: values,
+    set: function (o) { if (o.ne != null && o.ne !== S.ne) { reset(o.ne); controls(); UI.$$("#c-ne input").forEach(function (i) { i.checked = +i.value === S.ne; }); }
+      for (var k in o) if (k !== "ne") S[k] = k === "U" ? o.U.slice() : o[k];
+      UI.$$("#c-load input").forEach(function (i) { i.checked = i.value === S.load; }); render(); } };
+})();
+</script>

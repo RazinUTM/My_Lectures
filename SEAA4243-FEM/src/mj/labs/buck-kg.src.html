@@ -1,0 +1,304 @@
+<title>Stress Stiffness Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+.eqn { white-space: normal; }
+@media (max-width: 520px) { #cmp td:first-child { white-space: normal; min-width: 104px; } #cmp th, #cmp td { padding-left: 5px; padding-right: 5px; font-size: 12px; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="Eigenproblem, Bahagian 1: Buckling">Eigenproblems, Part 1: Buckling</span> · Explorer</p>
+    <h1>Stress Stiffness Explorer</h1>
+    <span class="lvl l2">2 · Derivation</span>
+    <p class="lede" data-bm="Galerkin memberi k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, tetapi apakah maknanya? Apabila tiang melentur, kedua-dua hujungnya menjadi lebih rapat sebanyak ½∫(dw/dx)² dx, dan axial load P membuat kerja pada shortening itu. [k<sub>G</sub>] ialah shortening itu yang ditulis dengan dof. Tiga langkah: shortening dan kerja, satu cell [k<sub>G</sub>] sebagai luas, dan Rayleigh quotient bagi bentuk yang anda pilih sendiri.">Galerkin gives k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, but what does it mean? When a column bends, its two ends come closer by ½∫(dw/dx)² dx, and the axial load P does work on that shortening. [k<sub>G</sub>] is that shortening written with the dofs. Three steps: the shortening and the work, one cell of [k<sub>G</sub>] as an area, and the Rayleigh quotient of a shape you choose yourself.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-06-buckling/index.html#notes-n3" target="_top" data-bm="Nota §3–§4">Notes §3–§4</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="buck-pdelta.html">P–Δ Explorer</a></span><span><span data-bm="Selepas ini">After this</span>: <a href="buck-imperf.html">Imperfection Explorer</a></span><span><span data-bm="Explorer utama">Core Explorer</span>: <a href="buckling.html">Buckling Explorer</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-short" data-tab="short" type="button"><span class="n">1</span><span data-bm="Shortening dan kerja">Shortening and work</span></button>
+    <button class="tab" role="tab" id="tab-cell" data-tab="cell" type="button"><span class="n">2</span><span data-bm="Satu cell [k<sub>G</sub>]">A cell of [k<sub>G</sub>]</span></button>
+    <button class="tab" role="tab" id="tab-ray" data-tab="ray" type="button"><span class="n">3</span>Rayleigh quotient</button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="short"><span data-bm="Tab 1: seret bahagian tengah tiang ke a = 0.10 m dan baca shortening Δ. Gandakan a: apa jadi pada Δ? Kemudian naikkan P sehingga kerja P·Δ sama dengan strain energy U. Load yang mana itu, dan adakah ia bergantung pada a?">Tab 1: drag the middle of the column to a = 0.10 m and read the shortening Δ. Double a: what happens to Δ? Then raise P until the work P·Δ equals the strain energy U. Which load is that, and does it depend on a?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="a = 0.10 m: Δ = a²π²/(4L) = 6.17 mm; a = 0.20 m: 24.7 mm, empat kali ganda, kerana Δ bergantung pada (dw/dx)². U = 101.5 kN m dan 405.9 kN m: juga ∝ a². Oleh itu P·Δ = U pada P = U/Δ = 16 449 kN bagi sebarang a: itulah π²EI/L², Euler. Di bawah load itu, melentur memerlukan lebih banyak tenaga daripada yang P bekalkan, jadi tiang kekal lurus. Pada load itu kedua-duanya seimbang pada sebarang amplitud: buckling.">a = 0.10 m: Δ = a²π²/(4L) = 6.17 mm; a = 0.20 m: 24.7 mm, four times, because Δ depends on (dw/dx)². U = 101.5 kN m and 405.9 kN m: also ∝ a². So P·Δ = U at P = U/Δ = 16 449 kN for any a: that is π²EI/L², Euler. Below that load, bending costs more energy than P supplies, so the column stays straight. At that load the two balance at any amplitude: buckling.</p></details></li>
+        <li data-ms="kg13"><span data-bm="Tab 2: klik cell <b>k<sub>G13</sub></b> (aktiviti A3 dalam kelas). Berapakah luas di bawah (dN₁/dx)(dN₃/dx), dan kenapa negatif? Kemudian lihat k<sub>G24</sub>.">Tab 2: click the cell <b>k<sub>G13</sub></b> (activity A3 in class). What is the area under (dN₁/dx)(dN₃/dx), and why is it negative? Then look at k<sub>G24</sub>.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="k<sub>G13</sub> = −6/(5L) = −0.6 m⁻¹ bagi L = 2 m. N₁ + N₃ = 1, jadi dN₃/dx = −dN₁/dx di setiap titik: hasil darabnya −(dN₁/dx)² tidak pernah positif, dan k<sub>G13</sub> = −k<sub>G11</sub>. Maknanya: jika w₁ = w₂ (element hanya beralih, tidak condong), tiada shortening. k<sub>G24</sub> = −L/30 = −0.0667 m: luas positif dan negatif hampir saling membatalkan. ½{d}ᵀ[k<sub>G</sub>]{d} ialah shortening element; P kali nilai itu ialah kerja P.">k<sub>G13</sub> = −6/(5L) = −0.6 m⁻¹ for L = 2 m. N₁ + N₃ = 1, so dN₃/dx = −dN₁/dx at every point: their product −(dN₁/dx)² is never positive, and k<sub>G13</sub> = −k<sub>G11</sub>. The meaning: if w₁ = w₂ (the element only shifts, without leaning) there is no shortening. k<sub>G24</sub> = −L/30 = −0.0667 m: positive and negative areas nearly cancel. ½{d}ᵀ[k<sub>G</sub>]{d} is the shortening of the element; P times it is the work of P.</p></details></li>
+        <li data-ms="gauss"><span data-bm="Tab 2, cell <b>k<sub>G11</sub></b>: pilih 2 Gauss point, kemudian 3. Yang mana tepat, dan kenapa? Berapa point yang [k] perlukan?">Tab 2, cell <b>k<sub>G11</sub></b>: choose 2 Gauss points, then 3. Which is exact, and why? How many points does [k] need?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="2 point: 0.5 (−16.7%); 3 point: 0.6 = 6/(5L), tepat; 1 point: 1.125 (+87.5%). N<sub>i</sub> ialah cubic, jadi dN<sub>i</sub>/dx quadratic dan (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) berdarjah 4. n Gauss point tepat sehingga darjah 2n − 1, jadi [k<sub>G</sub>] memerlukan 3. Bagi [k], d²N<sub>i</sub>/dx² linear dan hasil darabnya berdarjah 2: 2 point cukup (dan 1 point memberi k₁₁ = 0, kerana d²N₁/dx² sifar di tengah element).">2 points: 0.5 (−16.7%); 3 points: 0.6 = 6/(5L), exact; 1 point: 1.125 (+87.5%). N<sub>i</sub> is a cubic, so dN<sub>i</sub>/dx is a quadratic and (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) has degree 4. n Gauss points are exact up to degree 2n − 1, so [k<sub>G</sub>] needs 3. For [k], d²N<sub>i</sub>/dx² is linear and the product has degree 2: 2 points are enough (and 1 point gives k₁₁ = 0, because d²N₁/dx² is zero at the middle of the element).</p></details></li>
+        <li data-ms="rayleigh"><span data-bm="Tab 3, keluarga <b>polynomial</b>: bermula dengan parabola (c = 0). Berapa jauh R di atas P<sub>cr</sub>? Gerakkan c ke nilai R yang paling rendah. Adakah ia pernah turun di bawah P<sub>cr</sub>? Kemudian cuba keluarga <b>sine</b>.">Tab 3, the <b>polynomial</b> family: start with the parabola (c = 0). How far is R above P<sub>cr</sub>? Move c to the lowest R. Does it ever go below P<sub>cr</sub>? Then try the <b>sine</b> family.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Parabola: R = 12EI/L² = 20 000 kN, +21.6%: sama seperti satu Hermite element, yang hanya boleh melukis parabola ini. c = 1 (bentuk beam di bawah load seragam): 16 471 kN, +0.13%. Minimum di c = 1.08: 16 458 kN, +0.056%, masih di atas 16 449. Dalam keluarga sine, sebarang campuran mode 2 atau 3 menaikkan R; hanya sin(πx/L) tulen memberi P<sub>cr</sub>. R tidak pernah di bawah P<sub>cr</sub>: bentuk yang salah sentiasa menyimpan terlalu banyak strain energy bagi shortening-nya. Finite element memilih bentuk terbaik yang boleh dilukis oleh mesh, jadi load-nya converge dari atas (dua element: +0.75%).">Parabola: R = 12EI/L² = 20 000 kN, +21.6%: the same as one Hermite element, which can only draw this parabola. c = 1 (the shape of a beam under uniform load): 16 471 kN, +0.13%. The minimum is at c = 1.08: 16 458 kN, +0.056%, still above 16 449. In the sine family, any mixture of mode 2 or 3 raises R; only the pure sin(πx/L) gives P<sub>cr</sub>. R is never below P<sub>cr</sub>: a wrong shape always stores too much strain energy for its shortening. Finite elements pick the best shape the mesh can draw, so their loads converge from above (two elements: +0.75%).</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" data-for="short">
+        <div class="ptitle"><h2 data-bm="Tiang melentur, hujungnya merapat">The column bends, its ends come closer</h2><p data-bm="Tiang Worked Example 5.2: pinned–pinned, L = 4 m, EI = 26 666.7 kN m². Bentuk w = a sin(πx/L). Tiang tidak memendek di sepanjang paksinya, jadi roller bergerak ke dalam sebanyak Δ (dilukis 10 kali lebih besar).">The column of Worked Example 5.2: pinned–pinned, L = 4 m, EI = 26 666.7 kN m². Shape w = a sin(πx/L). The column does not shorten along its axis, so the roller moves in by Δ (drawn 10 times larger).</p></div>
+        <div class="canvas-wrap"><canvas id="plotW" aria-label="The bent column with the amplitude a at midspan and the shortening at the roller"></canvas></div>
+        <p class="eqn" id="eqn1" aria-live="polite"></p>
+        <div class="readouts" id="ro1"></div>
+        <div class="say" id="say1" aria-live="polite"></div>
+        <div class="blk"><p class="sub" data-bm="Dari mana shortening itu: ½(dw/dx)² di sepanjang tiang">Where the shortening comes from: ½(dw/dx)² along the column</p>
+          <div class="canvas-wrap"><canvas id="plotS" aria-label="The integrand one half of w prime squared along the column; its area is the shortening"></canvas></div>
+          <p class="cv-note" data-bm="satu kepingan dx yang condong sebanyak dw/dx menutup jarak mendatar dx·cos(dw/dx) ≈ dx(1 − ½(dw/dx)²): luas di bawah lengkung ini ialah Δ">a piece dx that leans by dw/dx covers the horizontal distance dx·cos(dw/dx) ≈ dx(1 − ½(dw/dx)²): the area under this curve is Δ</p></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" data-for="cell">
+        <div class="ptitle"><h2 id="h-cell"></h2><p data-bm="Satu element Worked Example 5.2, L = 2 m. Klik mana-mana cell: lengkung atas ialah dua faktor, lengkung bawah ialah hasil darabnya, dan luasnya ialah cell itu.">One element of Worked Example 5.2, L = 2 m. Click any cell: the upper curves are the two factors, the lower curve is their product, and its area is the cell.</p></div>
+        <div id="mat"></div>
+        <p class="cv-note" id="matnote"></p>
+        <div class="canvas-wrap"><canvas id="plotN" aria-label="The two factors of the picked cell along the element"></canvas></div>
+        <div class="canvas-wrap"><canvas id="plotI" aria-label="The product of the two factors along the element, its area and the Gauss points"></canvas></div>
+        <p class="eqn" id="eqn2" aria-live="polite"></p>
+        <div class="readouts" id="ro2"></div>
+        <div class="say" id="say2" aria-live="polite"></div>
+      </div>
+      <!-- Tab 3 -->
+      <div class="panel" data-for="ray">
+        <div class="ptitle"><h2 data-bm="R = ∫EI(d²w/dx²)² dx / ∫(dw/dx)² dx bagi trial shape">R = ∫EI(d²w/dx²)² dx / ∫(dw/dx)² dx of a trial shape</h2><p data-bm="Tiang pinned–pinned Worked Example 5.2. R = U/Δ: load di mana kerja P pada shortening sama dengan strain energy bagi bentuk itu. Garis putus-putus: mode tepat sin(πx/L).">The pinned–pinned column of Worked Example 5.2. R = U/Δ: the load at which the work of P on the shortening equals the strain energy of that shape. Dashed: the exact mode sin(πx/L).</p></div>
+        <div class="canvas-wrap"><canvas id="plotT" aria-label="The trial shape along the column, with the exact buckling mode"></canvas></div>
+        <p class="eqn" id="eqn3" aria-live="polite"></p>
+        <div class="readouts" id="ro3"></div>
+        <div class="blk"><p class="sub" id="sub3"></p>
+          <div class="canvas-wrap"><canvas id="plotR" aria-label="The Rayleigh quotient divided by the critical load, against the parameter of the trial shape"></canvas></div>
+          <p class="cv-note" id="note3"></p></div>
+        <div class="blk"><p class="sub" data-bm="Bentuk yang berbeza, load yang sama dicari">Different shapes, the same load looked for</p><div id="cmp"></div></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="short"><h3 data-bm="Amplitud di tengah, a">Amplitude at midspan, a</h3><div id="s-a"></div></div>
+      <div class="group" data-for="short"><h3 data-bm="Axial load P">Axial load P</h3><div id="s-r"></div></div>
+      <div class="group" data-for="cell"><h3>Matrix</h3><div id="c-mat"></div></div>
+      <div class="group" data-for="cell"><h3 data-bm="Bilangan Gauss point">Number of Gauss points</h3><div id="c-ng"></div></div>
+      <div class="group" data-for="cell"><h3 data-bm="Pilih cell">Pick a cell</h3>
+        <div class="btnrow"><button id="b-11" type="button">k<sub>G11</sub></button><button id="b-13" type="button">k<sub>G13</sub></button><button id="b-24" type="button">k<sub>G24</sub></button><button id="b-22" type="button">k<sub>G22</sub></button></div></div>
+      <div class="group" data-for="ray"><h3 data-bm="Keluarga trial shape">Family of trial shapes</h3><div id="c-fam"></div></div>
+      <div class="group" data-for="ray" id="g-poly"><h3>w = s(1 − s) + c·s²(1 − s)², s = x/L</h3><div id="s-c"></div>
+        <div class="btnrow"><button id="b-c0" type="button" data-bm="parabola (c = 0)">parabola (c = 0)</button><button id="b-c1" type="button" data-bm="beam load seragam (c = 1)">uniform-load beam (c = 1)</button></div></div>
+      <div class="group" data-for="ray" id="g-sine"><h3>w = sin(πs) + a₂ sin(2πs) + a₃ sin(3πs)</h3><div id="s-a2"></div><div id="s-a3"></div>
+        <div class="btnrow"><button id="b-pure" type="button" data-bm="sin tulen (a₂ = a₃ = 0)">pure sin (a₂ = a₃ = 0)</button></div></div>
+      <div class="row"><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Shortening: Δ = ∫(1 − cos(dw/dx)) dx ≈ ½∫(dw/dx)² dx bagi cerun kecil. Strain energy: U = ½∫EI(d²w/dx²)² dx; kerja axial load: P·Δ. Dengan w = ΣN<sub>j</sub>d<sub>j</sub>, U = ½{d}ᵀ[k]{d} dan Δ = ½{d}ᵀ[k<sub>G</sub>]{d}, dengan k<sub>ij</sub> = ∫EI (d²N<sub>i</sub>/dx²)(d²N<sub>j</sub>/dx²) dx (5.77) dan k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx (5.78), (5.82). Galerkin dalam Nota §3 sampai ke matrix yang sama melalui integration by parts. P positif dalam compression, dan eigenproblem ditulis ([k] − P[k<sub>G</sub>]){d} = 0. Gauss: n point tepat bagi polynomial sehingga darjah 2n − 1.">Shortening: Δ = ∫(1 − cos(dw/dx)) dx ≈ ½∫(dw/dx)² dx for small slopes. Energy: U = ½∫EI(d²w/dx²)² dx; work of the axial load: P·Δ. With w = ΣN<sub>j</sub>d<sub>j</sub>, U = ½{d}ᵀ[k]{d} and Δ = ½{d}ᵀ[k<sub>G</sub>]{d}, with k<sub>ij</sub> = ∫EI (d²N<sub>i</sub>/dx²)(d²N<sub>j</sub>/dx²) dx (5.77) and k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx (5.78), (5.82). Galerkin in Notes §3 reaches the same matrices through integration by parts. P is positive in compression, and the eigenproblem is written ([k] − P[k<sub>G</sub>]){d} = 0. Gauss: n points are exact for polynomials up to degree 2n − 1.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 5, §5.5. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, TABS = ["short", "cell", "ray"], PI = Math.PI, L = 4, LE = 2, EI = 200e6 * Math.pow(0.2, 4) / 12, PCR = PI * PI * EI / (L * L), MAG = 10;
+  var DOF = ["w₁", "θ₁", "w₂", "θ₂"];
+  var DEF = { a: 0.1, r: 0.5, mat: "kg", ng: 3, i: 0, j: 0, fam: "poly", c: 0, a2: 0, a3: 0 }, S = copy(DEF), seen = {}, tabs = null, lastLang = null;
+  var gW = null, gT = null, gR = null, slA, slR, slC, slA2, slA3;
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function RO(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); [["k", k], ["v", v], ["s", s || ""]].forEach(function (p) { var e = UI.el("span", { class: p[0] }); e.innerHTML = p[1]; d.appendChild(e); }); host.appendChild(d); }
+  function pc(a, e) { var p = 100 * (a - e) / e; return Math.abs(p) < 5e-7 ? "exact" : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 0.1 ? 3 : Math.abs(p) < 10 ? 2 : 1) + "%"; }
+
+  /* ---- 1. shortening and energy of w = a sin(πx/L) ---- */
+  function w1(a) { return function (x) { return a * PI / L * Math.cos(PI * x / L); }; }
+  function shortOf(a, x) { var f = w1(a); return K.integ(function (u) { return 0.5 * f(u) * f(u); }, 0, x == null ? L : x, 8); }
+  function energyOf(a) { return K.integ(function (x) { var c = a * PI * PI / (L * L) * Math.sin(PI * x / L); return 0.5 * EI * c * c; }, 0, L, 8); }
+
+  /* ---- 2. the element matrices: closed forms, and by n Gauss points ---- */
+  function kG(l) { var f = 1 / (30 * l); return [[36 * f, 3 * l * f, -36 * f, 3 * l * f], [3 * l * f, 4 * l * l * f, -3 * l * f, -l * l * f], [-36 * f, -3 * l * f, 36 * f, -3 * l * f], [3 * l * f, -l * l * f, -3 * l * f, 4 * l * l * f]]; }
+  function gaussMat(d, n, l, coef) {
+    var M = K.zeros(4), g = K.GL[n];
+    for (var q = 0; q < n; q++) { var x = 0.5 * l * (1 + g[0][q]), N = K.hermite(l, x, d); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) M[i][j] += coef * 0.5 * l * g[1][q] * N[i] * N[j]; }
+    return M;
+  }
+  function matOf(mat, n) { return mat === "kg" ? gaussMat(1, n, LE, 1) : gaussMat(2, n, LE, EI); }
+  function exactOf(mat) { return mat === "kg" ? kG(LE) : K.kBeam(EI, LE); }
+  var FORM = { kg: [["6/(5L)", "1/10", "−6/(5L)", "1/10"], ["1/10", "2L/15", "−1/10", "−L/30"], ["−6/(5L)", "−1/10", "6/(5L)", "−1/10"], ["1/10", "−L/30", "−1/10", "2L/15"]],
+               k: [["12EI/L³", "6EI/L²", "−12EI/L³", "6EI/L²"], ["6EI/L²", "4EI/L", "−6EI/L²", "2EI/L"], ["−12EI/L³", "−6EI/L²", "12EI/L³", "−6EI/L²"], ["6EI/L²", "2EI/L", "−6EI/L²", "4EI/L"]] };
+  function unit(mat, i, j) { var rot = (i % 2) + (j % 2); return mat === "kg" ? ["m⁻¹", "", "m"][rot] : ["kN/m", "kN", "kN m"][rot]; }
+
+  /* ---- 3. Rayleigh quotients ---- */
+  function polyParts(c) {   /* ∫₀¹ (w_ss)² ds and ∫₀¹ (w_s)² ds of w = s(1−s) + c s²(1−s)² */
+    var ws = function (s) { return 1 - 2 * s + c * (2 * s - 6 * s * s + 4 * s * s * s); }, wss = function (s) { return -2 + c * (2 - 12 * s + 12 * s * s); };
+    return [K.integ(function (s) { return wss(s) * wss(s); }, 0, 1, 2), K.integ(function (s) { return ws(s) * ws(s); }, 0, 1, 2)];
+  }
+  function Rpoly(c) { var p = polyParts(c); return EI / (L * L) * p[0] / p[1]; }
+  function cBest() {   /* N(c) = n0 + n1 c + n2 c², D(c) the same: d(N/D)/dc = 0 is a quadratic in c */
+    var p0 = polyParts(0), p1 = polyParts(1), pm = polyParts(-1), n0 = p0[0], n2 = (p1[0] + pm[0]) / 2 - n0, n1 = (p1[0] - pm[0]) / 2, d0 = p0[1], d2 = (p1[1] + pm[1]) / 2 - d0, d1 = (p1[1] - pm[1]) / 2;
+    var A = n2 * d1 - n1 * d2, Bq = 2 * (n2 * d0 - n0 * d2), C = n1 * d0 - n0 * d1, sq = Math.sqrt(Bq * Bq - 4 * A * C), c1 = (-Bq + sq) / (2 * A), c2 = (-Bq - sq) / (2 * A);
+    return Rpoly(c1) < Rpoly(c2) ? c1 : c2;
+  }
+  function sineW(a2, a3, d) {
+    var k = PI / L;
+    if (d === 1) return function (x) { return k * (Math.cos(k * x) + 2 * a2 * Math.cos(2 * k * x) + 3 * a3 * Math.cos(3 * k * x)); };
+    if (d === 2) return function (x) { return -k * k * (Math.sin(k * x) + 4 * a2 * Math.sin(2 * k * x) + 9 * a3 * Math.sin(3 * k * x)); };
+    return function (x) { return Math.sin(k * x) + a2 * Math.sin(2 * k * x) + a3 * Math.sin(3 * k * x); };
+  }
+  function Rsine(a2, a3) { var f1 = sineW(a2, a3, 1), f2 = sineW(a2, a3, 2); return EI * K.integ(function (x) { return f2(x) * f2(x); }, 0, L, 16) / K.integ(function (x) { return f1(x) * f1(x); }, 0, L, 16); }
+  function fe(ne) {   /* P₁ of ne Hermite elements, pinned–pinned */
+    var le = L / ne, n = 2 * (ne + 1), Kk = K.zeros(n), Kg = K.zeros(n), ke = K.kBeam(EI, le), kge = kG(le), e, i, j, free = [];
+    for (e = 0; e < ne; e++) for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { Kk[2 * e + i][2 * e + j] += ke[i][j]; Kg[2 * e + i][2 * e + j] += kge[i][j]; }
+    for (i = 0; i < n; i++) if (i !== 0 && i !== n - 2) free.push(i);
+    return K.geneig(K.sub2(Kk, free), K.sub2(Kg, free)).val[0];
+  }
+  var CB = cBest(), FE2 = fe(2), FE4 = fe(4);
+
+  /* ================= tab 1 ================= */
+  function renderShort() {
+    var a = S.a, r = S.r, P = r * PCR, D = shortOf(a), U = energyOf(a), ink = UI.css("--ink"), acc = UI.css("--accent"), teal = UI.css("--teal"), muted = UI.css("--muted");
+    var pull = function (x) { return shortOf(a, x); }, pts = [], i;
+    for (i = 0; i <= 80; i++) { var x = L * i / 80; pts.push([x - MAG * pull(x), a * Math.sin(PI * x / L)]); }
+    gW = K.chart(UI.$("#plotW"), { x: [0, L], xlabel: "x (m)", ylabel: "w", unit: "m", yrange: [-0.14, 0.4], aspect: 2.2, maxh: 300, mr: 54, yzero: true,
+      lines: [{ pts: [[0, 0], [L, 0]], color: muted, lw: 1.4, dash: [5, 5] }, { pts: pts, color: ink, lw: 3 }] });
+    var ctx = gW.ctx, xe = L - MAG * D;
+    K.support(ctx, gW.X(0), gW.Y(0), "pin"); K.support(ctx, gW.X(xe), gW.Y(0), "roller");
+    K.arrow(ctx, gW.X(xe) + 50, gW.Y(0), gW.X(xe) + 9, gW.Y(0), acc, 2.8, 10); gW.lab.put("P", gW.X(xe) + 40, gW.Y(0) - 14, acc, "center", 14, true);
+    /* the shortening at the roller */
+    var yb = gW.Y(0) - 26; ctx.strokeStyle = teal; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(gW.X(xe), yb - 5); ctx.lineTo(gW.X(xe), yb + 5); ctx.moveTo(gW.X(L), yb - 5); ctx.lineTo(gW.X(L), yb + 5); ctx.moveTo(gW.X(xe), yb); ctx.lineTo(gW.X(L), yb); ctx.stroke();
+    gW.lab.put("Δ", (gW.X(xe) + gW.X(L)) / 2, yb - 12, teal, "center", 14, true);
+    var xm = L / 2 - MAG * pull(L / 2); K.grip(ctx, gW.X(xm), gW.Y(a), acc, "y"); gW.lab.put("a = " + K.fix(a, 2) + " m", gW.X(xm), gW.Y(a) - 20, acc, "center", 13, true);
+    UI.$("#eqn1").innerHTML = "Δ = ½∫₀ᴸ (" + UI.dd("w", "x") + ")² dx = a²π²/(4L) = " + K.fix(a, 2) + "² × π²/(4 × " + L + ") = <span class='hl2'>" + K.fix(1000 * D, 2) + "</span> mm<br>U = ½∫₀ᴸ EI (" + UI.dd("w", "x", 2) + ")² dx = EI a²π⁴/(4L³) = <span class='hl'>" + K.fix(U, 1) + "</span> kN m";
+    var ro = UI.$("#ro1"), bal = Math.abs(r - 1) < 0.005; ro.innerHTML = "";
+    RO(ro, t("Shortening Δ", "Shortening Δ"), K.fix(1000 * D, 2) + " <small>mm</small>", "∝ a²");
+    RO(ro, t("Strain energy U", "Strain energy U"), K.fix(U, 1) + " <small>kN m</small>", "∝ a²");
+    RO(ro, t("Work of P: P·Δ", "Kerja P: P·Δ"), K.fix(P * D, 1) + " <small>kN m</small>", "P = " + K.fix(P, 0) + " kN = " + K.fix(r, 2) + " P<sub>cr</sub>", bal ? "good" : "hot");
+    RO(ro, "P·Δ / U", K.fix(P * D / U, 3), t("the same for every a", "sama bagi setiap a"), bal ? "good" : "");
+    RO(ro, t("Load of balance U/Δ", "Load apabila P·Δ = U"), K.fix(U / D, 0) + " <small>kN</small>", "π²EI/L² = " + K.fix(PCR, 0) + " kN");
+    UI.$("#say1").innerHTML = "<p>" + (bal ? t("<b>P·Δ = U:</b> the work of P pays exactly for the bending, at any amplitude. The bent column is in equilibrium with no lateral load: P = π²EI/L², Euler’s load.", "<b>P·Δ = U:</b> kerja P betul-betul membayar bending itu, pada sebarang amplitud. Tiang yang melentur berada dalam equilibrium tanpa lateral load: P = π²EI/L², load Euler.")
+      : r < 1 ? t("<b>P·Δ &lt; U:</b> bending this far stores more energy than P supplies by moving in. The column prefers to stay straight.", "<b>P·Δ &lt; U:</b> melentur sejauh ini menyimpan lebih banyak tenaga daripada yang P bekalkan dengan bergerak ke dalam. Tiang lebih suka kekal lurus.")
+      : t("<b>P·Δ &gt; U:</b> P supplies more energy than bending can store: the straight column is unstable.", "<b>P·Δ &gt; U:</b> P membekalkan lebih banyak tenaga daripada yang bending boleh simpan: tiang lurus tidak stabil.")) + "</p>";
+    var f = w1(a);
+    K.chart(UI.$("#plotS"), { x: [0, L], xlabel: "x (m)", ylabel: "½(dw/dx)²", h: 190, yrange: [0, Math.max(0.006, 1.15 * 0.5 * f(0) * f(0))], mr: 54,
+      fills: [{ f: function (x) { return 0.5 * f(x) * f(x); }, pos: teal }], lines: [{ f: function (x) { return 0.5 * f(x) * f(x); }, color: teal, lw: 2.4 }] })
+      .lab.put(t("area = Δ = ", "luas = Δ = ") + K.fix(1000 * D, 2) + " mm", gW.X(L / 2), 30, teal, "center", 13, true);
+    slA.set(+a.toFixed(2)); slR.set(+r.toFixed(2));
+    if (bal) K.done("short");
+  }
+
+  /* ================= tab 2 ================= */
+  function renderCell() {
+    var i = S.i, j = S.j, kg = S.mat === "kg", d = kg ? 1 : 2, coef = kg ? 1 : EI, ex = exactOf(S.mat), M = matOf(S.mat, S.ng), acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink");
+    var name = (kg ? "k<sub>G" : "k<sub>") + (i + 1) + (j + 1) + "</sub>", dN = function (n) { return (kg ? "dN" : "d²N") + K.sub(n + 1) + (kg ? "/dx" : "/dx²"); }, Ni = dN(i), Nj = dN(j),   /* on the canvases: dN₁/dx, d²N₁/dx² */ u = unit(S.mat, i, j), sc = kg ? 1 : 1e4;
+    UI.$("#h-cell").innerHTML = kg ? t("k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, a cell at a time", "k<sub>Gij</sub> = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, satu cell pada satu masa") : t("k<sub>ij</sub> = ∫EI (d²N<sub>i</sub>/dx²)(d²N<sub>j</sub>/dx²) dx, for comparison", "k<sub>ij</sub> = ∫EI (d²N<sub>i</sub>/dx²)(d²N<sub>j</sub>/dx²) dx, sebagai perbandingan");
+    K.cells("#mat", M, { rows: DOF, cols: DOF, hit: [i, j], name: kg ? "[kG]" : "[k]", pick: function (a, b) { S.i = a; S.j = b; render(); }, fmt: function (v) { return K.fix(K.zero(v / sc, 1), kg ? 4 : 3); } });
+    UI.$("#matnote").innerHTML = (kg ? "[k<sub>G</sub>]" : "[k] × 10⁻⁴") + t(" by ", " dengan ") + S.ng + t(S.ng === 1 ? " Gauss point" : " Gauss points", " Gauss point") + (kg ? (S.ng >= 3 ? t(": exact", ": tepat") : t(": not exact", ": tidak tepat")) : (S.ng >= 2 ? t(": exact", ": tepat") : t(": not exact", ": tidak tepat")));
+    var fi = function (x) { return K.hermite(LE, x, d)[i]; }, fj = function (x) { return K.hermite(LE, x, d)[j]; }, prod = function (x) { return coef * fi(x) * fj(x); };
+    K.chart(UI.$("#plotN"), { x: [0, LE], h: 170, xlabel: "x (m)", ylabel: i === j ? Ni : Ni + ", " + Nj, lines: i === j ? [{ f: fi, color: teal, lw: 2.6 }] : [{ f: fi, color: teal, lw: 2.6 }, { f: fj, color: acc, lw: 2.4, dash: [7, 5] }] })
+      .lab.put(i === j ? Ni : Ni + t(" (solid) · ", " (penuh) · ") + Nj + t(" (dashed)", " (putus-putus)"), 60, 12, ink, "left", 12.5, true);
+    var g = K.GL[S.ng], dots = [], gsum = 0;
+    for (var q = 0; q < S.ng; q++) { var x = 0.5 * LE * (1 + g[0][q]); dots.push({ x: x, y: prod(x), color: ink, r: 4.5 }); gsum += 0.5 * LE * g[1][q] * prod(x); }
+    K.chart(UI.$("#plotI"), { x: [0, LE], h: 210, xlabel: "x (m)", ylabel: (kg ? "" : "EI ") + "(" + Ni + ")(" + Nj + ")", fills: [{ f: prod }], lines: [{ f: prod, color: ink, lw: 2.4 }], dots: dots, vlines: dots.map(function (p) { return { x: p.x, color: UI.css("--axis") }; }) });
+    var exv = ex[i][j], exz = K.zero(exv, kg ? 1 : 1e4), gz = K.zero(gsum, kg ? 1 : 1e4), fm = function (v) { return kg ? K.fix(v, 4) : K.fix(v, 1); };
+    UI.$("#eqn2").innerHTML = name + " = ∫₀ᴸ " + (kg ? "" : "EI ") + UI.dd("N" + K.sub(i + 1), "x", d) + UI.dd("N" + K.sub(j + 1), "x", d) + " dx = " + FORM[S.mat][i][j] + " = <span class='hl'>" + fm(exz) + "</span> " + u + " &nbsp;·&nbsp; " + S.ng + "-point Gauss: Σ w<sub>q</sub> f(x<sub>q</sub>) = <span class='hl2'>" + fm(gz) + "</span> " + u;
+    var ro = UI.$("#ro2"), okg = Math.abs(gsum - exv) <= 1e-9 * Math.max(1, Math.abs(exv)) * (kg ? 1 : 1e4); ro.innerHTML = "";
+    RO(ro, t("Exact area", "Luas tepat") + " · " + name, fm(exz) + " <small>" + u + "</small>", FORM[S.mat][i][j] + ", L = 2 m");
+    RO(ro, S.ng + t("-point Gauss", "-point Gauss"), fm(gz) + " <small>" + u + "</small>", okg ? t("exact", "tepat") : Math.abs(exv) < 1e-12 ? t("should be 0", "sepatutnya 0") : pc(gsum, exv), okg ? "good" : "hot");
+    RO(ro, t("Degree of the product", "Darjah hasil darab"), kg ? "4" : "2", t("exact with ", "tepat dengan ") + (kg ? 3 : 2) + t(" points (2n − 1 ≥ degree)", " point (2n − 1 ≥ darjah)"));
+    UI.$("#say2").innerHTML = "<p>" + (kg ? t("<b>Meaning:</b> ½{d}ᵀ[k<sub>G</sub>]{d} is the shortening of the element when its dofs are {d}; this cell is the share of the pair " + DOF[i] + ", " + DOF[j] + ". [k<sub>G</sub>] has no EI in it: it is pure geometry, and P gives it the units of a stiffness.", "<b>Maknanya:</b> ½{d}ᵀ[k<sub>G</sub>]{d} ialah shortening element apabila dof-nya {d}; cell ini ialah bahagian pasangan " + DOF[i] + ", " + DOF[j] + ". [k<sub>G</sub>] tidak mengandungi EI: ia geometri semata-mata, dan P memberinya unit stiffness.")
+      : t("<b>Meaning:</b> ½{d}ᵀ[k]{d} is the strain energy of bending, as in Week 3. The same shape functions, differentiated twice instead of once.", "<b>Maknanya:</b> ½{d}ᵀ[k]{d} ialah strain energy bending, seperti Minggu 3. Shape function yang sama, dibezakan dua kali dan bukan sekali.")) + "</p>";
+    UI.$$("#b-11, #b-13, #b-24, #b-22").forEach(function (b) { b.innerHTML = (kg ? "k<sub>G" : "k<sub>") + b.id.slice(2) + "</sub>"; });
+    if (kg && i === 0 && j === 2) K.done("kg13");
+    if (kg && i === 0 && j === 0) { seen["g" + S.ng] = 1; if (seen.g2 && seen.g3) K.done("gauss"); }
+  }
+
+  /* ================= tab 3 ================= */
+  function renderRay() {
+    var poly = S.fam === "poly", acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), good = UI.css("--good"), muted = UI.css("--muted");
+    UI.$("#g-poly").hidden = !poly; UI.$("#g-sine").hidden = poly;
+    var R, num, den, wf, exact = function (x) { return Math.sin(PI * x / L); };
+    if (poly) { var p = polyParts(S.c), mid = 0.25 + S.c / 16; num = EI / (L * L * L) * p[0]; den = p[1] / L; R = num / den; wf = function (x) { var s = x / L; return (s * (1 - s) + S.c * s * s * (1 - s) * (1 - s)) / mid; }; num /= mid * mid; den /= mid * mid; }
+    else { var f1 = sineW(S.a2, S.a3, 1), f2 = sineW(S.a2, S.a3, 2); num = EI * K.integ(function (x) { return f2(x) * f2(x); }, 0, L, 16); den = K.integ(function (x) { return f1(x) * f1(x); }, 0, L, 16); R = num / den; wf = sineW(S.a2, S.a3, 0); }
+    gT = K.chart(UI.$("#plotT"), { x: [0, L], xlabel: "x (m)", ylabel: "w", yrange: poly ? [-0.24, 1.25] : [-0.7, 1.9], aspect: 2.3, maxh: 290,
+      lines: [{ f: exact, color: muted, lw: 2, dash: [6, 5] }, { f: wf, color: ink, lw: 2.8 }] });
+    K.support(gT.ctx, gT.X(0), gT.Y(0), "pin"); K.support(gT.ctx, gT.X(L), gT.Y(0), "roller");
+    if (!poly) { K.grip(gT.ctx, gT.X(L / 4), gT.Y(wf(L / 4)), acc, "y"); K.grip(gT.ctx, gT.X(L / 2), gT.Y(wf(L / 2)), teal, "y"); gT.lab.put("a₂", gT.X(L / 4) - 16, gT.Y(wf(L / 4)) - 14, acc, "center", 13, true); gT.lab.put("a₃", gT.X(L / 2) + 18, gT.Y(wf(L / 2)) - 14, teal, "center", 13, true); }
+    UI.$("#eqn3").innerHTML = "R = " + UI.frac("∫EI(d²w/dx²)² dx", "∫(dw/dx)² dx") + " = " + K.num(num, 4) + " / " + K.num(den, 4) + " = <span class='hl'>" + K.fix(R, 0) + "</span> kN = <span class='hl'>" + K.fix(R / PCR, 4) + "</span> P<sub>cr</sub>";
+    var ro = UI.$("#ro3"), near = R / PCR - 1 < 0.001; ro.innerHTML = "";
+    RO(ro, "R", K.fix(R, 0) + " <small>kN</small>", (poly ? "c = " + K.fix(S.c, 2) : "a₂ = " + K.fix(S.a2, 2) + ", a₃ = " + K.fix(S.a3, 2)), "hot");
+    RO(ro, "R / P<sub>cr</sub>", K.fix(R / PCR, 4), pc(R, PCR) + t(" above the exact load", " di atas load tepat"), near ? "good" : "");
+    RO(ro, "P<sub>cr</sub> = π²EI/L²", K.fix(PCR, 0) + " <small>kN</small>", t("the lowest R of any shape", "R terendah bagi sebarang bentuk"));
+    if (poly) {
+      UI.$("#sub3").innerHTML = t("R / P<sub>cr</sub> as c changes", "R / P<sub>cr</sub> apabila c berubah");
+      gR = K.chart(UI.$("#plotR"), { x: [0, 2], h: 230, xlabel: "c", ylabel: "R / Pcr", yrange: [0.97, 1.24], lines: [{ f: function (c) { return Rpoly(c) / PCR; }, color: ink, lw: 2.6 }],
+        hlines: [{ y: 1, color: good, label: "P = Pcr" }], dots: [{ x: CB, y: Rpoly(CB) / PCR, color: good, kind: "ring", r: 5 }] });
+      K.grip(gR.ctx, gR.X(S.c), gR.Y(R / PCR), acc, "x");
+      UI.$("#note3").textContent = t("ring: the lowest point of this family, c = ", "bulatan: titik terendah keluarga ini, c = ") + K.fix(CB, 3) + ", R = " + K.fix(Rpoly(CB) / PCR, 5) + " Pcr · " + t("the curve never touches the line", "lengkung tidak pernah menyentuh garis itu");
+    } else {
+      UI.$("#sub3").innerHTML = t("R / P<sub>cr</sub> as a₂ changes, at this a₃", "R / P<sub>cr</sub> apabila a₂ berubah, pada a₃ ini");
+      gR = K.chart(UI.$("#plotR"), { x: [-0.6, 0.6], h: 230, xlabel: "a₂", ylabel: "R / Pcr", yrange: [0.7, 4.8], lines: [{ f: function (a) { return Rsine(a, S.a3) / PCR; }, color: ink, lw: 2.6, n: 60 }],
+        hlines: [{ y: 1, color: good, label: "P = Pcr" }] });
+      K.grip(gR.ctx, gR.X(S.a2), gR.Y(Math.min(4.8, R / PCR)), acc, "x");
+      UI.$("#note3").textContent = t("R/Pcr = (1 + 16a₂² + 81a₃²)/(1 + 4a₂² + 9a₃²): each mode n brings n⁴ to the energy but only n² to the shortening", "R/Pcr = (1 + 16a₂² + 81a₃²)/(1 + 4a₂² + 9a₃²): setiap mode n membawa n⁴ kepada tenaga tetapi hanya n² kepada shortening");
+    }
+    var rows = [[t("Parabola, c = 0 (= one Hermite element)", "Parabola, c = 0 (= satu Hermite element)"), Rpoly(0), poly && Math.abs(S.c) < 0.005],
+      [t("Uniform-load beam shape, c = 1", "Bentuk beam load seragam, c = 1"), Rpoly(1), poly && Math.abs(S.c - 1) < 0.005],
+      [t("Best of the polynomial family, c = ", "Terbaik dalam keluarga polynomial, c = ") + K.fix(CB, 2), Rpoly(CB), poly && Math.abs(S.c - CB) < 0.006],
+      [t("Two Hermite elements (Worked Example 5.2)", "Dua Hermite element (Worked Example 5.2)"), FE2, false], [t("Four Hermite elements", "Empat Hermite element"), FE4, false],
+      [t("Exact mode sin(πx/L)", "Mode tepat sin(πx/L)"), PCR, !poly && Math.abs(S.a2) < 0.005 && Math.abs(S.a3) < 0.005]].map(function (r) {
+        return { cls: r[2] ? "sel" : "", cells: [r[0], K.fix(r[1], 0), K.fix(r[1] / PCR, 5), pc(r[1], PCR)] }; });
+    K.table(UI.$("#cmp"), [t("Shape", "Bentuk"), "R (kN)", "R / P<sub>cr</sub>", t("above exact", "di atas tepat")], rows);
+    slC.set(+S.c.toFixed(2)); slA2.set(+S.a2.toFixed(2)); slA3.set(+S.a3.toFixed(2));
+    if (poly) { if (S.c < 0.3) seen.c0 = 1; if (seen.c0 && Math.abs(S.c - CB) <= 0.035) K.done("rayleigh"); }
+  }
+
+  var RENDER = { short: renderShort, cell: renderCell, ray: renderRay };
+  function segs() {
+    UI.seg(UI.$("#c-mat"), "mat", [{ value: "kg", label: "[k<sub>G</sub>] = ∫(dNᵢ/dx)(dNⱼ/dx)" }, { value: "k", label: "[k] = ∫EI (d²Nᵢ/dx²)(d²Nⱼ/dx²)" }], S.mat, function (v) { S.mat = v; render(); });
+    UI.seg(UI.$("#c-ng"), "ng", [1, 2, 3].map(function (n) { return { value: n, label: String(n) }; }), S.ng, function (v) { S.ng = +v; render(); });
+    UI.seg(UI.$("#c-fam"), "fam", [{ value: "poly", label: "polynomial" }, { value: "sine", label: "sine" }], S.fam, function (v) { S.fam = v; render(); });
+  }
+  function render() { if (K.lang() !== lastLang) { lastLang = K.lang(); segs(); } if (tabs) RENDER[tabs.cur()](); }
+  slA = K.slider("#s-a", { label: "a", min: 0.02, max: 0.3, step: 0.01, value: S.a, fmt: function (v) { return K.fix(v, 2) + " m"; }, on: function (v) { S.a = v; render(); } });
+  slR = K.slider("#s-r", { label: "P / P<sub>cr</sub>", min: 0, max: 1.5, step: 0.01, value: S.r, fmt: function (v) { return K.fix(v, 2) + " · " + K.fix(v * PCR, 0) + " kN"; }, on: function (v) { S.r = v; render(); } });
+  slC = K.slider("#s-c", { label: "c", min: 0, max: 2, step: 0.01, value: S.c, fmt: function (v) { return K.fix(v, 2); }, on: function (v) { S.c = v; render(); } });
+  slA2 = K.slider("#s-a2", { label: "a₂", min: -0.6, max: 0.6, step: 0.01, value: S.a2, fmt: function (v) { return K.fix(v, 2); }, on: function (v) { S.a2 = v; render(); } });
+  slA3 = K.slider("#s-a3", { label: "a₃", min: -0.4, max: 0.4, step: 0.01, value: S.a3, fmt: function (v) { return K.fix(v, 2); }, on: function (v) { S.a3 = v; render(); } });
+  [["11", 0, 0], ["13", 0, 2], ["24", 1, 3], ["22", 1, 1]].forEach(function (b) { UI.$("#b-" + b[0]).addEventListener("click", function () { S.i = b[1]; S.j = b[2]; render(); }); });
+  UI.$("#b-c0").addEventListener("click", function () { S.c = 0; render(); });
+  UI.$("#b-c1").addEventListener("click", function () { S.c = 1; render(); });
+  UI.$("#b-pure").addEventListener("click", function () { S.a2 = 0; S.a3 = 0; render(); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); segs(); render(); });
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  K.drag(UI.$("#plotW"), function (px, py) { if (!gW) return null; var xm = L / 2 - MAG * shortOf(S.a, L / 2); return Math.hypot(px - gW.X(xm), py - gW.Y(S.a)) < 28 ? "a" : null; },
+    function (id, px, py) { S.a = clamp(Math.round(gW.iy(py) * 100) / 100, 0.02, 0.3); render(); });
+  K.drag(UI.$("#plotT"), function (px, py) {
+    if (!gT || S.fam !== "sine") return null; var wf = sineW(S.a2, S.a3, 0);
+    if (Math.hypot(px - gT.X(L / 4), py - gT.Y(wf(L / 4))) < 26) return "a2";
+    if (Math.hypot(px - gT.X(L / 2), py - gT.Y(wf(L / 2))) < 26) return "a3";
+    return null;
+  }, function (id, px, py) {
+    var y = gT.iy(py), s4 = Math.SQRT1_2;
+    if (id === "a2") S.a2 = clamp(Math.round((y - s4 * (1 + S.a3)) * 100) / 100, -0.6, 0.6); else S.a3 = clamp(Math.round((1 - y) * 100) / 100, -0.4, 0.4);
+    render();
+  });
+  K.drag(UI.$("#plotR"), function (px, py) {
+    if (!gR) return null; var poly = S.fam === "poly", xv = poly ? S.c : S.a2, yv = poly ? Rpoly(S.c) / PCR : Math.min(4.8, Rsine(S.a2, S.a3) / PCR);
+    return Math.hypot(px - gR.X(xv), py - gR.Y(yv)) < 28 ? "p" : null;
+  }, function (id, px) { var v = Math.round(gR.ix(px) * 100) / 100; if (S.fam === "poly") S.c = clamp(v, 0, 2); else S.a2 = clamp(v, -0.6, 0.6); render(); });
+  tabs = K.tabs(TABS, function () { render(); });
+  K.init({ lab: "buck-kg", render: render });
+  tabs.start();
+
+  /* read-only hook for the course's checks: the names of ref/ref_buck_kg.py */
+  function values() {
+    var out = { EI: EI, Pcr: PCR, c_best: CB, R_poly_best: Rpoly(CB), P1_fe2: FE2, P1_fe4: FE4 }, i, j, n;
+    [["a10", 0.1], ["a20", 0.2]].forEach(function (c) { out["short_" + c[0]] = shortOf(c[1]); out["U_" + c[0]] = energyOf(c[1]); out["Pbal_" + c[0]] = energyOf(c[1]) / shortOf(c[1]); });
+    var kg = kG(LE), k = K.kBeam(EI, LE), G = {}, Gk = {};
+    for (n = 1; n <= 3; n++) G[n] = gaussMat(1, n, LE, 1); for (n = 1; n <= 2; n++) Gk[n] = gaussMat(2, n, LE, EI);
+    for (i = 0; i < 4; i++) for (j = i; j < 4; j++) { var tag = "" + (i + 1) + (j + 1); out["kg_" + tag] = kg[i][j]; out["k_" + tag] = k[i][j]; for (n = 1; n <= 3; n++) out["kg_g" + n + "_" + tag] = G[n][i][j]; for (n = 1; n <= 2; n++) out["k_g" + n + "_" + tag] = Gk[n][i][j]; }
+    [["c000", 0], ["c050", 0.5], ["c100", 1], ["c150", 1.5], ["c200", 2]].forEach(function (c) { out["R_poly_" + c[0]] = Rpoly(c[1]); });
+    [["00_00", 0, 0], ["20_00", 0.2, 0], ["00_20", 0, 0.2], ["30_10", 0.3, 0.1], ["50_00", 0.5, 0]].forEach(function (c) { out["R_sine_" + c[0]] = Rsine(c[1], c[2]); });
+    return out;
+  }
+  window.KgLab = { state: function () { return copy(S); }, tab: function () { return tabs.cur(); }, values: values,
+    set: function (o) { for (var k in o) { if (k === "tab") tabs.show(o[k]); else S[k] = o[k]; } segs(); render(); } };
+})();
+</script>

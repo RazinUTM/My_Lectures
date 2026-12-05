@@ -1,0 +1,242 @@
+<title>Mass Matrix Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+.eqn { white-space: normal; }
+.mrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.mrow .op { font: 600 18px var(--f-mono); color: var(--muted); }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="Eigenproblem, Bahagian 2">Eigenproblems, Part 2</span> · Explorer</p>
+    <h1>Mass Matrix Explorer</h1>
+    <span class="lvl l2">2 · Derivation</span>
+    <p class="lede" data-bm="Dari mana datangnya [m]? Element yang memecut membawa inertia load ρA ü di sepanjangnya, iaitu satu distributed load seperti q(x) dalam Minggu 2 dan 3. Equivalent nodal load bagi load itu ialah [m]{d̈}: setiap lajur [m] ialah load vector bagi satu unit pecutan. Kemudian Rayleigh quotient: nisbah {d}ᵀ[K]{d} / {d}ᵀ[M]{d} bagi sebarang bentuk yang anda seret tidak pernah lebih rendah daripada ω₁².">Where does [m] come from? An accelerating element carries the inertia load ρA ü along its length, a distributed load like the q(x) of Weeks 2 and 3. The equivalent nodal loads of that load are [m]{d̈}: every column of [m] is the load vector of one unit acceleration. Then the Rayleigh quotient: the ratio {d}ᵀ[K]{d} / {d}ᵀ[M]{d} of any shape you drag is never below ω₁².</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-07-vibration/index.html#notes-n3" target="_top" data-bm="Nota §3–§4">Notes §3–§4</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="vib-sdof.html">Oscillator Explorer</a></span><span><span data-bm="Selepas ini">After this</span>: <a href="vib-lumped.html">Lumped Mass Explorer</a></span><span><span data-bm="Explorer utama">Main Explorer</span>: <a href="vibration.html#mass" data-bm="Vibration Explorer, tab Mass matrix">Vibration Explorer, Mass matrix tab</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-inertia" data-tab="inertia" type="button"><span class="n">1</span><span data-bm="Inertia load menjadi [m]">Inertia load becomes [m]</span></button>
+    <button class="tab" role="tab" id="tab-rq" data-tab="rq" type="button"><span class="n">2</span>Rayleigh quotient</button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="tri"><span data-bm="Tab 1, element <b>bar</b>. Klik m₂₂ dalam [m]: node 2 mendapat unit pecutan, node 1 pegun. Bagaimana rupa inertia load di sepanjang element, dan berapa equivalent nodal load-nya? Di mana anda pernah nampak dua nombor ini?">Tab 1, the <b>bar</b> element. Click m₂₂ in [m]: node 2 gets a unit acceleration, node 1 stays still. What does the inertia load along the element look like, and what are its equivalent nodal loads? Where have you seen these two numbers before?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Pecutan di sepanjang element ialah N₂(x) = x/L, jadi inertia load-nya triangular: ρA·x/L, sifar di node 1 dan ρA = 3.04 kN/m di node 2. Equivalent nodal load-nya ialah ∫ρA N₂ Nᵢ dx = ρAL/6 = 1.013 kN di node 1 dan ρAL/3 = 2.027 kN di node 2: tepat load vector bagi triangular load dalam Minggu 2, q₀L/6 dan q₀L/3, dengan q₀ = ρA. Itulah lajur 2 bagi [m] (5.23). Consistent mass matrix bukan resipi baharu: ia load vector Minggu 2 yang digunakan pada inertia load d’Alembert.">The acceleration along the element is N₂(x) = x/L, so the inertia load is triangular: ρA·x/L, zero at node 1 and ρA = 3.04 kN/m at node 2. Its equivalent nodal loads are ∫ρA N₂ Nᵢ dx = ρAL/6 = 1.013 kN at node 1 and ρAL/3 = 2.027 kN at node 2: exactly the load vector of the triangular load of Week 2, q₀L/6 and q₀L/3, with q₀ = ρA. That is column 2 of [m] (5.23). The consistent mass matrix is not a new recipe: it is the load vector of Week 2 applied to d’Alembert’s inertia load.</p></details></li>
+        <li data-ms="rigid"><span data-bm="Tekan <b>Rigid translation</b> (semua titik memecut 1 m/s²) untuk bar, kemudian untuk beam. Jumlahkan nodal force. Apa yang dikatakan oleh hukum Newton? Untuk beam, di mana anda pernah nampak empat nombor itu?">Press <b>Rigid translation</b> (every point accelerates at 1 m/s²) for the bar, then for the beam. Add up the nodal forces. What does Newton’s law say? For the beam, where have you seen the four numbers?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Bar: 3.04 + 3.04 = 6.08 kN = ρAL × 1 m/s², iaitu jisim element didarab pecutan: F = ma. Jadi jumlah semua entri [m] bagi bar ialah jisim element, 6.08 t. Beam: {3.04, 1.013, 3.04, −1.013} = {ρAL/2, ρAL²/12, ρAL/2, −ρAL²/12}, iaitu load vector (3.45) bagi uniform load q = ρA; dua force berjumlah 6.08 kN dan dua couple saling membatalkan. Untuk beam, hanya entri w–w (m₁₁ + m₁₃ + m₃₁ + m₃₃) yang berjumlah ρAL. Cuba juga <b>Rigid rotation</b>: resultant force sifar, dan moment 2.027 kN m = ρAL³/12, iaitu rotational inertia sebatang rod.">Bar: 3.04 + 3.04 = 6.08 kN = ρAL × 1 m/s², the mass of the element times the acceleration: F = ma. So all the entries of the bar’s [m] add to the mass of the element, 6.08 t. Beam: {3.04, 1.013, 3.04, −1.013} = {ρAL/2, ρAL²/12, ρAL/2, −ρAL²/12}, the load vector (3.45) of a uniform load q = ρA; the two forces add to 6.08 kN and the two couples cancel. For the beam only the w–w entries (m₁₁ + m₁₃ + m₃₁ + m₃₃) add to ρAL. Try <b>Rigid rotation</b> as well: the resultant force is zero, and the moment 2.027 kN m = ρAL³/12 is the rotational inertia of a rod.</p></details></li>
+        <li data-ms="rq"><span data-bm="Tab 2, <b>2 element</b>. Mula dengan <b>Garis lurus</b> dan baca √R·L/c. Kemudian seret node 2 (atau gunakan slider) sehingga R paling kecil. Berapa nilainya, dan pada u₂/u₃ berapa?">Tab 2, <b>2 elements</b>. Start from the <b>Straight line</b> and read √R·L/c. Then drag node 2 (or use its slider) until R is as small as it will go. What is it, and at what u₂/u₃?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Garis lurus: √R·L/c = √3 = 1.732, iaitu +10.3% berbanding nilai tepat π/2 = 1.5708 (itu juga jawapan satu element). Nilai terkecil ialah 1.6114 (+2.59%) pada u₂/u₃ = 0.707: itulah ω₁ dan mode 1 bagi mesh dua element, tepat seperti yang diberi oleh ([K] − λ[M]){D} = 0. R ialah nisbah tenaga: strain energy maksimum ½{d}ᵀ[K]{d} terhadap ½{d}ᵀ[M]{d}, iaitu kinetic energy maksimum dibahagi ω². Eigenproblem mencari bentuk yang menjadikan nisbah ini stationary; yang paling kecil ialah λ₁.">Straight line: √R·L/c = √3 = 1.732, +10.3% against the exact π/2 = 1.5708 (it is also the answer of one element). The smallest value is 1.6114 (+2.59%) at u₂/u₃ = 0.707: that is ω₁ and mode 1 of the two-element mesh, exactly what ([K] − λ[M]){D} = 0 gives. R is a ratio of energies: the largest strain energy ½{d}ᵀ[K]{d} over ½{d}ᵀ[M]{d}, the largest kinetic energy divided by ω². The eigenproblem looks for the shapes that make this ratio stationary; the smallest is λ₁.</p></details></li>
+        <li data-ms="bound"><span data-bm="Tab 2, <b>4 element</b>. Cuba tiga bentuk: Garis lurus, Berat sendiri, Mode tepat. Yang mana memberi R paling kecil? Bolehkah sebarang bentuk membawa √R ke bawah nilai tepat π/2?">Tab 2, <b>4 elements</b>. Try the three shapes: Straight line, Own weight, Exact mode. Which gives the smallest R? Can any shape bring √R below the exact π/2?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Garis lurus 1.7321, berat sendiri 1.5894, mode tepat pada node 1.5809 (+0.64%): yang terakhir ialah nilai terkecil yang boleh dicapai oleh mesh ini, dan ia masih di atas π/2. Tiada bentuk yang boleh pergi lebih rendah. Sebabnya: dengan consistent mass, {d}ᵀ[K]{d} dan {d}ᵀ[M]{d} ialah tenaga yang tepat bagi bentuk piecewise linear itu, dan Rayleigh quotient bagi sebarang bentuk yang memenuhi essential condition tidak pernah lebih rendah daripada ω₁² yang tepat. Sebab itulah frequency daripada consistent mass sentiasa datang dari atas (Jadual 5.2). Perhatikan juga: mode FE pada node sama dengan mode tepat, tetapi frequency-nya tidak tepat, kerana bentuk di antara node ialah garis lurus.">Straight line 1.7321, own weight 1.5894, exact mode at the nodes 1.5809 (+0.64%): the last is the smallest this mesh can reach, and it is still above π/2. No shape can go lower. The reason: with the consistent mass, {d}ᵀ[K]{d} and {d}ᵀ[M]{d} are the exact energies of that piecewise linear shape, and the Rayleigh quotient of any shape that satisfies the essential condition is never below the exact ω₁². That is why the frequencies of the consistent mass always come from above (Table 5.2). Notice too: the FE mode at the nodes is the exact mode, yet its frequency is not exact, because between the nodes the shape is a straight line.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <div class="panel" data-for="inertia">
+        <div class="ptitle"><h2 data-bm="Inertia load ρA ü(x), dan equivalent nodal load-nya">The inertia load ρA ü(x), and its equivalent nodal loads</h2><p data-bm="Element dalam Worked Example 5.1: L = 2 m, ρA = 3.04 t/m. Nodal acceleration {d̈} menentukan pecutan di sepanjang element melalui shape function yang sama: ü(x) = ΣNⱼ d̈ⱼ.">The element of Worked Example 5.1: L = 2 m, ρA = 3.04 t/m. The nodal accelerations {d̈} set the acceleration along the element through the same shape functions: ü(x) = ΣNⱼ d̈ⱼ.</p></div>
+        <div class="canvas-wrap"><canvas id="plotA" aria-label="The inertia load along the element"></canvas></div>
+        <p class="cv-note" id="noteA"></p>
+        <div class="canvas-wrap"><canvas id="plotB" aria-label="The inertia load times the shape function of the chosen dof: its area is the nodal load"></canvas></div>
+        <p class="eqn" id="eqnA" aria-live="polite"></p>
+        <div class="blk"><p class="sub" data-bm="[m]{d̈} = equivalent nodal load. Klik satu entri: lajurnya ialah dof yang memecut, barisnya ialah tempat force dibaca.">[m]{d̈} = the equivalent nodal loads. Click an entry: its column is the dof that accelerates, its row is where the force is read.</p>
+          <div class="mrow"><div id="mat"></div><span class="op">×</span><div id="vecA"></div><span class="op">=</span><div id="vecF"></div></div></div>
+        <div class="readouts" id="roA"></div>
+      </div>
+      <div class="panel" data-for="rq">
+        <div class="ptitle"><h2 data-bm="Rayleigh quotient R = {d}ᵀ[K]{d} / {d}ᵀ[M]{d}">The Rayleigh quotient R = {d}ᵀ[K]{d} / {d}ᵀ[M]{d}</h2><p data-bm="Bar fixed–free, EA = 8 × 10⁶ kN, ρA = 3.04 t/m, L = 4 m; c = √(E/ρ) = 1622 m/s. ω₁ tepat = πc/2L = 637.0 rad/s. Seret node untuk mengubah bentuk.">The fixed–free bar, EA = 8 × 10⁶ kN, ρA = 3.04 t/m, L = 4 m; c = √(E/ρ) = 1622 m/s. Exact ω₁ = πc/2L = 637.0 rad/s. Drag the nodes to change the shape.</p></div>
+        <div class="canvas-wrap"><canvas id="plotS" aria-label="The trial shape along the bar, with a handle at every free node"></canvas></div>
+        <p class="cv-note" id="noteS"></p>
+        <div class="canvas-wrap"><canvas id="plotR" aria-label="The square root of the Rayleigh quotient as the chosen node is moved, against the exact frequency and the frequency of the mesh"></canvas></div>
+        <p class="cv-note" id="noteR"></p>
+        <p class="eqn" id="eqnR" aria-live="polite"></p>
+        <div class="readouts" id="roR"></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="inertia"><h3>Element</h3><div id="c-el"></div></div>
+      <div class="group" data-for="inertia"><h3 data-bm="Nodal acceleration {d̈}">Nodal accelerations {d̈}</h3><div id="s-a1"></div><div id="s-a2"></div><div id="s-a3"></div><div id="s-a4"></div>
+        <div class="btnrow"><button id="b-rigid" type="button">Rigid translation</button><button id="b-rot" type="button">Rigid rotation</button></div></div>
+      <div class="group" data-for="inertia"><h3 data-bm="Baca force pada dof">Read the force at dof</h3><div id="c-row"></div></div>
+      <div class="group" data-for="rq"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-ne"></div></div>
+      <div class="group" data-for="rq"><h3 data-bm="Bentuk {d}: nilai pada node">The shape {d}: values at the nodes</h3><div id="s-d1"></div><div id="s-d2"></div><div id="s-d3"></div><div id="s-d4"></div>
+        <div class="btnrow"><button id="b-line" type="button" data-bm="Garis lurus">Straight line</button><button id="b-para" type="button" data-bm="Berat sendiri">Own weight</button><button id="b-sine" type="button" data-bm="Mode tepat">Exact mode</button></div>
+        <p class="hint" data-bm="Garis lurus: x/L. Berat sendiri: bentuk static di bawah axial load seragam, 2x/L − (x/L)². Mode tepat: sin(πx/2L) pada node.">Straight line: x/L. Own weight: the static shape under a uniform axial load, 2x/L − (x/L)². Exact mode: sin(πx/2L) at the nodes.</p></div>
+      <div class="row"><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Tab 1: prinsip d’Alembert menjadikan inertia sebagai load, ρA ü per unit panjang, menentang pecutan (Nota §2). Dengan ü = ΣNⱼ d̈ⱼ, equivalent nodal load-nya ialah fᵢ = ∫ρA(ΣNⱼ d̈ⱼ)Nᵢ dx = Σmᵢⱼ d̈ⱼ, mᵢⱼ = ρA∫NᵢNⱼ dx, (5.19) dan (5.45); bar (5.23), beam (5.49) dengan m₂₄ = −3L². Rigid rotation: pecutan (x − L/2) rad/s², iaitu {−L/2, 1, L/2, 1}. Tab 2: [K] dan consistent [M] bagi ne linear element yang sama panjang; R dalam s⁻², √R dalam rad/s; ω₁ tepat daripada Nota §2.">Tab 1: d’Alembert’s principle turns inertia into a load, ρA ü per unit length, against the acceleration (Notes §2). With ü = ΣNⱼ d̈ⱼ its equivalent nodal loads are fᵢ = ∫ρA(ΣNⱼ d̈ⱼ)Nᵢ dx = Σmᵢⱼ d̈ⱼ, mᵢⱼ = ρA∫NᵢNⱼ dx, (5.19) and (5.45); bar (5.23), beam (5.49) with m₂₄ = −3L². Rigid rotation: the acceleration (x − L/2) rad/s², that is {−L/2, 1, L/2, 1}. Tab 2: [K] and the consistent [M] of ne equal linear elements; R in s⁻², √R in rad/s; exact ω₁ from Notes §2.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 5, §5.1–§5.4. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, RHOA = 76 * 0.04, LE = 2, EA = 200e6 * 0.04, LB = 4, C = Math.sqrt(200e6 / 76), OMX = Math.PI * C / (2 * LB);
+  var NAMES = { bar: ["u₁", "u₂"], beam: ["w₁", "θ₁", "w₂", "θ₂"] }, ACC = { bar: ["ü₁", "ü₂"], beam: ["ẅ₁", "θ̈₁", "ẅ₂", "θ̈₂"] };
+  var DEF = { el: "bar", acc: [0, 1], row: 1, ne: 2, d: [0.5, 1], sel: 0 };
+  var S = JSON.parse(JSON.stringify(DEF)), TAB, seen = {}, slA = [], slD = [], gS = null;
+
+  /* ---- tab 1: the element ---- */
+  function shapeN(el, x) { return el === "bar" ? [(LE - x) / LE, x / LE] : K.hermite(LE, x); }
+  function mEl(el) {
+    var L = LE, a;
+    if (el === "bar") { a = RHOA * L / 6; return [[2 * a, a], [a, 2 * a]]; }
+    a = RHOA * L / 420;
+    return [[156, 22 * L, 54, -13 * L], [22 * L, 4 * L * L, 13 * L, -3 * L * L], [54, 13 * L, 156, -22 * L], [-13 * L, -3 * L * L, -22 * L, 4 * L * L]].map(function (r) { return r.map(function (v) { return v * a; }); });
+  }
+  function accAt(el, acc, x) { return K.dot(shapeN(el, x), acc); }                       /* ü(x) = ΣNⱼ d̈ⱼ */
+  function forces(el, acc) {                                                              /* fᵢ = ∫ρA ü Nᵢ dx, by Gauss quadrature */
+    return NAMES[el].map(function (_, i) { return K.integ(function (x) { return RHOA * accAt(el, acc, x) * shapeN(el, x)[i]; }, 0, LE, 2); });
+  }
+  function unitOf(acc) { var nz = []; acc.forEach(function (v, j) { if (Math.abs(v) > 1e-12) nz.push(j); }); return nz.length === 1 && Math.abs(acc[nz[0]] - 1) < 1e-12 ? nz[0] : -1; }
+  function same(a, b) { return a.length === b.length && a.every(function (v, i) { return Math.abs(v - b[i]) < 1e-9; }); }
+  var RIGID = { bar: [1, 1], beam: [1, 0, 1, 0] }, ROT = [-LE / 2, 1, LE / 2, 1];
+
+  /* ---- tab 2: the fixed–free bar of ne linear elements, free dofs = nodes 2 … ne + 1 ---- */
+  function mesh(ne) {
+    var h = LB / ne, Kr = K.zeros(ne), Mr = K.zeros(ne), k = EA / h, m = RHOA * h / 6;
+    for (var e = 0; e < ne; e++) {   /* element e joins node e (held when e = 0) and node e + 1; free index = node − 1 */
+      var a = e - 1, b = e; Kr[b][b] += k; Mr[b][b] += 2 * m;
+      if (a >= 0) { Kr[a][a] += k; Kr[a][b] -= k; Kr[b][a] -= k; Mr[a][a] += 2 * m; Mr[a][b] += m; Mr[b][a] += m; }
+    }
+    return { ne: ne, h: h, Kr: Kr, Mr: Mr };
+  }
+  function rq(ms, d) { return K.dot(d, K.mvec(ms.Kr, d)) / K.dot(d, K.mvec(ms.Mr, d)); }
+  function shapeOf(name, ne) { var d = []; for (var i = 1; i <= ne; i++) { var s = i / ne; d.push(name === "line" ? s : name === "para" ? 2 * s - s * s : Math.sin(Math.PI * s / 2)); } return d; }
+  function nd(v) { return +(+v).toFixed(4); }
+
+  function renderInertia() {
+    var el = S.el, n = NAMES[el].length, acc = S.acc, f = forces(el, acc), M = mEl(el), uj = unitOf(acc), i = Math.min(S.row, n - 1);
+    var accC = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted");
+    var p = function (x) { return RHOA * accAt(el, acc, x); }, Ni = function (x) { return shapeN(el, x)[i]; };
+    var g = K.chart(UI.$("#plotA"), { x: [0, LE], top: 50, xlabel: "x (m)", ylabel: "ρA ü", unit: "kN/m", h: 200, yrange: [-3.6, 3.6], fills: [{ f: p }], lines: [{ f: p, color: accC, lw: 2.6 }] });
+    /* the element above the chart, on the chart's x scale */
+    var ctx = g.ctx, yb = 26; ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillRect(g.X(0), yb - (el === "bar" ? 8 : 5), g.X(LE) - g.X(0), el === "bar" ? 16 : 10); ctx.strokeRect(g.X(0), yb - (el === "bar" ? 8 : 5), g.X(LE) - g.X(0), el === "bar" ? 16 : 10);
+    [0, LE].forEach(function (x, k) { ctx.beginPath(); ctx.arc(g.X(x), yb, 5, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill(); g.lab.put(t("node ", "node ") + (k + 1), g.X(x) + (k ? -10 : 10), yb - 17, ink, k ? "right" : "left", 12.5, true); });
+    g.lab.put(el === "bar" ? t("bar element, L = 2 m", "bar element, L = 2 m") : t("beam element, L = 2 m", "beam element, L = 2 m"), (g.X(0) + g.X(LE)) / 2, yb - 17, muted, "center", 12.5, true);
+    UI.$("#noteA").textContent = t("The inertia load ρA ü(x) for these nodal accelerations (drawn in the direction of ü; it acts against it). Red: positive, blue: negative.", "Inertia load ρA ü(x) bagi nodal acceleration ini (dilukis mengikut arah ü; ia bertindak menentangnya). Merah: positif, biru: negatif.");
+    var prod = function (x) { return p(x) * Ni(x); }, sc = el === "beam" && i % 2 ? 1 : 3;
+    K.chart(UI.$("#plotB"), { x: [0, LE], xlabel: "x (m)", ylabel: "ρA ü N" + K.sub(i + 1), unit: el === "beam" && i % 2 ? "kN" : "kN/m", h: 190, yrange: [-3.6 * (sc === 1 ? 0.5 : 1), 3.6 * (sc === 1 ? 0.5 : 1)],
+      fills: [{ f: prod, pos: accC, neg: teal, alpha: 0.28 }], lines: [{ f: prod, color: ink, lw: 2.2 }, { f: function (x) { return Ni(x) * 3; }, color: muted, lw: 1.4, dash: [5, 4] }] });
+    var unit = el === "beam" && i % 2 ? "kN m" : "kN";
+    UI.$("#eqnA").innerHTML = "f" + K.sub(i + 1) + " = ∫₀ᴸ ρA ü(x) N" + K.sub(i + 1) + "(x) dx = " + t("the area above", "luas di atas") + " = " + M[i].map(function (v, j) { return Math.abs(acc[j]) < 1e-12 ? null : "m" + K.sub(i + 1) + K.sub(j + 1) + "·" + K.fix(acc[j], 2); }).filter(Boolean).join(" + ").replace(/\+ −/g, "− ") + " = <span class='hl'>" + K.fix(K.zero(f[i], 1), 4) + "</span> " + unit
+      + " &nbsp;(" + t("dashed: N", "putus-putus: N") + K.sub(i + 1) + " × 3)";
+    K.cells("#mat", M, { fmt: function (v) { return K.fix(v, 4); }, rows: NAMES[el], cols: ACC[el], name: "[m]",
+      hit: function (r, c) { return r === i && (uj < 0 ? Math.abs(acc[c]) > 1e-12 : c === uj); }, pick: function (r, c) { var a = NAMES[el].map(function () { return 0; }); a[c] = 1; S.acc = a; S.row = r; render(); } });
+    K.cells("#vecA", acc.map(function (v) { return [v]; }), { fmt: function (v) { return K.fix(v, 2); }, cols: ["{d̈}"], name: "{d̈}" });
+    K.cells("#vecF", f.map(function (v) { return [K.zero(v, 1)]; }), { fmt: function (v) { return K.fix(v, 4); }, cols: ["{f}"], name: "{f}", hit: function (r) { return r === i; }, pick: function (r) { S.row = r; render(); } });
+    var ro = UI.$("#roA"); ro.innerHTML = "";
+    var tot = K.integ(p, 0, LE, 2), fsum = el === "bar" ? f[0] + f[1] : f[0] + f[2];
+    K.ro(ro, t("Total inertia load ∫ρA ü dx", "Jumlah inertia load ∫ρA ü dx"), K.fix(K.zero(tot, 1), 4) + " <small>kN</small>", t("the resultant of the distributed load", "resultant bagi distributed load itu"));
+    K.ro(ro, t("Sum of the nodal forces", "Jumlah nodal force"), K.fix(K.zero(fsum, 1), 4) + " <small>kN</small>", el === "bar" ? "f₁ + f₂" : t("f₁ + f₃ (the two forces)", "f₁ + f₃ (dua force)"), Math.abs(fsum - tot) < 1e-9 ? "good" : "");
+    if (el === "beam") { var mo = -f[0] * LE / 2 + f[1] + f[2] * LE / 2 + f[3]; K.ro(ro, t("Moment about the centre", "Moment terhadap pusat"), K.fix(K.zero(mo, 1), 4) + " <small>kN m</small>", "−f₁L/2 + f₂ + f₃L/2 + f₄"); }
+    K.ro(ro, t("Mass of the element", "Jisim element"), K.fix(RHOA * LE, 2) + " <small>t</small>", "ρAL = 3.04 × 2");
+    slA.forEach(function (s, j) { s.host.hidden = j >= n; if (j < n) { s.sl.set(+acc[j].toFixed(2)); } });
+    UI.$("#b-rot").hidden = el !== "beam";
+    /* milestones */
+    if (el === "bar" && same(acc, [0, 1])) K.done("tri");
+    if (same(acc, RIGID[el])) seen["rigid-" + el] = 1;
+    if (seen["rigid-bar"] && seen["rigid-beam"]) K.done("rigid");
+  }
+
+  function renderRq() {
+    var ne = S.ne, ms = mesh(ne), d = S.d, h = ms.h, sel = Math.min(S.sel, ne - 1), R = rq(ms, d), e = K.geneig(ms.Kr, ms.Mr), lam1 = e.val[0];
+    var acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted");
+    var pts = [[0, 0]].concat(d.map(function (v, i) { return [(i + 1) * h, v]; }));
+    gS = K.chart(UI.$("#plotS"), { x: [0, LB], top: 40, mr: 30, xlabel: "x (m)", ylabel: "u", unit: "", h: 240, yrange: [-0.45, 1.65], xticks: pts.map(function (q) { return +q[0].toFixed(3); }),
+      lines: [{ f: function (x) { return (d[ne - 1] || 1) * Math.sin(Math.PI * x / (2 * LB)); }, color: muted, lw: 1.4, dash: [5, 4] }, { pts: pts, color: acc, lw: 2.6 }], dots: [{ x: 0, y: 0, color: ink, r: 4 }] });
+    var ctx = gS.ctx; ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillRect(gS.X(0), 18, gS.X(LB) - gS.X(0), 14); ctx.strokeRect(gS.X(0), 18, gS.X(LB) - gS.X(0), 14); K.wall(ctx, gS.X(0), 25, 18, -1, ink);
+    pts.forEach(function (q, i) { ctx.beginPath(); ctx.arc(gS.X(q[0]), 25, 3.5, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill(); if (i) { K.grip(ctx, gS.X(q[0]), gS.Y(Math.max(-0.45, Math.min(1.65, q[1]))), i - 1 === sel ? acc : ink, "y"); gS.lab.put("u" + K.sub(i + 1), gS.X(q[0]) + (i === ne ? -14 : 14), gS.Y(Math.max(-0.45, Math.min(1.65, q[1]))) - 16, i - 1 === sel ? acc : ink, i === ne ? "right" : "left", 12.5, true); } });
+    UI.$("#noteS").textContent = t("red: the trial shape (straight between the nodes) · dashed: the exact mode sin(πx/2L), scaled to the end value", "merah: trial shape (lurus di antara node) · putus-putus: mode tepat sin(πx/2L), diskalakan kepada nilai hujung");
+    /* √R·L/c as the chosen node is moved, the others kept */
+    var fR = function (v) { var dd = d.slice(); dd[sel] = v; var den = K.dot(dd, K.mvec(ms.Mr, dd)); return den > 1e-12 ? Math.sqrt(Math.max(0, K.dot(dd, K.mvec(ms.Kr, dd)) / den)) * LB / C : NaN; };
+    var cur = Math.sqrt(R) * LB / C, mn = Math.sqrt(lam1) * LB / C;
+    var YT = 1.95, gR = K.chart(UI.$("#plotR"), { x: [-0.4, 1.6], xlabel: "u" + K.sub(sel + 2), ylabel: "√R · L/c", unit: "", h: 260, yrange: [1.5, YT], lines: [{ f: fR, color: acc, lw: 2.4, n: 300 }],
+      hlines: [{ y: Math.PI / 2, color: ink, dash: [2, 3] }, { y: mn, color: teal }],
+      dots: [{ x: Math.max(-0.4, Math.min(1.6, d[sel])), y: Math.min(YT, cur), color: acc, label: K.fix(cur, 4), at: cur > YT - 0.08 ? "below" : null, force: true }] });
+    gR.lab.put(t("this mesh: ", "mesh ini: ") + K.fix(mn, 4), gR.ml + 6, gR.Y(mn) - 10, teal, "left", 12.5, true);
+    gR.lab.put(t("exact π/2 = 1.5708", "tepat π/2 = 1.5708"), gR.W - gR.mr - 6, gR.Y(Math.PI / 2) + 11, ink, "right", 12.5, true);
+    UI.$("#noteR").textContent = t("√R·L/c as node " + (sel + 2) + " is moved and the other nodes are kept (the node last moved). It never goes under the blue line, and the blue line never under the exact one.", "√R·L/c apabila node " + (sel + 2) + " digerakkan dan node lain dikekalkan (node yang terakhir digerakkan). Ia tidak pernah turun di bawah garis biru, dan garis biru tidak pernah di bawah nilai tepat.");
+    var num = K.dot(d, K.mvec(ms.Kr, d)), den = K.dot(d, K.mvec(ms.Mr, d));
+    UI.$("#eqnR").innerHTML = "R = {d}ᵀ[K]{d} / {d}ᵀ[M]{d} = " + K.num(num, 4) + " / " + K.num(den, 4) + " = <span class='hl'>" + K.num(R, 5) + "</span> s⁻² &nbsp;→&nbsp; √R = " + K.fix(Math.sqrt(R), 1) + " rad/s = <span class='hl'>" + K.fix(cur, 4) + "</span> c/L";
+    var ro = UI.$("#roR"); ro.innerHTML = "";
+    K.ro(ro, "√R · L/c", K.fix(cur, 4), t("this shape: ", "bentuk ini: ") + K.fix(Math.sqrt(R), 1) + " rad/s", "hot");
+    K.ro(ro, t("Against the exact ω₁", "Berbanding ω₁ tepat"), K.pct(Math.sqrt(R), OMX), "π/2 = 1.5708 · " + K.fix(OMX, 1) + " rad/s", Math.sqrt(R) < OMX ? "" : "");
+    K.ro(ro, t("ω₁ of this mesh", "ω₁ mesh ini"), K.fix(mn, 4), K.fix(Math.sqrt(lam1), 1) + " rad/s · " + K.pct(Math.sqrt(lam1), OMX), R / lam1 - 1 < 0.004 ? "good" : "");
+    if (ne > 1) K.ro(ro, "u" + K.sub(ne) + "/u" + K.sub(ne + 1), Math.abs(d[ne - 1]) > 1e-9 ? K.fix(d[ne - 2] / d[ne - 1], 3) : "—", t("node before the end over the end", "node sebelum hujung per hujung"));
+    slD.forEach(function (s, j) { s.host.hidden = j >= ne; if (j < ne) s.sl.set(+d[j].toFixed(3)); });
+    /* milestones */
+    if (ne === 2 && same(d, shapeOf("line", 2))) seen.line2 = 1;
+    if (ne === 2 && seen.line2 && R / lam1 - 1 < 0.004) K.done("rq");
+    if (ne === 4 && R / lam1 - 1 < 0.004) K.done("bound");
+  }
+  function render() { if (TAB.cur() === "rq") renderRq(); else renderInertia(); }
+
+  function segs() {
+    UI.seg(UI.$("#c-el"), "el", [{ value: "bar", label: "bar" }, { value: "beam", label: "beam" }], S.el, function (v) { S.el = v; S.acc = v === "bar" ? [0, 1] : [0, 0, 1, 0]; S.row = v === "bar" ? 1 : 2; segs(); render(); });
+    UI.seg(UI.$("#c-row"), "row", NAMES[S.el].map(function (nm, i) { return { value: i, label: nm }; }), Math.min(S.row, NAMES[S.el].length - 1), function (v) { S.row = +v; render(); });
+    UI.seg(UI.$("#c-ne"), "ne", [1, 2, 3, 4].map(function (v) { return { value: v, label: String(v) }; }), S.ne, function (v) { S.ne = +v; S.d = shapeOf("line", S.ne); S.sel = Math.max(0, S.ne - 2); render(); });
+    slA.forEach(function (s, j) { s.sl.el.previousSibling.innerHTML = (ACC[S.el][j] || ""); });
+  }
+  [0, 1, 2, 3].forEach(function (j) {
+    var host = UI.$("#s-a" + (j + 1));
+    slA.push({ host: host, sl: K.slider(host, { label: ACC.beam[j], min: -1, max: 1, step: 0.05, value: 0, fmt: function (v) { return K.fix(v, 2); }, on: function (v) { S.acc[j] = v; render(); } }) });
+    host = UI.$("#s-d" + (j + 1));
+    slD.push({ host: host, sl: K.slider(host, { label: "u" + K.sub(j + 2), min: -0.4, max: 1.6, step: 0.005, value: 0, fmt: function (v) { return K.fix(v, 3); }, on: function (v) { S.d[j] = v; S.sel = j; render(); } }) });
+  });
+  UI.$("#b-rigid").addEventListener("click", function () { S.acc = RIGID[S.el].slice(); S.row = 0; segs(); render(); });
+  UI.$("#b-rot").addEventListener("click", function () { if (S.el !== "beam") return; S.acc = ROT.slice(); S.row = 0; segs(); render(); });
+  ["line", "para", "sine"].forEach(function (nm) { UI.$("#b-" + nm).addEventListener("click", function () { S.d = shapeOf(nm, S.ne).map(nd); if (nm === "line") S.d = shapeOf(nm, S.ne); render(); }); });
+  UI.$("#b-reset").addEventListener("click", function () { S = JSON.parse(JSON.stringify(DEF)); segs(); render(); });
+  K.drag(UI.$("#plotS"), function (px, py) {
+    if (!gS) return null; var h = LB / S.ne, best = null, bd = 26;
+    S.d.forEach(function (v, i) { var dd = Math.hypot(px - gS.X((i + 1) * h), py - gS.Y(Math.max(-0.45, Math.min(1.65, v)))); if (dd < bd) { bd = dd; best = i; } });
+    return best;
+  }, function (i, px, py) { S.d[i] = Math.max(-0.4, Math.min(1.6, Math.round(gS.iy(py) * 200) / 200)); S.sel = i; render(); });
+  TAB = K.tabs(["inertia", "rq"], function () { render(); });
+  segs();
+  K.init({ lab: "vib-mass", render: render });
+  TAB.start();
+
+  /* the numbers of ref/ref_vib_mass.py, from this Explorer's own functions */
+  function values() {
+    var out = { mass: RHOA * LE, c: C, om_exact: OMX }, mb = mEl("bar"), mm = mEl("beam"), i, j;
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) out["bar_m" + (i + 1) + (j + 1)] = mb[i][j];
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) out["beam_m" + (i + 1) + (j + 1)] = mm[i][j];
+    var cases = { bar_u1: ["bar", [1, 0]], bar_u2: ["bar", [0, 1]], bar_rigid: ["bar", RIGID.bar], beam_rigid: ["beam", RIGID.beam], beam_rot: ["beam", ROT], beam_d2: ["beam", [0, 1, 0, 0]] };
+    Object.keys(cases).forEach(function (nm) { forces(cases[nm][0], cases[nm][1]).forEach(function (v, k) { out[nm + "_f" + (k + 1)] = v; }); });
+    var f = forces("beam", ROT);
+    out.beam_rot_force = f[0] + f[2]; out.beam_rot_moment = -f[0] * LE / 2 + f[1] + f[2] * LE / 2 + f[3];
+    out.bar_sum = mb[0][0] + mb[0][1] + mb[1][0] + mb[1][1]; out.beam_sum_w = mm[0][0] + mm[0][2] + mm[2][0] + mm[2][2];
+    [1, 2, 3, 4].forEach(function (ne) {
+      var ms = mesh(ne), e = K.geneig(ms.Kr, ms.Mr);
+      out["rq_ne" + ne + "_lam1"] = e.val[0]; out["rq_ne" + ne + "_lammax"] = e.val[ne - 1];
+      ["line", "para", "sine"].forEach(function (nm) { out["rq_ne" + ne + "_" + nm] = rq(ms, shapeOf(nm, ne)); });
+      if (ne === 2) out.rq_ne2_ratio = e.vec[0][0] / e.vec[0][1];
+    });
+    return out;
+  }
+  /* read-only hooks for the course's own checks; set() takes tab, el, acc, row, ne, d, sel */
+  window.MassLab = { state: function () { var o = JSON.parse(JSON.stringify(S)); o.tab = TAB.cur(); return o; }, values: values,
+    set: function (o) {
+      if (o.el && o.el !== S.el && !o.acc) { S.acc = o.el === "bar" ? [0, 1] : [0, 0, 1, 0]; S.row = 0; }
+      if (o.ne && o.ne !== S.ne && !o.d) { S.d = shapeOf("line", o.ne); S.sel = Math.max(0, o.ne - 2); }
+      for (var k in o) if (k !== "tab") S[k] = Array.isArray(o[k]) ? o[k].slice() : o[k];
+      if (S.acc.length !== NAMES[S.el].length) S.acc = NAMES[S.el].map(function (_, j) { return S.acc[j] || 0; });
+      if (S.d.length !== S.ne) S.d = shapeOf("line", S.ne);
+      S.row = Math.min(S.row, NAMES[S.el].length - 1); S.sel = Math.min(S.sel, S.ne - 1);
+      segs(); if (o.tab && o.tab !== TAB.cur()) TAB.show(o.tab); else render();
+    } };
+})();
+</script>

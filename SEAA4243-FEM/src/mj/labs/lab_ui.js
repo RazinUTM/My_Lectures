@@ -188,6 +188,44 @@ var UI = (function () {
     rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
   }
-  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, fitCanvas: fitCanvas, view: view,
+  /* Language and theme: every Explorer follows the course preference (localStorage "seaa4243-prefs") and has its own
+     BM/EN button in the header. In the page: <tag data-bm="Malay">English</tag> (data-bm-aria for an aria-label);
+     in the script: UI.t(en, ms). UI.i18n(render) starts it; render is called again when the language changes.
+     Malay narration, English technical terms. */
+  var PREFS = "seaa4243-prefs", _render = function () {};
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  var _lang = prefs().lang === "ms" ? "ms" : "en";
+  function t(en, ms) { return _lang === "ms" && ms != null ? ms : en; }
+  function applyLang() {
+    var root = document.documentElement; root.setAttribute("data-lang", _lang); root.setAttribute("lang", _lang);
+    $$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = _lang === "ms" ? n.getAttribute("data-bm") : n._en; });
+    $$("[data-bm-aria]").forEach(function (n) { if (n._enA == null) n._enA = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", _lang === "ms" ? n.getAttribute("data-bm-aria") : n._enA); });
+    var b = $("#k-lang"); if (b) { b.textContent = _lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", _lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
+  }
+  function applyTheme() { var th = prefs().theme, root = document.documentElement; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
+  function setLang(l) {
+    _lang = l === "ms" ? "ms" : "en";
+    var p = prefs(); p.lang = _lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
+    applyLang(); _render();
+  }
+  function i18n(render) {
+    _render = render || _render;
+    var top = $("header.top");
+    if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
+    applyTheme(); applyLang();
+    /* the site's own bar and footer around an Explorer are parsed after this script: give them their language too */
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLang);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== PREFS) return;
+      var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }
+    });
+  }
+  /* Derivatives are written as fractions, as in the notes: du/dx in a sentence, on a canvas and in a table head;
+     stacked in an equation that stands on its own line. UI.dd("u", "x", 2) is the stacked d²u/dx², as HTML;
+     UI.frac(a, b) any stacked fraction. A fourth argument "∂" gives a partial derivative. */
+  var SUPS = ["", "", "²", "³", "⁴"];
+  function frac(a, b) { return '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function dd(f, x, n, d) { d = d || "d"; n = n || 1; return frac(d + SUPS[n] + f, d + x + SUPS[n]); }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, t: t, lang: function () { return _lang; }, setLang: setLang, i18n: i18n, applyLang: applyLang, frac: frac, dd: dd, fitCanvas: fitCanvas, view: view,
            paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
 })();

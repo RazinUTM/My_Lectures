@@ -37,4 +37,19 @@ Order of work after a content change:
 the Explorer tasks (`LAB_TASKS` ids) that the section prepares. The box is empty in the page;
 `shared/course.js` fills it from the task cards. The build stops unless every task is placed exactly once.
 
+Layered Explorers (all seven 1D weeks, three per week, 4 Dec 2026; the plan and the record are `EXPLORER_PLAN.md`): optional Explorers around a
+week's core one, in three layers (1 Foundation, 2 Derivation, 3 Beyond the text). Sources `mj/labs/bar-*.src.html`
+with the kit `mj/labs/lab_kit.js` and `lab_kit.css` (language, theme, tasks, charts with handles to drag); a part lists
+them in `PART["more_labs"]` of its `tools/content_pN.py` and places each in the notes with `MORE("id")`, after `TRY()`
+and before `KP()`. The build stops unless every one is placed exactly once. Their numbers: `python3 mj/labs/ref/layers_ref.py`
+(numpy) writes `layers_ref.json`; `NODE_PATH=$(npm root -g) node tools/functest_layers.cjs` checks the Explorers
+against it, alone and inside the part pages (recipes for the tasks in `tools/functest_layers.json`).
+
+Language and notation in the Explorers (4 Dec 2026): every Explorer of Weeks 1–7 follows the course language and theme and has
+a BM/EN button. `mj/labs/lab_ui.js` carries it: `UI.i18n(render)` at start-up, `UI.t(en, ms)` in the script,
+`<tag data-bm="Malay">English</tag>` in the page. Derivatives are written as fractions, never with primes: du/dx, d²w/dx² in a
+sentence, a label or a canvas; stacked (`UI.dd`, `UI.frac`, CSS `.fr`) in an equation on its own line; a prime means a local
+axis of the text only (x′, {d′}). `NODE_PATH=$(npm root -g) node tools/functest_core.cjs` checks that the six core Explorers
+show the same numbers in both languages.
+
 A fresh clone rebuilds to the committed pages byte for byte (checked 24 Nov 2026).

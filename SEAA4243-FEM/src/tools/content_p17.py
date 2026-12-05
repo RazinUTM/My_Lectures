@@ -7,7 +7,7 @@ Plane Structures (with Matlab), MSNM 2018, Sections 5.1-5.4 and 5.6.
 lambda = omega^2 > 0 and the statement is ([K] - lambda[M]){D} = 0 (Table 5.1, (5.26)). The beam mass uses
 m24 = -3L^2 rho A L/420 ((5.49) misprints -13L^2; the notes say so where students meet it). Beam signs as Weeks 3 and 6.
 Every number is printed by code/fe_vibration.py (src/mj/eqs_vib.py checks the typed ones against it)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -23,6 +23,18 @@ PART = {
     "pdf": "pdf/vibration-slides.pdf",
     "lab": {"id": "vibration", "file": "../labs/vibration.html", "name": "Vibration Explorer", "inclass": "we51"},
     "after_extra": [("The Test this week: Weeks 1–7 (revise with the Notes and Exercises of all seven parts)", "Test minggu ini: Minggu 1–7 (ulang kaji dengan Nota dan Latihan ketujuh-tujuh bahagian)")],
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "vib-sdof", "level": 1, "name": "Oscillator Explorer", "min": 10, "secs": "§1–§2",
+         "blurb": ("One mass on a bar: pull it, let go, time the period. Then two masses: released in a mode shape they move in step; released anyhow, the motion is the sum of the two modes.",
+                   "Satu jisim pada sebatang bar: tarik, lepaskan, ukur tempohnya. Kemudian dua jisim: dilepaskan dalam satu mode shape, kedua-duanya bergerak serentak; dilepaskan sebarangan, gerakannya ialah hasil tambah dua mode.")},
+        {"id": "vib-mass", "level": 2, "name": "Mass Matrix Explorer", "min": 15, "secs": "§3–§4",
+         "blurb": ("Where [m] comes from: the inertia load ρA ü is a distributed load, and its equivalent nodal loads are [m]{d̈}. Then the Rayleigh quotient of a shape you drag: never below ω<sub>1</sub>².",
+                   "Dari mana datangnya [m]: inertia load ρA ü ialah distributed load, dan equivalent nodal load-nya ialah [m]{d̈}. Kemudian Rayleigh quotient bagi bentuk yang anda seret: tidak pernah di bawah ω<sub>1</sub>².")},
+        {"id": "vib-lumped", "level": 3, "name": "Lumped Mass Explorer", "min": 20, "secs": "§4–§5",
+         "blurb": ("Consistent mass comes from above, lumped mass from below, and their average beats both. In what sense are the modes orthogonal, and how many modes of a mesh can be trusted?",
+                   "Consistent mass datang dari atas, lumped mass dari bawah, dan purata kedua-duanya mengatasi kedua-duanya. Dalam erti kata apa mode itu orthogonal, dan berapa banyak mode daripada satu mesh yang boleh dipercayai?")},
+    ],
     "minutes": {"n1": 12, "n2": 14, "n3": 15, "n4": 12, "n5": 18, "n6": 21},
     "target_min": 35,
     "code": "vibration",
@@ -137,6 +149,7 @@ def notes(A):
         + A.eq("v_bar_exact_n")
         + SB(P("The beam has a fourth-order equation and a transcendental characteristic equation for each pair of supports; its roots β<sub>n</sub>L give the classical frequencies used in §5 to check the finite element results:", "Beam mempunyai persamaan peringkat keempat dan characteristic equation transcendental bagi setiap pasangan support; punca β<sub>n</sub>L memberi frequency klasik yang digunakan dalam §5 untuk menyemak keputusan finite element:"))
         + A.eq("v_beam_exact")
+        + MORE("vib-sdof")
         + KP([("D’Alembert: the inertia force ρA ü (or ρA ẅ) per length acts against the acceleration; add it to the slice as a load.", "D’Alembert: inertia force ρA ü (atau ρA ẅ) per panjang bertindak bertentangan dengan pecutan; tambahkannya pada hirisan sebagai load."),
               ("Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration takes q = 0 and the essential conditions only.", "Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration mengambil q = 0 dan essential condition sahaja."),
               ("Exact: fixed–free bar ω<sub>n</sub> = (2n − 1)πc/2L, c = √(E/ρ); beam ω<sub>n</sub> = (β<sub>n</sub>L)²√(EI/ρAL⁴).", "Tepat: bar fixed–free ω<sub>n</sub> = (2n − 1)πc/2L, c = √(E/ρ); beam ω<sub>n</sub> = (β<sub>n</sub>L)²√(EI/ρAL⁴).")])
@@ -182,6 +195,7 @@ def notes(A):
         + SB(P("For the 2 m elements of Worked Example 5.1 the beam [m] is, with three decimals as the text prints it:", "Bagi element 2 m dalam Worked Example 5.1, [m] beam ialah, dengan tiga tempat perpuluhan seperti dicetak dalam teks:"))
         + A.eq("v_we_mm", "(5.56)")
         + TRY("m24")
+        + MORE("vib-mass")
         + KP([("[k]{d} + [m]{d̈} = {0}; m<sub>ij</sub> = ρA∫N<sub>i</sub>N<sub>j</sub> dx with the same N<sub>i</sub> as [k] (consistent, the text’s “equivalent”).", "[k]{d} + [m]{d̈} = {0}; m<sub>ij</sub> = ρA∫N<sub>i</sub>N<sub>j</sub> dx dengan N<sub>i</sub> yang sama seperti [k] (consistent, “equivalent” dalam teks)."),
               ("Bar: (ρAL/6)[2 1; 1 2] (5.23). Beam: (ρAL/420)[156 22L 54 −13L; …] (5.49), with m<sub>24</sub> = −3L²ρAL/420, not −13L².", "Bar: (ρAL/6)[2 1; 1 2] (5.23). Beam: (ρAL/420)[156 22L 54 −13L; …] (5.49), dengan m<sub>24</sub> = −3L²ρAL/420, bukan −13L²."),
               ("Checks: symmetric; a rigid translation gives {d}<sup>T</sup>[m]{d} = ρAL.", "Semakan: simetri; translation rigid memberi {d}<sup>T</sup>[m]{d} = ρAL.")])
@@ -270,6 +284,7 @@ def notes(A):
         + SB(P("Halving the element length divides the beam’s frequency error by about 16 and the bar’s by 4: cubic Hermite elements against linear ones, as for the buckling loads of Week 6. With the consistent mass both approach from above. The lumped mass, not used in the text, approaches from below for the bar (620.79 rad/s with two elements against 637.04), so it can make a coarse model look better than it is.",
                "Membahagi dua panjang element membahagi ralat frequency beam dengan lebih kurang 16 dan ralat bar dengan 4: Hermite element kubik berbanding element linear, seperti buckling load dalam Minggu 6. Dengan consistent mass kedua-duanya menghampiri dari atas. Lumped mass, yang tidak digunakan dalam teks, menghampiri dari bawah bagi bar (620.79 rad/s dengan dua element berbanding 637.04), jadi ia boleh menjadikan model kasar kelihatan lebih baik daripada sebenarnya."))
         + TRY("we51 conv")
+        + MORE("vib-lumped")
         + KP([("Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, two elements; free dofs D<sub>3</sub> … D<sub>6</sub>.", "Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, dua element; dof bebas D<sub>3</sub> … D<sub>6</sub>."),
               ("ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); exact 20.58, 128.98, 361.15, 707.72.", "ω = 20.59, 130.08, 439.94, 1276.91 rad/s (f = 3.277, 20.70, 70.02, 203.23 Hz); tepat 20.58, 128.98, 361.15, 707.72."),
               ("Error ÷16 per halving (beam), ÷4 (bar); consistent mass from above; Table 5.2’s exact 128.96 should be 128.98.", "Ralat ÷16 setiap kali dibahagi dua (beam), ÷4 (bar); consistent mass dari atas; nilai tepat 128.96 dalam Jadual 5.2 sepatutnya 128.98.")])

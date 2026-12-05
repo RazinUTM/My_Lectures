@@ -163,6 +163,12 @@ def TRY(ids):
     Every task of a part is placed in exactly one box (build_part.py checks this)."""
     return f'<aside class="try" data-tasks="{ids}"></aside>'
 
+def MORE(ids):
+    """Marker for an "Explore further" box, placed after the section's TRY() and before its KP(): the ids of the
+    optional, layered Explorers (PART["more_labs"]: 1 Foundation, 2 Derivation, 3 Beyond the text) that fit the
+    section, separated by spaces. Empty on purpose, as TRY(): shared/course.js fills it from the Explorer shelf."""
+    return f'<aside class="xtry" data-labs="{ids}"></aside>'
+
 def QC(qid, q_en, q_ms, options, ans, fb_en, fb_ms):
     """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\")."""
     opts = "".join(f'<button class="opt" type="button" data-k="{k}">{B(e, m)}</button>' for k, e, m in options)

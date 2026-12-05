@@ -3,7 +3,7 @@ direction cosines, the transformation matrix [T], [k] = [T]^T[k'][T], assembly b
 reactions, member forces and stresses back in local axes, Worked Example 4.1, the method of joints as a statics check.
 Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab),
 MSNM 2018, §4.1-§4.2 (book pp. 101-120). Every number is printed by code/fe_truss.py (see src/mj/eqs_truss.py)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -24,6 +24,18 @@ PART = {
     "pdf": "pdf/truss-slides.pdf",
     "lab": {"id": "truss", "file": "../labs/truss.html", "name": "Truss Explorer", "inclass": "we41"},
     "after_extra": [("Assignment 2 (released this week; submit in eLearning)", "Assignment 2 (dikeluarkan minggu ini; hantar melalui eLearning)")],
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "truss-turn", "level": 1, "name": "Projection Explorer", "min": 10, "secs": "§1–§2",
+         "blurb": ("Turn one member and move its end: only the projection u′ = u c + v s stretches it. A movement across the member costs nothing.",
+                   "Pusingkan satu member dan gerakkan hujungnya: hanya unjuran u′ = u c + v s yang memanjangkannya. Pergerakan yang merentasi member tidak memerlukan force.")},
+        {"id": "truss-tkt", "level": 2, "name": "Transformation Explorer", "min": 15, "secs": "§3–§4",
+         "blurb": ("[k] = [T]<sup>T</sup>[k′][T] one cell at a time: project, turn into an axial force, resolve back. Then two members at a joint: assembly is a sum.",
+                   "[k] = [T]<sup>T</sup>[k′][T] satu cell pada satu masa: unjurkan, tukar kepada axial force, leraikan semula. Kemudian dua member pada satu joint: assembly ialah penjumlahan.")},
+        {"id": "truss-stable", "level": 3, "name": "Stability Explorer", "min": 15, "secs": "§4–§6",
+         "blurb": ("When can [K] not be solved, or only just? A shallow truss, a panel without its diagonal, and why counting m + r against 2j is not enough.",
+                   "Bilakah [K] tidak boleh diselesaikan, atau hampir tidak boleh? Truss cetek, panel tanpa diagonal, dan kenapa mengira m + r berbanding 2j tidak mencukupi.")},
+    ],
     "minutes": {"n1": 9, "n2": 11, "n3": 10, "n4": 11, "n5": 10, "n6": 14},
     "target_min": 35,
     "code": "truss",
@@ -135,6 +147,7 @@ def notes(A):
              "Choose one order per member and use it for β, for c and s, and for the element dofs.",
              "Memasukkan member dari node j ke node i menambah 180° kepada β, jadi c dan s bertukar tanda, begitu juga [T]. [k] = [T]<sup>T</sup>[k′][T] mengandungi [T] dua kali dan tidak berubah, begitu juga axial force N. "
              "Pilih satu susunan bagi setiap member dan gunakannya untuk β, untuk c dan s, dan untuk dof element.")
+        + MORE("truss-turn")
         + KP([("u′<sub>1</sub> = u<sub>1</sub>c + u<sub>2</sub>s, u′<sub>2</sub> = u<sub>3</sub>c + u<sub>4</sub>s: the projection on the member.", "u′<sub>1</sub> = u<sub>1</sub>c + u<sub>2</sub>s, u′<sub>2</sub> = u<sub>3</sub>c + u<sub>4</sub>s: unjuran pada member."),
               ("{u′} = [T]{u}, [T] = [c s 0 0; 0 0 c s].", "{u′} = [T]{u}, [T] = [c s 0 0; 0 0 c s]."),
               ("c = Δx/L, s = Δy/L from node 1 to node 2 of the element.", "c = Δx/L, s = Δy/L dari node 1 ke node 2 element.")])
@@ -174,6 +187,7 @@ def notes(A):
                "The product for element 3 in (4.24) is written with [k′<sup>2</sup>]; it should be [k′<sup>3</sup>] (the result, 1.60 × 10<sup>6</sup>, is right). The three equations also write {k} and {T} with braces where matrices [k], [T] are meant.",
                "Hasil darab bagi element 3 dalam (4.24) ditulis dengan [k′<sup>2</sup>]; sepatutnya [k′<sup>3</sup>] (keputusannya, 1.60 × 10<sup>6</sup>, betul). Ketiga-tiga persamaan juga menulis {k} dan {T} dengan kurungan kerinting sedangkan matrix [k], [T] yang dimaksudkan.")
         + TRY("k2")
+        + MORE("truss-tkt")
         + KP([("{r} = [T]<sup>T</sup>{r′}; [k] = [T]<sup>T</sup>[k′][T], 4 × 4.", "{r} = [T]<sup>T</sup>{r′}; [k] = [T]<sup>T</sup>[k′][T], 4 × 4."),
               ("[k] = (EA/L)[c², cs, −c², −cs; …]: symmetric, singular, rank 1.", "[k] = (EA/L)[c², cs, −c², −cs; …]: simetri, singular, rank 1."),
               ("β = 0° and 90° give the bar matrix in the x or the y rows only.", "β = 0° dan 90° memberi matrix bar dalam baris x atau baris y sahaja.")])
@@ -295,6 +309,7 @@ def notes(A):
                "<b>Assignment 2</b> dikeluarkan minggu ini: plane truss yang diselesaikan secara tangan melalui langkah §4–§6. §4.5 Exercises 1–3 dalam teks (Rajah 4.12–4.14) ialah latihan jenis yang sama. "
                "Kod MATLAB dalam teks (§4.4.1) dan <code>fe_truss.py</code> kursus ini (tab Explorer) melakukan setiap langkah; gunakannya untuk menyemak matrix dan nombor anda."))
         + TRY("joints")
+        + MORE("truss-stable")
         + KP([("{u′} = [T]{u}, {b′} = [k′]{u′}; N = b′<sub>2</sub> (tension +), σ = N/A.", "{u′} = [T]{u}, {b′} = [k′]{u′}; N = b′<sub>2</sub> (tension +), σ = N/A."),
               ("Worked Example 4.1: N = −8.01 (C), +12.81 (T), −10 (C) kN; σ = 200.3, 320.3, 250 kN m<sup>−2</sup>.", "Worked Example 4.1: N = −8.01 (C), +12.81 (T), −10 (C) kN; σ = 200.3, 320.3, 250 kN m<sup>−2</sup>."),
               ("Check by the method of joints; with joint loads one element per member is exact.", "Semak dengan method of joints; dengan joint load satu element setiap member adalah tepat.")])

@@ -2,7 +2,7 @@
 the element matrix and load vector, assembly, the support condition, Worked Example 2.1. Text: Mohd Yassin et al.,
 Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab), MSNM 2018, §2.3-§2.11.
 Every number is printed by code/fe_bar.py."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D, EXAMPLES_INTRO as _INTRO11
 
@@ -17,6 +17,18 @@ PART = {
     "pdf": "pdf/bar-2-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "we21"},
     "after_extra": [("Assignment 1 (released this week; submit in eLearning)", "Assignment 1 (dikeluarkan minggu ini; hantar melalui eLearning)")],
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "bar-nodes", "level": 1, "name": "Node Balance Explorer", "min": 10, "secs": "§2, §5",
+         "blurb": ("Drag the nodal displacements until every node is in equilibrium: that is the finite element solution, before any matrix.",
+                   "Seret nodal displacement sehingga setiap node berada dalam equilibrium: itulah finite element solution, sebelum sebarang matrix.")},
+        {"id": "bar-weak", "level": 2, "name": "Weak Form Explorer", "min": 15, "secs": "§3–§4",
+         "blurb": ("Integration by parts with numbers: the boundary term, and every cell of [k] and {q} as an area under a curve.",
+                   "Integration by parts dengan nombor: boundary term, dan setiap sel [k] serta {q} sebagai luas di bawah lengkung.")},
+        {"id": "bar-exact", "level": 3, "name": "Why-Exact Explorer", "min": 20, "secs": "§6",
+         "blurb": ("Why are the nodes exact? Where is the element force best? What if EA varies inside an element?",
+                   "Kenapa nilai pada node tepat? Di mana element force paling baik? Bagaimana jika EA berubah di dalam element?")},
+    ],
     "minutes": {"n1": 7, "n2": 8, "n3": 10, "n4": 9, "n5": 7, "n6": 11},
     "target_min": 35,
     "code": "bar",
@@ -109,6 +121,7 @@ def notes(A):
                "Setiap N<sub>i</sub> bernilai 1 pada node sendiri dan 0 pada node lain (Kronecker delta), jadi u pada node i tepat sama dengan u<sub>i</sub>; dan N<sub>i</sub> berjumlah 1 di mana-mana (partition of unity), jadi anjakan rigid body u<sub>i</sub> = c memberi u(x) = c tanpa strain. "
                "Bentuk ringkas u = N<sub>i</sub>u<sub>i</sub>, dengan hasil tambah bagi indeks berulang, meliputi kedua-dua element."))
         + A.eq("g_ui", "(2.12)")
+        + MORE("bar-nodes")
         + KP([("Linear: N<sub>1</sub> = (L − x)/L, N<sub>2</sub> = x/L.", "Linear: N<sub>1</sub> = (L − x)/L, N<sub>2</sub> = x/L."),
               ("Quadratic: N<sub>2</sub> = 4x(L − x)/L², peaking at the mid-node; the end functions dip below zero.", "Kuadratik: N<sub>2</sub> = 4x(L − x)/L², maksimum pada mid-node; fungsi hujung turun di bawah sifar."),
               ("Checks: N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub> and ΣN<sub>i</sub> = 1.", "Semakan: N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub> dan ΣN<sub>i</sub> = 1.")])
@@ -176,6 +189,7 @@ def notes(A):
         + OK("Check every load vector", "Semak setiap load vector",
              "The q<sub>i</sub> must add up to the total load on the element, because ΣN<sub>i</sub> = 1: qL/2 + qL/2 = qL; qL/6 + 2qL/3 + qL/6 = qL; q<sub>0</sub>L/6 + q<sub>0</sub>L/3 = q<sub>0</sub>L/2.",
              "Jumlah q<sub>i</sub> mesti sama dengan jumlah load pada element, kerana ΣN<sub>i</sub> = 1: qL/2 + qL/2 = qL; qL/6 + 2qL/3 + qL/6 = qL; q<sub>0</sub>L/6 + q<sub>0</sub>L/3 = q<sub>0</sub>L/2.")
+        + MORE("bar-weak")
         + KP([("Linear: [k] = (EA/L)[1 −1; −1 1]; {q} = {qL/2, qL/2}.", "Linear: [k] = (EA/L)[1 −1; −1 1]; {q} = {qL/2, qL/2}."),
               ("Quadratic: [k] = (EA/3L)[7 −8 1; −8 16 −8; 1 −8 7]; {q} = {qL/6, 2qL/3, qL/6}.", "Kuadratik: [k] = (EA/3L)[7 −8 1; −8 16 −8; 1 −8 7]; {q} = {qL/6, 2qL/3, qL/6}."),
               ("Rows of [k] add to zero; the q<sub>i</sub> add to the total load.", "Baris [k] berjumlah sifar; jumlah q<sub>i</sub> sama dengan jumlah load.")])
@@ -242,6 +256,7 @@ def notes(A):
         + H3("Next week", "Minggu hadapan")
         + SB(P("Next week (Week 3): the Euler–Bernoulli beam element. Before class, read text §3.1–§3.3 (the beam ODE and the Hermite shape functions) and Notes §1 of the beam page.",
                "Minggu hadapan (Minggu 3): Euler–Bernoulli beam element. Sebelum kelas, baca teks §3.1–§3.3 (beam ODE dan Hermite shape function) dan Nota §1 halaman beam."))
+        + MORE("bar-exact")
         + KP([("Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN.", "Worked Example 2.1: U<sub>2</sub> = 5.47, U<sub>3</sub> = 9.38 × 10<sup>−6</sup> m, B<sub>1</sub> = −20 kN."),
               ("Linear elements: nodal u exact, EA du/dx exact only at element midpoints, {b} exact.", "Linear element: u nodal tepat, EA du/dx tepat hanya pada titik tengah element, {b} tepat."),
               ("Quadratic elements: exact everywhere for a uniform load.", "Quadratic element: tepat di mana-mana bagi load seragam.")])

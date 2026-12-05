@@ -447,6 +447,37 @@
     setTimeout(function () { if (!labLoaded && !labNote) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
   $$(".tk[data-ms] .tkself").forEach(function (b) { b.addEventListener("click", function () { var t = b.closest(".tk"); ST.lab[t.getAttribute("data-ms")] = true; save(); syncLab(); }); });
 
+  /* ---------- the Explorer shelf: the core Explorer, and the optional layered ones around it ----------
+     (1 Foundation, 2 Derivation, 3 Beyond the text). A card loads its Explorer into the frame. The optional ones keep
+     their own ticks in this browser (seaa4243-lab-<id>); the card shows "done/total", and the progress bar is unchanged. */
+  var XC = $$("#xshelf .xcard"), XCORE = C.lab ? C.lab.id : null, xcur = XCORE, xnow = $("#xnow"), xgrid = $("#v-lab .labgrid"), xown = $("#labown");
+  function xCard(id) { for (var i = 0; i < XC.length; i++) if (XC[i].getAttribute("data-xlab") === id) return XC[i]; return null; }
+  function xCounts() {
+    XC.forEach(function (b) { var ids = (b.getAttribute("data-ids") || "").split(" ").filter(Boolean); if (!ids.length) return;
+      var rec = ld(PFX + "-lab-" + b.getAttribute("data-xlab"), {}) || {}, d = ids.filter(function (i) { return rec[i]; }).length, t = d + "/" + ids.length;
+      $(".xn", b).textContent = t; b.classList.toggle("xdone", d === ids.length);
+      $$('#v-notes .xtry li[data-xlab="' + b.getAttribute("data-xlab") + '"] .xn').forEach(function (n) { n.textContent = t; n.classList.toggle("full", d === ids.length); }); });
+  }
+  function xMark(id) {   /* the frame shows this Explorer: mark its card, and give the frame the full width for an optional one */
+    var b = xCard(id); if (!b) return; xcur = id;
+    XC.forEach(function (c) { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", String(c === b)); });
+    if (xgrid) xgrid.classList.toggle("xmode", id !== XCORE);
+    if (xown) xown.setAttribute("href", b.getAttribute("data-file"));
+    if (xnow) { xnow.hidden = id === XCORE;
+      if (id !== XCORE) { xnow.innerHTML = bi("Showing <b>" + $("b", b).textContent + "</b>, an optional Explorer: its tasks and their ticks are inside it.", "Memaparkan <b>" + $("b", b).textContent + "</b>, Explorer pilihan: tugasan dan tandanya ada di dalamnya.") +
+        ' <button class="linkbtn" type="button">' + bi("← Back to the " + $("b", xCard(XCORE)).textContent, "← Kembali ke " + $("b", xCard(XCORE)).textContent) + "</button>";
+        $("button", xnow).addEventListener("click", function () { xShow(XCORE); }); } }
+  }
+  function xShow(id) { var b = xCard(id); if (!b || !lf) return; if (xcur !== id) { labLoaded = false; lf.setAttribute("src", b.getAttribute("data-file")); lf.setAttribute("title", $("b", b).textContent); } xMark(id); }
+  XC.forEach(function (b) { b.addEventListener("click", function () { xShow(b.getAttribute("data-xlab")); }); });
+  if (XC.length) {
+    window.addEventListener("message", function (ev) { var d = ev.data; if (!d) return;
+      if (d.type === PFX + "-lab") xCounts();                                   /* a task ticked in an Explorer */
+      else if (d.type === PFX + "-lab-hello" && xCard(d.lab)) xMark(d.lab); }); /* the student followed a link from one layer to the next */
+    window.addEventListener("focus", xCounts); window.addEventListener("storage", xCounts);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) xCounts(); });
+  }
+
   /* ---------- "Try it yourself": from a place in the notes to an Explorer task, and back ----------
      The notes carry <aside class="try" data-tasks="id id"> where a task fits the reading; the box is filled here from
      the task cards of the Explorer view (one text to maintain), each with a button that opens the Explorer on the
@@ -477,7 +508,7 @@
     tryBar.innerHTML = '<button class="btn" type="button">' + bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) + '</button><span class="muted">' +
       bi("Task " + ($(".tkn", card) || {}).textContent + " is marked below the Explorer.", "Tugasan " + ($(".tkn", card) || {}).textContent + " ditanda di bawah Explorer.") + "</span>";
     $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
-    show("lab", { noscroll: true }); setLabTab(labTabOf(card));
+    show("lab", { noscroll: true }); if (xcur !== XCORE) xShow(XCORE); setLabTab(labTabOf(card));
     setTimeout(function () { var nav = $(".navwrap"), g = $("#v-lab .labgrid") || tryBar;
       var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" });
@@ -494,6 +525,32 @@
     box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p>";
     $$("button[data-try]", box).forEach(function (b) { b.addEventListener("click", function () { tryOpen(box, b.getAttribute("data-try")); }); });
   });
+  function xOpen(box, id) {
+    var b = xCard(id); if (!b) return;
+    tryRet = { id: box.id };
+    if (!tryBar) { tryBar = el("div", { class: "tryback", role: "region", "aria-label": "Back to the notes" });
+      var lv = $("#v-lab"), vh = lv && $(".vhead", lv); if (vh) vh.parentNode.insertBefore(tryBar, vh.nextSibling); else if (lv) lv.insertBefore(tryBar, lv.firstChild); }
+    var lab = secLabel(box);
+    tryBar.innerHTML = '<button class="btn" type="button">' + bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) + '</button><span class="muted">' +
+      bi($("b", b).textContent + " is optional: explore as far as you like.", $("b", b).textContent + " ialah pilihan: teroka sejauh mana yang anda mahu.") + "</span>";
+    $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
+    show("lab", { noscroll: true }); xShow(id);
+    setTimeout(function () { var nav = $(".navwrap"), g = xgrid || tryBar;
+      var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" }); }, 60);
+  }
+  $$("#v-notes aside.xtry[data-labs]").forEach(function (box) {
+    var sec = box.closest("section.nsec"), base = "more-" + (sec ? sec.id : "n"), id = base, k = 2;
+    while (document.getElementById(id)) id = base + "-" + k++; if (!box.id) box.id = id;
+    var ids = box.getAttribute("data-labs").split(/\s+/).filter(function (i) { return xCard(i); }); if (!ids.length) { box.hidden = true; return; }
+    var html = '<div class="h">' + bi("Explore further · optional", "Teroka lagi · pilihan") + "</div><ul>";
+    ids.forEach(function (i) { var b = xCard(i), d = $(".xd", b), en = $(".en", d), ms = $(".ms", d);
+      html += '<li data-xlab="' + i + '">' + $(".xlv", b).outerHTML + '<span class="tt"><b>' + $("b", b).textContent + "</b> · " + bi(en ? en.innerHTML : "", ms ? ms.innerHTML : "") +
+        '</span><span class="xn"></span><button class="btn ghost" type="button" data-xopen="' + i + '">' + bi("Open →", "Buka →") + "</button></li>"; });
+    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("Not counted in your progress. A button at the top of the Explorer brings you back here.", "Tidak dikira dalam kemajuan anda. Butang di atas Explorer membawa anda kembali ke sini.") + "</p>";
+    $$("button[data-xopen]", box).forEach(function (bt) { bt.addEventListener("click", function () { xOpen(box, bt.getAttribute("data-xopen")); }); });
+  });
+  xCounts();
   $$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.getAttribute("data-view") !== "lab" && tryBar) { tryRet = null; tryBar.hidden = true; } }); });
 
   /* ---------- can-do checklist ---------- */

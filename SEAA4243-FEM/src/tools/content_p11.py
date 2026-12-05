@@ -5,7 +5,7 @@ and Dynamics of Plane Structures (with Matlab), MSNM 2018, Chapter 1 and Section
 English is the primary text; Malay carries the explanation with technical terms left in English.
 Every number is printed by code/fe_bar.py.
 """
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 
 TEXT1D = ("Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018",
@@ -21,6 +21,18 @@ PART = {
             "kemudian ditukar kepada matrix system [k]{u} = {r} melalui collocation dan weighted residual method."),
     "pdf": "pdf/bar-1-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "para"},
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "bar-slice", "level": 1, "name": "Slice Explorer", "min": 10, "secs": "§2–§3",
+         "blurb": ("Drag a slice along the bar: its free body gives dF/dx = −q, and adding the stretch of the slices gives u(x).",
+                   "Seret satu hirisan di sepanjang bar: free body-nya memberi dF/dx = −q, dan hasil tambah regangan semua hirisan memberi u(x).")},
+        {"id": "bar-knob", "level": 2, "name": "Residual Explorer", "min": 15, "secs": "§4–§5",
+         "blurb": ("One free constant a<sub>3</sub>: move it and watch R(x). Collocation, the weighted residual, least squares and Galerkin are four ways of choosing it.",
+                   "Satu pemalar bebas a<sub>3</sub>: gerakkan dan perhatikan R(x). Collocation, weighted residual, least squares dan Galerkin ialah empat cara memilihnya.")},
+        {"id": "bar-weights", "level": 3, "name": "Weights Explorer", "min": 15, "secs": "§5–§6",
+         "blurb": ("Five ways to force the residual to zero on the same guess. Which give the exact support force or tip displacement, and why?",
+                   "Lima cara memaksa residual menjadi sifar pada guess yang sama. Yang mana memberi force pada support atau tip displacement yang tepat, dan kenapa?")},
+    ],
     "minutes": {"n1": 8, "n2": 11, "n3": 7, "n4": 9, "n5": 10, "n6": 6},
     "target_min": 35,
     "code": "bar",
@@ -142,6 +154,7 @@ def notes(A):
              "With force conditions at both ends the bar could slide as a rigid body: at least one condition must be essential.",
              "Dalam Part 2, force condition muncul dengan sendiri, secara “natural”, dalam boundary term integration by parts; displacement condition pula mesti dikenakan, ia “essential” untuk penyelesaian unik. "
              "Dengan force condition pada kedua-dua hujung, bar boleh tergelincir sebagai rigid body: sekurang-kurangnya satu condition mesti essential.")
+        + MORE("bar-slice")
         + KP([("dF/dx = −q (equilibrium) and F = EA du/dx (Hooke) give EA u″ = −q, (2.8).", "dF/dx = −q (equilibrium) dan F = EA du/dx (Hooke) memberi EA u″ = −q, (2.8)."),
               ("Natural (force) condition: EA du/dx given; essential (displacement) condition: u given.", "Natural (force) condition: EA du/dx diberi; essential (displacement) condition: u diberi."),
               ("Two conditions for a second-order ODE, at least one essential.", "Dua condition untuk ODE peringkat kedua, sekurang-kurangnya satu essential.")])
@@ -247,6 +260,7 @@ def notes(A):
                "Kedua-duanya approximate: tip displacement 10.0% lebih rendah melalui collocation dan 6.7% lebih rendah melalui weighted residual. Tetapi weighted residual menyebarkan ralat ke seluruh bar dan mengekalkan bar dalam equilibrium; "
                "sebab itulah finite element method dibina di atasnya."))
         + TRY("para resid")
+        + MORE("bar-knob")
         + KP([("WRM: ∫ w<sub>i</sub> R dx = 0 for independent weights w<sub>i</sub>; one equation per weight.", "WRM: ∫ w<sub>i</sub> R dx = 0 bagi weight w<sub>i</sub> yang tidak bersandar; satu persamaan setiap weight."),
               ("Weight 1 = overall equilibrium: the support force is exact for any guess.", "Weight 1 = equilibrium keseluruhan: force pada support tepat bagi sebarang guess."),
               ("Parabolic load, quadratic guess: tip −10.0% (collocation), −6.7% (WRM); reaction 12.50 against 13.33 kN.", "Parabolic load, guess kuadratik: hujung −10.0% (collocation), −6.7% (WRM); reaction 12.50 berbanding 13.33 kN.")])
@@ -279,6 +293,7 @@ def notes(A):
                "Teks menutup setiap bab dengan kod MATLAB (§1.5). Kursus ini menyediakan langkah yang sama dalam Python, <code>fe_bar.py</code> (tab Explorer), dan Bar Explorer, yang menjalankan collocation, weighted residual dan element secara langsung. "
                "Gunakannya untuk menyemak pengiraan tangan, dan untuk melihat apa yang berlaku apabila guess tidak dapat memuatkan jawapan: sine load di bawah ialah satu kes sebegitu."))
         + TRY("sine")
+        + MORE("bar-weights")
         + KP([("ODE + BCs → guess → R ≠ 0 → force R to zero → [k]{u} = {r} → solve.", "ODE + BC → guess → R ≠ 0 → paksa R menjadi sifar → [k]{u} = {r} → selesaikan."),
               ("FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).", "FEM = weighted residual dengan piecewise shape function sebagai guess dan weight sekali gus (Galerkin)."),
               ("Next: shape functions, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.", "Seterusnya: shape function, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.")])

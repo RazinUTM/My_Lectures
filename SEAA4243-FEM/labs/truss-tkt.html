@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<style>@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sitebar{background:#2b2326!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitebar a{color:#f0a6c2!important}:root:not([data-theme=light]) #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root:not([data-theme=light]) #sitefoot a{color:#f0a6c2!important}}:root[data-theme="dark"] #sitebar{background:#2b2326!important;border-color:#40353a!important}:root[data-theme=dark] #sitebar a{color:#f0a6c2!important}:root[data-theme=dark] #sitefoot{color:#95a0b2!important;border-color:#40353a!important}:root[data-theme=dark] #sitefoot a{color:#f0a6c2!important}</style>
+<nav id="sitebar" hidden aria-label="Course" style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid #d6d8d0;background:#f5f4ef;font:600 13.5px system-ui,-apple-system,sans-serif"><a href="../index.html" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⌂ SEAA 4243 · Laman kursus">⌂ SEAA 4243 · Course home</a><a href="../1d-04-truss/index.html#lab-code" style="color:#830f3e;text-decoration:none;font-weight:600" data-bm="⤓ Kod Python">⤓ Python code</a></nav><script>try{if(!window.frameElement)document.getElementById("sitebar").hidden=false;}catch(e){}</script>
+<title>Transformation Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout concept: a lab bench — the live plot is the instrument, tasks sit beside it like a worksheet clipped to the bench. */
+:root {
+  --bg: #f7f5f2; --surface: #fffefb; --panel: #f3eeea; --ink: #15223b; --body: #3a4354; --muted: #687385;
+  --line: #e0e3e9; --grid: #e3e2db; --axis: #c3c2b7;
+  --accent: #830f3e; --btn: #830f3e; --teal: #1f6fa3; --task: #fff4e0; --task-line: #f0cf95; --task-ink: #6b4500;
+  --good: #2e7d5b; --warn: #a2461c; --focus: #830f3e;
+  --s1: #2a78d6; --s2: #eb6834; --ref: #898781;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+    --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+    --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+    --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+    --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171315; --surface: #211b1e; --panel: #2b2326; --ink: #eef1f6; --body: #c7cfdb; --muted: #95a0b2;
+  --line: #40353a; --grid: #30282b; --axis: #4a3f43;
+  --accent: #f0a6c2; --btn: #f2b44f; --teal: #74b4e2; --task: #352812; --task-line: #6b5020; --task-ink: #f6d58f;
+  --good: #5cc39a; --warn: #f0956a; --focus: #f2b44f;
+  --s1: #3987e5; --s2: #d95926; --ref: #898781; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--body); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header.top { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; color: var(--ink); text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--body); }
+h2 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lab { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tasks" "viewer" "controls" "study"; }
+@media (min-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); grid-template-areas: "viewer tasks" "viewer controls" "study study"; align-items: start; }
+}
+.tasks { grid-area: tasks; } .viewer { grid-area: viewer; } .controls { grid-area: controls; } .study { grid-area: study; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tasks { background: var(--task); border: 1px solid var(--task-line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tasks h2 { font-size: 20px; }
+.tasks ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.tasks li { color: var(--ink); }
+.tasks li::marker { font-weight: 600; color: var(--task-ink); }
+details { margin-top: 4px; }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--task-ink); width: fit-content; border-radius: 6px; }
+summary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .seg label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+details p { margin: 6px 0 0; font-size: 15px; color: var(--body); }
+.canvas-wrap { position: relative; width: 100%; }
+canvas { display: block; width: 100%; border-radius: 10px; background: var(--surface); }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ro { background: var(--panel); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ro .v { font-family: var(--f-mono); font-size: 20px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ro .s { font-size: 13px; color: var(--body); }
+.ro.flag .v { color: var(--warn); }
+.legend { display: flex; flex-direction: column; gap: 4px; }
+.legend .bar { height: 12px; border-radius: 6px; border: 1px solid var(--line); }
+.legend .ticks { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend .cap { font-size: 13px; color: var(--body); }
+.group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--body); font-size: 14px; font-weight: 500; user-select: none; }
+.seg input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.field input, .field select { font: 500 15px var(--f-mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+button { font: 600 14px var(--f-body); color: var(--surface); background: var(--btn); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--btn); border: 1px solid var(--line); }
+button:disabled { opacity: 0.55; cursor: progress; }
+.notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--warn); color: var(--ink); font-size: 15px; }
+.notice[hidden] { display: none !important; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td { font-family: var(--f-mono); color: var(--ink); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--body); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { display: inline-block; width: 18px; height: 2px; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--body); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); min-width: 140px; }
+.tip b { font-family: var(--f-mono); color: var(--ink); }
+.tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip i { display: inline-block; width: 14px; height: 2px; }
+.study-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .study-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+footer.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+footer.foot p { margin: 0 0 6px; }
+.kbd { font-family: var(--f-mono); font-size: 13px; background: var(--panel); border-radius: 6px; padding: 1px 6px; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 520px) { th, td { padding: 5px 6px; font-size: 13px; } .ro .v { font-size: 18px; } }
+
+/* the lecturer's avatar, standing at the right of the header */
+header.top { position: relative; padding-right: 128px; min-height: 120px; }
+header.top .labava { position: absolute; right: 0; bottom: -8px; height: 136px; width: auto; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+@media (max-width: 520px) { header.top { padding-right: 84px; min-height: 96px; } header.top .labava { height: 100px; } }
+
+/* the floating QR button (shared/rz-share.js, bottom left) sits over the foot of the page on a phone: leave room under the last line */
+@media (max-width: 640px) { body { padding-bottom: 96px; } }
+/* every Explorer: the BM/EN button in the header (lab_ui.js, UI.i18n) */
+#k-lang { position: absolute; top: 0; right: 132px; padding: 5px 12px; font: 600 13px var(--f-mono); }
+@media (max-width: 520px) { #k-lang { right: 88px; } }
+/* a phone: the eyebrow keeps clear of the BM/EN button */
+@media (max-width: 520px) { header.top .eyebrow { padding-right: 46px; } }
+/* a derivative as a stacked fraction, in an equation on its own line (UI.dd, UI.frac) */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; font-size: 0.92em; margin: 0 2px; white-space: nowrap; }
+.fr > span { padding: 0 3px; }
+.fr > span:first-child { border-bottom: 1px solid currentColor; }
+
+.fr, .fr > span { text-indent: 0; }
+
+/* lab_kit.css — the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text) */
+.lvl { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid currentColor; font: 600 12px/1.5 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; }
+.lvl.l1 { color: var(--good); } .lvl.l2 { color: var(--teal); } .lvl.l3 { color: var(--accent); }
+.fits { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+.fits a { color: var(--accent); font-weight: 600; text-decoration: none; } .fits a:hover { text-decoration: underline; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.tabs .tab { display: inline-flex; align-items: baseline; gap: 8px; font: 600 15px/1.2 var(--f-body); color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.tabs .tab .n { font: 600 12px var(--f-mono); color: var(--muted); }
+.tabs .tab:hover { border-color: var(--axis); color: var(--ink); }
+.tabs .tab[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tabs .tab[aria-selected="true"] .n { color: var(--surface); opacity: 0.75; }
+@media (max-width: 640px) { .tabs .tab { border-radius: 10px; padding: 9px 12px; } }
+@media (min-width: 1000px) { .lab { grid-template-rows: auto 1fr; } }
+[data-for][hidden] { display: none !important; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ptitle { display: flex; flex-direction: column; gap: 2px; } .ptitle h2 { font-size: 20px; } .ptitle p { margin: 0; font-size: 14px; color: var(--muted); }
+.tasks li .ok { display: none; margin-left: 6px; color: var(--good); font-weight: 600; }
+.tasks li.done .ok { display: inline; }
+.sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.blk { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.say { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--panel); border-left: 4px solid var(--teal); color: var(--ink); font-size: 15px; }
+.say p { margin: 0 0 6px; } .say p:last-child { margin: 0; }
+.say b, .eqn b { font-weight: 600; }
+.eqn { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--panel); color: var(--ink); font: 500 15px/1.6 var(--f-mono); overflow-x: auto; white-space: nowrap; }
+.eqn .hl { color: var(--accent); font-weight: 600; } .eqn .hl2 { color: var(--teal); font-weight: 600; }
+.cv-note { margin: 0; font-size: 13px; color: var(--muted); }
+.slider { display: grid; grid-template-columns: minmax(0, auto) minmax(90px, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; color: var(--body); }
+.slider input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); height: 28px; }
+.slider output { font: 600 14px var(--f-mono); color: var(--ink); min-width: 8ch; text-align: right; font-variant-numeric: tabular-nums; }
+.ro.good .v { color: var(--good); } .ro.hot .v { color: var(--accent); }
+.ro .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.viewer th { text-transform: none; letter-spacing: 0.02em; }
+tr.sel td { background: var(--task); } tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel); }
+td.good, .good-t { color: var(--good); font-weight: 600; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.btnrow button { padding: 7px 13px; font-size: 13.5px; }
+.steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.steps .cnt { font: 600 14px var(--f-mono); color: var(--ink); }
+table.cells { border-collapse: separate; border-spacing: 3px; width: auto; }
+table.cells td, table.cells th { text-align: center; white-space: nowrap; padding: 4px 6px; border: 0; }
+table.cells th { font: 600 12px var(--f-mono); color: var(--muted); letter-spacing: 0; text-transform: none; }
+table.cells td { background: var(--panel); border-radius: 6px; min-width: 62px; font: 600 14px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+table.cells td.pick { cursor: pointer; } table.cells td.pick:hover { box-shadow: inset 0 0 0 2px var(--axis); }
+table.cells td.hit { background: var(--task); box-shadow: inset 0 0 0 2px var(--task-line); color: var(--task-ink); }
+table.cells td.gap { background: transparent; min-width: 8px; padding: 0; }
+@media (max-width: 520px) { table.cells td { min-width: 44px; padding: 3px 3px; font-size: 12.5px; } .slider { grid-template-columns: 1fr auto; } .slider label { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .wrap { padding-bottom: 56px; } }
+/* symbols keep their case: a₃ is not A₃ */
+.controls h3, .ro .k { text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+
+.eqn { white-space: normal; overflow-wrap: anywhere; }
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.sumrow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-end; }
+.sumrow .op { font: 600 22px var(--f-mono); color: var(--muted); padding-bottom: 22px; }
+.sumrow .blk { gap: 2px; }
+.say p { margin: 0 0 4px; }
+</style>
+<div class="wrap">
+  <header class="top"><img class="labava" src="data:image/webp;base64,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" alt="" title="Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin">
+    <p class="eyebrow">SEAA 4243 · Plane Truss · Explorer</p>
+    <h1>Transformation Explorer</h1>
+    <span class="lvl l2">2 · Derivation</span>
+    <p class="lede" data-bm="[k] = [T]ᵀ[k′][T] ialah tiga langkah yang dilakukan sekali gus: unjurkan pergerakan pada member, tukarkannya kepada axial force, kemudian leraikan force itu semula ke paksi global. Di sini anda mengikuti tiga langkah itu bagi satu cell pada satu masa, dengan nombor. Kemudian dua member bertemu pada satu joint: assembly hanyalah penjumlahan.">[k] = [T]ᵀ[k′][T] is three steps done at once: project the movement on the member, turn it into an axial force, resolve that force back into the global axes. Here you follow the three steps for one cell at a time, with numbers. Then two members meet at a joint: assembly is only a sum.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-04-truss/index.html#notes-n3" target="_top" data-bm="Nota §3–§4">Notes §3–§4</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="truss-turn.html">Projection Explorer</a></span><span><span data-bm="Selepas ini">After this</span>: <a href="truss-stable.html">Stability Explorer</a></span><span><span data-bm="Explorer utama">Main Explorer</span>: <a href="truss.html">Truss Explorer</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-cell" data-tab="cell" type="button"><span class="n">1</span><span data-bm="Satu cell [k]">One cell of [k]</span></button>
+    <button class="tab" role="tab" id="tab-joint" data-tab="joint" type="button"><span class="n">2</span><span data-bm="Dua member pada satu joint">Two members at a joint</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="k12"><span data-bm="Tab 1. Tekan <b>Element 2, Worked Example 4.1</b> dan klik cell k₁₂. Nombor apakah yang didarab, mengikut tertib, untuk menghasilkannya?">Tab 1. Press <b>Element 2, Worked Example 4.1</b> and click the cell k₁₂. Which numbers are multiplied, in order, to make it?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="u₂ = 1 (y pada node 1) diunjurkan menjadi u′₁ = s = 0.7809. Axial force pada node 1 ialah r′₁ = (EA/L)u′₁ = 12.49 × 0.7809 = 9.756, dan komponen x-nya ialah r₁ = r′₁c = 9.756 × (−0.6247) = −6.09. Jadi k₁₂ = (EA/L)cs = −6.09 × 10⁵ kN/m: sebutan cs dalam (4.13). Teks mencetak −6.10 dalam (4.23) kerana ia menggunakan L₂ = 6.4 m dan β₂ = 128.7° yang dibundarkan; di sini koordinat tepat digunakan.">u₂ = 1 (y at node 1) projects to u′₁ = s = 0.7809. The axial force at node 1 is r′₁ = (EA/L)u′₁ = 12.49 × 0.7809 = 9.756, and its x component is r₁ = r′₁c = 9.756 × (−0.6247) = −6.09. So k₁₂ = (EA/L)cs = −6.09 × 10⁵ kN/m: the cs term of (4.13). The text prints −6.10 in (4.23) because it uses the rounded L₂ = 6.4 m and β₂ = 128.7°; here the exact coordinates are used.</p></details></li>
+        <li data-ms="b90"><span data-bm="Pusingkan member ke β = 90°. Klik k₁₁, kemudian k₂₂. Kenapa satu sifar dan satu lagi EA/L?">Turn the member to β = 90°. Click k₁₁, then k₂₂. Why is one zero and the other EA/L?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="c = 0, s = 1. Pergerakan dalam arah x merentasi member menegak: unjurannya sifar, jadi tiada axial force dan k₁₁ = (EA/L)c² = 0; seluruh baris dan lajur x adalah sifar. Pergerakan dalam arah y berada di sepanjang member: k₂₂ = (EA/L)s² = EA/L = 16 × 10⁵ kN/m. Yang tinggal ialah matrix bar Minggu 2 dalam baris dan lajur u₂ dan u₄: element 3 Worked Example 4.1, (4.24).">c = 0, s = 1. A movement along x is across the vertical member: its projection is zero, so there is no axial force and k₁₁ = (EA/L)c² = 0; the whole x rows and columns are zero. A movement along y is along the member: k₂₂ = (EA/L)s² = EA/L = 16 × 10⁵ kN/m. What is left is the bar matrix of Week 2 in the rows and columns of u₂ and u₄: element 3 of Worked Example 4.1, (4.24).</p></details></li>
+        <li data-ms="column"><span data-bm="Pada β = 60°, klik keempat-empat cell dalam lajur 3 (k₁₃, k₂₃, k₃₃, k₄₃). Jumlahkan force x, kemudian force y. Apakah maksudnya bagi [k]?">At β = 60°, click the four cells of column 3 (k₁₃, k₂₃, k₃₃, k₄₃). Add the x forces, then the y forces. What does that say about [k]?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="k₁₃ + k₃₃ = −4.00 + 4.00 = 0 dan k₂₃ + k₄₃ = −6.93 + 6.93 = 0 (× 10⁵). Satu lajur [k] ialah set force yang menahan satu unit pergerakan, dan set itu berada dalam equilibrium: dua force yang sama besar dan berlawanan arah di sepanjang member. Oleh itu baris-baris [k] tidak bebas antara satu sama lain: det[k] = 0. Eigenvalue-nya ialah 0, 0, 0 dan 2EA/L: rank 1. Tiga pergerakan tidak memerlukan force: dua translation dan satu rotation kecil. Satu bar sahaja tidak boleh diselesaikan; support dan member lain mesti menghapuskan tiga pergerakan itu.">k₁₃ + k₃₃ = −4.00 + 4.00 = 0 and k₂₃ + k₄₃ = −6.93 + 6.93 = 0 (× 10⁵). A column of [k] is the set of forces that hold one unit movement, and that set is in equilibrium: two equal and opposite forces along the member. So the rows of [k] are not independent: det[k] = 0. Its eigenvalues are 0, 0, 0 and 2EA/L: rank 1. Three motions need no force: two translations and a small rotation. One bar alone cannot be solved; the supports and the other members must remove those three.</p></details></li>
+        <li data-ms="joint"><span data-bm="Tab 2. Tekan <b>Joint 2, Worked Example 4.1</b>: cari K₃₃, K₃₄ dan K₄₄ teks dalam hasil tambah itu. Kemudian pusingkan member 2 (seret hujungnya, atau guna slider) sehingga kedua-dua member berada dalam satu garis. Apa jadi pada det[K] dan pada joint?">Tab 2. Press <b>Joint 2, Worked Example 4.1</b>: find the text’s K₃₃, K₃₄ and K₄₄ in the sum. Then turn member 2 (drag its far end, or use the slider) until the two members are in one line. What happens to det[K] and to the joint?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Blok joint ialah hasil tambah blok node setiap member: K₃₃ = 20.00 + 4.88 = 24.88, K₃₄ = −6.09, K₄₄ = 7.62 (× 10⁵ kN/m); teks mencetak 24.9 dan 7.61 dengan data yang dibundarkan. det[K] = (EA/L₁)(EA/L₂) sin²(β₂ − β₁). Dalam satu garis, sin = 0 dan det = 0: kedua-dua member hanya menahan pergerakan di sepanjang garis yang sama, jadi joint boleh bergerak merentasinya tanpa force dan [K] tidak boleh diselesaikan. Sebelum itu pun sudah ada amaran: pada 10° antara dua member 5 m, load 10 kN menghasilkan force −56.7 dan +57.6 kN. Stability Explorer menyambung dari sini.">The joint block is the sum of the members’ node blocks: K₃₃ = 20.00 + 4.88 = 24.88, K₃₄ = −6.09, K₄₄ = 7.62 (× 10⁵ kN/m); the text prints 24.9 and 7.61 with its rounded data. det[K] = (EA/L₁)(EA/L₂) sin²(β₂ − β₁). In one line, sin = 0 and det = 0: both members resist movement along the same line only, so the joint can move across it with no force and [K] cannot be solved. There is a warning before that: at 10° between two 5 m members, a 10 kN load gives forces of −56.7 and +57.6 kN. The Stability Explorer takes it from here.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <!-- Tab 1 -->
+      <div class="panel" data-for="cell">
+        <div class="ptitle"><h2 data-bm="k<sub>ij</sub>: force pada dof i apabila dof j bergerak satu unit">k<sub>ij</sub>: the force at dof i when dof j moves by one unit</h2><p id="sub1"></p></div>
+        <div class="duo">
+          <div class="blk"><p class="sub" data-bm="1 · Pergerakan, dan unjurannya">1 · The movement, and its projection</p><div class="canvas-wrap"><canvas id="plotU" aria-label="The member with one dof moved by one unit and the projection of that movement on the member"></canvas></div></div>
+          <div class="blk"><p class="sub" data-bm="2 · Force yang menahannya: satu lajur [k]">2 · The forces that hold it: one column of [k]</p><div class="canvas-wrap"><canvas id="plotF" aria-label="The member with the forces of one column of the element matrix at its two nodes"></canvas></div></div>
+        </div>
+        <div class="blk"><p class="sub" data-bm="[k] = [T]ᵀ[k′][T] (× 10⁵ kN/m): klik satu cell">[k] = [T]ᵀ[k′][T] (× 10⁵ kN/m): click a cell</p><div id="kmat"></div></div>
+        <div class="say" id="chain" aria-live="polite"></div>
+        <p class="eqn" id="eqk"></p>
+        <div class="readouts" id="ro1"></div>
+      </div>
+      <!-- Tab 2 -->
+      <div class="panel" data-for="joint">
+        <div class="ptitle"><h2 data-bm="Dua member pada satu joint bebas">Two members at one free joint</h2><p data-bm="Hujung jauh setiap member di-pin; EA = 8 × 10⁶ kN; P = 10 kN ke bawah pada joint. Stiffness 2 × 2 joint ialah hasil tambah blok node kedua-dua member: assembly dalam Nota §4.">The far end of each member is pinned; EA = 8 × 10⁶ kN; P = 10 kN downwards at the joint. The 2 × 2 stiffness of the joint is the sum of the node blocks of the two members: the assembly of Notes §4.</p></div>
+        <div class="canvas-wrap"><canvas id="plotJ" aria-label="A joint held by two members with pinned far ends, loaded downwards, and its magnified movement"></canvas></div>
+        <p class="cv-note" id="noteJ"></p>
+        <p class="notice" id="sing" hidden></p>
+        <div class="sumrow">
+          <div class="blk"><p class="cv-note" id="cap1"></p><div id="k1"></div></div><span class="op">+</span>
+          <div class="blk"><p class="cv-note" id="cap2"></p><div id="k2"></div></div><span class="op">=</span>
+          <div class="blk"><p class="cv-note" data-bm="[K] joint (× 10⁵ kN/m)">[K] of the joint (× 10⁵ kN/m)</p><div id="kj"></div></div>
+        </div>
+        <p class="eqn" id="eqJ"></p>
+        <div class="readouts" id="ro2"></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="cell"><h3 data-bm="Sudut member">Angle of the member</h3><div id="s-b"></div>
+        <div class="btnrow"><button id="b-0" type="button">β = 0°</button><button id="b-60" type="button">60°</button><button id="b-90" type="button">90°</button><button id="b-we2" type="button">Element 2, Worked Example 4.1</button></div>
+        <p class="hint" id="hint1"></p></div>
+      <div class="group" data-for="joint"><h3 data-bm="Arah member 1, dari joint">Direction of member 1, from the joint</h3><div id="s-b1"></div></div>
+      <div class="group" data-for="joint"><h3 data-bm="Arah member 2, dari joint">Direction of member 2, from the joint</h3><div id="s-b2"></div>
+        <div class="btnrow"><button id="b-wej" type="button">Joint 2, Worked Example 4.1</button><button id="b-right" type="button" data-bm="Sudut tegak">Right angle</button></div>
+        <p class="hint" id="hint2"></p></div>
+      <div class="row"><button id="b-reset" class="ghost" type="button">Reset</button></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Tab 1: bar element dengan EA = 8 × 10⁶ kN pada sudut β; {u′} = [T]{u} dengan [T] = [c s 0 0; 0 0 c s], (4.3)–(4.4); {r′} = [k′]{u′} dengan [k′] = (EA/L)[1 −1; −1 1], (4.8); {r} = [T]ᵀ{r′}, (4.7); jadi [k] = [T]ᵀ[k′][T], (4.12)–(4.13), dan k<sub>ij</sub> = (EA/L) × (c atau s bagi dof i) × (±1) × (c atau s bagi dof j), dengan +1 apabila i dan j berada pada node yang sama. Tab 2: joint dipegang oleh dua member yang hujung jauhnya di-pin; [K] joint ialah hasil tambah blok (EA/L)[c² cs; cs s²] kedua-dua member (§4.2.2), dan N = −(EA/L)(u c + v s) dengan (c, s) dari joint ke hujung jauh, tension positif. Data Worked Example 4.1 diambil daripada koordinat tepat (L₂ = √41 m), bukan nilai teks yang dibundarkan.">Tab 1: a bar element with EA = 8 × 10⁶ kN at an angle β; {u′} = [T]{u} with [T] = [c s 0 0; 0 0 c s], (4.3)–(4.4); {r′} = [k′]{u′} with [k′] = (EA/L)[1 −1; −1 1], (4.8); {r} = [T]ᵀ{r′}, (4.7); so [k] = [T]ᵀ[k′][T], (4.12)–(4.13), and k<sub>ij</sub> = (EA/L) × (c or s of dof i) × (±1) × (c or s of dof j), with +1 when i and j are at the same node. Tab 2: a joint held by two members whose far ends are pinned; the joint’s [K] is the sum of the blocks (EA/L)[c² cs; cs s²] of the two members (§4.2.2), and N = −(EA/L)(u c + v s) with (c, s) from the joint to the far end, tension positive. The data of Worked Example 4.1 come from the exact coordinates (L₂ = √41 m), not the text’s rounded values.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 4, §4.1–§4.2. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/* fe_core.js — SEAA 4243 FE labs.
+   Banded Cholesky solver, 4- and 8-node rectangular plane elements, 4-node heat element,
+   structured meshes, stress recovery and perceptual colour ramps.
+   Notation follows Mohd Yassin et al. (2020): nodes 1-2-3-4 anticlockwise from the bottom-left,
+   mid-side nodes 5 (bottom), 6 (right), 7 (top), 8 (left). */
+var FE = (function () {
+  "use strict";
+
+  function SingularError(message, kind) { this.name = "SingularError"; this.message = message; this.kind = kind || "singular"; this.singular = true; }
+  SingularError.prototype = Object.create(Error.prototype);
+
+  /* ---------------- banded symmetric matrix (upper band, row-major) ---------------- */
+  function band(n, hb) { return { n: n, hb: hb, w: hb + 1, a: new Float64Array(n * (hb + 1)) }; }
+  function bAdd(K, i, j, v) { if (j < i) { var t = i; i = j; j = t; } K.a[i * K.w + (j - i)] += v; }
+  function bGet(K, i, j) { if (j < i) { var t = i; i = j; j = t; } var d = j - i; return d > K.hb ? 0 : K.a[i * K.w + d]; }
+  function bCopy(K) { return { n: K.n, hb: K.hb, w: K.w, a: K.a.slice() }; }
+  function bMul(K, x) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, y = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      var base = i * w; y[i] += a[base] * x[i];
+      var jmax = Math.min(n - 1, i + hb);
+      for (var j = i + 1; j <= jmax; j++) { var v = a[base + j - i]; if (v !== 0) { y[i] += v * x[j]; y[j] += v * x[i]; } }
+    }
+    return y;
+  }
+  /* fixed: array of [dof, value]; modifies K and F in place */
+  function bDirichlet(K, F, fixed) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a, k, j;
+    for (k = 0; k < fixed.length; k++) {
+      var p = fixed[k][0], g = fixed[k][1];
+      if (g !== 0) for (j = Math.max(0, p - hb); j <= Math.min(n - 1, p + hb); j++) if (j !== p) F[j] -= bGet(K, j, p) * g;
+    }
+    for (k = 0; k < fixed.length; k++) {
+      var q = fixed[k][0];
+      for (j = Math.max(0, q - hb); j < q; j++) a[j * w + (q - j)] = 0;
+      for (var d = 1; d <= hb && q + d < n; d++) a[q * w + d] = 0;
+      a[q * w] = 1; F[q] = fixed[k][1];
+    }
+  }
+  /* Cholesky K = U^T U on the band; returns x with K x = F. Throws SingularError for a non-positive pivot. */
+  function bSolve(K, F) {
+    var n = K.n, hb = K.hb, w = K.w, a = K.a.slice(), i, j, k, s;
+    for (i = 0; i < n; i++) {
+      var jmax = Math.min(n - 1, i + hb), ref = Math.abs(K.a[i * w]) || 1;
+      for (j = i; j <= jmax; j++) {
+        s = a[i * w + (j - i)];
+        for (k = Math.max(0, j - hb); k < i; k++) s -= a[k * w + (i - k)] * a[k * w + (j - k)];
+        if (j === i) {
+          if (!(s > 1e-10 * ref)) throw new SingularError("The stiffness matrix is singular at equation " + (i + 1) + ".", "pivot");
+          a[i * w] = Math.sqrt(s);
+        } else a[i * w + (j - i)] = s / a[i * w];
+      }
+    }
+    var x = Float64Array.from(F);
+    for (i = 0; i < n; i++) { s = x[i]; for (k = Math.max(0, i - hb); k < i; k++) s -= a[k * w + (i - k)] * x[k]; x[i] = s / a[i * w]; }
+    for (i = n - 1; i >= 0; i--) { s = x[i]; var jm = Math.min(n - 1, i + hb); for (j = i + 1; j <= jm; j++) s -= a[i * w + (j - i)] * x[j]; x[i] = s / a[i * w]; }
+    return x;
+  }
+
+  /* ---------------- shape functions on the natural square [-1, 1]^2 ---------------- */
+  var XI = [-1, 1, 1, -1, 0, 1, 0, -1], ETA = [-1, -1, 1, 1, -1, 0, 1, 0];
+  function shapeQ4(xi, eta) {
+    var N = new Float64Array(4), dx = new Float64Array(4), de = new Float64Array(4);
+    for (var i = 0; i < 4; i++) {
+      N[i] = 0.25 * (1 + XI[i] * xi) * (1 + ETA[i] * eta);
+      dx[i] = 0.25 * XI[i] * (1 + ETA[i] * eta);
+      de[i] = 0.25 * ETA[i] * (1 + XI[i] * xi);
+    }
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shapeQ8(xi, eta) {
+    var N = new Float64Array(8), dx = new Float64Array(8), de = new Float64Array(8), i;
+    for (i = 0; i < 4; i++) {
+      var cx = XI[i], cy = ETA[i];
+      N[i] = 0.25 * (1 + cx * xi) * (1 + cy * eta) * (cx * xi + cy * eta - 1);
+      dx[i] = 0.25 * cx * (1 + cy * eta) * (2 * cx * xi + cy * eta);
+      de[i] = 0.25 * cy * (1 + cx * xi) * (cx * xi + 2 * cy * eta);
+    }
+    N[4] = 0.5 * (1 - xi * xi) * (1 - eta); dx[4] = -xi * (1 - eta); de[4] = -0.5 * (1 - xi * xi);
+    N[5] = 0.5 * (1 + xi) * (1 - eta * eta); dx[5] = 0.5 * (1 - eta * eta); de[5] = -eta * (1 + xi);
+    N[6] = 0.5 * (1 - xi * xi) * (1 + eta); dx[6] = -xi * (1 + eta); de[6] = 0.5 * (1 - xi * xi);
+    N[7] = 0.5 * (1 - xi) * (1 - eta * eta); dx[7] = -0.5 * (1 - eta * eta); de[7] = -eta * (1 - xi);
+    return { N: N, dxi: dx, deta: de };
+  }
+  function shape(nen, xi, eta) { return nen === 8 ? shapeQ8(xi, eta) : shapeQ4(xi, eta); }
+
+  /* strain-displacement matrix of a rectangular a x b element at (xi, eta); row-major 3 x 2nen */
+  function Bmat(nen, a, b, xi, eta) {
+    var s = shape(nen, xi, eta), m = 2 * nen, B = new Float64Array(3 * m);
+    for (var i = 0; i < nen; i++) {
+      var dNdx = s.dxi[i] * 2 / a, dNdy = s.deta[i] * 2 / b;
+      B[2 * i] = dNdx; B[m + 2 * i + 1] = dNdy; B[2 * m + 2 * i] = dNdy; B[2 * m + 2 * i + 1] = dNdx;
+    }
+    return { B: B, N: s.N };
+  }
+  function Dmat(E, nu, plane) {
+    var c;
+    if (plane === "strain") {
+      c = E / ((1 + nu) * (1 - 2 * nu));
+      return [c * (1 - nu), c * nu, 0, c * nu, c * (1 - nu), 0, 0, 0, c * (1 - 2 * nu) / 2];
+    }
+    c = E / (1 - nu * nu);
+    return [c, c * nu, 0, c * nu, c, 0, 0, 0, c * (1 - nu) / 2];
+  }
+  var G2 = [[-1 / Math.sqrt(3), 1], [1 / Math.sqrt(3), 1]];
+  var G3 = [[-Math.sqrt(0.6), 5 / 9], [0, 8 / 9], [Math.sqrt(0.6), 5 / 9]];
+  function kPlane(nen, a, b, D, t) {
+    var m = 2 * nen, k = new Float64Array(m * m), g = nen === 8 ? G3 : G2, DB = new Float64Array(3 * m);
+    for (var p = 0; p < g.length; p++) for (var q = 0; q < g.length; q++) {
+      var B = Bmat(nen, a, b, g[p][0], g[q][0]).B, f = t * (a / 2) * (b / 2) * g[p][1] * g[q][1], r, c, i, j;
+      for (r = 0; r < 3; r++) for (c = 0; c < m; c++) DB[r * m + c] = D[r * 3] * B[c] + D[r * 3 + 1] * B[m + c] + D[r * 3 + 2] * B[2 * m + c];
+      for (i = 0; i < m; i++) for (j = 0; j < m; j++) k[i * m + j] += f * (B[i] * DB[j] + B[m + i] * DB[m + j] + B[2 * m + i] * DB[2 * m + j]);
+    }
+    return k;
+  }
+  /* 4-node heat element, text (2.49) */
+  function kHeat(a, b, kx, ky) {
+    var s1 = b * kx / (3 * a) + a * ky / (3 * b), s2 = -b * kx / (3 * a) + a * ky / (6 * b),
+        s3 = -b * kx / (6 * a) - a * ky / (6 * b), s4 = b * kx / (6 * a) - a * ky / (3 * b);
+    return [s1, s2, s3, s4, s2, s1, s4, s3, s3, s4, s1, s2, s4, s3, s2, s1];
+  }
+
+  /* ---------------- structured meshes (numbered by columns to keep the band narrow) ---------------- */
+  function meshPlane(nen, L, H, Nx, Ny) {
+    var a = L / Nx, b = H / Ny, X = [], Y = [], conn = [], i, j;
+    if (nen === 4) {
+      for (i = 0; i <= Nx; i++) for (j = 0; j <= Ny; j++) { X.push(i * a); Y.push(j * b); }
+      var id = function (i, j) { return i * (Ny + 1) + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    } else {
+      var S = 3 * Ny + 2;
+      for (i = 0; i <= Nx; i++) {
+        for (j = 0; j <= 2 * Ny; j++) { X.push(i * a); Y.push(j * b / 2); }
+        if (i < Nx) for (j = 0; j <= Ny; j++) { X.push((i + 0.5) * a); Y.push(j * b); }
+      }
+      var full = function (i, j2) { return i * S + j2; }, mid = function (i, j) { return i * S + 2 * Ny + 1 + j; };
+      for (j = 0; j < Ny; j++) for (i = 0; i < Nx; i++)
+        conn.push(full(i, 2 * j), full(i + 1, 2 * j), full(i + 1, 2 * j + 2), full(i, 2 * j + 2), mid(i, j), full(i + 1, 2 * j + 1), mid(i, j + 1), full(i, 2 * j + 1));
+    }
+    return { nen: nen, L: L, H: H, Nx: Nx, Ny: Ny, a: a, b: b, nn: X.length, ne: Nx * Ny, X: Float64Array.from(X), Y: Float64Array.from(Y), conn: Int32Array.from(conn) };
+  }
+  function findNode(m, x, y) {
+    var best = -1, d = Infinity;
+    for (var i = 0; i < m.nn; i++) { var dd = Math.hypot(m.X[i] - x, m.Y[i] - y); if (dd < d) { d = dd; best = i; } }
+    return best;
+  }
+  /* element containing (X, Y) and its natural coordinates */
+  function locate(m, X, Y) {
+    var i = Math.min(m.Nx - 1, Math.max(0, Math.floor(X / m.a))), j = Math.min(m.Ny - 1, Math.max(0, Math.floor(Y / m.b)));
+    var e = j * m.Nx + i, x0 = i * m.a, y0 = j * m.b;
+    return { e: e, i: i, j: j, x: X - x0, y: Y - y0, xi: 2 * (X - x0) / m.a - 1, eta: 2 * (Y - y0) / m.b - 1 };
+  }
+
+  /* ---------------- plane stress / plane strain cantilever ---------------- */
+  /* o: {nen, L, H, Nx, Ny, E, nu, t, plane, q (N/m, + up), load: 'edge'|'point', support: 'fixed'|'vonly'} */
+  function solvePlane(o) {
+    var m = meshPlane(o.nen, o.L, o.H, o.Nx, o.Ny), nen = o.nen, nd = 2 * m.nn, D = Dmat(o.E, o.nu, o.plane);
+    var ke = kPlane(nen, m.a, m.b, D, o.t), e, i, j, hb = 0, dofs = new Int32Array(2 * nen);
+    for (e = 0; e < m.ne; e++) {
+      var lo = Infinity, hi = -Infinity;
+      for (i = 0; i < nen; i++) { var nd_ = m.conn[e * nen + i]; lo = Math.min(lo, 2 * nd_); hi = Math.max(hi, 2 * nd_ + 1); }
+      hb = Math.max(hb, hi - lo);
+    }
+    var K = band(nd, hb), F = new Float64Array(nd), M = 2 * nen;
+    for (e = 0; e < m.ne; e++) {
+      for (i = 0; i < nen; i++) { dofs[2 * i] = 2 * m.conn[e * nen + i]; dofs[2 * i + 1] = 2 * m.conn[e * nen + i] + 1; }
+      for (i = 0; i < M; i++) for (j = i; j < M; j++) bAdd(K, dofs[i], dofs[j], ke[i * M + j]);
+    }
+    var P = o.q * o.H; /* total end force (N), negative = downward */
+    if (o.load === "point") F[2 * findNode(m, o.L, o.H) + 1] += P;
+    else for (j = 0; j < m.Ny; j++) {
+      e = j * m.Nx + (m.Nx - 1);
+      var c = m.conn.subarray(e * nen, e * nen + nen);
+      if (nen === 4) { F[2 * c[1] + 1] += o.q * m.b / 2; F[2 * c[2] + 1] += o.q * m.b / 2; }
+      else { F[2 * c[1] + 1] += o.q * m.b / 6; F[2 * c[5] + 1] += 2 * o.q * m.b / 3; F[2 * c[2] + 1] += o.q * m.b / 6; }
+    }
+    var fixed = [];
+    for (i = 0; i < m.nn; i++) if (Math.abs(m.X[i]) < 1e-12) { if (o.support !== "vonly") fixed.push([2 * i, 0]); fixed.push([2 * i + 1, 0]); }
+    var res = { o: o, mesh: m, D: D, F: F, fixed: fixed, nd: nd, hb: hb, P: P };
+    if (o.support === "vonly") {
+      res.error = new SingularError("Nothing stops the plate from sliding in x: a rigid-body mode, so [K] is singular.", "rigid");
+      return res;
+    }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.U = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KU = bMul(K0, res.U), Rx = 0, Ry = 0, Mz = 0;
+    for (i = 0; i < fixed.length; i++) {
+      var p = fixed[i][0], r = KU[p] - F0[p], node = p >> 1;
+      if (p % 2 === 0) { Rx += r; Mz += -(m.Y[node] - o.H / 2) * r; } else { Ry += r; Mz += m.X[node] * r; }
+    }
+    res.reaction = { Rx: Rx, Ry: Ry, M: Mz };
+    res.tipNode = findNode(m, o.L, o.H);
+    res.tip = res.U[2 * res.tipNode + 1];
+    return res;
+  }
+  function elemDofs(res, e) {
+    var nen = res.mesh.nen, d = new Int32Array(2 * nen);
+    for (var i = 0; i < nen; i++) { var n = res.mesh.conn[e * nen + i]; d[2 * i] = 2 * n; d[2 * i + 1] = 2 * n + 1; }
+    return d;
+  }
+  function stressInElement(res, e, xi, eta) {
+    var m = res.mesh, nen = m.nen, M = 2 * nen, B = Bmat(nen, m.a, m.b, xi, eta).B, d = elemDofs(res, e), D = res.D;
+    var eps = [0, 0, 0];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < M; c++) eps[r] += B[r * M + c] * res.U[d[c]];
+    var sig = [D[0] * eps[0] + D[1] * eps[1], D[3] * eps[0] + D[4] * eps[1], D[8] * eps[2]];
+    return { eps: eps, sig: sig };
+  }
+  function stressAt(res, X, Y) { var L = locate(res.mesh, X, Y), s = stressInElement(res, L.e, L.xi, L.eta); s.loc = L; return s; }
+  function displacementAt(res, X, Y) {
+    var m = res.mesh, L = locate(m, X, Y), N = shape(m.nen, L.xi, L.eta).N, u = 0, v = 0;
+    for (var i = 0; i < m.nen; i++) { var n = m.conn[L.e * m.nen + i]; u += N[i] * res.U[2 * n]; v += N[i] * res.U[2 * n + 1]; }
+    return [u, v];
+  }
+  function derived(s) {
+    var c = (s[0] + s[1]) / 2, R = Math.hypot((s[0] - s[1]) / 2, s[2]);
+    return { s1: c + R, s2: c - R, c: c, R: R, theta: 0.5 * Math.atan2(2 * s[2], s[0] - s[1]) * 180 / Math.PI,
+             vm: Math.sqrt(s[0] * s[0] - s[0] * s[1] + s[1] * s[1] + 3 * s[2] * s[2]) };
+  }
+  /* nodal stresses: per element (unaveraged) and averaged over the elements sharing a node */
+  function nodalStresses(res) {
+    var m = res.mesh, nen = m.nen, ne = m.ne, un = new Float64Array(ne * nen * 3), av = new Float64Array(m.nn * 3), cnt = new Float64Array(m.nn);
+    var cen = new Float64Array(ne * 3);
+    for (var e = 0; e < ne; e++) {
+      for (var i = 0; i < nen; i++) {
+        var s = stressInElement(res, e, XI[i], ETA[i]).sig, n = m.conn[e * nen + i];
+        for (var k = 0; k < 3; k++) { un[(e * nen + i) * 3 + k] = s[k]; av[n * 3 + k] += s[k]; }
+        cnt[n] += 1;
+      }
+      var sc = stressInElement(res, e, 0, 0).sig; cen[e * 3] = sc[0]; cen[e * 3 + 1] = sc[1]; cen[e * 3 + 2] = sc[2];
+    }
+    for (var p = 0; p < m.nn; p++) for (var q = 0; q < 3; q++) av[p * 3 + q] /= cnt[p];
+    return { unav: un, avg: av, cen: cen };
+  }
+
+  /* ---------------- steady heat conduction on a square plate ---------------- */
+  /* o: {L, n, k, q, edges: {bottom, right, top, left}: {type: 'T'|'ins'|'flux', value}} */
+  function solveHeat(o) {
+    var n = o.n, L = o.L, a = L / n, nn = (n + 1) * (n + 1), id = function (i, j) { return j * (n + 1) + i; };
+    var X = new Float64Array(nn), Y = new Float64Array(nn), i, j, e, conn = [];
+    for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { X[id(i, j)] = i * a; Y[id(i, j)] = j * a; }
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) conn.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    var ke = kHeat(a, a, o.k, o.k), K = band(nn, n + 2), F = new Float64Array(nn), fq = o.q * a * a / 4;
+    for (e = 0; e < n * n; e++) for (var p = 0; p < 4; p++) {
+      F[conn[4 * e + p]] += fq;
+      for (var q = p; q < 4; q++) bAdd(K, conn[4 * e + p], conn[4 * e + q], ke[p * 4 + q]);
+    }
+    var sides = {
+      bottom: function (s) { return id(s, 0); }, top: function (s) { return id(s, n); },
+      left: function (s) { return id(0, s); }, right: function (s) { return id(n, s); }
+    };
+    var fluxIn = 0, fixedVal = {}, order = ["top", "left", "right", "bottom"];
+    for (var name in sides) {
+      var ed = o.edges[name];
+      if (ed.type === "flux") { for (var s = 0; s < n; s++) { F[sides[name](s)] += ed.value * a / 2; F[sides[name](s + 1)] += ed.value * a / 2; } fluxIn += ed.value * L; }
+    }
+    order.forEach(function (name) {
+      var ed = o.edges[name];
+      if (ed.type === "T") for (var s = 0; s <= n; s++) { var node = sides[name](s); if (!(node in fixedVal)) fixedVal[node] = ed.value; }
+    });
+    var fixed = Object.keys(fixedVal).map(function (k) { return [+k, fixedVal[k]]; });
+    var res = { n: n, L: L, a: a, nn: nn, X: X, Y: Y, conn: Int32Array.from(conn), generated: o.q * L * L, fluxIn: fluxIn, fixed: fixed, k: o.k };
+    if (!fixed.length) { res.error = new SingularError("No edge has a fixed temperature, so the temperature level is undetermined and [K] is singular.", "float"); return res; }
+    var K0 = bCopy(K), F0 = F.slice();
+    bDirichlet(K, F, fixed);
+    try { res.T = bSolve(K, F); } catch (err) { res.error = err; return res; }
+    var KT = bMul(K0, res.T), R = 0;
+    for (i = 0; i < fixed.length; i++) R += KT[fixed[i][0]] - F0[fixed[i][0]];
+    res.reaction = R;
+    var imax = 0; for (i = 1; i < nn; i++) if (res.T[i] > res.T[imax]) imax = i;
+    res.imax = imax;
+    return res;
+  }
+  function heatAt(res, X, Y) {
+    var n = res.n, a = res.a, i = Math.min(n - 1, Math.max(0, Math.floor(X / a))), j = Math.min(n - 1, Math.max(0, Math.floor(Y / a)));
+    var e = j * n + i, xi = 2 * (X - i * a) / a - 1, eta = 2 * (Y - j * a) / a - 1, s = shapeQ4(xi, eta), T = 0, gx = 0, gy = 0;
+    for (var p = 0; p < 4; p++) { var t = res.T[res.conn[4 * e + p]]; T += s.N[p] * t; gx += s.dxi[p] * 2 / a * t; gy += s.deta[p] * 2 / a * t; }
+    return { T: T, gx: gx, gy: gy, qx: -res.k * gx, qy: -res.k * gy, e: e };
+  }
+
+  /* ---------------- reference beam theory for the cantilever ---------------- */
+  function timoshenko(o) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, A = o.t * o.H, G = o.E / (2 * (1 + o.nu));
+    var Eb = o.plane === "strain" ? o.E / (1 - o.nu * o.nu) : o.E;
+    var bend = P * Math.pow(o.L, 3) / (3 * Eb * I), shear = P * o.L / (5 / 6 * G * A);
+    return { bend: bend, shear: shear, total: bend + shear, I: I };
+  }
+  function beamStress(o, X, Y) {
+    var P = -o.q * o.H, I = o.t * Math.pow(o.H, 3) / 12, c = o.H / 2, yp = Y - c;
+    return { sxx: P * (o.L - X) * yp / I, sxy: -P * (c * c - yp * yp) / (2 * I) };
+  }
+
+  /* ---------------- colour: OKLab interpolation of anchor ramps ---------------- */
+  function hex2rgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; }
+  function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  function toLab(hex) {
+    var c = hex2rgb(hex).map(lin);
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromLab(L) {
+    var l = Math.pow(L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2], 3), m = Math.pow(L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2], 3), s = Math.pow(L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2], 3);
+    var r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+    return [r, g, b].map(function (v) { return Math.round(255 * Math.min(1, Math.max(0, gam(v)))); });
+  }
+  /* returns a 256-entry Uint8ClampedArray LUT (rgb triplets) for anchor hex colours */
+  function makeLUT(anchors) {
+    var labs = anchors.map(toLab), lut = new Uint8ClampedArray(256 * 3), nseg = labs.length - 1;
+    for (var i = 0; i < 256; i++) {
+      var t = i / 255 * nseg, k = Math.min(nseg - 1, Math.floor(t)), f = t - k, A = labs[k], B = labs[k + 1];
+      var rgb = fromLab([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]);
+      lut[3 * i] = rgb[0]; lut[3 * i + 1] = rgb[1]; lut[3 * i + 2] = rgb[2];
+    }
+    return lut;
+  }
+  var RAMPS = {
+    heat: { light: ["#fdf3e6", "#f8c99c", "#ef9156", "#d4562b", "#9b2c17", "#5c1a0f"], dark: ["#2e1a14", "#6e2b17", "#b4472a", "#e57a48", "#f6b98c", "#fde9d6"] },
+    mag: { light: ["#e6f0fc", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"], dark: ["#16253a", "#1c4a85", "#2f7bd8", "#86b6ef", "#dce9fb"] },
+    div: { light: ["#0d366b", "#3987e5", "#b7d3f6", "#f0efec", "#f5c1b7", "#e05544", "#7d1d18"], dark: ["#b7d3f6", "#4f94e6", "#21487a", "#383835", "#7a302a", "#e2604f", "#f6c1b7"] }
+  };
+  var lutCache = {};
+  function lut(name, mode) { var key = name + mode; if (!lutCache[key]) lutCache[key] = makeLUT(RAMPS[name][mode]); return lutCache[key]; }
+  function cssGradient(name, mode) {
+    var L = lut(name, mode), stops = [];
+    for (var i = 0; i <= 10; i++) { var k = Math.round(i * 25.5); stops.push("rgb(" + L[3 * k] + "," + L[3 * k + 1] + "," + L[3 * k + 2] + ") " + (i * 10) + "%"); }
+    return "linear-gradient(90deg, " + stops.join(", ") + ")";
+  }
+
+  return {
+    SingularError: SingularError, band: band, bAdd: bAdd, bGet: bGet, bMul: bMul, bDirichlet: bDirichlet, bSolve: bSolve,
+    shapeQ4: shapeQ4, shapeQ8: shapeQ8, shape: shape, XI: XI, ETA: ETA, Bmat: Bmat, Dmat: Dmat, kPlane: kPlane, kHeat: kHeat,
+    meshPlane: meshPlane, findNode: findNode, locate: locate, solvePlane: solvePlane, stressAt: stressAt, stressInElement: stressInElement,
+    displacementAt: displacementAt, derived: derived, nodalStresses: nodalStresses, solveHeat: solveHeat, heatAt: heatAt,
+    timoshenko: timoshenko, beamStress: beamStress, lut: lut, cssGradient: cssGradient, RAMPS: RAMPS
+  };
+})();
+if (typeof module !== "undefined") module.exports = FE;
+</script>
+<script>/* lab_ui.js — shared UI helpers for the SEAA 4243 FE labs */
+var UI = (function () {
+  "use strict";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function mode() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function onTheme(cb) {
+    if (mq && mq.addEventListener) mq.addEventListener("change", cb);
+    new MutationObserver(cb).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmt(x, d) {
+    if (x == null || !isFinite(x)) return "—";
+    var s = Math.abs(x) >= 1e5 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(Math.max(1, d - 1)) : x.toFixed(d);
+    return s.replace("-", "−");
+  }
+  function fmtSig(x, sig) {
+    if (x == null || !isFinite(x)) return "—";
+    if (x === 0) return "0";
+    var d = Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(x))));
+    return fmt(x, Math.min(d, 6));
+  }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function pct(x) { return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(Math.abs(x) < 1 ? 2 : 1) + "%"; }
+  /* size a canvas to its container width with a given aspect; returns {ctx, w, h, dpr} in CSS pixels */
+  function fitCanvas(canvas, aspect, maxH) {
+    var w = Math.max(240, Math.floor(canvas.parentElement.clientWidth));
+    var h = Math.round(w / aspect); if (maxH && h > maxH) { h = maxH; }
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.style.height = h + "px"; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+  /* world -> screen transform fitting box [x0,x1]x[y0,y1] into w x h with padding */
+  function view(box, w, h, pad) {
+    var sx = (w - 2 * pad) / (box[1] - box[0]), sy = (h - 2 * pad) / (box[3] - box[2]), s = Math.min(sx, sy);
+    var ox = pad + ((w - 2 * pad) - s * (box[1] - box[0])) / 2 - s * box[0];
+    var oy = h - pad - ((h - 2 * pad) - s * (box[3] - box[2])) / 2 + s * box[2];
+    return { s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; }, inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; } };
+  }
+  /* fill the screen rectangle covering world box with a scalar field; val(x, y) returns a number or NaN */
+  function paintField(ctx, V, box, dpr, val, lo, hi, lutArr) {
+    var px0 = Math.floor(V.X(box[0]) * dpr), px1 = Math.ceil(V.X(box[1]) * dpr), py0 = Math.floor(V.Y(box[3]) * dpr), py1 = Math.ceil(V.Y(box[2]) * dpr);
+    var W = Math.max(1, px1 - px0), H = Math.max(1, py1 - py0), img = ctx.createImageData(W, H), d = img.data, span = hi - lo || 1;
+    for (var j = 0; j < H; j++) {
+      var wy = (V.Y(0) * dpr - (py0 + j + 0.5)) / (V.s * dpr);
+      if (wy < box[2] || wy > box[3]) continue;
+      for (var i = 0; i < W; i++) {
+        var wx = ((px0 + i + 0.5) / dpr - V.X(0)) / V.s;
+        if (wx < box[0] || wx > box[1]) continue;
+        var v = val(wx, wy); if (!(v === v)) continue;
+        var k = Math.max(0, Math.min(255, Math.round((v - lo) / span * 255))) * 3, o = (j * W + i) * 4;
+        d[o] = lutArr[k]; d[o + 1] = lutArr[k + 1]; d[o + 2] = lutArr[k + 2]; d[o + 3] = 255;
+      }
+    }
+    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; tmp.getContext("2d").putImageData(img, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tmp, px0, py0); ctx.restore();
+  }
+  /* marching squares on a sampled grid; returns array of segments [x1,y1,x2,y2] in world coordinates */
+  function contours(val, box, nx, ny, level) {
+    var segs = [], dx = (box[1] - box[0]) / nx, dy = (box[3] - box[2]) / ny, g = [], i, j;
+    for (j = 0; j <= ny; j++) { g.push([]); for (i = 0; i <= nx; i++) g[j].push(val(box[0] + i * dx, box[2] + j * dy) - level); }
+    function lerp(x1, y1, v1, x2, y2, v2) { var t = v1 / (v1 - v2); return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; }
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      var x = box[0] + i * dx, y = box[2] + j * dy, a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], d = g[j + 1][i], pts = [];
+      if ((a > 0) !== (b > 0)) pts.push(lerp(x, y, a, x + dx, y, b));
+      if ((b > 0) !== (c > 0)) pts.push(lerp(x + dx, y, b, x + dx, y + dy, c));
+      if ((c > 0) !== (d > 0)) pts.push(lerp(x + dx, y + dy, c, x, y + dy, d));
+      if ((d > 0) !== (a > 0)) pts.push(lerp(x, y + dy, d, x, y, a));
+      if (pts.length >= 2) segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+      if (pts.length === 4) segs.push([pts[2][0], pts[2][1], pts[3][0], pts[3][1]]);
+    }
+    return segs;
+  }
+  function legend(host, ramp, lo, hi, caption, n) {
+    host.innerHTML = "";
+    var bar = el("div", { class: "bar" }); bar.style.background = FE.cssGradient(ramp, mode());
+    var ticks = el("div", { class: "ticks" }); n = n || 5;
+    for (var i = 0; i < n; i++) ticks.appendChild(el("span", null, fmtSig(lo + (hi - lo) * i / (n - 1), 3)));
+    host.appendChild(el("div", { class: "cap" }, caption)); host.appendChild(bar); host.appendChild(ticks);
+  }
+  /* bind a radio-group "seg" control */
+  function seg(host, name, options, value, onChange) {
+    host.innerHTML = ""; host.classList.add("seg"); host.setAttribute("role", "radiogroup");
+    options.forEach(function (o, k) {
+      var id = name + "-" + k, inp = el("input", { type: "radio", name: name, id: id, value: String(o.value) });
+      if (String(o.value) === String(value)) inp.checked = true;
+      inp.addEventListener("change", function () { if (inp.checked) onChange(o.value); });
+      var lab = el("label", { for: id }); lab.innerHTML = o.label;
+      host.appendChild(inp); host.appendChild(lab);
+    });
+  }
+  /* SVG line chart. series: [{name, color, points: [{x, y}]}]; opt: {xlog, xlabel, ylabel, ref: {y, label}, yfmt, xfmt, height} */
+  function lineChart(host, series, opt) {
+    host.innerHTML = ""; opt = opt || {};
+    var W = Math.max(280, host.clientWidth), H = opt.height || 260, m = { l: 62, r: 16, t: 14, b: 44 };
+    var all = []; series.forEach(function (s) { s.points.forEach(function (p) { all.push(p); }); });
+    if (!all.length) return;
+    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; });
+    if (opt.ref) ys.push(opt.ref.y);
+    var fx = opt.xlog ? function (v) { return Math.log10(v); } : function (v) { return v; };
+    var x0 = Math.min.apply(null, xs.map(fx)), x1 = Math.max.apply(null, xs.map(fx)); if (x1 === x0) { x0 -= 0.5; x1 += 0.5; }
+    var padx = (x1 - x0) * 0.06; x0 -= padx; x1 += padx;
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pady = (y1 - y0) * 0.12 || Math.abs(y1) * 0.1 || 1; y0 -= pady; y1 += pady;
+    var SX = function (v) { return m.l + (fx(v) - x0) / (x1 - x0) * (W - m.l - m.r); }, SY = function (v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); };
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", opt.aria || "Convergence chart");
+    function add(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
+    function txt(x, y, s, at) { var e = add("text", Object.assign({ x: x, y: y, fill: css("--muted"), "font-size": 12, "font-family": "IBM Plex Sans, system-ui, sans-serif" }, at || {})); e.textContent = s; return e; }
+    var step = niceStep((y1 - y0) / 4), yt = Math.ceil(y0 / step) * step;
+    for (; yt <= y1 + 1e-12; yt += step) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(yt), y2: SY(yt), stroke: css("--grid"), "stroke-width": 1 });
+      txt(m.l - 8, SY(yt) + 4, (opt.yfmt || function (v) { return fmtSig(v, 3); })(yt), { "text-anchor": "end" });
+    }
+    var xticks = (opt.xticks || xs.filter(function (v, k) { return xs.indexOf(v) === k; })).filter(function (v) { var u = fx(v); return u >= x0 && u <= x1; });
+    xticks.forEach(function (v) { txt(SX(v), H - m.b + 18, (opt.xfmt || String)(v), { "text-anchor": "middle" }); });
+    add("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 });
+    if (opt.xlabel) txt((m.l + W - m.r) / 2, H - 6, opt.xlabel, { "text-anchor": "middle" });
+    if (opt.ylabel) txt(14, (m.t + H - m.b) / 2, opt.ylabel, { "text-anchor": "middle", transform: "rotate(-90 14 " + ((m.t + H - m.b) / 2) + ")" });
+    if (opt.ref) {
+      add("line", { x1: m.l, x2: W - m.r, y1: SY(opt.ref.y), y2: SY(opt.ref.y), stroke: css("--ref"), "stroke-width": 1.5 });
+      var above = all.filter(function (p) { return p.y > opt.ref.y; }).length, below = all.length - above;
+      txt(W - m.r, SY(opt.ref.y) + (above > below ? 16 : -7), opt.ref.label, { "text-anchor": "end", fill: css("--body") });
+    }
+    series.forEach(function (s) {
+      if (!s.points.length) return;
+      var d = s.points.map(function (p, k) { return (k ? "L" : "M") + SX(p.x).toFixed(1) + " " + SY(p.y).toFixed(1); }).join(" ");
+      add("path", { d: d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      s.points.forEach(function (p) { add("circle", { cx: SX(p.x), cy: SY(p.y), r: 4.5, fill: s.color, stroke: css("--surface"), "stroke-width": 2 }); });
+    });
+    var cross = add("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" });
+    host.appendChild(svg);
+    if (series.length > 1) {
+      var lg = el("div", { class: "chart-legend" });
+      series.forEach(function (s) { var sp = el("span"); var i = el("i"); i.style.background = s.color; sp.appendChild(i); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); });
+      host.insertBefore(lg, svg);
+    }
+    var tip = el("div", { class: "tip" }); tip.hidden = true; host.appendChild(tip);
+    function show(evt) {
+      var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width, best = null, bd = Infinity;
+      xs.forEach(function (v) { var dd = Math.abs(SX(v) - px); if (dd < bd) { bd = dd; best = v; } });
+      if (best == null || bd > 40) { hide(); return; }
+      cross.setAttribute("x1", SX(best)); cross.setAttribute("x2", SX(best)); cross.setAttribute("visibility", "visible");
+      tip.innerHTML = ""; tip.appendChild(el("div", null, (opt.xname || "x") + " " + (opt.xfmt || String)(best)));
+      series.forEach(function (s) {
+        var p = s.points.filter(function (q) { return q.x === best; })[0]; if (!p) return;
+        var row = el("div", { class: "r" }), left = el("span"), key = el("i"); key.style.background = s.color;
+        left.appendChild(key); left.appendChild(document.createTextNode(" " + (p.label || s.name)));
+        var b = el("b", null, (opt.yfmt || function (v) { return fmtSig(v, 4); })(p.y)); row.appendChild(b); row.appendChild(left); tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var tx = SX(best) / W * r.width + 12; if (tx > r.width - 170) tx = SX(best) / W * r.width - 170;
+      tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (svg.offsetTop + 8) + "px";
+    }
+    function hide() { tip.hidden = true; cross.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
+  }
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function table(host, head, rows) {
+    host.innerHTML = ""; var wrap = el("div", { class: "table-wrap" }), t = el("table"), tr = el("tr");
+    head.forEach(function (h) { tr.appendChild(el("th", { scope: "col" }, h)); }); t.appendChild(tr);
+    rows.forEach(function (r) { var row = el("tr"); r.forEach(function (c) { row.appendChild(el("td", null, c)); }); t.appendChild(row); });
+    wrap.appendChild(t); host.appendChild(wrap);
+  }
+  function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
+  function halo(ctx, s, x, y, color, align, size, weight) {
+    ctx.font = (weight || 600) + " " + (size || 13) + "px IBM Plex Sans, system-ui, sans-serif"; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = css("--surface"); ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y);
+  }
+  /* Milestones: a task the lab can see completed from its own state. Recorded in this browser
+     (so a part page opened later can read it) and posted to a parent page if there is one. */
+  var _ms = {};
+  function milestone(lab, id) {
+    if (_ms[id]) return; _ms[id] = true;
+    var key = "seaa4243-lab-" + lab, rec = {};
+    try { rec = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { rec = {}; }
+    rec[id] = Date.now(); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab", lab: lab, id: id }, "*"); } catch (e) {}
+  }
+  /* Language and theme: every Explorer follows the course preference (localStorage "seaa4243-prefs") and has its own
+     BM/EN button in the header. In the page: <tag data-bm="Malay">English</tag> (data-bm-aria for an aria-label);
+     in the script: UI.t(en, ms). UI.i18n(render) starts it; render is called again when the language changes.
+     Malay narration, English technical terms. */
+  var PREFS = "seaa4243-prefs", _render = function () {};
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  var _lang = prefs().lang === "ms" ? "ms" : "en";
+  function t(en, ms) { return _lang === "ms" && ms != null ? ms : en; }
+  function applyLang() {
+    var root = document.documentElement; root.setAttribute("data-lang", _lang); root.setAttribute("lang", _lang);
+    $$("[data-bm]").forEach(function (n) { if (n._en == null) n._en = n.innerHTML; n.innerHTML = _lang === "ms" ? n.getAttribute("data-bm") : n._en; });
+    $$("[data-bm-aria]").forEach(function (n) { if (n._enA == null) n._enA = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", _lang === "ms" ? n.getAttribute("data-bm-aria") : n._enA); });
+    var b = $("#k-lang"); if (b) { b.textContent = _lang === "ms" ? "EN" : "BM"; b.setAttribute("aria-label", _lang === "ms" ? "Language: English" : "Bahasa: Melayu"); b.title = b.getAttribute("aria-label"); }
+  }
+  function applyTheme() { var th = prefs().theme, root = document.documentElement; if (th === "dark" || th === "light") root.setAttribute("data-theme", th); else root.removeAttribute("data-theme"); }
+  function setLang(l) {
+    _lang = l === "ms" ? "ms" : "en";
+    var p = prefs(); p.lang = _lang; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {}
+    applyLang(); _render();
+  }
+  function i18n(render) {
+    _render = render || _render;
+    var top = $("header.top");
+    if (top && !$("#k-lang")) { var b = el("button", { id: "k-lang", class: "ghost", type: "button" }); b.addEventListener("click", function () { setLang(_lang === "ms" ? "en" : "ms"); }); top.appendChild(b); }
+    applyTheme(); applyLang();
+    /* the site's own bar and footer around an Explorer are parsed after this script: give them their language too */
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLang);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== PREFS) return;
+      var l = prefs().lang === "ms" ? "ms" : "en"; applyTheme(); if (l !== _lang) { _lang = l; applyLang(); _render(); }
+    });
+  }
+  /* Derivatives are written as fractions, as in the notes: du/dx in a sentence, on a canvas and in a table head;
+     stacked in an equation that stands on its own line. UI.dd("u", "x", 2) is the stacked d²u/dx², as HTML;
+     UI.frac(a, b) any stacked fraction. A fourth argument "∂" gives a partial derivative. */
+  var SUPS = ["", "", "²", "³", "⁴"];
+  function frac(a, b) { return '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function dd(f, x, n, d) { d = d || "d"; n = n || 1; return frac(d + SUPS[n] + f, d + x + SUPS[n]); }
+  return { mode: mode, onTheme: onTheme, css: css, $: $, $$: $$, el: el, fmt: fmt, fmtSig: fmtSig, group: group, pct: pct, t: t, lang: function () { return _lang; }, setLang: setLang, i18n: i18n, applyLang: applyLang, frac: frac, dd: dd, fitCanvas: fitCanvas, view: view,
+           paintField: paintField, contours: contours, legend: legend, seg: seg, lineChart: lineChart, table: table, debounce: debounce, halo: halo, milestone: milestone };
+})();
+</script>
+<script>/* lab_kit.js — shared kit of the layered Explorers (1 Foundation · 2 Derivation · 3 Beyond the text).
+   Language (follows the course preference, with its own BM/EN button), theme, tasks that tick themselves,
+   a chart with draggable handles, the physics of the text's bar, and for Weeks 3–7 small matrices, two eigen-solvers,
+   the Hermite shape functions and drawings in x–y. Needs lab_ui.js (UI). */
+var K = (function () {
+  "use strict";
+  var PREFS = "seaa4243-prefs", LAB = null, render = function () {};
+  function ld(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+
+  /* ---- language and theme: those of lab_ui.js. <tag data-bm="Malay">English</tag> in the page, K.t(en, ms) in the script ---- */
+  var t = UI.t;
+
+  /* ---- tasks: ticks from this browser's record; a milestone counts only after the student has acted ---- */
+  var acted = false;
+  ["pointerdown", "keydown", "change", "input"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted !== false) acted = true; }, true); });
+  function ticks() { var rec = ld("seaa4243-lab-" + LAB); UI.$$(".tasks li[data-ms]").forEach(function (li) { li.classList.toggle("done", !!rec[li.getAttribute("data-ms")]); }); }
+  function done(id) { if (!acted || !LAB) return; UI.milestone(LAB, id); ticks(); }
+
+  /* ---- start: K.init({ lab: "bar-knob", render: fn }) ---- */
+  function init(o) {
+    LAB = o.lab; render = o.render;
+    UI.i18n(function () { render(); }); ticks();
+    window.addEventListener("storage", function (e) { if (e.key !== PREFS) ticks(); });
+    UI.onTheme(function () { render(); });
+    var host = UI.$(".viewer") || document.body, lastW = 0, onR = UI.debounce(function () { var w = host.clientWidth; if (w !== lastW) { lastW = w; render(); } }, 80);
+    if (window.ResizeObserver) new ResizeObserver(onR).observe(host); else window.addEventListener("resize", onR);
+    /* tell a part page which Explorer its frame is showing (the student may follow a link from one layer to the next) */
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "seaa4243-lab-hello", lab: LAB }, "*"); } catch (e) {}
+    render();
+  }
+
+  /* ---- tabs inside an Explorer, routed by its own location.hash ---- */
+  function tabs(ids, onShow) {
+    var btns = UI.$$(".tabs .tab"), cur = ids[0];
+    function show(id) {
+      if (ids.indexOf(id) < 0) id = ids[0]; cur = id;
+      btns.forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      UI.$$("[data-for]").forEach(function (g) { g.hidden = g.getAttribute("data-for").split(" ").indexOf(id) < 0; });
+      if (location.hash !== "#" + id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+      onShow(id);
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var n = btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length]; n.focus(); show(n.getAttribute("data-tab")); });
+    });
+    window.addEventListener("hashchange", function () { show((location.hash || "").slice(1)); });
+    return { show: show, cur: function () { return cur; }, start: function () { show((location.hash || "").slice(1) || ids[0]); } };
+  }
+
+  /* ---- numbers ---- */
+  var GX = [-0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498, 0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363];
+  var GW = [0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.3626837833783620, 0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
+  function gauss(f, a, b) { var s = 0; for (var i = 0; i < 8; i++) s += GW[i] * f(0.5 * (b - a) * GX[i] + 0.5 * (b + a)); return 0.5 * (b - a) * s; }
+  function integ(f, a, b, n) { n = n || 8; var h = (b - a) / n, s = 0; for (var k = 0; k < n; k++) s += gauss(f, a + k * h, a + (k + 1) * h); return s; }
+  function solve(A, b) {   /* Gaussian elimination with partial pivoting; A, b copied */
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); }), i, j, k;
+    for (k = 0; k < n; k++) {
+      var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      var tmp = M[k]; M[k] = M[p]; M[p] = tmp;
+      for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+    return x;
+  }
+  /* Gauss–Legendre points and weights on [-1, 1], n = 1 … 6 */
+  var GL = { 1: [[0], [2]], 2: [[-0.5773502691896257, 0.5773502691896257], [1, 1]],
+    3: [[-0.7745966692414834, 0, 0.7745966692414834], [0.5555555555555556, 0.8888888888888888, 0.5555555555555556]],
+    4: [[-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526], [0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538]],
+    5: [[-0.9061798459386640, -0.5384693101056831, 0, 0.5384693101056831, 0.9061798459386640], [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891]],
+    6: [[-0.9324695142031521, -0.6612093864662645, -0.2386191860831969, 0.2386191860831969, 0.6612093864662645, 0.9324695142031521], [0.1713244923791704, 0.3607615730481386, 0.4679139345726910, 0.4679139345726910, 0.3607615730481386, 0.1713244923791704]] };
+
+  /* ---- the text's bar: fixed at x = 0, end load P at x = L, axial load q(x) along +x ---- */
+  var DEF = { load: "uniform", E: 200e6, A: 0.04, L: 5, P: 10, q0: 2 };
+  var LOADS = [["uniform", "uniform", "uniform"], ["triangular", "triangular", "triangular"], ["parabolic", "parabolic", "parabolic"], ["sine", "sine", "sine"]];
+  function bar(S) {
+    var L = S.L, q0 = S.q0, P = S.P, EA = S.E * S.A, ld_ = S.load;
+    function q(x) { var s = x / L; return q0 * (ld_ === "uniform" ? 1 : ld_ === "triangular" ? s : ld_ === "parabolic" ? s * s : Math.sin(Math.PI * s)); }
+    function Q(x) { var s = x / L; return q0 * ({ uniform: x, triangular: x * s / 2, parabolic: x * s * s / 3, sine: L / Math.PI * (1 - Math.cos(Math.PI * s)) })[ld_]; }   /* ∫0^x q */
+    function G(x) { var s = x / L; return q0 * ({ uniform: x * x / 2, triangular: x * x * s / 6, parabolic: x * x * s * s / 12, sine: L / Math.PI * (x - L / Math.PI * Math.sin(Math.PI * s)) })[ld_]; }   /* ∫0^x Q */
+    var Qt = Q(L);
+    return { L: L, P: P, EA: EA, q: q, Q: Q, G: G, Qt: Qt, M1: L * Qt - G(L),   /* total load, and its first moment ∫ x q dx */
+             F: function (x) { return P + Qt - Q(x); }, u: function (x) { return ((P + Qt) * x - G(x)) / EA; } };
+  }
+  var QNAME = { uniform: "q₀", triangular: "q₀x/L", parabolic: "q₀(x/L)²", sine: "q₀ sin(πx/L)" };
+
+  /* ---- formatting ---- */
+  function sup(e) { var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return map[c]; }).join(""); }
+  function sub(n) { return String(n).split("").map(function (c) { return "₀₁₂₃₄₅₆₇₈₉"[+c]; }).join(""); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function trimz(s) { return s.indexOf(".") >= 0 ? s.replace(/0+$/, "").replace(/\.$/, "") : s; }
+  /* a number to `sig` significant figures; small and large ones as m×10ⁿ */
+  function num(v, sig) {
+    sig = sig || 4; if (v == null || !isFinite(v)) return "—"; if (v === 0) return "0";
+    var e = Math.floor(Math.log10(Math.abs(v)));
+    if (e >= -3 && e <= 4) return minus(trimz((+v.toPrecision(sig)).toFixed(Math.max(0, sig - 1 - e))));
+    var m = +(v / Math.pow(10, e)).toPrecision(sig); if (Math.abs(m) >= 10) { m /= 10; e += 1; }
+    return minus(m + "×10" + sup(e));
+  }
+  function fix(v, d) { var s = (+v).toFixed(d); return minus(/^-0(\.0*)?$/.test(s) ? s.slice(1) : s); }
+  function zero(v, scale) { return Math.abs(v) < 1e-10 * (scale || 1) ? 0 : v; }
+  function pct(a, e) { if (Math.abs(e) < 1e-300) return "—"; var p = 100 * (a - e) / e; return Math.abs(p) < 0.0005 ? t("exact", "exact") : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 0.1 ? 3 : Math.abs(p) < 10 ? 2 : 1) + "%"; }
+  function ro(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s || ""; d.appendChild(ss); host.appendChild(d); }
+  function table(host, head, rows, cls) {
+    host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", cls ? { class: cls } : null), tr = UI.el("tr");
+    head.forEach(function (h) { var th = UI.el("th", { scope: "col" }); th.innerHTML = h; tr.appendChild(th); }); tb.appendChild(tr);
+    rows.forEach(function (r) { var row = UI.el("tr"); if (r.cls) row.className = r.cls; (r.cells || r).forEach(function (c) { var td = UI.el("td"); td.innerHTML = c; row.appendChild(td); }); tb.appendChild(row); });
+    wrap.appendChild(tb); host.appendChild(wrap); return tb;
+  }
+  /* a labelled slider: K.slider("#host", { label, min, max, step, value, fmt, on }) → { set(v) } */
+  function slider(host, o) {
+    host = typeof host === "string" ? UI.$(host) : host; host.innerHTML = ""; host.classList.add("slider");
+    var id = "sl-" + (host.id || Math.random().toString(36).slice(2)), lab = UI.el("label", { for: id }); lab.innerHTML = o.label;
+    var inp = UI.el("input", { type: "range", id: id, min: o.min, max: o.max, step: o.step, value: o.value }), out = UI.el("output", { for: id });
+    function show(v) { out.innerHTML = o.fmt ? o.fmt(v) : String(v); }
+    inp.addEventListener("input", function () { show(+inp.value); o.on(+inp.value); });
+    host.appendChild(lab); host.appendChild(inp); host.appendChild(out); show(+o.value);
+    return { set: function (v) { inp.value = v; show(v); }, el: inp };
+  }
+
+  /* ---- chart on a canvas ------------------------------------------------------------------------------
+     o = { x: [x0, x1], xlabel, ylabel, unit, h (px) | aspect, top (px kept free above the chart),
+           lines: [{ f | pts: [[x, y] …], color, lw, dash, n }], fills: [{ f, x0, x1, pos, neg }]  (area between f and 0),
+           dots: [{ x, y, color, kind: "o" | "sq" | "ring", r, label, at }], vlines: [{ x, color, dash, label }],
+           hlines: [{ y, color, dash, label }], bands: [{ x0, x1, color }], yzero: bool, yrange: [lo, hi], xticks: [..] }
+     returns { ctx, W, H, X, Y, ix, iy, c0, c1, ml, mr, lab } — c0, c1 are the top and the bottom of the chart area */
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+  function Labels(ctx) { this.ctx = ctx; this.box = []; }
+  Labels.prototype.put = function (s, x, y, color, align, size, force) {
+    var ctx = this.ctx; size = size || 13; ctx.font = "600 " + size + "px IBM Plex Sans, system-ui, sans-serif";
+    var w = ctx.measureText(s).width, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2, r = [x0 - 2, y - size / 2 - 2, x0 + w + 2, y + size / 2 + 2];
+    if (!force && this.box.some(function (b) { return r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]; })) return false;
+    this.box.push(r); UI.halo(ctx, s, x, y, color, align || "center", size, 600); return true;
+  };
+  function sample(l, x0, x1) {
+    if (l.pts) return l.pts;
+    var n = l.n || 200, a = l.x0 != null ? l.x0 : x0, b = l.x1 != null ? l.x1 : x1, p = [];
+    for (var i = 0; i <= n; i++) { var x = a + (b - a) * i / n; p.push([x, l.f(x)]); }
+    return p;
+  }
+  function chart(cv, o) {
+    var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth)), top = o.top || 0;
+    var hh = o.h ? o.h + top : Math.round(Math.min(o.maxh || 460, Math.max(w0 / (o.aspect || 1.7), 250))) + top;
+    var f = UI.fitCanvas(cv, w0 / hh, hh), ctx = f.ctx, W = f.w, H = f.h;
+    var ink = UI.css("--ink"), muted = UI.css("--muted");
+    ctx.clearRect(0, 0, W, H);
+    var x0 = o.x[0], x1 = o.x[1], lines = (o.lines || []).map(function (l) { return { l: l, p: sample(l, x0, x1) }; });
+    var fills = (o.fills || []).map(function (l) { return { l: l, p: sample({ f: l.f, x0: l.x0, x1: l.x1, n: l.n }, x0, x1) }; });
+    var ys = []; lines.concat(fills).forEach(function (s) { s.p.forEach(function (q) { if (isFinite(q[1])) ys.push(q[1]); }); });
+    (o.dots || []).forEach(function (d) { if (isFinite(d.y)) ys.push(d.y); }); (o.hlines || []).forEach(function (h) { ys.push(h.y); });
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (o.yzero !== false) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (o.yrange) { lo = o.yrange[0]; hi = o.yrange[1]; }
+    else { if (!(hi - lo > 1e-14 * Math.max(1e-300, Math.abs(hi), Math.abs(lo)))) { var m0 = Math.abs(hi) || 1; hi += 0.5 * m0; lo -= 0.5 * m0; } var pad = (hi - lo) * 0.09; lo -= pad; hi += pad; }
+    var dmax = Math.max(Math.abs(lo), Math.abs(hi)), e10 = 0; if (dmax > 0) { var ee = Math.floor(Math.log10(dmax)); if (ee < -2 || ee > 4) e10 = ee; }
+    var sc = Math.pow(10, e10), c0 = top + 14, c1 = H - 38, st = niceStep((hi - lo) / Math.max(3, Math.min(6, Math.floor((c1 - c0) / 44)))), ticks = [];
+    var tdec = Math.max(0, -Math.floor(Math.log10(st / sc) + 1e-9)), tf = function (v) { return fix(v / sc, tdec); };
+    for (var yt = Math.ceil(lo / st - 1e-9) * st; yt <= hi + 1e-9 * st; yt += st) ticks.push(Math.abs(yt) < st * 1e-6 ? 0 : yt);
+    ctx.font = "12px IBM Plex Sans, system-ui, sans-serif";
+    var tw = Math.max.apply(null, ticks.map(function (v) { return ctx.measureText(tf(v)).width; }).concat([10]));
+    var ml = Math.max(46, Math.ceil(tw) + 32), mr = o.mr != null ? o.mr : 18;
+    var X = function (x) { return ml + (x - x0) / (x1 - x0) * (W - ml - mr); }, Y = function (v) { return c1 - (v - lo) / (hi - lo) * (c1 - c0); };
+    (o.bands || []).forEach(function (b) { ctx.fillStyle = b.color; ctx.globalAlpha = b.alpha || 0.14; ctx.fillRect(X(b.x0), c0, X(b.x1) - X(b.x0), c1 - c0); ctx.globalAlpha = 1; });
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ticks.forEach(function (v) { ctx.strokeStyle = UI.css("--grid"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ml, Y(v)); ctx.lineTo(W - mr, Y(v)); ctx.stroke(); ctx.fillStyle = muted; ctx.fillText(tf(v), ml - 6, Y(v)); });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var xt = o.xticks; if (!xt) { var xs_ = niceStep((x1 - x0) / 5); if ((W - ml - mr) / ((x1 - x0) / xs_) < 34) xs_ *= 2; xt = []; for (var v = Math.ceil(x0 / xs_ - 1e-9) * xs_; v <= x1 + 1e-9; v += xs_) xt.push(+v.toPrecision(12)); }
+    xt.forEach(function (v) { ctx.fillStyle = muted; ctx.fillText(minus(String(v)), X(v), c1 + 6); });
+    if (o.xlabel) ctx.fillText(o.xlabel, (ml + W - mr) / 2, c1 + 21);
+    var yz = Math.max(lo, Math.min(hi, 0)); ctx.strokeStyle = UI.css("--axis"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ml, Y(yz)); ctx.lineTo(W - mr, Y(yz)); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(ml - 1, c0 - 6, W - ml - mr + 2, c1 - c0 + 12); ctx.clip();
+    fills.forEach(function (s) {
+      [[1, s.l.pos || UI.css("--accent")], [-1, s.l.neg || UI.css("--teal")]].forEach(function (sg) {
+        var p = s.p; ctx.fillStyle = sg[1]; ctx.globalAlpha = s.l.alpha || 0.2; ctx.beginPath(); ctx.moveTo(X(p[0][0]), Y(0));
+        p.forEach(function (q) { ctx.lineTo(X(q[0]), Y(sg[0] > 0 ? Math.max(0, q[1]) : Math.min(0, q[1]))); });
+        ctx.lineTo(X(p[p.length - 1][0]), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; });
+    });
+    (o.vlines || []).forEach(function (l) { ctx.strokeStyle = l.color || UI.css("--axis"); ctx.lineWidth = l.lw || 1.4; ctx.setLineDash(l.dash || [4, 4]); ctx.beginPath(); ctx.moveTo(X(l.x), c0 - 4); ctx.lineTo(X(l.x), c1); ctx.stroke(); ctx.setLineDash([]); });
+    (o.hlines || []).forEach(function (l) { ctx.strokeStyle = l.color || UI.css("--axis"); ctx.lineWidth = l.lw || 1.4; ctx.setLineDash(l.dash || [4, 4]); ctx.beginPath(); ctx.moveTo(ml, Y(l.y)); ctx.lineTo(W - mr, Y(l.y)); ctx.stroke(); ctx.setLineDash([]); });
+    lines.forEach(function (s) {
+      ctx.strokeStyle = s.l.color || ink; ctx.lineWidth = s.l.lw || 2.4; ctx.setLineDash(s.l.dash || []); ctx.lineJoin = "round"; ctx.beginPath();
+      var pen = false; s.p.forEach(function (q) { if (!isFinite(q[1])) { pen = false; return; } if (pen) ctx.lineTo(X(q[0]), Y(q[1])); else { ctx.moveTo(X(q[0]), Y(q[1])); pen = true; } });
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+    ctx.restore();
+    (o.dots || []).forEach(function (d) {
+      var r = d.r || 5, px = X(d.x), py = Y(d.y); ctx.beginPath(); if (d.kind === "sq") ctx.rect(px - r, py - r, 2 * r, 2 * r); else ctx.arc(px, py, r, 0, 2 * Math.PI);
+      ctx.fillStyle = d.kind === "ring" ? UI.css("--surface") : d.color || ink; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = d.kind === "ring" ? d.color || ink : UI.css("--surface"); ctx.stroke();
+    });
+    var LB = new Labels(ctx);
+    (o.dots || []).forEach(function (d) { if (d.label) LB.put(d.label, X(d.x) + (d.at === "left" ? -10 : d.at === "right" ? 10 : 0), Y(d.y) + (d.at === "below" ? 16 : d.at === "left" || d.at === "right" ? 0 : -15), d.color || ink, d.at === "left" ? "right" : d.at === "right" ? "left" : "center", 12.5, d.force); });
+    (o.vlines || []).forEach(function (l) { if (l.label) LB.put(l.label, Math.max(ml + 4, Math.min(W - mr - 4, X(l.x))), c0 + 4, l.color || muted, X(l.x) > W - mr - 50 ? "right" : X(l.x) < ml + 50 ? "left" : "center", 12.5); });
+    (o.hlines || []).forEach(function (l) { if (l.label) LB.put(l.label, W - mr - 4, Y(l.y) - 9, l.color || muted, "right", 12.5); });
+    if (o.ylabel) { var yl = o.ylabel + " (" + (e10 ? "×10" + sup(e10) + " " : "") + (o.unit || "") + ")"; if (!o.unit && !e10) yl = o.ylabel;
+      ctx.save(); ctx.translate(13, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px IBM Plex Sans, system-ui, sans-serif"; ctx.fillText(yl, 0, 0); ctx.restore(); }
+    return { ctx: ctx, W: W, H: H, X: X, Y: Y, ix: function (px) { return x0 + (px - ml) / (W - ml - mr) * (x1 - x0); }, iy: function (py) { return lo + (c1 - py) / (c1 - c0) * (hi - lo); }, c0: c0, c1: c1, ml: ml, mr: mr, lab: LB, lo: lo, hi: hi };
+  }
+  /* a handle drawn on a chart: a grip the student can drag */
+  function grip(ctx, x, y, color, dir) {
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = UI.css("--surface"); ctx.stroke();
+    ctx.strokeStyle = UI.css("--surface"); ctx.lineWidth = 1.6; ctx.beginPath();
+    if (dir === "y") { ctx.moveTo(x - 3, y - 1.5); ctx.lineTo(x, y - 5); ctx.lineTo(x + 3, y - 1.5); ctx.moveTo(x - 3, y + 1.5); ctx.lineTo(x, y + 5); ctx.lineTo(x + 3, y + 1.5); }
+    else { ctx.moveTo(x - 1.5, y - 3); ctx.lineTo(x - 5, y); ctx.lineTo(x - 1.5, y + 3); ctx.moveTo(x + 1.5, y - 3); ctx.lineTo(x + 5, y); ctx.lineTo(x + 1.5, y + 3); }
+    ctx.stroke();
+  }
+  /* dragging on a canvas: hit(px, py) → an id or null; move(id, px, py). A touch that starts on a handle does not scroll the page. */
+  function drag(cv, hit, move, end) {
+    var cur = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    cv.addEventListener("touchstart", function (e) { var tc = e.touches[0], r = cv.getBoundingClientRect(); if (hit(tc.clientX - r.left, tc.clientY - r.top) != null) e.preventDefault(); }, { passive: false });
+    cv.addEventListener("pointerdown", function (e) { var p = pos(e); cur = hit(p[0], p[1]); if (cur != null) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); move(cur, p[0], p[1]); } });
+    cv.addEventListener("pointermove", function (e) { var p = pos(e); if (cur != null) { move(cur, p[0], p[1]); e.preventDefault(); } else cv.style.cursor = hit(p[0], p[1]) != null ? "grab" : ""; });
+    function up() { if (cur != null && end) end(cur); cur = null; }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  /* the bar drawn above a chart, on the chart's own x scale: wall, bar, load arrows, end load */
+  function arrowH(ctx, x1, y, x2, color, lw) { var d = x2 > x1 ? 1 : -1; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - d * 5, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - d * 8, y - 4); ctx.lineTo(x2 - d * 8, y + 4); ctx.closePath(); ctx.fill(); }
+  function wall(ctx, x, yc, half, side, ink) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x, yc - half); ctx.lineTo(x, yc + half); ctx.stroke();
+    ctx.lineWidth = 1; for (var h = -half + 2; h < half; h += 8) { ctx.beginPath(); ctx.moveTo(x + side * 10, yc + h + 8); ctx.lineTo(x, yc + h); ctx.stroke(); }
+  }
+  function barSketch(g, B, yb, o) {
+    o = o || {}; var ctx = g.ctx, ink = UI.css("--ink"), teal = UI.css("--teal"), acc = UI.css("--accent"), X = g.X, L = B.L;
+    ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.fillRect(X(0), yb - 9, X(L) - X(0), 18); ctx.strokeRect(X(0), yb - 9, X(L) - X(0), 18);
+    wall(ctx, X(0), yb, 24, -1, ink);
+    var qm = 0, k; for (k = 0; k <= 20; k++) qm = Math.max(qm, Math.abs(B.q(k / 20 * L)));
+    if (qm > 0) { for (k = 0; k < 14; k++) { var xa = (k + 0.5) / 14 * L, len = 26 * B.q(xa) / qm; if (Math.abs(len) < 2) continue; arrowH(ctx, X(xa) - len / 2, yb - 20, X(xa) + len / 2, teal, 1.5); }
+      if (!o.noq) g.lab.put("q(x)", X(L * 0.5), yb - 35, teal, "center", 13, true); }
+    if (B.P && !o.noP) { arrowH(ctx, X(L), yb, X(L) + Math.min(44, g.mr - 4), acc, 2.6); g.lab.put("P", X(L) + Math.min(30, g.mr - 12), yb - 14, acc, "center", 13, true); }
+  }
+
+  /* ---- small dense matrices (arrays of rows), for the Explorers of Weeks 3–7 ---- */
+  function zeros(n, m) { var a = []; for (var i = 0; i < n; i++) { a.push([]); for (var j = 0; j < (m == null ? n : m); j++) a[i].push(0); } return a; }
+  function mT(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
+  function mmul(A, B_) { return A.map(function (r) { return B_[0].map(function (_, j) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * B_[k][j]; return s; }); }); }
+  function mvec(A, x) { return A.map(function (r) { var s = 0; for (var k = 0; k < r.length; k++) s += r[k] * x[k]; return s; }); }
+  function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function sub2(A, idx) { return idx.map(function (i) { return idx.map(function (j) { return A[i][j]; }); }); }   /* rows and columns idx of A */
+  function det(A) {
+    var n = A.length, M = A.map(function (r) { return r.slice(); }), d = 1, i, j, k;
+    for (k = 0; k < n; k++) { var p = k; for (i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      if (M[p][k] === 0) return 0; if (p !== k) { var t_ = M[k]; M[k] = M[p]; M[p] = t_; d = -d; }
+      d *= M[k][k]; for (i = k + 1; i < n; i++) { var f = M[i][k] / M[k][k]; for (j = k; j < n; j++) M[i][j] -= f * M[k][j]; } }
+    return d;
+  }
+  /* symmetric eigenproblem by cyclic Jacobi: { val: ascending, vec: vec[k] is the unit eigenvector of val[k] } */
+  function eigsym(A) {
+    var n = A.length, a = A.map(function (r) { return r.slice(); }), V = zeros(n), i, j, k, sweep;
+    for (i = 0; i < n; i++) V[i][i] = 1;
+    for (sweep = 0; sweep < 100; sweep++) {
+      var off = 0, dia = 0; for (i = 0; i < n; i++) { dia += a[i][i] * a[i][i]; for (j = i + 1; j < n; j++) off += a[i][j] * a[i][j]; }
+      if (off <= 1e-30 * (dia + off) || off === 0) break;
+      for (i = 0; i < n - 1; i++) for (j = i + 1; j < n; j++) {
+        if (a[i][j] === 0) continue;
+        var th = (a[j][j] - a[i][i]) / (2 * a[i][j]), t_ = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t_ * t_ + 1), s = t_ * c;
+        for (k = 0; k < n; k++) { var aki = a[k][i], akj = a[k][j]; a[k][i] = c * aki - s * akj; a[k][j] = s * aki + c * akj; }
+        for (k = 0; k < n; k++) { var aik = a[i][k], ajk = a[j][k]; a[i][k] = c * aik - s * ajk; a[j][k] = s * aik + c * ajk; }
+        for (k = 0; k < n; k++) { var vki = V[k][i], vkj = V[k][j]; V[k][i] = c * vki - s * vkj; V[k][j] = s * vki + c * vkj; }
+      }
+    }
+    var ord = []; for (i = 0; i < n; i++) ord.push(i); ord.sort(function (p, q) { return a[p][p] - a[q][q]; });
+    return { val: ord.map(function (i) { return a[i][i]; }), vec: ord.map(function (i) { return V.map(function (r) { return r[i]; }); }) };
+  }
+  /* [A]{x} = λ[B]{x}, A symmetric, B symmetric positive definite: B = C Cᵀ, then C⁻¹ A C⁻ᵀ y = λ y.
+     { val: ascending, vec: vec[k] with {x}ᵀ[B]{x} = 1 } */
+  function geneig(A, B_) {
+    var n = A.length, C = zeros(n), i, j, k, s;
+    for (i = 0; i < n; i++) for (j = 0; j <= i; j++) { s = B_[i][j]; for (k = 0; k < j; k++) s -= C[i][k] * C[j][k]; if (i === j) { if (!(s > 0)) throw new Error("geneig: [B] is not positive definite"); C[i][i] = Math.sqrt(s); } else C[i][j] = s / C[j][j]; }
+    function fsub(b) { var y = new Array(n); for (var i = 0; i < n; i++) { var s = b[i]; for (var k = 0; k < i; k++) s -= C[i][k] * y[k]; y[i] = s / C[i][i]; } return y; }
+    function bsubT(b) { var y = new Array(n); for (var i = n - 1; i >= 0; i--) { var s = b[i]; for (var k = i + 1; k < n; k++) s -= C[k][i] * y[k]; y[i] = s / C[i][i]; } return y; }
+    var W = mT(mT(A).map(fsub)).map(fsub);          /* C⁻¹ A C⁻ᵀ, column by column and then row by row */
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) W[i][j] = W[j][i] = 0.5 * (W[i][j] + W[j][i]);
+    var e = eigsym(W); return { val: e.val, vec: e.vec.map(bsubT) };
+  }
+  /* Hermite shape functions of the two-node beam element, (3.19): hermite(L, x, d) → [N1, N2, N3, N4] or their d-th derivative */
+  function hermite(L, x, d) {
+    var s = x / L;
+    if (!d) return [1 - 3 * s * s + 2 * s * s * s, x * (1 - 2 * s + s * s), 3 * s * s - 2 * s * s * s, x * (s * s - s)];
+    if (d === 1) return [(-6 * s + 6 * s * s) / L, 1 - 4 * s + 3 * s * s, (6 * s - 6 * s * s) / L, 3 * s * s - 2 * s];
+    if (d === 2) return [(-6 + 12 * s) / (L * L), (-4 + 6 * s) / L, (6 - 12 * s) / (L * L), (6 * s - 2) / L];
+    if (d === 3) return [12 / (L * L * L), 6 / (L * L), -12 / (L * L * L), 6 / (L * L)];
+    return [0, 0, 0, 0];
+  }
+  function kBeam(EI, L) { var a = EI / (L * L * L); return [[12 * a, 6 * L * a, -12 * a, 6 * L * a], [6 * L * a, 4 * L * L * a, -6 * L * a, 2 * L * L * a], [-12 * a, -6 * L * a, 12 * a, -6 * L * a], [6 * L * a, 2 * L * L * a, -6 * L * a, 4 * L * L * a]]; }
+
+  /* ---- a drawing in x–y with equal scales (trusses, frames, a column): K.scene(cv, [x0, y0, x1, y1], { h | aspect, maxh, pad })
+     returns { ctx, W, H, X, Y, s (px per unit), inv(px, py) → [x, y], lab } ---- */
+  function scene(cv, box, o) {
+    o = o || {}; var w0 = Math.max(240, Math.floor(cv.parentElement.clientWidth));
+    var hh = o.h || Math.round(Math.min(o.maxh || 460, Math.max(w0 / (o.aspect || 1.6), 240)));
+    var f = UI.fitCanvas(cv, w0 / hh, hh), ctx = f.ctx, W = f.w, H = f.h, pad = o.pad == null ? 34 : o.pad;
+    ctx.clearRect(0, 0, W, H);
+    var s = Math.min((W - 2 * pad) / (box[2] - box[0]), (H - 2 * pad) / (box[3] - box[1]));
+    var ox = (W - s * (box[2] - box[0])) / 2 - s * box[0], oy = (H + s * (box[3] - box[1])) / 2 + s * box[1];
+    return { ctx: ctx, W: W, H: H, s: s, X: function (x) { return ox + s * x; }, Y: function (y) { return oy - s * y; },
+             inv: function (px, py) { return [(px - ox) / s, (oy - py) / s]; }, lab: new Labels(ctx) };
+  }
+  /* an arrow between two points in pixels */
+  function arrow(ctx, x1, y1, x2, y2, color, lw, head) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); if (len < 0.5) return; var ux = dx / len, uy = dy / len, h = Math.min(head || 9, len);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * h * 0.6, y2 - uy * h * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * h - uy * h * 0.45, y2 - uy * h + ux * h * 0.45); ctx.lineTo(x2 - ux * h + uy * h * 0.45, y2 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
+  }
+  /* a couple: an arc with an arrow head, counter-clockwise when ccw is true */
+  function couple(ctx, x, y, r, ccw, color, lw) {
+    var a0 = ccw ? Math.PI * 0.25 : -Math.PI * 0.25, a1 = ccw ? -Math.PI * 1.15 : Math.PI * 1.15;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2; ctx.beginPath(); ctx.arc(x, y, r, a0, a1, ccw); ctx.stroke();
+    var ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1), tx = (ccw ? 1 : -1) * Math.sin(a1), ty = (ccw ? -1 : 1) * Math.cos(a1);
+    ctx.beginPath(); ctx.moveTo(ex + tx * 8, ey + ty * 8); ctx.lineTo(ex - ty * 4.5, ey + tx * 4.5); ctx.lineTo(ex + ty * 4.5, ey - tx * 4.5); ctx.closePath(); ctx.fill();
+  }
+  /* a support at a point in pixels: "pin" (triangle), "roller" (triangle on wheels), "fixed" (hatched line across direction ang, radians) */
+  function support(ctx, x, y, kind, ang) {
+    var ink = UI.css("--ink"); ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0); ctx.strokeStyle = ink; ctx.fillStyle = UI.css("--panel"); ctx.lineWidth = 1.6;
+    if (kind === "fixed") { ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.stroke(); ctx.lineWidth = 1; for (var h = -14; h <= 14; h += 7) { ctx.beginPath(); ctx.moveTo(h, 0); ctx.lineTo(h - 6, 9); ctx.stroke(); } }
+    else { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, 15); ctx.lineTo(10, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (kind === "roller") { ctx.beginPath(); ctx.arc(-5, 19, 3.2, 0, 2 * Math.PI); ctx.moveTo(8.2, 19); ctx.arc(5, 19, 3.2, 0, 2 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-14, 23.5); ctx.lineTo(14, 23.5); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(-14, 15); ctx.lineTo(14, 15); ctx.stroke(); } }
+    ctx.restore();
+  }
+  /* a matrix as a grid of cells: K.cells(host, M, { fmt, rows: [labels], cols: [labels], pick: fn(i, j), hit: [i, j] | fn(i, j) → bool, name }) */
+  function cells(host, M, o) {
+    o = o || {}; host = typeof host === "string" ? UI.$(host) : host; host.innerHTML = "";
+    var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", { class: "cells" }), fmt_ = o.fmt || function (v) { return num(v, 4); };
+    if (o.name) tb.setAttribute("aria-label", o.name);
+    if (o.cols) { var hr = UI.el("tr"); if (o.rows) hr.appendChild(UI.el("th")); o.cols.forEach(function (c) { var th = UI.el("th", { scope: "col" }); th.innerHTML = c; hr.appendChild(th); }); tb.appendChild(hr); }
+    M.forEach(function (r, i) {
+      var tr = UI.el("tr"); if (o.rows) { var th = UI.el("th", { scope: "row" }); th.innerHTML = o.rows[i]; tr.appendChild(th); }
+      r.forEach(function (v, j) {
+        var td = UI.el("td"); td.innerHTML = typeof v === "string" ? v : fmt_(v, i, j);
+        var on = typeof o.hit === "function" ? o.hit(i, j) : o.hit && o.hit[0] === i && o.hit[1] === j; if (on) td.classList.add("hit");
+        if (o.pick) { td.classList.add("pick"); td.tabIndex = 0; td.setAttribute("role", "button"); td.addEventListener("click", function () { o.pick(i, j); }); td.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.pick(i, j); } }); }
+        tr.appendChild(td); });
+      tb.appendChild(tr); });
+    wrap.appendChild(tb); host.appendChild(wrap); return tb;
+  }
+
+  return { init: init, t: t, lang: UI.lang, setLang: UI.setLang, done: done, ticks: ticks, tabs: tabs,
+           gauss: gauss, integ: integ, solve: solve, GL: GL, DEF: DEF, LOADS: LOADS, QNAME: QNAME, bar: bar,
+           sup: sup, sub: sub, minus: minus, num: num, fix: fix, zero: zero, pct: pct, ro: ro, table: table, slider: slider,
+           chart: chart, grip: grip, drag: drag, arrowH: arrowH, wall: wall, barSketch: barSketch, niceStep: niceStep,
+           zeros: zeros, mT: mT, mmul: mmul, mvec: mvec, dot: dot, sub2: sub2, det: det, eigsym: eigsym, geneig: geneig, hermite: hermite, kBeam: kBeam,
+           scene: scene, arrow: arrow, couple: couple, support: support, cells: cells };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, EA = 8e6, P = 10, TABS = ["cell", "joint"], tabs = null;
+  var WE2 = { L: Math.hypot(4, 5), beta: Math.atan2(5, -4) * 180 / Math.PI };      /* element 2 of Worked Example 4.1, from the coordinates */
+  var DEF = { beta: 30, L: 5, i: 0, j: 2, b1: 0, L1: 5, b2: 60, L2: 5 }, S = copy(DEF), seen = {}, col = {}, GJ = null, slB, slB1, slB2;
+  var NODE = [1, 1, 2, 2], AX = ["x", "y", "x", "y"], SYM = ["c", "s", "c", "s"];
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function cs(beta) { var b = ((beta % 360) + 360) % 360; if (b % 90 === 0) return [[1, 0], [0, 1], [-1, 0], [0, -1]][b / 90]; var r = b * Math.PI / 180; return [Math.cos(r), Math.sin(r)]; }
+  /* one cell by the three steps: projection of dof j, axial force at the node of dof i, its component along dof i */
+  function kcell(L, q, i, j) { var tt = [q[0], q[1], q[0], q[1]], v = EA / L * tt[i] * (NODE[i] === NODE[j] ? 1 : -1) * tt[j]; return Math.abs(v) < 1e-9 * EA / L ? 0 : v; }
+  function kmat(L, q) { var M = K.zeros(4); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) M[i][j] = kcell(L, q, i, j); return M; }
+  function isWE2() { return Math.abs(S.beta - WE2.beta) < 1e-6 && Math.abs(S.L - WE2.L) < 1e-6; }
+  function isWEJ() { return Math.abs(S.b1 - 180) < 1e-9 && Math.abs(S.L1 - 4) < 1e-9 && Math.abs(S.b2 - WE2.beta) < 1e-6 && Math.abs(S.L2 - WE2.L) < 1e-6; }
+  function ang(b) { return K.fix(b, Math.abs(b - Math.round(b)) > 1e-9 ? 2 : 0) + "°"; }
+  function f5(v, d) { return K.fix(K.zero(v, EA) === 0 ? 0 : v / 1e5, d == null ? 2 : d); }
+  function sg(v) { return v < 0 ? "(" + K.fix(v, 4) + ")" : K.fix(v, 4); }
+  function nodeDot(ctx, x, y) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fillStyle = UI.css("--surface"); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = UI.css("--ink"); ctx.stroke(); }
+  function memberLine(ctx, a, b, color, lw, dash) { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+
+  /* ---------------- Tab 1: one cell ---------------- */
+  function renderCell() {
+    var q = cs(S.beta), c = q[0], s = q[1], L = S.L, i = S.i, j = S.j, tt = [c, s, c, s], k = kmat(L, q), eal = EA / L;
+    var acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted"), good = UI.css("--good");
+    var same = NODE[i] === NODE[j], rp = eal * (same ? 1 : -1) * tt[j];                     /* r′ at the node of dof i */
+    UI.$("#sub1").innerHTML = "EA = 8 × 10⁶ kN, L = " + K.num(L, 4) + " m, EA/L = " + f5(eal) + " × 10⁵ kN/m, β = " + ang(S.beta) + ", c = " + K.fix(c, 4) + ", s = " + K.fix(s, 4);
+    /* 1 · the unit movement and its projection */
+    var cu = UI.$("#plotU"), hU = Math.round(Math.max(230, Math.min(330, cu.parentElement.clientWidth * 0.78)));
+    var mx = L * c / 2, my = L * s / 2, BOX = [mx - 5.4, my - 4.3, mx + 5.4, my + 4.3];               /* the member in the middle of the drawing */
+    var g = K.scene(cu, BOX, { h: hU, pad: 20 }), ctx = g.ctx, A = Math.min(56, 0.2 * g.H);
+    var N1 = [g.X(0), g.Y(0)], N2 = [g.X(L * c), g.Y(L * s)], Nj = NODE[j] === 1 ? N1 : N2, No = NODE[j] === 1 ? N2 : N1;
+    var tip = AX[j] === "x" ? [Nj[0] + A, Nj[1]] : [Nj[0], Nj[1] - A], foot = [Nj[0] + A * tt[j] * c, Nj[1] - A * tt[j] * s];
+    memberLine(ctx, No, tip, acc, 1.8, [6, 5]); memberLine(ctx, N1, N2, ink, 5);
+    ctx.strokeStyle = muted; ctx.lineWidth = 1.4; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(foot[0], foot[1]); ctx.stroke(); ctx.setLineDash([]);
+    if (Math.abs(tt[j]) * A > 3) K.arrow(ctx, Nj[0], Nj[1], foot[0], foot[1], teal, 4.5, 11);
+    K.arrow(ctx, Nj[0], Nj[1], tip[0], tip[1], acc, 2.6, 10);
+    nodeDot(ctx, N1[0], N1[1]); nodeDot(ctx, N2[0], N2[1]);
+    g.lab.put("1", N1[0] - 13, N1[1] + 14, ink, "center", 12.5, true); g.lab.put("2", N2[0] - 13 * s - 3, N2[1] - 13 * c - 3, ink, "center", 12.5);
+    var below = AX[j] === "x" && tt[j] * s > 0.05;                                                        /* keep clear of the projection arrow */
+    if (AX[j] === "x") g.lab.put("u" + K.sub(j + 1) + " = 1", (Nj[0] + tip[0]) / 2 + 6, Nj[1] + (below ? 14 : -13), acc, "center", 12.5, true);
+    else g.lab.put("u" + K.sub(j + 1) + " = 1", tip[0], tip[1] - 12, acc, "center", 12.5, true);
+    g.lab.put("u′" + K.sub(NODE[j]) + " = " + SYM[j] + " = " + K.fix(tt[j], 4), g.W / 2, g.H - 12, teal, "center", 12.5, true);
+    /* 2 · the forces of column j: an axial force at each node, resolved along x and y */
+    var cf = UI.$("#plotF"), gf = K.scene(cf, BOX, { h: hU, pad: 20 }), c2 = gf.ctx, F = Math.min(56, 0.2 * gf.H);
+    var M1 = [gf.X(0), gf.Y(0)], M2 = [gf.X(L * c), gf.Y(L * s)];
+    memberLine(c2, M1, M2, ink, 5);
+    [0, 1].forEach(function (n) {
+      var r = (NODE[j] === n + 1 ? 1 : -1) * tt[j], Pn = n ? M2 : M1, ax = r * c * F, ay = -r * s * F, End = [Pn[0] + ax, Pn[1] + ay], ix = 2 * n, iy = 2 * n + 1;
+      if (Math.abs(r) < 1e-9) return;
+      if (Math.abs(ax) > 2) { K.arrow(c2, Pn[0], Pn[1], End[0], Pn[1], i === ix ? acc : teal, i === ix ? 3.4 : 1.8, 8);
+        gf.lab.put("k" + K.sub(ix + 1) + K.sub(j + 1) + (i === ix ? " = " + f5(k[ix][j]) : ""), (Pn[0] + End[0]) / 2, Pn[1] + (ay <= 0 ? 13 : -13), i === ix ? acc : teal, "center", 12.5, i === ix); }
+      if (Math.abs(ay) > 2) { K.arrow(c2, End[0], Pn[1], End[0], End[1], i === iy ? acc : teal, i === iy ? 3.4 : 1.8, 8);
+        gf.lab.put("k" + K.sub(iy + 1) + K.sub(j + 1) + (i === iy ? " = " + f5(k[iy][j]) : ""), End[0] + (ax >= 0 ? 7 : -7), (Pn[1] + End[1]) / 2, i === iy ? acc : teal, ax >= 0 ? "left" : "right", 12.5, i === iy); }
+      K.arrow(c2, Pn[0], Pn[1], End[0], End[1], good, 2.6, 10);
+    });
+    nodeDot(c2, M1[0], M1[1]); nodeDot(c2, M2[0], M2[1]);
+    if (Math.abs(tt[j]) < 1e-9) gf.lab.put(t("No projection, no force: the column is zero", "Tiada unjuran, tiada force: lajur ini sifar"), gf.W / 2, 16, muted, "center", 12.5, true);
+    else gf.lab.put(t("green: r′ along the member", "hijau: r′ sepanjang member"), gf.W / 2, gf.H - 12, good, "center", 12.5, true);
+    /* the matrix */
+    var lab = [0, 1, 2, 3].map(function (n) { return "u" + K.sub(n + 1); });
+    K.cells("#kmat", k, { rows: lab, cols: lab, fmt: function (v) { return f5(v); }, hit: [i, j], name: "[k]", pick: function (a, b) { S.i = a; S.j = b; render(); } });
+    /* the three steps, in words and numbers */
+    var ni = NODE[i], nj = NODE[j], kij = "k" + K.sub(i + 1) + K.sub(j + 1), rpn = "r′" + K.sub(ni), upn = "u′" + K.sub(nj);
+    var sym = SYM[i] === SYM[j] ? SYM[i] + "²" : "cs";
+    UI.$("#chain").innerHTML =
+      "<p><b>1.</b> " + t("Move one dof by one unit: ", "Gerakkan satu dof sebanyak satu unit: ") + "u" + K.sub(j + 1) + " = 1 (" + AX[j] + t(" at node ", " pada node ") + nj + t("), the other three held at 0.", "), tiga yang lain dipegang pada 0.") + "</p>" +
+      "<p><b>2.</b> " + t("Project on the member, {u′} = [T]{u}: ", "Unjurkan pada member, {u′} = [T]{u}: ") + "<span class='hl2'>" + upn + " = " + SYM[j] + " = " + K.fix(tt[j], 4) + "</span>, u′" + K.sub(3 - nj) + " = 0.</p>" +
+      "<p><b>3.</b> " + t("Axial force at node ", "Axial force pada node ") + ni + ", {r′} = [k′]{u′}: " + rpn + " = " + (same ? "+" : "−") + "(EA/L)" + upn + " = " + (same ? "" : "−") + f5(eal) + " × " + sg(tt[j]) + " = <b>" + f5(rp, 3) + "</b> (× 10⁵).</p>" +
+      "<p><b>4.</b> " + t("Resolve it along dof ", "Leraikan pada dof ") + (i + 1) + " (" + AX[i] + "), {r} = [T]ᵀ{r′}: <span class='hl'>" + kij + "</span> = " + rpn + " " + SYM[i] + " = " + f5(rp, 3) + " × " + sg(tt[i]) + " = <span class='hl'>" + f5(k[i][j]) + "</span> × 10⁵ kN/m.</p>";
+    UI.$("#eqk").innerHTML = kij + " = (EA/L) · " + SYM[i] + " · (" + (same ? "+1" : "−1") + ") · " + SYM[j] + " = " + (same ? "" : "−") + "(EA/L)" + sym + " = <span class='hl'>" + f5(k[i][j]) + "</span> × 10⁵ kN/m &nbsp;·&nbsp; (4.13)";
+    /* readouts */
+    var ro = UI.$("#ro1"), e = K.eigsym(k); ro.innerHTML = "";
+    var sx = K.zero(k[0][j] + k[2][j], eal), sy = K.zero(k[1][j] + k[3][j], eal);
+    K.ro(ro, t("Column ", "Lajur ") + (j + 1) + t(": x forces", ": force x"), f5(sx), "k" + K.sub(1) + K.sub(j + 1) + " + k" + K.sub(3) + K.sub(j + 1) + " = " + f5(k[0][j]) + " + " + sg0(k[2][j]), "good");
+    K.ro(ro, t("Column ", "Lajur ") + (j + 1) + t(": y forces", ": force y"), f5(sy), "k" + K.sub(2) + K.sub(j + 1) + " + k" + K.sub(4) + K.sub(j + 1) + " = " + f5(k[1][j]) + " + " + sg0(k[3][j]), "good");
+    K.ro(ro, t("Eigenvalues of [k]", "Eigenvalue [k]"), "0, 0, 0, " + f5(e.val[3]), t("× 10⁵ kN/m: 2EA/L, rank 1", "× 10⁵ kN/m: 2EA/L, rank 1"));
+    K.ro(ro, "det [k]", "0", t("singular: one bar alone cannot be solved", "singular: satu bar sahaja tidak boleh diselesaikan"));
+    UI.$("#hint1").textContent = isWE2() ? t("Now: element 2 of Worked Example 4.1, from node 2 (4, 0) to node 3 (0, 5): L = 6.403 m, β = 128.66°.", "Sekarang: element 2 Worked Example 4.1, dari node 2 (4, 0) ke node 3 (0, 5): L = 6.403 m, β = 128.66°.") : t("Now: a member of L = 5 m.", "Sekarang: member dengan L = 5 m.");
+    slB.set(Math.round(S.beta));
+    /* milestones */
+    if (isWE2() && i === 0 && j === 1) K.done("k12");
+    if (Math.abs(S.beta - 90) < 1e-9) { if (i === 0 && j === 0) seen.k11 = 1; if (i === 1 && j === 1) seen.k22 = 1; if (seen.k11 && seen.k22) K.done("b90"); } else { seen.k11 = seen.k22 = 0; }
+    if (Math.abs(c) > 1e-9 && Math.abs(s) > 1e-9) { var key = S.beta + "|" + S.L + "|" + j; col[key] = col[key] || {}; col[key][i] = 1; if (Object.keys(col[key]).length === 4) K.done("column"); }
+  }
+  function sg0(v) { var x = f5(v); return v < 0 ? "(" + x + ")" : x; }
+
+  /* ---------------- Tab 2: two members at a joint ---------------- */
+  /* the joint at the origin; member e runs from the joint to its pinned far end at L(cos b, sin b) */
+  function jointCalc(L1, b1, L2, b2) {
+    var q1 = cs(b1), q2 = cs(b2), a1 = EA / L1, a2 = EA / L2, z = function (v, tol) { return Math.abs(v) < tol ? 0 : v; };
+    var k1 = [[a1 * q1[0] * q1[0], a1 * q1[0] * q1[1]], [a1 * q1[0] * q1[1], a1 * q1[1] * q1[1]]], k2 = [[a2 * q2[0] * q2[0], a2 * q2[0] * q2[1]], [a2 * q2[0] * q2[1], a2 * q2[1] * q2[1]]];
+    var Kj = [[z(k1[0][0] + k2[0][0], 1e-6), z(k1[0][1] + k2[0][1], 1e-6)], [z(k1[1][0] + k2[1][0], 1e-6), z(k1[1][1] + k2[1][1], 1e-6)]];
+    var det = z(Kj[0][0] * Kj[1][1] - Kj[0][1] * Kj[1][0], 1e-9 * a1 * a2), sn = Math.sin((b2 - b1) * Math.PI / 180), o = { k1: k1, k2: k2, K: Kj, det: det, detform: det ? a1 * a2 * sn * sn : 0, q1: q1, q2: q2 };
+    if (det) { var u = (Kj[1][1] * 0 - Kj[0][1] * (-P)) / det, v = (Kj[0][0] * (-P) - Kj[1][0] * 0) / det;
+      o.u = z(u, 1e-15); o.v = z(v, 1e-15); o.N1 = z(-a1 * (u * q1[0] + v * q1[1]), 1e-9); o.N2 = z(-a2 * (u * q2[0] + v * q2[1]), 1e-9); }
+    return o;
+  }
+  function renderJoint() {
+    var J = jointCalc(S.L1, S.b1, S.L2, S.b2), acc = UI.css("--accent"), teal = UI.css("--teal"), ink = UI.css("--ink"), muted = UI.css("--muted");
+    var cv = UI.$("#plotJ"), g = K.scene(cv, [-6.8, -6.8, 6.8, 6.8], { h: Math.round(Math.max(300, Math.min(520, cv.parentElement.clientWidth * 0.8))), pad: 18 }), ctx = g.ctx;
+    var O = [g.X(0), g.Y(0)], E1 = [g.X(S.L1 * J.q1[0]), g.Y(S.L1 * J.q1[1])], E2 = [g.X(S.L2 * J.q2[0]), g.Y(S.L2 * J.q2[1])];
+    var MAG = 2.5e6 * g.s / 28, lim = 0.3 * g.H, dx = 0, dy = 0, off = false;       /* px per m of movement */
+    if (J.det) { dx = J.u * MAG; dy = -J.v * MAG; var d = Math.hypot(dx, dy); if (d > lim) { dx *= lim / d; dy *= lim / d; off = true; } }
+    if (J.det) { memberLine(ctx, E1, [O[0] + dx, O[1] + dy], acc, 1.8, [6, 5]); memberLine(ctx, E2, [O[0] + dx, O[1] + dy], acc, 1.8, [6, 5]); }
+    memberLine(ctx, O, E1, ink, 5); memberLine(ctx, O, E2, ink, 5);
+    K.support(ctx, E1[0], E1[1], "pin"); K.support(ctx, E2[0], E2[1], "pin");
+    K.arrow(ctx, O[0], O[1] + 8, O[0], O[1] + Math.min(62, 0.16 * g.H) + 8, teal, 2.8, 11); g.lab.put("P = 10 kN", O[0] + 8, O[1] + Math.min(62, 0.16 * g.H) + 4, teal, "left", 12.5, true);
+    if (J.det) { nodeDot(ctx, O[0] + dx, O[1] + dy); }
+    else { var nx = -J.q1[1] * 46, ny = -J.q1[0] * 46; K.arrow(ctx, O[0], O[1], O[0] + nx, O[1] + ny, acc, 2.6, 10); K.arrow(ctx, O[0], O[1], O[0] - nx, O[1] - ny, acc, 2.6, 10);
+      g.lab.put(t("free to move", "bebas bergerak"), O[0] + nx * 1.25, O[1] + ny * 1.25 - 10, acc, "center", 12.5, true); }
+    nodeDot(ctx, O[0], O[1]);
+    var cr = J.q1[0] * J.q2[1] - J.q1[1] * J.q2[0], side = cr >= 0 ? 1 : -1;                              /* labels on the outside of the angle */
+    [[E1, J.q1, "₁", -side, J.N1], [E2, J.q2, "₂", side, J.N2]].forEach(function (m) {
+      K.grip(ctx, m[0][0], m[0][1], ink, "y");
+      var off = 15 + 34 * Math.abs(m[1][1]);
+      g.lab.put(J.det ? "N" + m[2] + " = " + K.fix(m[4], 2) + " kN" : "member " + m[2], (O[0] + m[0][0]) * 0.5 - m[3] * off * m[1][1], (O[1] + m[0][1]) * 0.5 - m[3] * 15 * m[1][0], ink, "center", 12.5, true); });
+    GJ = { g: g, E1: E1, E2: E2 };
+    UI.$("#noteJ").textContent = t("Drag the grips at the far ends to turn the members. Dashed: the joint’s movement, magnified", "Seret grip pada hujung jauh untuk memusingkan member. Putus-putus: pergerakan joint, dibesarkan") + (off ? t(" (here it is off the scale, drawn shorter).", " (di sini melebihi skala, dilukis lebih pendek).") : ".");
+    var sing = UI.$("#sing"); sing.hidden = !!J.det;
+    sing.textContent = t("The two members are in one line: det[K] = 0. Both resist movement along that line only, so the joint can move across it with no force (to first order): a mechanism. The equations cannot be solved; fe_truss.py stops with “the reduced [K] is singular”.", "Kedua-dua member berada dalam satu garis: det[K] = 0. Kedua-duanya hanya menahan pergerakan di sepanjang garis itu, jadi joint boleh bergerak merentasinya tanpa force (first order): satu mechanism. Persamaan tidak boleh diselesaikan; fe_truss.py berhenti dengan “the reduced [K] is singular”.");
+    /* the sum of the two blocks */
+    var lab = ["u", "v"], o5 = function (v) { return f5(v); };
+    UI.$("#cap1").textContent = "member 1: EA/L = " + f5(EA / S.L1) + ", β = " + ang(S.b1); UI.$("#cap2").textContent = "member 2: EA/L = " + f5(EA / S.L2) + ", β = " + ang(S.b2);
+    K.cells("#k1", J.k1, { cols: lab, fmt: o5 }); K.cells("#k2", J.k2, { cols: lab, fmt: o5 }); K.cells("#kj", J.K, { cols: lab, fmt: o5, hit: function () { return true; } });
+    UI.$("#eqJ").innerHTML = "det[K] = (EA/L₁)(EA/L₂) sin²(β₂ − β₁) = " + f5(EA / S.L1) + " × " + f5(EA / S.L2) + " × sin²(" + ang(S.b2 - S.b1) + ") = <span class='hl'>" + K.fix(J.det / 1e10, 2) + "</span> × 10¹⁰ (kN/m)²";
+    var ro = UI.$("#ro2"); ro.innerHTML = "";
+    K.ro(ro, "det [K]", K.fix(J.det / 1e10, 2), "× 10¹⁰ (kN/m)²", J.det ? "" : "hot");
+    K.ro(ro, t("Joint moves", "Joint bergerak"), J.det ? K.fix(J.u * 1e3, 4) + ", " + K.fix(J.v * 1e3, 4) + " <small>mm</small>" : "—", "u, v");
+    K.ro(ro, "N₁", J.det ? K.fix(J.N1, 2) + " <small>kN</small>" : "—", J.det ? (Math.abs(J.N1) < 5e-4 ? t("zero", "sifar") : J.N1 > 0 ? "tension" : "compression") : "");
+    K.ro(ro, "N₂", J.det ? K.fix(J.N2, 2) + " <small>kN</small>" : "—", J.det ? (Math.abs(J.N2) < 5e-4 ? t("zero", "sifar") : J.N2 > 0 ? "tension" : "compression") : "");
+    K.ro(ro, t("Largest |N| / P", "|N| / P terbesar"), J.det ? K.fix(Math.max(Math.abs(J.N1), Math.abs(J.N2)) / P, 2) : "∞", t("grows as the members line up", "membesar apabila member hampir segaris"));
+    UI.$("#hint2").textContent = isWEJ() ? t("Now: joint 2 of Worked Example 4.1, held by member 1 (4 m, to node 1) and member 2 (6.403 m, to node 3), with both far ends held.", "Sekarang: joint 2 Worked Example 4.1, dipegang oleh member 1 (4 m, ke node 1) dan member 2 (6.403 m, ke node 3), dengan kedua-dua hujung jauh dipegang.") : "L₁ = " + K.num(S.L1, 4) + " m, L₂ = " + K.num(S.L2, 4) + " m.";
+    slB1.set(Math.round(S.b1)); slB2.set(Math.round(S.b2));
+    if (isWEJ()) seen.wej = 1;
+    if (seen.wej && !J.det) K.done("joint");
+  }
+
+  var RENDER = { cell: renderCell, joint: renderJoint };
+  function render() { if (tabs) RENDER[tabs.cur()](); }
+  slB = K.slider("#s-b", { label: "β", min: 0, max: 180, step: 1, value: S.beta, fmt: function () { return ang(S.beta); }, on: function (v) { S.beta = v; S.L = 5; render(); } });
+  slB1 = K.slider("#s-b1", { label: "β₁", min: 0, max: 360, step: 1, value: S.b1, fmt: function () { return ang(S.b1); }, on: function (v) { S.b1 = v; render(); } });
+  slB2 = K.slider("#s-b2", { label: "β₂", min: 0, max: 360, step: 1, value: S.b2, fmt: function () { return ang(S.b2); }, on: function (v) { S.b2 = v; render(); } });
+  [["#b-0", 0], ["#b-60", 60], ["#b-90", 90]].forEach(function (b) { UI.$(b[0]).addEventListener("click", function () { S.beta = b[1]; S.L = 5; render(); }); });
+  UI.$("#b-we2").addEventListener("click", function () { S.beta = WE2.beta; S.L = WE2.L; render(); });
+  UI.$("#b-wej").addEventListener("click", function () { S.b1 = 180; S.L1 = 4; S.b2 = WE2.beta; S.L2 = WE2.L; render(); });
+  UI.$("#b-right").addEventListener("click", function () { S.b1 = 0; S.L1 = 5; S.b2 = 90; S.L2 = 5; render(); });
+  UI.$("#b-reset").addEventListener("click", function () { S = copy(DEF); render(); });
+  K.drag(UI.$("#plotJ"), function (px, py) {
+    if (!GJ) return null;
+    if (Math.hypot(px - GJ.E2[0], py - GJ.E2[1]) < 22) return "b2";
+    if (Math.hypot(px - GJ.E1[0], py - GJ.E1[1]) < 22) return "b1";
+    return null;
+  }, function (id, px, py) {
+    var w = GJ.g.inv(px, py), b = Math.round(((Math.atan2(w[1], w[0]) * 180 / Math.PI) + 360) % 360), n15 = Math.round(b / 15) * 15;
+    if (Math.abs(b - n15) <= 2) b = n15 % 360; S[id] = b; render();
+  });
+  tabs = K.tabs(TABS, function () { render(); });
+  K.init({ lab: "truss-tkt", render: render });
+  tabs.start();
+
+  /* read-only hook for the course's checks: values() has the names of ref/ref_truss_tkt.py */
+  function values() {
+    var out = {}, ANG = { b0: [5, 0], b30: [5, 30], b60: [5, 60], b90: [5, 90], we2: [WE2.L, WE2.beta] };
+    Object.keys(ANG).forEach(function (a) {
+      var L = ANG[a][0], q = cs(ANG[a][1]), k = kmat(L, q), e = K.eigsym(k);
+      out[a + "_c"] = q[0]; out[a + "_s"] = q[1]; out[a + "_EAL"] = EA / L;
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) out[a + "_k" + (i + 1) + (j + 1)] = k[i][j];
+      out[a + "_eigmax"] = e.val[3]; out[a + "_nzero"] = e.val.filter(function (v) { return Math.abs(v) < 1e-9 * e.val[3]; }).length;
+    });
+    var JN = { we: [4, 180, WE2.L, WE2.beta], right: [5, 0, 5, 90], j30: [5, 0, 5, 30], j10: [5, 0, 5, 10], line: [5, 0, 5, 180] };
+    Object.keys(JN).forEach(function (a) {
+      var p = JN[a], J = jointCalc(p[0], p[1], p[2], p[3]);
+      out[a + "_K11"] = J.K[0][0]; out[a + "_K12"] = J.K[0][1]; out[a + "_K22"] = J.K[1][1]; out[a + "_det"] = J.det; out[a + "_detform"] = J.detform;
+      if (J.det) { out[a + "_u"] = J.u; out[a + "_v"] = J.v; out[a + "_N1"] = J.N1; out[a + "_N2"] = J.N2; }
+    });
+    return out;
+  }
+  window.TktLab = { state: function () { return copy(S); }, tab: function () { return tabs.cur(); }, values: values, set: function (o) { for (var k in o) S[k] = o[k]; render(); } };
+})();
+</script>
+<footer id="sitefoot" hidden style="padding:14px max(16px,env(safe-area-inset-left,0px)) 22px;border-top:1px solid #ded5d0;color:#6b5f63;font:12.5px/1.5 system-ui,-apple-system,sans-serif;max-width:900px"><span data-bm="© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Bebas dikongsi dan diubah suai untuk pengajaran dan pembelajaran bukan komersial, dengan kredit (CC BY-NC-SA 4.0); kod di bawah lesen MIT. Avatar pensyarah dan beberapa item lain dikecualikan: lihat <a href='https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md' target='_blank' rel='noopener' style='color:#830f3e'>lesen</a>.">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Free to share and adapt for non-commercial teaching and learning, with credit (CC BY-NC-SA 4.0); the code is MIT-licensed. The lecturer's avatar and some other items are excepted: see the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4243-FEM/LICENSE.md" target="_blank" rel="noopener" style="color:#830f3e">licence</a>.</span></footer><script>try{if(!window.frameElement)document.getElementById("sitefoot").hidden=false;}catch(e){}</script>
+<script src="../shared/rz-share.js"></script>
+
+</body>
+</html>

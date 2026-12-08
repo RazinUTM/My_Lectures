@@ -276,7 +276,7 @@ async function inUnitPage(browser){
     await page.goto(PAGE + '#start'); await page.waitForFunction(() => window.RZ && window.COURSE);
     await page.evaluate(() => { localStorage.removeItem('seaa4333-lab-column'); localStorage.removeItem('seaa4333-u7-v1'); }); await page.reload(); await page.waitForFunction(() => window.RZ && window.COURSE);
     const M = await page.evaluate(() => ({ms: COURSE.lab.milestones.map(m => m.id), cards: [...document.querySelectorAll('#v-lab .tk[data-ms]')].map(t => t.getAttribute('data-ms')), boxes: [...document.querySelectorAll('#v-notes aside.try')].map(b => [b.id, b.getAttribute('data-tasks')])}));
-    ok(M.ms.join(' ') === 'we71 floor sway curv race s7 clear3d buckle3d' && M.cards.join(' ') === M.ms.join(' '), 'eight tasks in the manifest and the Explorer: ' + M.ms.join(' '));
+    ok(M.ms.join(' ') === 'we71 floor sway curv race s7 clear3d buckle3d kcount kaxis' && M.cards.join(' ') === M.ms.join(' '), 'ten tasks in the manifest and the Explorer (tasks 9 and 10 on tab 8, 8 Dec 2026): ' + M.ms.join(' '));
     const placed = M.boxes.flatMap(b => b[1].split(/\s+/)).sort().join(' '); ok(placed === [...M.ms].sort().join(' '), 'every task sits in exactly one box of the notes: ' + JSON.stringify(M.boxes));
     for (const [id, box] of [['buckle3d', 'try-n3'], ['clear3d', 'try-n4']]){
       await page.evaluate(() => RZ.show('notes')); const btn = page.locator(`#${box} button[data-try="${id}"]`);
@@ -288,7 +288,7 @@ async function inUnitPage(browser){
     await page.evaluate(() => RZ.show('lab')); const fr = page.frameLocator('#labframe'); await page.locator('#labframe').scrollIntoViewIfNeeded();
     await fr.locator('#m3View button[data-v="elev"]').click(); await fr.locator('#m3Axis button[data-v="y"]').click(); await fr.locator('#m3Lay button[data-v="shape"]').click(); await fr.locator('#m3Brace button[data-v="unbraced"]').click(); await page.waitForTimeout(600);
     const T = await page.evaluate(() => ({cards: ['clear3d', 'buckle3d'].map(i => { const c = document.querySelector(`#v-lab .tk[data-ms="${i}"]`); return /done|ok/.test(c.className) || getComputedStyle(c.querySelector('.tkok')).visibility !== 'hidden' && getComputedStyle(c.querySelector('.tkok')).opacity !== '0' && getComputedStyle(c.querySelector('.tkok')).display !== 'none'; }), st: JSON.parse(localStorage.getItem('seaa4333-u7-v1') || '{}').lab || {}, badge: (document.querySelector('[data-view-tab="lab"] .badge, #t-lab .badge, #t-lab') || {}).textContent}));
-    ok(T.st.clear3d && T.st.buckle3d, 'both tasks reach the page\'s progress: ' + JSON.stringify(T.st)); ok(/2\s*\/\s*8/.test(T.badge || ''), 'the Explorer badge reads 2/8: ' + T.badge);
+    ok(T.st.clear3d && T.st.buckle3d, 'both tasks reach the page\'s progress: ' + JSON.stringify(T.st)); ok(/2\s*\/\s*10/.test(T.badge || ''), 'the Explorer badge reads 2/10: ' + T.badge);
     if (SHOTS){ await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/unit7-explorer-${vp.width}.png` }); }
 
     if (vp.width > 500){

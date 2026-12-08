@@ -63,7 +63,7 @@ SEAA4333-RCD2/
 ├── labs/staircase.html       the Staircase Lab (Explorer of Units 1 and 2, seven tabs: geometry, load on plan, span and moment, detailing, spot the error with S1 and S2, landings, plan reader)
 ├── labs/frame.html           the Frame Lab (Explorer of Units 3 and 4, five tabs: load-pattern cards with Load Sets 1 and 2, moment distribution row by row with the envelope and the column sub-frame, spot the error with Frame S3 and S4, the one-level and two-free-joint sub-frames row by row, the three methods compared)
 ├── labs/wind.html            the Wind Lab (Explorer of Units 5 and 6, six tabs: which face, pressures level by level, what matters most, spot the error with Wind S5 and Frame S6, portal or cantilever storey by storey, wind plus gravity at one level)
-├── labs/column.html          the Column Lab (Explorer of Units 7 to 9, seven tabs; QR codes on the first slides); tab 7 is the 3D model of a column in its storey
+├── labs/column.html          the Column Lab (Explorer of Units 7 to 9, eight tabs; QR codes on the first slides); tab 7 is the 3D model of a column in its storey; tab 8, “k and l<sub>0</sub>”, sets the beams of each axis with sliders (number, width, depth, span) and shows k and l<sub>0</sub> about both axes change at once
 ├── labs/column3d.js          the viewer of that 3D model (loaded when tab 7 is first opened)
 ├── labs/vendor/              three.js 0.185.1 (MIT), self-hosted for the 3D model, with its licence
 ├── labs/foundation.html      the Foundation Lab (Explorer of Units 10 to 12: bearing pressure, critical sections, spot the error, strap footing, pile group, pile cap)
@@ -79,7 +79,8 @@ From a Unit folder: `./build.sh` (needs Python 3 with Pillow, beautifulsoup4 and
 script installs MathJax into `web/node_modules/` on first run). The course home: `python3 shared/build_home.py`.
 Open the pages through a local server (`python3 -m http.server` in `My_Lectures/`) so that the slides, the
 Explorer and Dr RJ's manifest load. The 3D model has its own test, run against that server:
-`node 07-columns-1/web/functest_3d.cjs http://localhost:8000` (Node with Playwright).
+`node 07-columns-1/web/functest_3d.cjs http://localhost:8000` (Node with Playwright); tab 8 likewise:
+`node 07-columns-1/web/functest_kl.cjs http://localhost:8000`.
 
 ## Privacy
 

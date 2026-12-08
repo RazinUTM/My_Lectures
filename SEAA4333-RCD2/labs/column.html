@@ -261,6 +261,9 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
 #sbTable td.out,#bxTable td.out{white-space:normal;min-width:7rem;max-width:12rem}
 #sbTable td.ref,#bxTable td.ref{width:6rem}
 @media (min-width:641px) and (max-width:1100px){.tab{padding:10px 10px 11px;font-size:.9rem;gap:6px}}
+/* eight tabs since tab 8 (8 Dec 2026): a little less padding so that all of them stay in view on a laptop */
+@media (min-width:1101px){.tab{padding:10px 10px 11px;gap:7px}}
+@media (min-width:641px) and (max-width:1100px){.tab{padding:9px 8px 10px;font-size:.86rem;gap:5px}}
 @media (max-width:640px){#sbTable thead,#bxTable thead{display:none}#sbTable tr,#bxTable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-bottom:1px solid var(--rule);padding:6px 0}#sbTable td,#bxTable td{border:0;padding:2px 4px}#sbTable td.ref,#bxTable td.ref{grid-column:1;grid-row:1;width:auto}#sbTable td.out,#bxTable td.out{grid-column:2;grid-row:1;white-space:normal}#sbTable td:nth-child(2),#bxTable td:nth-child(2){grid-column:1/-1;grid-row:2}}
 /* Tab 7: the 3D model. The picture is drawn by column3d.js (three.js for the solids, an SVG and HTML layer for the
    dimension lines, labels and buckled shape); braced blue and unbraced rust are the colours of tab 1. */
@@ -332,6 +335,45 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
   .ws3.focus .hint3{display:none}
 }
 :root.fs3{overflow:hidden}
+/* ---------- tab 8: beam stiffness, k and l0 (sliders on the left, the results stay in view on the right) ---------- */
+.ws8{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+.s8{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:921px){.ws8 .s8{position:sticky;top:calc(var(--tb-h,61px) + 15px)}}
+@media (max-width:920px){.ws8{grid-template-columns:minmax(0,1fr)}}
+.c8 .seg button{padding:8px 10px}
+.c8 .k8ax .group{margin-bottom:10px}
+.k8cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.k8cards{grid-template-columns:minmax(0,1fr)}}
+.k8card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.k8card h3{font:700 .74rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.k8card h3 span{text-transform:none;letter-spacing:0;font-weight:500}
+.k8big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline}
+.k8big .s{font:700 1rem var(--f-mono);color:var(--ink-2)}
+.k8big b{font:700 1.55rem/1.15 var(--f-mono);font-variant-numeric:tabular-nums;border-radius:6px;padding:0 3px;margin-left:-3px;width:max-content}
+.k8big b small{font-size:.62em;font-weight:600;color:var(--ink-2)}
+.k8sub{grid-column:2;font:500 .78rem/1.3 var(--f-mono);color:var(--ink-3);margin-top:-2px}
+.k8sub .up{color:var(--bad)}.k8sub .dn{color:var(--ok)}
+.k8bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 8px;align-items:center;font:500 .76rem/1.2 var(--f-mono);color:var(--ink-2);margin-top:4px;border-top:1px solid var(--rule);padding-top:8px}
+.k8bars .tr{height:11px;background:var(--surface-2);border-radius:6px;overflow:hidden;display:flex}
+.k8bars .tr i{display:block;height:100%;flex:none}
+.k8bars .tr i.col{background:var(--ink-2)}
+.k8bars .tr i.bm{background:var(--concrete-edge);box-shadow:inset -2px 0 0 var(--surface)}
+.k8bars .tr i.ll{background:var(--concrete)}
+.k8bars .tr i.br{background:var(--braced)}.k8bars .tr i.un{background:var(--unbraced)}
+.k8bars .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k8note{font-size:.8rem;color:var(--ink-2)}
+@keyframes k8fl{from{background:var(--wash-flag)}to{background:transparent}}
+@media (prefers-reduced-motion:no-preference){.k8big b.fl{animation:k8fl .7s ease-out}.k8bars .tr i{transition:width .15s}}
+.k8strip{display:none}
+@media (max-width:920px){
+  .k8strip{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;position:sticky;top:var(--tb-h,61px);z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px 2px;margin-top:10px;font:600 .82rem/1.3 var(--f-mono);font-variant-numeric:tabular-nums}
+  .k8strip span{color:var(--ink-3);font-weight:500}
+}
+@media (max-width:640px){.k8strip{top:0}}
+#kPlan text{font-size:11.5px;fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+#kPlan text.ax{font-weight:700;fill:var(--ink)}
+#kTable td.ax .c{font:.82rem/1.45 var(--f-mono);color:var(--ink-2);overflow-wrap:anywhere}
+#kTable td.ax .o{font:600 .92rem/1.4 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px}
 </style>
 </head>
 <body>
@@ -369,6 +411,7 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
     <button class="tab" role="tab" id="tab-design" aria-controls="panel-design" data-tab="design"><span class="n">5</span><span data-ms="Design dan detail">Design and detail</span></button>
     <button class="tab" role="tab" id="tab-sb" aria-controls="panel-sb" data-tab="sb"><span class="n">6</span><span data-ms="Slender dan biaxial">Slender and biaxial</span></button>
     <button class="tab" role="tab" id="tab-3d" aria-controls="panel-3d" data-tab="3d"><span class="n">7</span><span data-ms="Model 3D">3D model</span></button>
+    <button class="tab" role="tab" id="tab-kl" aria-controls="panel-kl" data-tab="kl"><span class="n">8</span><span data-ms="k dan l<sub>0</sub>">k and l<sub>0</sub></span></button>
   </nav>
 
   <main class="sheet">
@@ -867,6 +910,104 @@ input[type=range].xs{width:100%;accent-color:var(--flight);margin:6px 0 2px}
         <p class="note" data-ms="Apa yang dipermudah oleh model ini: beam dilukis untuk suku span-nya, pejal dalam satah paksi yang dipilih dan lebih cerah dalam satah yang satu lagi, dan slab lantai tidak dilukis; H diukur dari lantai ke lantai, iaitu dari bahagian atas beam ke bahagian atas beam; bentuk buckled ialah bentuk unggul dan deflection-nya dibesarkan; link dilukis pada clear height sahaja, dan jarak yang lebih rapat pada lap bagi bar melebihi 14 mm tidak dilukis. λ<sub>lim</sub> dan keputusan bagi column ini ada dalam tab 1.">What the model simplifies: the beams are drawn for a quarter of their span, solid in the plane of the axis chosen and lighter in the other, and the floor slab is left out; H is measured from floor to floor, that is, from the top of the beams to the top of the beams; the buckled shape is idealised and its deflection is exaggerated; the links are drawn over the clear height only, and the closer spacing at laps of bars over 14 mm is not drawn. λ<sub>lim</sub> and the verdict for this column are in tab 1.</p>
       </div>
     </section>
+
+    <!-- ===================== 8 STIFFNESS AND l0 ===================== -->
+    <section id="panel-kl" role="tabpanel" aria-labelledby="tab-kl" hidden>
+      <div class="head">
+        <h2 data-ms="Stiffness beam, k dan l<sub>0</sub>">Beam stiffness, k and l<sub>0</sub></h2>
+        <p class="lede" data-ms="Gerakkan slider beam dan column, dan lihat k dan l<sub>0</sub> berubah serta-merta pada setiap paksi. Setiap paksi mempunyai beam sendiri: beam dalam satah bending pada paksi z hanya mengubah k dan l<sub>0</sub> pada paksi z, dan beam pada paksi y hanya mengubah nilai pada paksi y. Eq. (7.4) di setiap hujung, kemudian EC2 Eq. 5.15 (braced) atau 5.16 (unbraced).">Move the beam and column sliders and watch k and l<sub>0</sub> change at once, about each axis. Each axis has its own beams: the beams in the plane of bending about z change k and l<sub>0</sub> about z only, and the beams about y change only the values about y. Eq. (7.4) at each end, then EC2 Eq. 5.15 (braced) or 5.16 (unbraced).</p>
+      </div>
+      <div class="k8strip" id="kStrip" aria-hidden="true"></div>
+      <div class="ws8">
+        <div class="c3 c8">
+          <div class="group">
+            <span class="label" data-ms="Mula daripada">Start from</span>
+            <div class="seg" role="group" aria-label="Start from" data-ms-aria="Mula daripada" id="kCase">
+              <button type="button" data-v="nx1" aria-pressed="true" data-ms="Contoh 1 nota">Notes Ex. 1</button>
+              <button type="button" data-v="we71">WE 7.1</button>
+              <button type="button" data-v="fe72">FE 7.2</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="label">Bracing</span>
+            <div class="seg" role="group" aria-label="Bracing" id="kBrace">
+              <button type="button" data-v="braced" aria-pressed="true">Braced</button>
+              <button type="button" data-v="unbraced">Unbraced</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="label" data-ms="Hujung bawah">Bottom end</span>
+            <div class="seg vert" role="group" aria-label="Bottom end" data-ms-aria="Hujung bawah" id="kBase">
+              <button type="button" data-v="same" aria-pressed="true" data-ms="Beam sama seperti di atas, k<sub>1</sub> = k<sub>2</sub>">Same beams as the top, k<sub>1</sub> = k<sub>2</sub></button>
+              <button type="button" data-v="fixed" data-ms="Fixed base, k<sub>1</sub> = 0.1">Fixed base, k<sub>1</sub> = 0.1</button>
+              <button type="button" data-v="pinned" data-ms="Pinned base, k<sub>1</sub> = ∞">Pinned base, k<sub>1</sub> = ∞</button>
+            </div>
+          </div>
+          <details open>
+            <summary data-ms="Column">Column</summary>
+            <div class="fields">
+              <label for="kb" data-ms="Lebar b">Width b</label><input id="kb" type="range" min="150" max="1000" step="25"><output id="kbO" for="kb"></output>
+              <label for="kh" data-ms="Kedalaman h">Depth h</label><input id="kh" type="range" min="150" max="1200" step="25"><output id="khO" for="kh"></output>
+              <label for="kH" data-ms="Ketinggian tingkat H">Storey height H</label><input id="kH" type="range" min="2000" max="9000" step="50"><output id="kHO" for="kH"></output>
+            </div>
+          </details>
+          <details open class="k8ax">
+            <summary data-ms="Beam dalam satah bending pada paksi z">Beams in the plane of bending about z</summary>
+            <div class="group">
+              <span class="label" data-ms="Bilangan beam pada setiap lantai">Number of beams at each floor</span>
+              <div class="seg" role="group" aria-label="Number of beams about z" data-ms-aria="Bilangan beam pada paksi z" id="kzn">
+                <button type="button" data-v="0" data-ms="0 · tiada">0 · none</button>
+                <button type="button" data-v="1" data-ms="1 · satu sisi">1 · one side</button>
+                <button type="button" data-v="2" aria-pressed="true" data-ms="2 · dua sisi">2 · both sides</button>
+              </div>
+            </div>
+            <div class="fields">
+              <label for="kzb" class="kz1" data-ms="Lebar">Width</label><input id="kzb" class="kz1" type="range" min="100" max="1000" step="25"><output id="kzbO" class="kz1" for="kzb"></output>
+              <label for="kzh" class="kz1" data-ms="Kedalaman">Depth</label><input id="kzh" class="kz1" type="range" min="150" max="1500" step="25"><output id="kzhO" class="kz1" for="kzh"></output>
+              <label for="kzL1" class="kz1" data-ms="Span, sisi 1">Span, side 1</label><input id="kzL1" class="kz1" type="range" min="1" max="15" step="0.5"><output id="kzL1O" class="kz1" for="kzL1"></output>
+              <label for="kzL2" class="kz2" data-ms="Span, sisi 2">Span, side 2</label><input id="kzL2" class="kz2" type="range" min="1" max="15" step="0.5"><output id="kzL2O" class="kz2" for="kzL2"></output>
+            </div>
+          </details>
+          <details open class="k8ax">
+            <summary data-ms="Beam dalam satah bending pada paksi y">Beams in the plane of bending about y</summary>
+            <div class="group">
+              <span class="label" data-ms="Bilangan beam pada setiap lantai">Number of beams at each floor</span>
+              <div class="seg" role="group" aria-label="Number of beams about y" data-ms-aria="Bilangan beam pada paksi y" id="kyn">
+                <button type="button" data-v="0" data-ms="0 · tiada">0 · none</button>
+                <button type="button" data-v="1" data-ms="1 · satu sisi">1 · one side</button>
+                <button type="button" data-v="2" aria-pressed="true" data-ms="2 · dua sisi">2 · both sides</button>
+              </div>
+            </div>
+            <div class="fields">
+              <label for="kyb" class="ky1" data-ms="Lebar">Width</label><input id="kyb" class="ky1" type="range" min="100" max="1000" step="25"><output id="kybO" class="ky1" for="kyb"></output>
+              <label for="kyh" class="ky1" data-ms="Kedalaman">Depth</label><input id="kyh" class="ky1" type="range" min="150" max="1500" step="25"><output id="kyhO" class="ky1" for="kyh"></output>
+              <label for="kyL1" class="ky1" data-ms="Span, sisi 1">Span, side 1</label><input id="kyL1" class="ky1" type="range" min="1" max="15" step="0.5"><output id="kyL1O" class="ky1" for="kyL1"></output>
+              <label for="kyL2" class="ky2" data-ms="Span, sisi 2">Span, side 2</label><input id="kyL2" class="ky2" type="range" min="1" max="15" step="0.5"><output id="kyL2O" class="ky2" for="kyL2"></output>
+            </div>
+          </details>
+        </div>
+        <div class="s8">
+          <div class="k8cards" id="kCards" aria-live="polite"></div>
+          <div class="plotcard">
+            <div class="plothead"><h3 data-ms="Pelan: beam yang menentukan setiap paksi">Plan: the beams that set each axis</h3></div>
+            <div class="figbox"><svg class="chart" id="kPlan" viewBox="0 0 640 300" role="img" aria-label="Plan of the column and its beams"></svg></div>
+            <p class="k8note" data-ms="Beam pada paksi z di kiri dan kanan, searah h; beam pada paksi y di atas dan bawah, searah b. 2I/L dalam 10⁵ mm³.">Beams about z left and right, in line with h; beams about y above and below, in line with b. 2I/L in 10⁵ mm³.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="margin-top:18px">
+        <div class="plotcard">
+          <div class="plothead"><h3 id="kChartTitle">l<sub>0</sub>/l against k<sub>2</sub></h3>
+            <span class="legend"><span><i class="key" style="border-color:var(--braced)"></i>braced</span><span><i class="key" style="border-color:var(--unbraced)"></i>unbraced</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="2 2"/></svg><span data-ms="sebelum perubahan terakhir">before the last change</span></span></span></div>
+          <div class="figbox"><svg class="chart" id="kChart" viewBox="0 0 640 300" role="img" aria-label="Effective length ratio against k at the top"></svg></div>
+        </div>
+        <div class="plotcard">
+          <div class="plothead"><h3 data-ms="Pengiraan, paksi demi paksi">The working, axis by axis</h3><span class="legend" id="kMethod"></span></div>
+          <div class="scroll"><table class="tbl" id="kTable"></table></div>
+        </div>
+        <p class="note" data-ms="Kaedah kursus seperti tab 1: clear height l = H tolak kedalaman beam dalam satah itu (l = H apabila tiada beam); setiap beam dikira sebagai 2I/L dan column di atas dan di bawah diabaikan; k ≥ 0.1. Lebar dan kedalaman adalah sama bagi kedua-dua beam pada satu paksi, dan beam yang sama berada di lantai atas dan, dengan &ldquo;Beam sama seperti di atas&rdquo;, di lantai bawah. Pelan dilukis untuk menunjukkan arah: lebar beam mengikut skala column, panjangnya tidak.">The course method, as in tab 1: clear height l = H minus the depth of the beams in that plane (l = H when there is no beam); each beam counts as 2I/L and the columns above and below are ignored; k ≥ 0.1. Both beams of one axis have the same width and depth, and the same beams frame the top floor and, with “Same beams as the top”, the bottom floor. The plan is drawn to show the directions: the beam widths are to the column's scale, their lengths are not.</p>
+      </div>
+    </section>
   </main>
   <footer><span data-ms="Kaedah kursus SEAA 4333 (nota kursus, RDF §14, Mosley, Bungey &amp;amp; Hulse §9.2): clear height = ketinggian tingkat tolak kedalaman beam dalam satah itu; k = (I/l)&lt;sub&gt;col&lt;/sub&gt;/Σ2(I/l)&lt;sub&gt;beam&lt;/sub&gt; ≥ 0.1; l&lt;sub&gt;0&lt;/sub&gt; dengan EC2 Eq. 5.15 (braced) atau 5.16 (unbraced); λ&lt;sub&gt;lim&lt;/sub&gt; = 20ABC/√n dengan A = 0.7, B = 1.1 (MS EN 1992-1-1, 5.8.3). Unit 8: strain compatibility dengan blok 0.567f&lt;sub&gt;ck&lt;/sub&gt; sedalam 0.8x, 0.0035 pada muka atau 0.002 di 3h/7 apabila x &amp;gt; h, E&lt;sub&gt;s&lt;/sub&gt; = 200 kN/mm², f&lt;sub&gt;yd&lt;/sub&gt; = 0.87f&lt;sub&gt;yk&lt;/sub&gt; (EC2 6.1); design chart dilukis dengan kaedah yang sama; A&lt;sub&gt;s,min&lt;/sub&gt;, A&lt;sub&gt;s,max&lt;/sub&gt; dan link mengikut EC2 9.5. Unit 9: nominal curvature (EC2 5.8.8) dengan creep daripada EC2 Annex B (RH 80 %, t&lt;sub&gt;0&lt;/sub&gt; = 30 hari, cement class R) dan M&lt;sub&gt;0Eqp&lt;/sub&gt;/M&lt;sub&gt;0Ed&lt;/sub&gt; = 0.67; e&lt;sub&gt;i&lt;/sub&gt; = l&lt;sub&gt;0&lt;/sub&gt;/400 ditambah kepada kedua-dua end moment; bagi kedua-dua paksi, saringan EC2 5.8.9(3), luas daripada enhanced moment RDF §14 dan semakan dengan Eq. 5.39, dengan imperfection pada satu paksi pada satu masa (EC2 5.8.9(2)). Unit: mm, kN, m. Design penuh setiap column, langkah demi langkah, ada dalam app &lt;a href=&quot;https://claude.ai/artifact/M5DFYjHubZFnbHVk8JDsAS&quot; style=&quot;color:inherit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;RC Design Worked Solutions&lt;/a&gt; (WE 7.1 ialah kes C1, WE 8.1 kes C4, WE 9.1 kes C8), yang boleh dibuka setelah pensyarah anda berkongsi pautannya.">Course method of SEAA 4333 (course notes, RDF §14, Mosley, Bungey &amp; Hulse §9.2): clear height = storey height minus the beam depth in that plane; k = (I/l)<sub>col</sub>/Σ2(I/l)<sub>beam</sub> ≥ 0.1; l<sub>0</sub> by EC2 Eq. 5.15 (braced) or 5.16 (unbraced); λ<sub>lim</sub> = 20ABC/√n with A = 0.7, B = 1.1 (MS EN 1992-1-1, 5.8.3). Unit 8: strain compatibility with the 0.567f<sub>ck</sub> block over 0.8x, 0.0035 at the face or 0.002 at 3h/7 when x &gt; h, E<sub>s</sub> = 200 kN/mm², f<sub>yd</sub> = 0.87f<sub>yk</sub> (EC2 6.1); the design charts are drawn by the same method; A<sub>s,min</sub>, A<sub>s,max</sub> and links by EC2 9.5. Unit 9: nominal curvature (EC2 5.8.8) with creep from EC2 Annex B (RH 80 %, t<sub>0</sub> = 30 days, cement class R) and M<sub>0Eqp</sub>/M<sub>0Ed</sub> = 0.67; e<sub>i</sub> = l<sub>0</sub>/400 added to both end moments; for both axes, the screening of EC2 5.8.9(3), the area from the enhanced moment of RDF §14 and the check by Eq. 5.39, with the imperfection about one axis at a time (EC2 5.8.9(2)). Units: mm, kN, m. The full design of each column, step by step, is in the <a href="https://claude.ai/artifact/M5DFYjHubZFnbHVk8JDsAS" style="color:inherit" target="_blank" rel="noopener">RC Design Worked Solutions</a> app (WE 7.1 is case C1, WE 8.1 case C4, WE 9.1 case C8), which opens once your lecturer has shared it.</span>
   <span class="lic" data-ms="© 2026 Ahmad Razin Zainal Abidin, pengarang bersama dan Universiti Teknologi Malaysia (Fakulti Kejuruteraan Awam). Teks dan rajah: CC BY-NC-SA 4.0; kod: MIT. Lihat &lt;a href=&quot;https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md&quot; style=&quot;color:inherit&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;lesen&lt;/a&gt;. Kemajuan disimpan dalam pelayar ini sahaja. Model 3D dalam tab 7 dilukis dengan three.js 0.185.1 (lesen MIT), yang disimpan dalam laman ini.">© 2026 Ahmad Razin Zainal Abidin, co-authors and Universiti Teknologi Malaysia (Faculty of Civil Engineering). Text and figures: CC BY-NC-SA 4.0; code: MIT. See the <a href="https://github.com/RazinUTM/My_Lectures/blob/main/SEAA4333-RCD2/LICENSE.md" style="color:inherit" target="_blank" rel="noopener">licence</a>. Progress is stored in this browser only. The 3D model of tab 7 is drawn with three.js 0.185.1 (MIT licence), kept on this site.</span></footer>
@@ -1009,6 +1150,10 @@ function showTab(id){
   if (!tabs.some(t => t.dataset.tab === id)) id = 'length';
   tabs.forEach(t => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; el('panel-' + t.dataset.tab).hidden = !on; });
   if (location.hash !== '#' + id) try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  /* a tab opened by a link (a "Try it yourself" box) may sit beyond the right edge of a narrow tab bar: bring it into view
+     by scrolling the bar only, never the page or the Unit page around the frame */
+  const bar = document.querySelector('.tabs'), on = tabs.find(t => t.dataset.tab === id);
+  if (bar && on && bar.scrollWidth > bar.clientWidth){ const r = on.getBoundingClientRect(), R = bar.getBoundingClientRect(); if (r.right > R.right) bar.scrollLeft += r.right - R.right + 8; else if (r.left < R.left) bar.scrollLeft -= R.left - r.left + 8; }
   if (drawers[id]) drawers[id]();
 }
 tabs.forEach((t, i) => {
@@ -2222,8 +2367,195 @@ drawers['3d'] = () => { load3(); if (v3) v3.resize(); };
 /* the sticky picture of tab 7 sits below the Lab's top bar, whose height grows when it wraps (larger text, narrow window) */
 (() => { const tb = document.querySelector('.topbar'), put = () => root.style.setProperty('--tb-h', tb.offsetHeight + 'px'); if (!tb) return; put(); if ('ResizeObserver' in window) new ResizeObserver(put).observe(tb); else window.addEventListener('resize', put); })();
 
+/* ===================== 8 BEAM STIFFNESS, k AND l0 ===================== */
+/* The course method of tab 1 (axisCalc), laid out as sliders, with k and l0 about both axes kept in
+   view next to them and the value before the last change beside each, so that a student sees at once
+   what a change of the beams does, and that the beams of one axis do not touch the other axis.
+   The "last change" is one control moved without a pause of 1.5 s. Milestones (Unit 7 tasks 9 and 10):
+   kcount, the beams about one axis taken from two to one; kaxis, a change of the beams about y that
+   moves l0 about y by 1 % or more. */
+const K8 = {case: 'nx1'};
+function k8FromCase(k){
+  const v = CASES[k].v; K8.case = k;
+  Object.assign(K8, {brace: v.brace, base: v.base, b: v.b, h: v.h, H: v.H});
+  ['z', 'y'].forEach(ax => { const sp = [v[ax + 'L1'], v[ax + 'L2']].filter(x => x > 0);
+    K8[ax] = {n: sp.length, b: v[ax + 'b'], h: v[ax + 'h'], L1: sp[0] || 6, L2: sp[1] || sp[0] || 6}; });
+}
+k8FromCase('nx1');
+function k8Inp(){
+  const o = {brace: K8.brace, base: K8.base, b: K8.b, h: K8.h, H: K8.H, N: 0, fck: 30, Mzt: 0, Mzb: 0, Myt: 0, Myb: 0, cz: 'single', cy: 'single'};
+  ['z', 'y'].forEach(ax => { const s = K8[ax]; o[ax + 'b'] = s.b; o[ax + 'h'] = s.h; o[ax + 'L1'] = s.n >= 1 ? s.L1 : 0; o[ax + 'L2'] = s.n >= 2 ? s.L2 : 0; });
+  return o;
+}
+function k8Calc(){ const o = k8Inp(); return {z: axisCalc(o, 'z'), y: axisCalc(o, 'y')}; }
+const K8S = [['kb', 'b'], ['kh', 'h'], ['kH', 'H']];
+['z', 'y'].forEach(ax => ['b', 'h', 'L1', 'L2'].forEach(k => K8S.push(['k' + ax + k, ax, k])));
+function k8Get(sp){ return sp.length === 2 ? K8[sp[1]] : K8[sp[1]][sp[2]]; }
+function k8Set(sp, v){ if (sp.length === 2) K8[sp[1]] = v; else K8[sp[1]][sp[2]] = v; }
+function k8Sync(){
+  K8S.forEach(sp => { const v = k8Get(sp), sp1 = /L\d$/.test(sp[0]); el(sp[0]).value = v; el(sp[0] + 'O').textContent = sp1 ? f(v, 1) + ' m' : v + ' mm'; });
+  setSeg(el('kCase'), K8.case); setSeg(el('kBrace'), K8.brace); setSeg(el('kBase'), K8.base);
+  ['z', 'y'].forEach(ax => { setSeg(el('k' + ax + 'n'), K8[ax].n);
+    document.querySelectorAll('#panel-kl .k' + ax + '1').forEach(n => { n.hidden = K8[ax].n < 1; });
+    document.querySelectorAll('#panel-kl .k' + ax + '2').forEach(n => { n.hidden = K8[ax].n < 2; }); });
+}
+let k8Was = null, k8Ctl = null, k8T = 0;
+const k8Moved = (a, b) => (isFinite(a) && isFinite(b)) ? Math.abs(a - b) >= 0.01 * b : a !== b;
+function k8Change(ctl, apply){
+  const before = k8Calc(), now = Date.now();
+  if (ctl !== k8Ctl || now - k8T > 1500) k8Was = before;
+  k8Ctl = ctl; k8T = now;
+  apply(); K8.case = 'own';
+  const after = k8Calc();
+  if (/^y/.test(ctl) && !k8Was.y.err && !after.y.err && k8Moved(after.y.l0, k8Was.y.l0)) milestone('kaxis');
+  k8Sync(); k8Draw();
+}
+K8S.forEach(sp => el(sp[0]).addEventListener('input', () => {
+  const v = parseFloat(el(sp[0]).value); if (!isFinite(v)) return;
+  k8Change(sp.length === 2 ? sp[1] : sp[1] + sp[2], () => k8Set(sp, v));
+}));
+['z', 'y'].forEach(ax => segGroup(el('k' + ax + 'n'), v => {
+  const was = K8[ax].n, n = +v; if (n === was) return;
+  k8Change(ax + 'n', () => { K8[ax].n = n; });
+  if (was === 2 && n === 1) milestone('kcount');
+}));
+segGroup(el('kBrace'), v => k8Change('brace', () => { K8.brace = v; }));
+segGroup(el('kBase'), v => k8Change('base', () => { K8.base = v; }));
+segGroup(el('kCase'), v => { k8Was = k8Calc(); k8Ctl = null; k8FromCase(v); k8Sync(); k8Draw(); });
+
+function k8Delta(now, was, d, unit){
+  if (was === undefined || was === null || now === was) return '';
+  if (isFinite(now) && isFinite(was) && Math.abs(now - was) < 0.5 * Math.pow(10, -d)) return '';
+  const pct = isFinite(now) && isFinite(was) && was > 0 ? `, ${now > was ? '+' : '−'}${f(Math.abs(now / was - 1) * 100, 0)} %` : '';
+  return ` <span class="${now > was ? 'up' : 'dn'}">${now > was ? '▲' : '▼'} ${Lg('was', 'sebelum ini')} ${f(was, d)}${unit}${pct}</span>`;
+}
+const k8Shown = {};
+function k8Big(key, html){ const fl = k8Shown[key] !== undefined && k8Shown[key] !== html; k8Shown[key] = html; return `<b class="${fl ? 'fl' : ''}">${html}</b>`; }
+function k8K1Txt(){ return K8.base === 'fixed' ? Lg('fixed base', 'fixed base') : K8.base === 'pinned' ? Lg('pinned base', 'pinned base') : Lg('the same beams', 'beam yang sama'); }
+function k8Card(ax, r, w, scL){
+  const nb = K8[ax].n, bt = nb === 0 ? Lg('no beam', 'tiada beam') : nb === 1 ? Lg('1 beam', '1 beam') : Lg('2 beams', '2 beam');
+  let s = `<h3>${ax === 'z' ? Lg('About z', 'Pada paksi z') : Lg('About y', 'Pada paksi y')}<span>${ax === 'z' ? 'I = bh³/12' : 'I = hb³/12'} · ${bt}</span></h3>`;
+  if (r.err) return s + `<p class="k8note">${r.err === 'height' ? Lg('The beams are as deep as the storey: make them shallower or the storey taller.', 'Beam sedalam tingkat: kurangkan kedalaman beam atau tinggikan tingkat.') : '–'}</p>`;
+  const kRaw = r.kraw === INF ? Lg('no beam: k₂ = ∞', 'tiada beam: k₂ = ∞') : r.kraw < 0.1 ? Lg(`Eq. (7.4) gives ${f(r.kraw, 3)}, raised to 0.1`, `Eq. (7.4) memberi ${f(r.kraw, 3)}, dinaikkan ke 0.1`) : '';
+  const k1 = `k₁ = ${f(r.k1, 3)} (${k8K1Txt()})`;
+  const l0Big = isFinite(r.l0) ? `${f(r.l0, 0)} <small>mm</small>` : '∞';
+  const l0Sub = isFinite(r.l0) ? `= ${f(r.l0 / r.l, 3)} l, l = ${f(r.l, 0)} mm` : Lg('no restraint at either end: a mechanism', 'tiada restraint di kedua-dua hujung: mekanisme');
+  s += `<div class="k8big"><span class="s">k₂</span>${k8Big(ax + 'k', f(r.k2, 3))}<span class="k8sub">${[kRaw, k1].filter(Boolean).join('<br>')}${w ? k8Delta(r.k2, w.k2, 3, '') : ''}</span>`;
+  s += `<span class="s">l₀</span>${k8Big(ax + 'l', l0Big)}<span class="k8sub">${l0Sub}${w && !w.err ? k8Delta(r.l0, w.l0, 0, ' mm') : ''}</span></div>`;
+  const kb = r.spans.map(L => 2 * r.Ib / (L * 1000)), sk = kb.reduce((a, b) => a + b, 0), sc = Math.max(r.Kc, sk) || 1;
+  const seg = (v, c, scale) => `<i class="${c}" style="width:${Math.min(100, 100 * v / scale).toFixed(2)}%"></i>`;
+  const lc = K8.brace === 'unbraced' ? 'un' : 'br';
+  s += `<div class="k8bars" aria-hidden="true">`
+     + `<span>${Lg('column I/l', 'column I/l')}</span><div class="tr">${seg(r.Kc, 'col', sc)}</div><span class="v">${sg(r.Kc / 1e5, 3)}</span>`
+     + `<span>${Lg('beams Σ2I/L', 'beam Σ2I/L')}</span><div class="tr">${kb.map(v => seg(v, 'bm', sc)).join('')}</div><span class="v">${sk ? sg(sk / 1e5, 3) : '0'}</span>`
+     + `<span>l</span><div class="tr">${seg(r.l, 'll', scL)}</div><span class="v">${f(r.l, 0)}</span>`
+     + `<span>l₀</span><div class="tr">${isFinite(r.l0) ? seg(r.l0, lc, scL) : seg(1, lc, 1)}</div><span class="v">${isFinite(r.l0) ? f(r.l0, 0) : '∞'}</span>`
+     + `</div><p class="k8note">${Lg('I/l in 10⁵ mm³; lengths in mm. k₂ = column ÷ beams.', 'I/l dalam 10⁵ mm³; panjang dalam mm. k₂ = column ÷ beam.')}</p>`;
+  return s;
+}
+let k8Last = null;
+function k8Draw(){
+  const R = k8Calc(), W = k8Was; k8Last = R;
+  const ls = ['z', 'y'].flatMap(ax => R[ax].err ? [] : [R[ax].l, isFinite(R[ax].l0) ? R[ax].l0 : 0]), scL = Math.max(...ls, 1);
+  el('kCards').innerHTML = ['z', 'y'].map(ax => `<div class="k8card">${k8Card(ax, R[ax], W && W[ax], scL)}</div>`).join('');
+  el('kStrip').innerHTML = ['z', 'y'].map(ax => { const r = R[ax]; return `<div><span>${Lg('about', 'paksi')} ${ax}</span> k₂ ${r.err ? '–' : f(r.k2, 3)}<br>l₀ ${r.err ? '–' : isFinite(r.l0) ? f(r.l0, 0) + ' mm' : '∞'}</div>`; }).join('');
+  el('kMethod').textContent = K8.brace === 'unbraced' ? Lg('unbraced: EC2 Eq. 5.16', 'unbraced: EC2 Eq. 5.16') : Lg('braced: EC2 Eq. 5.15', 'braced: EC2 Eq. 5.15');
+  k8Table(R); k8Plan(R); k8Chart(R, W);
+}
+function k8Rows(ax, r){
+  if (r.err) return [['–', Lg('the beams are as deep as the storey', 'beam sedalam tingkat'), '–'], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']];
+  const nb = r.spans.length, rows = [];
+  rows.push([Lg('Clear height', 'Clear height'), nb ? `l = ${K8.H} − ${r.hb}` : Lg(`l = H = ${K8.H} (no beam)`, `l = H = ${K8.H} (tiada beam)`), `${f(r.l, 0)} mm`]);
+  rows.push(['K<sub>c</sub> = I/l', `I = ${ax === 'z' ? K8.b + ' × ' + K8.h : K8.h + ' × ' + K8.b}³/12 = ${sg(r.I / 1e9, 4)} × 10⁹; I/${f(r.l, 0)}`, `${sg(r.Kc / 1e5, 4)} × 10⁵`]);
+  rows.push(['ΣK<sub>b</sub>', nb ? `I<sub>b</sub> = ${r.bw} × ${r.hb}³/12 = ${sg(r.Ib / 1e9, 4)} × 10⁹; ` + r.spans.map(L => `${sg(r.Ib / (L * 1000) / 1e5, 4)}`).join(' + ') : Lg('no beam in this plane', 'tiada beam dalam satah ini'), nb ? `${sg(r.SKb / 1e5, 4)} × 10⁵` : '0']);
+  rows.push(['k, Eq. (7.4)', (r.kraw === INF ? Lg('k₂ = ∞ (no beam)', 'k₂ = ∞ (tiada beam)') : `k₂ = ${sg(r.Kc / 1e5, 4)}/(2 × ${sg(r.SKb / 1e5, 4)}) = ${f(r.kraw, 4)}` + (r.kraw < 0.1 ? Lg(' → 0.1 (floor)', ' → 0.1 (minimum)') : '')) + `; k₁: ${k8K1Txt()}`, `k₁ = ${f(r.k1, 3)}, k₂ = ${f(r.k2, 3)}`]);
+  if (r.braced) rows.push(['EC2 Eq. 5.15', `0.5 × ${f(r.l, 0)} × √(${f(fB(r.k1), 4)} × ${f(fB(r.k2), 4)})`, `l₀ = ${f(r.l0, 0)} mm (${f(r.l0 / r.l, 3)}l)`]);
+  else rows.push(['EC2 Eq. 5.16', `max(${f(r.ta, 4)}; ${f(r.tb, 4)}) × ${f(r.l, 0)}`, isFinite(r.l0) ? `l₀ = ${f(r.l0, 0)} mm (${f(r.l0 / r.l, 3)}l)` : 'l₀ = ∞']);
+  return rows;
+}
+function k8Table(R){
+  const rz = k8Rows('z', R.z), ry = k8Rows('y', R.y);
+  const cell = c => `<td class="ax"><div class="c">${c[1]}</div><div class="o">${c[2]}</div></td>`;
+  let h = `<colgroup><col class="cref"><col><col></colgroup><thead><tr><th>Ref</th><th>${Lg('About z (h = ', 'Pada paksi z (h = ')}${K8.h})</th><th>${Lg('About y (b = ', 'Pada paksi y (b = ')}${K8.b})</th></tr></thead><tbody>`;
+  for (let i = 0; i < rz.length; i++) h += `<tr${i === rz.length - 1 ? ' class="em"' : ''}><td class="ref">${rz[i][0] || ry[i][0]}</td>${cell(rz[i])}${cell(ry[i])}</tr>`;
+  el('kTable').innerHTML = h + '</tbody>';
+}
+function k8Plan(R){
+  const svg = el('kPlan'), pw = Math.round(svg.parentNode.clientWidth || 0), Wd = pw > 0 ? Math.max(300, Math.min(760, pw)) : 640, Hd = 300;
+  svg.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); svg.innerHTML = '';
+  const cxp = Wd / 2, cyp = Hd / 2, wid = [K8.b, K8.h].concat(['z', 'y'].filter(ax => K8[ax].n).map(ax => K8[ax].b));
+  const s = Math.min(54 / Math.max(K8.b, K8.h), 64 / Math.max(...wid)), cw = K8.h * s, ch = K8.b * s;
+  S('line', {x1: 14, x2: Wd - 22, y1: cyp, y2: cyp, stroke: 'var(--ink-3)', 'stroke-dasharray': '5 4', 'stroke-width': 1}, svg);
+  S('line', {x1: cxp, x2: cxp, y1: 18, y2: Hd - 8, stroke: 'var(--ink-3)', 'stroke-dasharray': '5 4', 'stroke-width': 1}, svg);
+  T(svg, Wd - 16, cyp + 4, 'y', {class: 'ax'}); T(svg, cxp - 12, 14, 'z', {class: 'ax'});
+  const availH = cxp - cw / 2 - 18, availV = cyp - ch / 2 - 40;
+  const beam = (ax, side) => {
+    const st = K8[ax], on = st.n > side, L = side === 0 ? st.L1 : st.L2, r = R[ax];
+    const bwp = Math.max(3, st.b * s), sgn = side === 0 ? -1 : 1;
+    if (ax === 'z'){
+      const len = on ? 34 + (availH - 34) * Math.min(1, L / 15) : 0.38 * availH, x0 = sgn < 0 ? cxp - cw / 2 - len : cxp + cw / 2;
+      S('rect', {x: x0, y: cyp - bwp / 2, width: len, height: bwp, fill: on ? 'var(--concrete)' : 'none', stroke: 'var(--concrete-edge)', 'stroke-width': 1.2, 'stroke-dasharray': on ? '' : '4 3'}, svg);
+      const tx = x0 + len / 2, a = {'text-anchor': 'middle'};
+      if (on){ T(svg, tx, cyp - bwp / 2 - 22, `${st.b} × ${st.h}`, a); T(svg, tx, cyp - bwp / 2 - 8, `${f(L, 1)} m`, a); if (!r.err) T(svg, tx, cyp + bwp / 2 + 16, `2I/L ${sg(2 * r.Ib / (L * 1000) / 1e5, 3)}`, a); }
+      else T(svg, tx, cyp - bwp / 2 - 8, Lg('no beam', 'tiada beam'), a);
+    } else {
+      const len = on ? 22 + (availV - 22) * Math.min(1, L / 15) : 0.4 * availV, y0 = sgn < 0 ? cyp - ch / 2 - len : cyp + ch / 2;
+      S('rect', {x: cxp - bwp / 2, y: y0, width: bwp, height: len, fill: on ? 'var(--concrete)' : 'none', stroke: 'var(--concrete-edge)', 'stroke-width': 1.2, 'stroke-dasharray': on ? '' : '4 3'}, svg);
+      const a = {'text-anchor': 'middle'}, t1 = sgn < 0 ? y0 - 20 : y0 + len + 15, t2 = t1 + 14;
+      if (on){ T(svg, cxp, t1, `${st.b} × ${st.h}, ${f(L, 1)} m`, a); if (!r.err) T(svg, cxp, t2, `2I/L ${sg(2 * r.Ib / (L * 1000) / 1e5, 3)}`, a); }
+      else T(svg, cxp, sgn < 0 ? y0 - 8 : y0 + len + 15, Lg('no beam', 'tiada beam'), a);
+    }
+  };
+  [0, 1].forEach(sd => { beam('z', sd); beam('y', sd); });
+  S('rect', {x: cxp - cw / 2, y: cyp - ch / 2, width: cw, height: ch, fill: 'var(--concrete-edge)', stroke: 'var(--ink-2)', 'stroke-width': 1.4}, svg);
+  svg.setAttribute('aria-label', Lg(`Plan: column ${K8.b} × ${K8.h}; ${K8.z.n} beam(s) about z, ${K8.y.n} beam(s) about y.`, `Pelan: column ${K8.b} × ${K8.h}; ${K8.z.n} beam pada paksi z, ${K8.y.n} beam pada paksi y.`));
+}
+function k8Chart(R, Wp){
+  const svg = el('kChart'), pw = Math.round(svg.parentNode.clientWidth || 0);
+  const C = {w: pw > 0 ? Math.max(300, Math.min(760, pw)) : 640, h: 300, l: 52, r: 84, t: 26, b: 44, kmin: 0.1, kmax: 10, ymin: 0.4, ymax: 3.0};
+  if (C.w < 520) Object.assign(C, {h: 280, l: 42, r: 70});
+  svg.setAttribute('viewBox', `0 0 ${C.w} ${C.h}`); svg.innerHTML = '';
+  const X = k => C.l + (Math.log10(k) - Math.log10(C.kmin)) / (Math.log10(C.kmax) - Math.log10(C.kmin)) * (C.w - C.l - C.r);
+  const Y = y => C.h - C.b - (y - C.ymin) / (C.ymax - C.ymin) * (C.h - C.t - C.b);
+  const ratio = (k2, br) => { const k1 = K8.base === 'fixed' ? 0.1 : K8.base === 'pinned' ? INF : k2; return br === 'braced' ? l0Braced(1, k1, k2) : l0Unbraced(1, k1, k2); };
+  [0.5, 1, 1.5, 2, 2.5, 3].forEach(y => { S('line', {x1: C.l, x2: C.w - C.r, y1: Y(y), y2: Y(y), stroke: 'var(--grid)'}, svg); T(svg, C.l - 8, Y(y) + 4, y.toFixed(1), {'text-anchor': 'end'}); });
+  [0.1, 0.2, 0.5, 1, 2, 5, 10].forEach(k => { S('line', {x1: X(k), x2: X(k), y1: C.t, y2: C.h - C.b, stroke: 'var(--grid)'}, svg); T(svg, X(k), C.h - C.b + 18, String(k), {'text-anchor': 'middle'}); });
+  T(svg, (C.l + C.w - C.r) / 2, C.h - 8, Lg('k₂ at the top (k ≥ 0.1)', 'k₂ di atas (k ≥ 0.1)'), {'text-anchor': 'middle', class: 'axt'});
+  T(svg, 4, 16, 'l₀/l', {class: 'axt'});
+  const clip = S('clipPath', {id: 'kclip'}, svg); S('rect', {x: C.l, y: C.t, width: C.w - C.l - C.r, height: C.h - C.t - C.b}, clip);
+  const cg = S('g', {'clip-path': 'url(#kclip)'}, svg);
+  ['braced', 'unbraced'].forEach(br => {
+    let d = ''; for (let i = 0; i <= 120; i++){ const k = Math.pow(10, -1 + i / 60); d += (i ? 'L' : 'M') + X(k).toFixed(1) + ',' + Y(Math.min(ratio(k, br), C.ymax + 1)).toFixed(1); }
+    S('path', {d, fill: 'none', stroke: br === 'braced' ? 'var(--braced)' : 'var(--unbraced)', 'stroke-width': 2, opacity: K8.brace === br ? 1 : 0.4}, cg);
+    const ye = ratio(C.kmax, br);
+    if (ye <= C.ymax) T(svg, C.w - C.r + 6, Y(ye) + 4, br, {});
+    else { let k = C.kmax; while (k > C.kmin && ratio(k, br) > C.ymax) k /= 1.02; T(svg, Math.min(X(k) + 6, C.w - C.r - 4), C.t + 12, br, {}); }
+  });
+  const pt = r => (!r || r.err || !(r.k2 <= C.kmax) || !(r.l0 / r.l <= C.ymax)) ? null : {x: X(r.k2), y: Y(r.l0 / r.l)};
+  const col = K8.brace === 'braced' ? 'var(--braced)' : 'var(--unbraced)', off = [], P = {z: pt(R.z), y: pt(R.y)};
+  const near = P.z && P.y && Math.hypot(P.z.x - P.y.x, P.z.y - P.y.y) < 16;
+  ['z', 'y'].forEach(ax => {
+    const p = pt(R[ax]), q = Wp ? pt(Wp[ax]) : null;
+    if (q && p && Math.hypot(p.x - q.x, p.y - q.y) > 4){
+      S('circle', {cx: q.x, cy: q.y, r: 6, fill: 'none', stroke: 'var(--ink-3)', 'stroke-width': 1.5, 'stroke-dasharray': '2 2'}, svg);
+      S('line', {x1: q.x, y1: q.y, x2: p.x, y2: p.y, stroke: 'var(--ink-3)', 'stroke-width': 1, 'stroke-dasharray': '3 3'}, svg);
+    }
+    if (!p){ off.push(ax); return; }
+    S('circle', {cx: p.x, cy: p.y, r: 6.5, fill: col, stroke: 'var(--surface)', 'stroke-width': 2}, svg);
+    if (near && ax === 'y') return;
+    const lft = ax === 'y' && p.x - 30 > C.l;
+    T(svg, p.x + (lft ? -10 : 10), p.y - 10, near ? 'z, y' : ax, {'text-anchor': lft ? 'end' : 'start', style: 'font-weight:700;fill:var(--ink)'});
+  });
+  if (off.length) T(svg, C.l + 6, C.t + 14, Lg(`off the chart (k₂ > 10 or l₀/l > 3): ${off.join(', ')}`, `di luar chart (k₂ > 10 atau l₀/l > 3): ${off.join(', ')}`), {});
+  el('kChartTitle').innerHTML = Lg('l<sub>0</sub>/l against k<sub>2</sub>, with ', 'l<sub>0</sub>/l berbanding k<sub>2</sub>, dengan ') + (K8.base === 'fixed' ? 'k<sub>1</sub> = 0.1' : K8.base === 'pinned' ? 'k<sub>1</sub> = ∞' : 'k<sub>1</sub> = k<sub>2</sub>');
+  const at = ax => { const r = R[ax]; return r.err ? '–' : `k₂ ${f(r.k2, 3)}, l₀ ${isFinite(r.l0) ? f(r.l0 / r.l, 3) + 'l' : '∞'}`; };
+  svg.setAttribute('aria-label', Lg(`l₀/l against k₂, ${K8.brace}. About z: ${at('z')}; about y: ${at('y')}.`, `l₀/l berbanding k₂, ${K8.brace}. Pada paksi z: ${at('z')}; pada paksi y: ${at('y')}.`));
+}
+drawers.kl = () => k8Draw();
+if ('ResizeObserver' in window){ let w8 = 0; new ResizeObserver(en => { const nw = Math.round(en[0].contentRect.width); if (nw && nw !== w8){ w8 = nw; if (!el('panel-kl').hidden) k8Draw(); } }).observe(el('panel-kl')); }
+
 /* ---------- start ---------- */
-function redrawAll(){ redrawLength(); paintReveal(); drawRace(); drawSheet(); fillNCases(); redrawNM(); drawJig(); paintB(); fillDCases(); redrawDesign(); fillSCases(); redrawSix(); drawScr(); fillBxCases(); redrawBx(); fillM3Cases(); if (v3) v3.theme(); draw3(); }
+function redrawAll(){ redrawLength(); paintReveal(); drawRace(); drawSheet(); fillNCases(); redrawNM(); drawJig(); paintB(); fillDCases(); redrawDesign(); fillSCases(); redrawSix(); drawScr(); fillBxCases(); redrawBx(); fillM3Cases(); if (v3) v3.theme(); draw3(); k8Sync(); k8Draw(); }
 drawers.length = () => drawChart(lastR || {z: axisCalc(inp, 'z'), y: axisCalc(inp, 'y')});
 drawers.nm = () => { drawNM8(); if (bState && bState !== 'ask') drawB(); };
 drawers.design = () => drawDesignChart(dLast || designCalc());

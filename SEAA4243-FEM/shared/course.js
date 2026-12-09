@@ -44,7 +44,9 @@
     var p = ld(PREFS, null); if (!p || typeof p !== "object") p = {};
     return { lang: p.lang === "en" || p.lang === "ms" ? p.lang : (C.lang || "ms"),
       theme: p.theme === "light" || p.theme === "dark" ? p.theme : "",
-      font: +p.font || +p.ts || 1, fold: !!p.fold, guided: !!p.guided };
+      font: +p.font || +p.ts || 1, guided: !!p.guided,
+      /* the page description is folded on a phone until the reader chooses otherwise: the contents start higher (10 Dec 2026) */
+      fold: p.fold == null ? !!(window.matchMedia && window.matchMedia("(max-width:600px)").matches) : !!p.fold };
   })();
   function savePrefs() { sv(PREFS, { lang: P.lang, theme: P.theme, font: P.font, fold: P.fold, guided: P.guided }); }
   function L2(en, ms) { return P.lang === "ms" ? ms : en; }
@@ -444,7 +446,7 @@
   var lf = $("#labframe"), labLoaded = false, labArmed = false, labNote = null;
   if (lf) lf.addEventListener("load", function () { labLoaded = true; if (labNote) { labNote.remove(); labNote = null; } });
   function armLab() { if (!lf || labArmed) return; labArmed = true;
-    setTimeout(function () { if (!labLoaded && !labNote) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
+    setTimeout(function () { if (!labLoaded && !labNote && !isPhone()) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
   $$(".tk[data-ms] .tkself").forEach(function (b) { b.addEventListener("click", function () { var t = b.closest(".tk"); ST.lab[t.getAttribute("data-ms")] = true; save(); syncLab(); }); });
 
   /* ---------- the Explorer shelf: the core Explorer, and the optional layered ones around it ----------
@@ -469,7 +471,7 @@
         $("button", xnow).addEventListener("click", function () { xShow(XCORE); }); } }
   }
   function xShow(id) { var b = xCard(id); if (!b || !lf) return; if (xcur !== id) { labLoaded = false; lf.setAttribute("src", b.getAttribute("data-file")); lf.setAttribute("title", $("b", b).textContent); } xMark(id); }
-  XC.forEach(function (b) { b.addEventListener("click", function () { xShow(b.getAttribute("data-xlab")); }); });
+  XC.forEach(function (b) { b.addEventListener("click", function () { xShow(b.getAttribute("data-xlab")); if (isPhone()) openLab(); }); });   /* on a phone the chosen Explorer opens full screen */
   if (XC.length) {
     window.addEventListener("message", function (ev) { var d = ev.data; if (!d) return;
       if (d.type === PFX + "-lab") xCounts();                                   /* a task ticked in an Explorer */
@@ -483,13 +485,46 @@
      the task cards of the Explorer view (one text to maintain), each with a button that opens the Explorer on the
      task's tab. A bar at the top of the Explorer then leads back to the same place in the notes. */
   var tryRet = null, tryBar = null;
+  /* ---------- the Explorer on a phone: one full-screen layer (from SEAA 4333, 9 Dec 2026; here 10 Dec 2026) ----------
+     At 700 px and narrower the frame is not shown in the page: a button opens it over the whole screen, with one bar at
+     the bottom that leads back (to the tasks, or to the place in the notes that opened it). The phone's Back gesture
+     closes the layer too: opening it adds one history entry. */
+  var mqPhone = window.matchMedia ? window.matchMedia("(max-width:700px)") : null, labFull = false, labBar = null, labAfter = null, labTimer = 0;
+  function isPhone() { return !!(mqPhone && mqPhone.matches); }
+  function labDown() {
+    clearTimeout(labTimer); if (!labFull) return; labFull = false;
+    document.documentElement.classList.remove("labfull"); if (labBar) labBar.hidden = true; syncLab();
+    var f = labAfter; labAfter = null; if (f) f();
+  }
+  function closeLab(then) {
+    if (!labFull) return; labAfter = then || null;
+    var st = null; try { st = history.state; } catch (e) {}
+    if (st && st.rzlab) { labTimer = setTimeout(labDown, 500); try { history.back(); } catch (e) { labDown(); } } else labDown();
+  }
+  function openLab() {
+    if (!lf || labFull || !isPhone()) return; labFull = true;
+    if (!labBar) { labBar = el("div", { class: "labbar" }, '<button class="btn" type="button"></button>'); document.body.appendChild(labBar);
+      $("button", labBar).addEventListener("click", function () { closeLab(tryRet ? tryBack : null); }); }
+    var box = tryRet && document.getElementById(tryRet.id), lab = box ? secLabel(box) : null;
+    $("button", labBar).innerHTML = lab ? bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) : bi("← Back to the tasks", "← Kembali ke tugasan");
+    labBar.hidden = false; document.documentElement.classList.add("labfull");
+    try { history.pushState({ rzlab: 1 }, ""); } catch (e) {}
+  }
+  window.addEventListener("popstate", function () { if (labFull) labDown(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && labFull) closeLab(); });
+  if (mqPhone) { var mqf2 = function () { if (labFull && !isPhone()) closeLab(); }; if (mqPhone.addEventListener) mqPhone.addEventListener("change", mqf2); else if (mqPhone.addListener) mqPhone.addListener(mqf2); }
+  if (lf) { var lob = el("button", { class: "btn labopen", type: "button" }, bi("Open the Explorer · full screen", "Buka Explorer · skrin penuh"));
+    lob.addEventListener("click", openLab); lf.parentNode.insertBefore(lob, lf); }
   function tkCard(id) { return $('#v-lab .tk[data-ms="' + id + '"]'); }
   function labTabOf(card) { var m = /^\s*Tab\s+(\d+)/.exec(($("h4 .en", card) || card).textContent); return m ? +m[1] : 0; }
   function setLabTab(n) {
     if (!lf || !n) return;
     function go() { try { var d = lf.contentWindow.document, tabs = d.querySelectorAll("button.tab[data-tab]"), t = null;
+      /* a lazy frame that is not shown yet reports "loaded" for its empty first page: wait for the Explorer itself */
+      if (!tabs.length) { lf.addEventListener("load", go, { once: true }); return; }
       for (var i = 0; i < tabs.length; i++) { var k = tabs[i].querySelector(".n"); if (k && +k.textContent === n) { t = tabs[i]; break; } }
-      if (!t) t = tabs[n - 1]; if (t) lf.contentWindow.location.hash = t.getAttribute("data-tab"); } catch (e) {} }
+      if (!t) t = tabs[n - 1]; if (t) t.click();        /* the Explorer's own tab click: it adds no history entry, so Back still leaves the full-screen layer */
+    } catch (e) {} }
     if (labLoaded) go(); else lf.addEventListener("load", go, { once: true });
   }
   function secLabel(box) { var sec = box.closest("section.nsec"), h = sec && $("h2", sec);
@@ -509,6 +544,7 @@
       bi("Task " + ($(".tkn", card) || {}).textContent + " is marked below the Explorer.", "Tugasan " + ($(".tkn", card) || {}).textContent + " ditanda di bawah Explorer.") + "</span>";
     $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
     show("lab", { noscroll: true }); if (xcur !== XCORE) xShow(XCORE); setLabTab(labTabOf(card));
+    if (isPhone()) { openLab(); return; }                  /* on a phone the task opens straight in the full-screen Explorer */
     setTimeout(function () { var nav = $(".navwrap"), g = $("#v-lab .labgrid") || tryBar;
       var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" });
@@ -535,6 +571,7 @@
       bi($("b", b).textContent + " is optional: explore as far as you like.", $("b", b).textContent + " ialah pilihan: teroka sejauh mana yang anda mahu.") + "</span>";
     $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
     show("lab", { noscroll: true }); xShow(id);
+    if (isPhone()) { openLab(); return; }
     setTimeout(function () { var nav = $(".navwrap"), g = xgrid || tryBar;
       var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" }); }, 60);

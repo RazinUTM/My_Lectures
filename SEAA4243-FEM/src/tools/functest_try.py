@@ -68,6 +68,18 @@ with sync_playwright() as p:
                     t = f"{tag} {x['id']}/{it['id']}"
                     pg.evaluate("window.RZ.show('notes')"); pg.wait_for_timeout(120)
                     btn = pg.locator(f'#{x["id"]} button[data-try="{it["id"]}"]'); btn.scroll_into_view_if_needed(); btn.click()
+                    if width <= 700:
+                        # on a phone the task opens in the full-screen Explorer, with one bar at the bottom that leads back (10 Dec 2026)
+                        pg.wait_for_function("document.documentElement.classList.contains('labfull')", timeout=4000); pg.wait_for_timeout(250)
+                        f = pg.evaluate("(() => { const f = document.getElementById('labframe').getBoundingClientRect(), b = document.querySelector('.labbar'); return {w: f.width, h: f.height, top: f.top, bar: b.textContent, barTop: b.getBoundingClientRect().top, view: (document.querySelector('section.view:not([hidden])') || {}).id}; })()")
+                        check(f["view"] == "v-lab" and f["w"] == width and f["top"] == 0 and f["h"] > height - 80 and f["barTop"] >= f["h"] - 1, f"{t}: opens the Explorer over the whole screen ({f['w']:.0f} x {f['h']:.0f})")
+                        check(f["bar"].startswith(f"← Back to Notes §{x['no']} · {x['h2']}"), f"{t}: the bar reads Back to Notes §{x['no']} (got {f['bar'][:60]!r})")
+                        pg.click(".labbar button"); pg.wait_for_timeout(900)
+                        marked = pg.evaluate("id => document.getElementById(id).classList.contains('hflash')", x["id"])
+                        pg.evaluate(SETTLE); r = pg.evaluate(BACK, x["id"])
+                        check(r["view"] == "v-notes" and r["hash"] == "#notes-" + x["id"] and r["barHidden"] and not pg.evaluate("document.documentElement.classList.contains('labfull')"), f"{t}: the bar closes the layer and opens Notes at #notes-{x['id']}")
+                        check(marked and r["nav"] - 2 <= r["top"] < r["vh"] * 0.6, f"{t}: back lands on the box and marks it (top {r['top']:.0f}, tab bar ends {r['nav']:.0f})")
+                        pg.wait_for_timeout(300); continue
                     pg.wait_for_function("id => { const c = document.querySelector('#v-lab .tk[data-ms=\"' + id + '\"]'); return !!c && c.classList.contains('hflash'); }", arg=it["id"], timeout=4000)
                     pg.evaluate(SETTLE); s = pg.evaluate(OPENED)        # the mark lasts 2.4 s, longer than the scroll
                     check(s["view"] == "v-lab" and s["tab"] == "t-lab" and s["hash"] == "#lab", f"{t}: opens the Explorer view")
@@ -88,6 +100,7 @@ with sync_playwright() as p:
             first = info["boxes"][0]; fid, tid = first["id"], first["items"][0]["id"]
             # leaving the Explorer by a tab clears the way back
             pg.evaluate("window.RZ.show('notes')"); pg.locator(f"#{fid} button[data-try]").first.click(); pg.wait_for_timeout(300)
+            if width <= 700: pg.go_back(); pg.wait_for_timeout(500)      # the phone's Back closes the full-screen Explorer and stays in the Explorer view
             pg.evaluate("document.getElementById('t-slides').click()"); pg.wait_for_timeout(150); pg.evaluate("document.getElementById('t-lab').click()"); pg.wait_for_timeout(150)
             check(pg.evaluate("document.querySelector('#v-lab .tryback').hidden"), f"{tag}: leaving the Explorer by a tab clears the back bar")
             # a finished task is ticked in its box too (the card's own "mark done", which runs the same sync as the Lab's message)
@@ -100,8 +113,9 @@ with sync_playwright() as p:
             ms = pg.evaluate("id => document.getElementById(id).innerText", fid)
             check("CUBA SENDIRI" in ms.upper() and "Buka dalam Explorer →" in ms and "Open in the Explorer" not in ms, f"{tag}: box in Malay")
             pg.locator(f"#{fid} button[data-try]").first.click(); pg.wait_for_timeout(300)
-            check(pg.evaluate("document.querySelector('#v-lab .tryback').innerText").startswith("← Kembali ke Nota §"), f"{tag}: back bar in Malay")
-            pg.click("#v-lab .tryback button"); pg.wait_for_timeout(200); pg.click("#btn-lang")
+            bar = ".labbar" if width <= 700 else "#v-lab .tryback"
+            check(pg.evaluate("q => document.querySelector(q).innerText", bar).startswith("← Kembali ke Nota §"), f"{tag}: back bar in Malay")
+            pg.click(bar + " button"); pg.wait_for_timeout(900 if width <= 700 else 200); pg.click("#btn-lang")
             # the route to a box, and print
             pg.goto(BASE + slug + "/index.html#notes-" + fid); pg.reload(); pg.wait_for_timeout(500); pg.evaluate(SETTLE)
             rt = pg.evaluate("id => ({ view: document.querySelector('.view:not([hidden])').id, top: document.getElementById(id).getBoundingClientRect().top, vh: innerHeight })", fid)

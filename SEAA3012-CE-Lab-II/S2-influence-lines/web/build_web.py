@@ -31,7 +31,7 @@ PREFS = ('<script>(function(){try{var r=document.documentElement,p=JSON.parse(lo
          'if(!p){var s=JSON.parse(localStorage.getItem("s2-il-v3")||"{}");p={lang:s.lang,theme:s.theme}}'
          'if(p.lang==="ms"){r.setAttribute("data-lang","ms");r.lang="ms"}'
          'if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);'
-         'if(+p.font)r.style.setProperty("--font-scale",String(+p.font));if(p.fold)r.classList.add("subfold")}catch(e){}})();</script>')
+         'if(+p.font)r.style.setProperty("--font-scale",String(+p.font));if(p.fold||(p.fold==null&&window.matchMedia&&matchMedia("(max-width:600px)").matches))r.classList.add("subfold")}catch(e){}})();</script>')
 import base64
 AVD = here.parent / "avatar"
 def avatars(t):

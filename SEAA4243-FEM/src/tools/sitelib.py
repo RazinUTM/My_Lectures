@@ -116,7 +116,7 @@ REGIONS = [
 PREPAINT = ('<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem("seaa4243-prefs")||"null")||{};'
             'if(p.lang==="ms"){r.setAttribute("data-lang","ms");r.lang="ms"}if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);'
             'var f=+p.font||+p.ts||1;r.style.setProperty("--font-scale",String(f));r.style.setProperty("--ts",String(f));'
-            'if(p.fold)r.classList.add("subfold")}catch(e){}})();</script>')
+            'if(p.fold||(p.fold==null&&window.matchMedia&&matchMedia("(max-width:600px)").matches))r.classList.add("subfold")}catch(e){}})();</script>')
 
 
 # the footer line on the Dr RJ guide panel (added with the panel on 23 Nov 2026)

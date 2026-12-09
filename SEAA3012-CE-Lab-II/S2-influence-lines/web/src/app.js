@@ -28,6 +28,8 @@ window.addEventListener("pagehide",saveNow);
    Course-wide, one key for all SEAA 3012 pages: {lang, theme, font, fold, guided}. The inline script in
    <head> applies them before first paint; older pages kept lang/theme in s2-il-v3, read once here. */
 var PKEY="seaa3012-prefs",PR=ld(PKEY,null);if(!PR||typeof PR!=="object")PR={};
+/* the page description is folded on a phone until the reader chooses otherwise: the contents start higher (10 Dec 2026) */
+if(PR.fold==null)PR.fold=!!(window.matchMedia&&window.matchMedia("(max-width:600px)").matches);
 if(PR.lang!=="ms"&&PR.lang!=="en")PR.lang=ST.lang==="ms"?"ms":"en";
 if(PR.theme!=="light"&&PR.theme!=="dark")PR.theme=(ST.theme==="light"||ST.theme==="dark")?ST.theme:"";
 PR.font=+PR.font||1;ST.lang=PR.lang;ST.theme=PR.theme||"auto";

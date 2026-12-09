@@ -28,8 +28,8 @@
                a control may carry show(s): false hides it for the present state
      calc(s) -> r               the numbers, from the state
      out(s, r) -> [ {sym, v, d, unit, sub, tone} ]   the readouts: sym and sub may be HTML or [en, ms];
-                                v a number (shown with d decimals, compared with its value before the change)
-                                or a string; tone "good" | "bad" colours the box
+                                v a number (shown with d decimals, compared with its value before the change),
+                                a string or a pair [en, ms]; tone "good" | "bad" colours the box
      height(W) -> px            height of the drawing for a width W in px (default 220)
      draw(g, s, r, W, H)        the drawing, in real pixels (so text keeps its size at every width);
                                 g has line, rect, path, circle, text, poly and L([en, ms]): see pen() below
@@ -42,7 +42,8 @@
    places by them).
 
    Versions. 1.0 (9 Dec 2026): first version, for SEAA 4333 Unit 7.
-             1.1 (10 Dec 2026): control type "jump" (Unit 8: the key points of the N-M curve). */
+             1.1 (10 Dec 2026): control type "jump" (Unit 8: the key points of the N-M curve).
+             1.2 (10 Dec 2026): the value v of a readout may be a pair [en, ms] (Unit 10: verdicts in words). */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg", defs = {}, live = [], seq = 0;
@@ -128,7 +129,7 @@
     function render() {
       var r = def.calc(s), list = def.out(s, r), html = "";
       list.forEach(function (q, i) {
-        var num = typeof q.v === "number", txt = num ? fx(q.v, q.d) : q.v, w = "";
+        var num = typeof q.v === "number", txt = num ? fx(q.v, q.d) : L(q.v), w = "";
         if (was && num && typeof was[i] === "number" && fx(was[i], q.d) !== txt) w = '<span class="w ' + (q.v > was[i] ? "up" : "dn") + '">' + (q.v > was[i] ? "▲ " : "▼ ") + L(["was ", "sebelum ini "]) + fx(was[i], q.d) + "</span>";
         html += '<div class="mo' + (q.tone ? " " + q.tone : "") + '"><span class="s">' + L(q.sym) + "</span><b>" + txt + (q.unit ? " <small>" + L(q.unit) + "</small>" : "") + "</b>" + w + (q.sub ? '<span class="sub">' + L(q.sub) + "</span>" : "") + "</div>";
       });

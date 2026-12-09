@@ -82,6 +82,11 @@ Explorer and Dr RJ's manifest load. The 3D model has its own test, run against t
 `node 07-columns-1/web/functest_3d.cjs http://localhost:8000` (Node with Playwright); tab 8 likewise:
 `node 07-columns-1/web/functest_kl.cjs http://localhost:8000`.
 
+Mini-Explorers inside the Notes (9 Dec 2026): `shared/mini.js` is the framework (its header says what a figure's definition
+holds); a Unit adds `web/src/mini.js` and a marker `<div class="mini" data-mini="id"></div>` in its notes, and its
+`build_page.py` puts both scripts in the page. Unit 7 has four; test: `node 07-columns-1/web/functest_mini.cjs http://localhost:8000`
+(it also checks the phone view: the folded description, the full-screen Explorer and its way back).
+
 ## Privacy
 
 Progress, preferences, the Staircase Lab's class table and the answers in the Frame, Column, Foundation and Retaining Wall Labs are kept in the student's own browser (localStorage);

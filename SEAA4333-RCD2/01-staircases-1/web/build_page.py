@@ -49,7 +49,7 @@ PREFS = ('<script>(function(){try{var r=document.documentElement,p=JSON.parse(lo
          'if(p.lang==="ms"){r.setAttribute("data-lang","ms");r.lang="ms"}'
          'if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);'
          'var f=+p.font||1;r.style.setProperty("--font-scale",String(f));r.style.setProperty("--ts",String(f));'
-         'if(p.fold)r.classList.add("subfold")}catch(e){}})();</script>')
+         'if(p.fold||(p.fold==null&&window.matchMedia&&matchMedia("(max-width:600px)").matches))r.classList.add("subfold")}catch(e){}})();</script>')
 EX_PX = 9.0          # px per ex for the equation SVGs (about 20 px per em: a little larger than the reading text)
 
 # Screen guide (ⓘ): [selector, title EN, title MS, what it does EN, MS], in tour order.
@@ -151,6 +151,10 @@ def main() -> int:
     annot = (course / "shared" / "annotate.js").read_text(encoding="utf-8")   # the annotation toolbar, its own script
     share = (course / "shared" / "rz-share.js").read_text(encoding="utf-8")   # the QR button (open this page on a phone), its own script
     ex = (here / "src" / "exercises.js").read_text(encoding="utf-8")
+    # mini-Explorers inside the notes: the shared framework, then this Unit's figures (only when the Unit has any)
+    mini_src = here / "src" / "mini.js"
+    mini = ("<script>\n" + (course / "shared" / "mini.js").read_text(encoding="utf-8") + "</script>\n<script>\n"
+            + mini_src.read_text(encoding="utf-8") + "</script>\n") if mini_src.exists() else ""
     conf = json.dumps(meta, ensure_ascii=False).replace("</", "<\\/")
     doc = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
@@ -158,7 +162,7 @@ def main() -> int:
            '<meta name="claude:viewport-fit-sides" content="cover">\n'
            f'<meta name="description" content="{html.escape(DESCRIPTION, quote=True)}">\n'
            + PREFS + "\n" + FONTS + "\n<style>\n" + css + "</style>\n</head>\n<body>\n"
-           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
+           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n{mini}<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
     (topic / "index.html").write_text(doc, encoding="utf-8")
     print(f"index.html: {len(doc):,} bytes; {len(eqs)} equations as SVG, {n_img} images sized, "
           f"{len(meta['notes'])} notes sections, {deck_n} slides, {len(meta['examples'])} examples, "

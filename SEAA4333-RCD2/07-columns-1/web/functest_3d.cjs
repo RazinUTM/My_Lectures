@@ -257,7 +257,7 @@ async function unit8(browser){
   ok(M.ms.join(' ') === 'jig bal b8 we81 link s8 links3d', 'seven tasks, links3d last: ' + M.ms.join(' '));
   ok(M.box === 'try-n6', 'links3d sits in the box of Notes §6 (links): ' + M.box);
   ok(M.note, 'Notes §5 states the clear gap max(φ, 20 mm) of the Lab warning');
-  await page.evaluate(() => RZ.show('notes')); const btn = page.locator('#try-n6 button[data-try="links3d"]'); await btn.scrollIntoViewIfNeeded(); await btn.click();
+  await page.evaluate(() => RZ.show('notes')); const btn = page.locator('#try-n6 button[data-try="links3d"]'); await page.evaluate(() => { document.querySelector('#try-n6 details').open = true; }); await btn.scrollIntoViewIfNeeded(); await btn.click();
   await page.waitForFunction(() => { const f = document.getElementById('labframe'); try { return f.contentWindow.location.hash === '#3d' && f.contentWindow.eval('v3State') === 'ready'; } catch (e) { return false; } }, null, { timeout: 25000 });
   const fr = page.frameLocator('#labframe');
   await fr.locator('#m3Lay button[data-v="bars"]').click(); await fr.locator('#m3View button[data-v="elev"]').click();
@@ -280,13 +280,15 @@ async function inUnitPage(browser){
     const placed = M.boxes.flatMap(b => b[1].split(/\s+/)).sort().join(' '); ok(placed === [...M.ms].sort().join(' '), 'every task sits in exactly one box of the notes: ' + JSON.stringify(M.boxes));
     for (const [id, box] of [['buckle3d', 'try-n3'], ['clear3d', 'try-n4']]){
       await page.evaluate(() => RZ.show('notes')); const btn = page.locator(`#${box} button[data-try="${id}"]`);
-      ok(await btn.count() === 1, `${box} holds the button of ${id}`); await btn.scrollIntoViewIfNeeded(); await btn.click();
+      ok(await btn.count() === 1, `${box} holds the button of ${id}`); await page.evaluate(b => { document.querySelector('#' + b + ' details').open = true; }, box); await btn.scrollIntoViewIfNeeded(); await btn.click();   /* a box that lists several tasks is folded (9 Dec 2026) */
       await page.waitForFunction(() => { const f = document.getElementById('labframe'); try { return f.contentWindow.location.hash === '#3d' && f.contentWindow.eval('v3State') === 'ready'; /* v3State is a let, not a property of the window */ } catch (e) { return false; } }, null, { timeout: 25000 });
       ok(await page.evaluate(() => RZ.current() === 'lab' || !document.getElementById('v-lab').hidden), id + ': the Explorer opens'); ok(await page.frameLocator('#labframe').locator('#panel-3d').isVisible(), id + ': on tab 7');
-      await page.waitForTimeout(400); const back = page.locator('#v-lab .tryback button'); ok(await back.isVisible(), id + ': the bar back to the notes is shown'); await back.click(); await page.waitForTimeout(1600);
+      await page.waitForTimeout(400); const back = page.locator(vp.width < 700 ? '.labbar button' : '#v-lab .tryback button'); ok(await back.isVisible(), id + ': the bar back to the notes is shown');   /* on a phone the Explorer is a full-screen layer with its bar at the bottom (9 Dec 2026) */ await back.click(); await page.waitForTimeout(1600);
       ok(await page.evaluate(b => !document.getElementById('v-notes').hidden && (() => { const r = document.getElementById(b).getBoundingClientRect(); return r.top > -5 && r.top < innerHeight; })(), box), id + ': back at its box in the notes'); }
-    await page.evaluate(() => RZ.show('lab')); const fr = page.frameLocator('#labframe'); await page.locator('#labframe').scrollIntoViewIfNeeded();
+    await page.evaluate(() => RZ.show('lab')); const fr = page.frameLocator('#labframe');
+    if (vp.width < 700) await page.click('.labopen'); else await page.locator('#labframe').scrollIntoViewIfNeeded();
     await fr.locator('#m3View button[data-v="elev"]').click(); await fr.locator('#m3Axis button[data-v="y"]').click(); await fr.locator('#m3Lay button[data-v="shape"]').click(); await fr.locator('#m3Brace button[data-v="unbraced"]').click(); await page.waitForTimeout(600);
+    if (vp.width < 700){ await page.click('.labbar button'); await page.waitForTimeout(700); }
     const T = await page.evaluate(() => ({cards: ['clear3d', 'buckle3d'].map(i => { const c = document.querySelector(`#v-lab .tk[data-ms="${i}"]`); return /done|ok/.test(c.className) || getComputedStyle(c.querySelector('.tkok')).visibility !== 'hidden' && getComputedStyle(c.querySelector('.tkok')).opacity !== '0' && getComputedStyle(c.querySelector('.tkok')).display !== 'none'; }), st: JSON.parse(localStorage.getItem('seaa4333-u7-v1') || '{}').lab || {}, badge: (document.querySelector('[data-view-tab="lab"] .badge, #t-lab .badge, #t-lab') || {}).textContent}));
     ok(T.st.clear3d && T.st.buckle3d, 'both tasks reach the page\'s progress: ' + JSON.stringify(T.st)); ok(/2\s*\/\s*10/.test(T.badge || ''), 'the Explorer badge reads 2/10: ' + T.badge);
     if (SHOTS){ await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/unit7-explorer-${vp.width}.png` }); }

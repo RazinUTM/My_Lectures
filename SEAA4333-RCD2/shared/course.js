@@ -40,7 +40,9 @@
     var p = ld(PREFS, null); if (!p || typeof p !== "object") p = {};
     return { lang: p.lang === "en" || p.lang === "ms" ? p.lang : (C.lang || "ms"),
       theme: p.theme === "light" || p.theme === "dark" ? p.theme : "",
-      font: +p.font || +p.ts || 1, fold: !!p.fold, guided: !!p.guided };
+      font: +p.font || +p.ts || 1, guided: !!p.guided,
+      /* the page description is folded on a phone until the reader chooses otherwise: the contents start higher */
+      fold: p.fold == null ? !!(window.matchMedia && window.matchMedia("(max-width:600px)").matches) : !!p.fold };
   })();
   function savePrefs() { sv(PREFS, { lang: P.lang, theme: P.theme, font: P.font, fold: P.fold, guided: P.guided }); }
   function L2(en, ms) { return P.lang === "ms" ? ms : en; }
@@ -438,8 +440,40 @@
   var lf = $("#labframe"), labLoaded = false, labArmed = false, labNote = null;
   if (lf) lf.addEventListener("load", function () { labLoaded = true; if (labNote) { labNote.remove(); labNote = null; } });
   function armLab() { if (!lf || labArmed) return; labArmed = true;
-    setTimeout(function () { if (!labLoaded && !labNote) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
+    setTimeout(function () { if (!labLoaded && !labNote && !isPhone()) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
   $$(".tk[data-ms] .tkself").forEach(function (b) { b.addEventListener("click", function () { var t = b.closest(".tk"); ST.lab[t.getAttribute("data-ms")] = true; save(); syncLab(); }); });
+
+  /* ---------- the Explorer on a phone: one full-screen layer (9 Dec 2026) ----------
+     A frame that scrolls inside a page that scrolls is hard to use with a thumb, and it left the Explorer a third of the
+     screen. At 700 px and narrower the frame is therefore not shown in the page: a button opens it over the whole
+     screen, with one bar at the bottom that leads back (to the tasks, or to the place in the notes that opened it).
+     The phone's Back gesture closes the layer too: opening it adds one history entry. */
+  var mqPhone = window.matchMedia ? window.matchMedia("(max-width:700px)") : null, labFull = false, labBar = null, labAfter = null, labTimer = 0;
+  function isPhone() { return !!(mqPhone && mqPhone.matches); }
+  function labDown() {
+    clearTimeout(labTimer); if (!labFull) return; labFull = false;
+    document.documentElement.classList.remove("labfull"); if (labBar) labBar.hidden = true; syncLab();
+    var f = labAfter; labAfter = null; if (f) f();
+  }
+  function closeLab(then) {
+    if (!labFull) return; labAfter = then || null;
+    var st = null; try { st = history.state; } catch (e) {}
+    if (st && st.rzlab) { labTimer = setTimeout(labDown, 500); try { history.back(); } catch (e) { labDown(); } } else labDown();
+  }
+  function openLab() {
+    if (!lf || labFull || !isPhone()) return; labFull = true;
+    if (!labBar) { labBar = el("div", { class: "labbar" }, '<button class="btn" type="button"></button>'); document.body.appendChild(labBar);
+      $("button", labBar).addEventListener("click", function () { closeLab(tryRet ? tryBack : null); }); }
+    var box = tryRet && document.getElementById(tryRet.id), lab = box ? secLabel(box) : null;
+    $("button", labBar).innerHTML = lab ? bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) : bi("← Back to the tasks", "← Kembali ke tugasan");
+    labBar.hidden = false; document.documentElement.classList.add("labfull");
+    try { history.pushState({ rzlab: 1 }, ""); } catch (e) {}
+  }
+  window.addEventListener("popstate", function () { if (labFull) labDown(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && labFull) closeLab(); });
+  if (mqPhone) { var mqf2 = function () { if (labFull && !isPhone()) closeLab(); }; if (mqPhone.addEventListener) mqPhone.addEventListener("change", mqf2); else if (mqPhone.addListener) mqPhone.addListener(mqf2); }
+  if (lf) { var lob = el("button", { class: "btn labopen", type: "button" }, bi("Open the " + (lf.title || "Explorer") + " · full screen", "Buka " + (lf.title || "Explorer") + " · skrin penuh"));
+    lob.addEventListener("click", openLab); lf.parentNode.insertBefore(lob, lf); }
 
   /* ---------- "Try it yourself": from a place in the notes to an Explorer task, and back ----------
      The notes carry <aside class="try" data-tasks="id id"> where a task fits the reading; the box is filled here from
@@ -451,8 +485,11 @@
   function setLabTab(n) {
     if (!lf || !n) return;
     function go() { try { var d = lf.contentWindow.document, tabs = d.querySelectorAll("button.tab[data-tab]"), t = null;
+      /* a lazy frame that is not shown yet reports "loaded" for its empty first page: wait for the Explorer itself */
+      if (!tabs.length) { lf.addEventListener("load", go, { once: true }); return; }
       for (var i = 0; i < tabs.length; i++) { var k = tabs[i].querySelector(".n"); if (k && +k.textContent === n) { t = tabs[i]; break; } }
-      if (!t) t = tabs[n - 1]; if (t) lf.contentWindow.location.hash = t.getAttribute("data-tab"); } catch (e) {} }
+      if (!t) t = tabs[n - 1]; if (t) t.click();        /* the Explorer's own tab click: it adds no history entry, so Back still leaves the full-screen layer */
+    } catch (e) {} }
     if (labLoaded) go(); else lf.addEventListener("load", go, { once: true });
   }
   function secLabel(box) { var sec = box.closest("section.nsec"), h = sec && $("h2", sec);
@@ -460,7 +497,7 @@
     var n = (/^\s*(\d+)\./.exec(h.textContent) || [])[1], en = $(".en", h), ms = $(".ms", h);
     return { en: "Notes §" + n + " · " + (en ? en.innerHTML : ""), ms: "Nota §" + n + " · " + (ms ? ms.innerHTML : "") }; }
   function tryBack() { var r = tryRet; tryRet = null; if (tryBar) tryBar.hidden = true; if (!r) return;
-    show("notes", { anchor: r.id }); var box = document.getElementById(r.id);
+    show("notes", { anchor: r.id }); var box = document.getElementById(r.id), bd = box && $("details", box); if (bd) bd.open = true;
     if (box) setTimeout(function () { box.classList.add("hflash"); setTimeout(function () { box.classList.remove("hflash"); }, 1800); }, 120); }
   function tryOpen(box, id) {
     var card = tkCard(id); if (!card) return;
@@ -472,6 +509,7 @@
       bi("Task " + ($(".tkn", card) || {}).textContent + " is marked below the Explorer.", "Tugasan " + ($(".tkn", card) || {}).textContent + " ditanda di bawah Explorer.") + "</span>";
     $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
     show("lab", { noscroll: true }); setLabTab(labTabOf(card));
+    if (isPhone()) { openLab(); return; }                  /* on a phone the task opens straight in the full-screen Explorer */
     setTimeout(function () { var nav = $(".navwrap"), g = $("#v-lab .labgrid") || tryBar;
       var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" });
@@ -481,11 +519,12 @@
     var sec = box.closest("section.nsec"), base = "try-" + (sec ? sec.id : "n"), id = base, k = 2;
     while (document.getElementById(id)) id = base + "-" + k++; if (!box.id) box.id = id;
     var ids = box.getAttribute("data-tasks").split(/\s+/).filter(function (id) { return tkCard(id); }); if (!ids.length) { box.hidden = true; return; }
-    var html = '<div class="h">' + bi("Try it yourself · Explorer", "Cuba sendiri · Explorer") + "</div><ul>";
+    /* folded when it lists more than one task, so that the section stays short (9 Dec 2026): the mini-Explorer above it is for the lesson, these tasks are for the student's own practice */
+    var html = "<details" + (ids.length === 1 ? " open" : "") + '><summary class="h">' + bi("Try it yourself · Explorer", "Cuba sendiri · Explorer") + ' <span class="cnt">· ' + bi(ids.length + (ids.length === 1 ? " task" : " tasks"), ids.length + " tugasan") + "</span></summary><ul>";
     ids.forEach(function (id) { var c = tkCard(id), en = $("h4 .en", c), ms = $("h4 .ms", c);
       html += '<li data-ms="' + id + '"><span class="tkn">' + $(".tkn", c).textContent + '</span><span class="tt">' + bi(en ? en.innerHTML : "", ms ? ms.innerHTML : "") +
         '</span><span class="tkok" aria-label="done">✓</span><button class="btn ghost" type="button" data-try="' + id + '">' + bi("Open in the Explorer →", "Buka dalam Explorer →") + "</button></li>"; });
-    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p>";
+    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p></details>";
     $$("button[data-try]", box).forEach(function (b) { b.addEventListener("click", function () { tryOpen(box, b.getAttribute("data-try")); }); });
   });
   $$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.getAttribute("data-view") !== "lab" && tryBar) { tryRet = null; tryBar.hidden = true; } }); });
@@ -555,6 +594,10 @@
   var eqT = null; function eqSoon() { clearTimeout(eqT); eqT = setTimeout(eqHints, 120); }
   window.addEventListener("resize", eqSoon); document.addEventListener("scroll", function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains("eqwrap")) eqSoon(); }, true);
   document.addEventListener("toggle", eqSoon, true);
+  /* printing the notes: the folded calculations and side notes are opened for the print, then folded again */
+  var printOpened = [];
+  window.addEventListener("beforeprint", function () { printOpened = $$("details.calc:not([open]), details.more:not([open])"); printOpened.forEach(function (d) { d.open = true; }); });
+  window.addEventListener("afterprint", function () { printOpened.forEach(function (d) { d.open = false; }); printOpened = []; });
 
   /* ---------- header search: client-side, over this page only (no network) ---------- */
   function biText(node, lang) { if (!node) return ""; var c = node.cloneNode(true);

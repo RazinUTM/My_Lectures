@@ -23,7 +23,8 @@
      lead:  [en, ms]            one or two sentences: what to move and what to watch (HTML allowed)
      state: {key: value}        the starting values (Reset returns to them)
      controls: [ {k, type: "range", label: [en, ms], min, max, step, unit, d}      d = decimals shown
-                 {k, type: "seg",   label: [en, ms], opts: [[value, [en, ms]], ...]} ]
+                 {k, type: "seg",   label: [en, ms], opts: [[value, [en, ms]], ...]}
+                 {type: "jump",     label: [en, ms], opts: [[[en, ms], function (s) {...}], ...]} ]   buttons that set the state to a named point
                a control may carry show(s): false hides it for the present state
      calc(s) -> r               the numbers, from the state
      out(s, r) -> [ {sym, v, d, unit, sub, tone} ]   the readouts: sym and sub may be HTML or [en, ms];
@@ -40,7 +41,8 @@
    Keep closing script, head and body tags out of the strings of this file (the tutor injector finds its
    places by them).
 
-   Versions. 1.0 (9 Dec 2026): first version, for SEAA 4333 Unit 7. */
+   Versions. 1.0 (9 Dec 2026): first version, for SEAA 4333 Unit 7.
+             1.1 (10 Dec 2026): control type "jump" (Unit 8: the key points of the N-M curve). */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg", defs = {}, live = [], seq = 0;
@@ -96,6 +98,10 @@
           var inp = el("input"); inp.type = "range"; inp.id = cid; inp.min = c.min; inp.max = c.max; inp.step = c.step;
           inp.addEventListener("input", function () { var v = parseFloat(inp.value); if (isFinite(v)) change(c.k, v); });
           row.appendChild(lab); row.appendChild(val); row.appendChild(inp); rows.push({ c: c, row: row, inp: inp, val: val });
+        } else if (c.type === "jump") {
+          var cj = el("span", "ml2", L(c.label)), sj = el("div", "mseg"); sj.setAttribute("role", "group"); sj.setAttribute("aria-label", cj.textContent);
+          c.opts.forEach(function (o, j) { var b = el("button", "", L(o[0])); b.type = "button"; b.addEventListener("click", function () { var now = Date.now(); if (lastK !== "jump" + i + "." + j || now - lastT > 1500) was = snapshot(); lastK = "jump" + i + "." + j; lastT = now; o[1](s); sync(); render(); }); sj.appendChild(b); });
+          row.appendChild(cj); row.appendChild(sj); rows.push({ c: c, row: row });
         } else {
           var cap = el("span", "ml2", L(c.label)), seg = el("div", "mseg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", cap.textContent);
           var btns = c.opts.map(function (o) { var b = el("button", "", L(o[1])); b.type = "button"; b.addEventListener("click", function () { if (s[c.k] !== o[0]) change(c.k, o[0]); }); seg.appendChild(b); return { b: b, v: o[0] }; });
@@ -116,7 +122,7 @@
       rows.forEach(function (r) {
         var c = r.c; r.row.hidden = !!(c.show && !c.show(s));
         if (r.inp) { r.inp.value = s[c.k]; r.val.textContent = fx(s[c.k], c.d || 0) + (c.unit ? " " + c.unit : ""); }
-        else r.btns.forEach(function (b) { b.b.setAttribute("aria-pressed", String(b.v === s[c.k])); });
+        else if (r.btns) r.btns.forEach(function (b) { b.b.setAttribute("aria-pressed", String(b.v === s[c.k])); });
       });
     }
     function render() {

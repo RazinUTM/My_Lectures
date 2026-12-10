@@ -2,7 +2,7 @@
 the element matrix and load vector, assembly, the support condition, Worked Example 2.1. Text: Mohd Yassin et al.,
 Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab), MSNM 2018, §2.3-§2.11.
 Every number is printed by code/fe_bar.py."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, MINI, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D, EXAMPLES_INTRO as _INTRO11
 
@@ -96,6 +96,10 @@ def notes(A):
              [("a", "Its second derivative is zero, but its first derivative is not", "Second derivative-nya sifar, tetapi first derivative-nya tidak"), ("b", "It does not satisfy the boundary conditions", "Ia tidak memenuhi boundary condition"), ("c", "It has too many unknowns", "Ia mempunyai terlalu banyak unknown")],
              "a", "In the strong form a linear u gives u″ = 0 and the residual carries no information about u<sub>1</sub>, u<sub>2</sub>. After integration by parts only u′ appears, which a linear guess has.",
              "Dalam strong form, u linear memberi u″ = 0 dan residual tidak membawa maklumat tentang u<sub>1</sub>, u<sub>2</sub>. Selepas integration by parts hanya u′ muncul, dan guess linear memilikinya.")
+        + QC("q1b", "Why are the force conditions called natural?", "Mengapa force condition dipanggil natural?",
+             [("a", "They are imposed on the assembled equations before solving", "Ia dikenakan pada persamaan yang telah di-assemble sebelum penyelesaian"), ("b", "They appear by themselves in the boundary terms of the integration by parts", "Ia muncul dengan sendiri dalam boundary term integration by parts"), ("c", "They hold only for linear elements", "Ia hanya benar bagi linear element")],
+             "b", "Integration by parts leaves the term [N<sub>i</sub> EA du/dx] at the two ends, and EA du/dx is the force there: a known force enters the equations without any extra step. It is the displacement conditions that are imposed after assembly.",
+             "Integration by parts meninggalkan term [N<sub>i</sub> EA du/dx] pada dua hujung, dan EA du/dx ialah force di situ: force yang diketahui masuk ke dalam persamaan tanpa sebarang langkah tambahan. Displacement condition pula yang dikenakan selepas assembly.")
     )
     S.append(("n1", "What Galerkin changes in the weighted residual method", "Apa yang Galerkin ubah dalam weighted residual method", body))
 
@@ -121,6 +125,7 @@ def notes(A):
                "Setiap N<sub>i</sub> bernilai 1 pada node sendiri dan 0 pada node lain (Kronecker delta), jadi u pada node i tepat sama dengan u<sub>i</sub>; dan N<sub>i</sub> berjumlah 1 di mana-mana (partition of unity), jadi anjakan rigid body u<sub>i</sub> = c memberi u(x) = c tanpa strain. "
                "Bentuk ringkas u = N<sub>i</sub>u<sub>i</sub>, dengan hasil tambah bagi indeks berulang, meliputi kedua-dua element."))
         + A.eq("g_ui", "(2.12)")
+        + MINI("b2-shape")
         + MORE("bar-nodes")
         + KP([("Linear: N<sub>1</sub> = (L − x)/L, N<sub>2</sub> = x/L.", "Linear: N<sub>1</sub> = (L − x)/L, N<sub>2</sub> = x/L."),
               ("Quadratic: N<sub>2</sub> = 4x(L − x)/L², peaking at the mid-node; the end functions dip below zero.", "Kuadratik: N<sub>2</sub> = 4x(L − x)/L², maksimum pada mid-node; fungsi hujung turun di bawah sifar."),
@@ -129,6 +134,10 @@ def notes(A):
              [("a", "0.50", "0.50"), ("b", "0.75", "0.75"), ("c", "1.00", "1.00")],
              "b", "N<sub>2</sub> = 4(L/4)(3L/4)/L² = 3/4. Check: N<sub>1</sub> = (L/2)(3L/4)/L² = 0.375, N<sub>3</sub> = −(L/4)(L/2)/L² = −0.125, and 0.375 + 0.75 − 0.125 = 1.",
              "N<sub>2</sub> = 4(L/4)(3L/4)/L² = 3/4. Semak: N<sub>1</sub> = (L/2)(3L/4)/L² = 0.375, N<sub>3</sub> = −(L/4)(L/2)/L² = −0.125, dan 0.375 + 0.75 − 0.125 = 1.")
+        + QC("q2b", "A linear element has u<sub>1</sub> = 2 mm and u<sub>2</sub> = 6 mm. What is u at x = L/4?", "Satu linear element mempunyai u<sub>1</sub> = 2 mm dan u<sub>2</sub> = 6 mm. Berapakah u pada x = L/4?",
+             [("a", "3 mm", "3 mm"), ("b", "4 mm", "4 mm"), ("c", "5 mm", "5 mm")],
+             "a", "N<sub>1</sub> = 3/4 and N<sub>2</sub> = 1/4 at x = L/4, so u = 0.75 × 2 + 0.25 × 6 = 3 mm: a quarter of the way from u<sub>1</sub> to u<sub>2</sub>. The nearer node carries the larger weight.",
+             "N<sub>1</sub> = 3/4 dan N<sub>2</sub> = 1/4 pada x = L/4, jadi u = 0.75 × 2 + 0.25 × 6 = 3 mm: satu perempat perjalanan dari u<sub>1</sub> ke u<sub>2</sub>. Node yang lebih dekat membawa weight yang lebih besar.")
     )
     S.append(("n2", "Degrees of freedom and shape functions", "Degree of freedom dan shape function", body))
 
@@ -163,6 +172,10 @@ def notes(A):
              [("a", "b<sub>1</sub> = −F at node 1 (internal, cancels on assembly), b<sub>2</sub> = 10 kN", "b<sub>1</sub> = −F pada node 1 (dalaman, terbatal semasa assembly), b<sub>2</sub> = 10 kN"), ("b", "b<sub>1</sub> = 0, b<sub>2</sub> = 0", "b<sub>1</sub> = 0, b<sub>2</sub> = 0"), ("c", "b<sub>1</sub> = 10, b<sub>2</sub> = −10 kN", "b<sub>1</sub> = 10, b<sub>2</sub> = −10 kN")],
              "a", "At the tip the boundary term is the applied force, 10 kN. At the shared node the element’s b<sub>1</sub> is the pull of its neighbour, equal and opposite to the neighbour’s b<sub>2</sub>, so they cancel when assembled and the global load there is zero (the text writes them as 0 from the start).",
              "Di hujung, boundary term ialah force yang dikenakan, 10 kN. Di node yang dikongsi, b<sub>1</sub> element itu ialah tarikan jirannya, sama besar dan bertentangan dengan b<sub>2</sub> jiran, jadi kedua-duanya terbatal semasa assembly dan load global di situ sifar (teks menulisnya sebagai 0 dari awal).")
+        + QC("q3b", "In a quadratic element, which node never receives a boundary term b<sub>i</sub>?", "Dalam quadratic element, node manakah yang tidak pernah menerima boundary term b<sub>i</sub>?",
+             [("a", "Node 1, at x = 0", "Node 1, pada x = 0"), ("b", "The mid-node, node 2", "Mid-node, iaitu node 2"), ("c", "Node 3, at x = L", "Node 3, pada x = L")],
+             "b", "The boundary term is [N<sub>i</sub> F] at the two ends, and the mid-node function N<sub>2</sub> is zero at both ends, so b<sub>2</sub> = 0, the text’s (2.32). A force can enter the element only through its end nodes.",
+             "Boundary term ialah [N<sub>i</sub> F] pada dua hujung, dan fungsi mid-node N<sub>2</sub> sifar pada kedua-dua hujung, jadi b<sub>2</sub> = 0, iaitu (2.32) dalam teks. Force hanya boleh masuk ke dalam element melalui node hujungnya.")
     )
     S.append(("n3", "Discretisation by Galerkin: integration by parts and the boundary terms", "Discretisation melalui Galerkin: integration by parts dan boundary term", body))
 
@@ -189,6 +202,7 @@ def notes(A):
         + OK("Check every load vector", "Semak setiap load vector",
              "The q<sub>i</sub> must add up to the total load on the element, because ΣN<sub>i</sub> = 1: qL/2 + qL/2 = qL; qL/6 + 2qL/3 + qL/6 = qL; q<sub>0</sub>L/6 + q<sub>0</sub>L/3 = q<sub>0</sub>L/2.",
              "Jumlah q<sub>i</sub> mesti sama dengan jumlah load pada element, kerana ΣN<sub>i</sub> = 1: qL/2 + qL/2 = qL; qL/6 + 2qL/3 + qL/6 = qL; q<sub>0</sub>L/6 + q<sub>0</sub>L/3 = q<sub>0</sub>L/2.")
+        + MINI("b2-load")
         + MORE("bar-weak")
         + KP([("Linear: [k] = (EA/L)[1 −1; −1 1]; {q} = {qL/2, qL/2}.", "Linear: [k] = (EA/L)[1 −1; −1 1]; {q} = {qL/2, qL/2}."),
               ("Quadratic: [k] = (EA/3L)[7 −8 1; −8 16 −8; 1 −8 7]; {q} = {qL/6, 2qL/3, qL/6}.", "Kuadratik: [k] = (EA/3L)[7 −8 1; −8 16 −8; 1 −8 7]; {q} = {qL/6, 2qL/3, qL/6}."),
@@ -197,6 +211,10 @@ def notes(A):
              [("a", "qL/3", "qL/3"), ("b", "qL/2", "qL/2"), ("c", "2qL/3", "2qL/3")],
              "c", "q<sub>2</sub> = ∫ q 4x(L − x)/L² dx = 2qL/3; the ends take qL/6 each. The mid-node function covers the largest area, so it takes the largest share.",
              "q<sub>2</sub> = ∫ q 4x(L − x)/L² dx = 2qL/3; hujung mengambil qL/6 setiap satu. Fungsi mid-node meliputi luas terbesar, jadi ia mengambil bahagian terbesar.")
+        + QC("q4b", "A linear element of length L = 2 m carries a triangular load that rises from 0 at node 1 to q<sub>0</sub> = 6 kN m<sup>−1</sup> at node 2. What is q<sub>2</sub>?", "Satu linear element sepanjang L = 2 m membawa load segi tiga yang meningkat daripada 0 pada node 1 kepada q<sub>0</sub> = 6 kN m<sup>−1</sup> pada node 2. Berapakah q<sub>2</sub>?",
+             [("a", "2 kN", "2 kN"), ("b", "3 kN", "3 kN"), ("c", "4 kN", "4 kN")],
+             "c", "q<sub>2</sub> = q<sub>0</sub>L/3 = 6 × 2/3 = 4 kN and q<sub>1</sub> = q<sub>0</sub>L/6 = 2 kN. Check: 2 + 4 = 6 kN = q<sub>0</sub>L/2, the total load. An equal split, 3 kN each, is right only for a uniform load.",
+             "q<sub>2</sub> = q<sub>0</sub>L/3 = 6 × 2/3 = 4 kN dan q<sub>1</sub> = q<sub>0</sub>L/6 = 2 kN. Semakan: 2 + 4 = 6 kN = q<sub>0</sub>L/2, iaitu jumlah load. Pembahagian sama rata, 3 kN setiap satu, hanya betul bagi load seragam.")
     )
     S.append(("n4", "The element matrix and the load vector", "Element matrix dan load vector", body))
 
@@ -218,6 +236,7 @@ def notes(A):
         + SB(P("n known dofs condense an N × N system to (N − n) × (N − n). For the cantilever bar, U<sub>1</sub> = 0, so nothing moves to the right and row and column 1 simply go. After the solution, the struck row gives the reaction:",
                "n dof yang diketahui memadatkan sistem N × N kepada (N − n) × (N − n). Bagi cantilever bar, U<sub>1</sub> = 0, jadi tiada apa berpindah ke kanan dan baris serta lajur 1 hanya dibuang. Selepas penyelesaian, baris yang dibuang memberi reaction:"))
         + A.eq("g_react")
+        + MINI("b2-assem")
         + TRY("we21 assem")
         + KP([("Assembly: K<sub>IJ</sub> += k<sub>ij</sub>, R<sub>I</sub> += r<sub>i</sub>, with I, J the global numbers of local i, j.", "Assembly: K<sub>IJ</sub> += k<sub>ij</sub>, R<sub>I</sub> += r<sub>i</sub>, dengan I, J nombor global bagi i, j tempatan."),
               ("A known U: move its column × value to the right, strike its row and column.", "U yang diketahui: pindahkan lajurnya × nilai ke kanan, buang baris dan lajurnya."),
@@ -226,6 +245,10 @@ def notes(A):
              [("a", "k", "k"), ("b", "2k", "2k"), ("c", "−k", "−k")],
              "b", "Node 2 is local node 2 of element 1 and local node 1 of element 2: K<sub>22</sub> = k<sup>1</sup><sub>22</sub> + k<sup>2</sup><sub>11</sub> = k + k = 2k.",
              "Node 2 ialah node tempatan 2 bagi element 1 dan node tempatan 1 bagi element 2: K<sub>22</sub> = k<sup>1</sup><sub>22</sub> + k<sup>2</sup><sub>11</sub> = k + k = 2k.")
+        + QC("q5b", "A cantilever bar is meshed with four linear elements and U<sub>1</sub> = 0. How large is the system left to solve after condensation?", "Satu cantilever bar di-mesh dengan empat linear element dan U<sub>1</sub> = 0. Berapakah saiz sistem yang tinggal untuk diselesaikan selepas condensation?",
+             [("a", "3 × 3", "3 × 3"), ("b", "4 × 4", "4 × 4"), ("c", "5 × 5", "5 × 5")],
+             "b", "Four linear elements have five nodes, so [K] is 5 × 5. One known dof strikes one row and one column: (N − n) × (N − n) = 4 × 4.",
+             "Empat linear element mempunyai lima node, jadi [K] ialah 5 × 5. Satu dof yang diketahui membuang satu baris dan satu lajur: (N − n) × (N − n) = 4 × 4.")
     )
     S.append(("n5", "Assembly and the support condition", "Assembly dan support condition", body))
 
@@ -246,6 +269,7 @@ def notes(A):
                "<b>End force {b} = [k]{u} − {q} adalah tepat</b>: 20, 15 dan 10 kN. Reaction dan member-end force patut diperoleh daripada persamaan element, bukan daripada EA du/dx."),
               ("<b>Two quadratic elements are exact everywhere</b>, because the exact u is a quadratic:", "<b>Dua quadratic element tepat di mana-mana</b>, kerana u tepat ialah kuadratik:")])
         + A.eq("g_we_q", "(2.71)–(2.72)") + A.eq("g_we_qU")
+        + MINI("b2-mesh")
         + H3("Refining the mesh", "Memperhalusi mesh")
         + SB(P("With a load the elements cannot represent exactly, here q = 2 sin(πx/L), refining the mesh brings EA du/dx towards the exact force, while the end force from {b} is exact on every mesh:",
                "Dengan load yang tidak dapat diwakili dengan tepat oleh element, di sini q = 2 sin(πx/L), memperhalusi mesh membawa EA du/dx menghampiri force tepat, manakala end force daripada {b} tepat pada setiap mesh:"))
@@ -264,6 +288,10 @@ def notes(A):
              [("a", "20 kN", "20 kN"), ("b", "17.5 kN", "17.5 kN"), ("c", "15 kN", "15 kN")],
              "b", "EA(U<sub>2</sub> − U<sub>1</sub>)/L<sub>e</sub> = 8 × 10<sup>6</sup>(5.47 × 10<sup>−6</sup>)/2.5 = 17.5 kN, the exact force at x = 1.25 m. The support force, 20 kN, comes from b<sub>1</sub>.",
              "EA(U<sub>2</sub> − U<sub>1</sub>)/L<sub>e</sub> = 8 × 10<sup>6</sup>(5.47 × 10<sup>−6</sup>)/2.5 = 17.5 kN, iaitu force tepat pada x = 1.25 m. Force di support, 20 kN, datang daripada b<sub>1</sub>.")
+        + QC("q6b", "In Worked Example 2.1 with two linear elements, which result is not exact?", "Dalam Worked Example 2.1 dengan dua linear element, keputusan manakah yang tidak tepat?",
+             [("a", "The nodal displacements U<sub>2</sub> and U<sub>3</sub>", "Nodal displacement U<sub>2</sub> dan U<sub>3</sub>"), ("b", "The end forces from {b} = [k]{u} − {q}", "End force daripada {b} = [k]{u} − {q}"), ("c", "EA du/dx at the support", "EA du/dx di support")],
+             "c", "EA du/dx is constant in a linear element: 17.5 kN in element 1, the exact force at its midpoint, against 20 kN at the support. The nodal displacements and the end forces from the element equation are exact. In the figure above, more elements bring 17.5 towards 20.",
+             "EA du/dx malar dalam linear element: 17.5 kN dalam element 1, iaitu force tepat pada titik tengahnya, berbanding 20 kN di support. Nodal displacement dan end force daripada persamaan element adalah tepat. Dalam rajah di atas, lebih banyak element membawa 17.5 menghampiri 20.")
     )
     S.append(("n6", "Worked Example 2.1, and what it shows", "Worked Example 2.1, dan apa yang ditunjukkannya", body))
     return S

@@ -38,6 +38,9 @@ Key points:
 Quick check (not graded): To find the stress at a point of a solved mesh you need
 Options: the nodal displacements of the element that contains the point, and [B] at its local coordinates | the whole global displacement vector multiplied by [K] | the nodal forces of the element divided by its area
 Explanation shown after answering: Only that element’s eight displacements enter, through [B] evaluated at the point’s local coordinates and then [E]. [K]{U} gives nodal forces (reactions), not stresses.
+Quick check (not graded): The nodal displacements are rounded to three decimals before the strains are computed. What happens to the stresses?
+Options: They hardly change | They can change completely | They all become zero
+Explanation shown after answering: Strains are small differences of displacements that are almost equal, so the lost decimals are most of the answer: at (3.5, 1.3) the stresses become {259, −214, −297} instead of {315, −45, −311} kN m^{−2}. Keep five or six decimals in the displacements.
 
 [notes-n2] Notes 2. Principal and von Mises stresses
 Three stress components describe the state at a point, but a design check needs one or two numbers that do not depend on the x and y axes you happened to choose. Rotating the axes until the shear vanishes gives the principal stresses; combining the components into an equivalent uniaxial stress gives von Mises.
@@ -56,6 +59,9 @@ Key points:
 Quick check (not graded): A point carries pure shear: σ_{xx} = σ_{yy} = 0, σ_{xy} = 100 kN m^{−2}. Its principal stresses are
 Options: +100 and −100 kN m^{−2}, at 45° to the axes | 100 and 0 kN m^{−2}, along the axes | +141 and −141 kN m^{−2}, at 45°
 Explanation shown after answering: The centre of Mohr’s circle is 0 and its radius is √(0 + 100²) = 100, so σ_{1,2} = ±100; tan 2θ_p is infinite, so θ_p = 45°. Von Mises is √3 × 100 = 173 kN m^{−2}.
+Quick check (not graded): A point is in simple tension: σ_{xx} = 200 kN m^{−2}, σ_{yy} = σ_{xy} = 0. Its von Mises stress is
+Options: 141 kN m^{−2} | 200 kN m^{−2} | 346 kN m^{−2}
+Explanation shown after answering: σ_{vM} = √(200² − 0 + 0 + 0) = 200 kN m^{−2}: von Mises is built to equal the stress of a simple tension test, which is why it is compared with f_y. 346 = √3 × 200 would be right for a pure shear of 200.
 
 [notes-n3] Notes 3. How far can a computed stress be trusted?
 The method solves for displacements; stresses come one differentiation later. A bilinear displacement field has strains that are only linear at best, and each element computes them from its own nodes, so stresses are one order less accurate than displacements and they jump from one element to the next. On the 2 × 2 cantilever the tip deflection is 32% low; some of the stresses are worse.
@@ -79,6 +85,9 @@ Key points:
 Quick check (not graded): On the converged mesh σ_{xx} at (3.5, 1.3) is 153 kN m^{−2}, while beam theory gives 225. The best explanation is
 Options: the mesh is still too coarse | near the loaded end the uniform traction is not the parabolic shear beam theory assumes (St-Venant) | plane stress is the wrong idealisation
 Explanation shown after answering: The FE value has converged (64 × 32 Q8), and at mid-span the same model matches beam theory to 0.03%. The 0.5 m point is inside the end zone where the way the load is applied still matters; it is the check that is wrong there, not the model.
+Quick check (not graded): On the 2 × 2 mesh the two elements that meet at (2.0, 1.3) give σ_{xx} = 857 and 185 kN m^{−2} there. Why two values?
+Options: Stresses come from derivatives of the displacements, which are not continuous across an element side | One of the two elements was assembled wrongly | The mesh is not in equilibrium
+Explanation shown after answering: The elements share their nodes, so u and v are continuous; their slopes are not, and the strains and stresses jump at the side. The size of the jump measures the mesh error: on the converged mesh both sides give 900. Read stresses at centroids, not on element sides.
 
 [notes-n4] Notes 4. Display options, singularities and concentrations
 Each element produces its own stress field. A contour plot has to decide what to show where two or more elements meet, and ANSYS offers the same three choices as the Stress Recovery Explorer.
@@ -105,6 +114,9 @@ Key points:
 Quick check (not graded): Your model shows its highest von Mises stress right at a fully fixed corner, and the value grows when you refine. You
 Options: report the finest-mesh value as the design stress | treat it as a singularity: report stresses a short distance away, or model the support realistically | switch to plane strain
 Explanation shown after answering: A peak that grows without limit is a singularity of the idealised support, not a property of the structure. Show the divergence in the mesh study, then report values outside the corner zone, or model the real support (a bearing, a flexible wall) so the peak becomes finite.
+Quick check (not graded): A plate with a smooth circular hole shows a peak stress at the edge of the hole that stops changing as the mesh is refined. This peak is
+Options: a stress concentration: finite, and after a check it can be reported | a singularity: it must never be reported | a mesh error that more elements will remove
+Explanation shown after answering: A peak that converges is a concentration, the number the design needs: 33.4 MPa in the notes, K_t = 2.34 against Peterson’s 2.35. A singularity, as at the fully fixed corner, keeps rising with every refinement and has no value to report.
 
 [notes-n5] Notes 5. The 8-node element
 The 8-node (serendipity) element adds a node at the middle of each side. Its displacement field is quadratic along every side, so the sides can curve, and that is its whole advantage in bending: a bent beam has curved fibres, and an element whose sides must stay straight can only imitate them by shearing (Example 3).
@@ -135,6 +147,9 @@ Key points:
 Quick check (not graded): A uniform edge load q acts on the side of length ℓ of an 8-node element. The mid-side node receives
 Options: qℓ/2 | 2qℓ/3 | qℓ/3
 Explanation shown after answering: The quadratic edge shape functions integrate to ℓ/6, 2ℓ/3 and ℓ/6, so the mid-side node takes two thirds and each corner one sixth; the total is qℓ. qℓ/2 is the share of the middle node of two 4-node sides.
+Quick check (not graded): How large is the stiffness matrix of an 8-node plane-stress element?
+Options: 8 × 8 | 16 × 16 | 24 × 24
+Explanation shown after answering: Eight nodes with u and v at each give sixteen dofs: [N] is 2 × 16, [B] is 3 × 16 and [k] is 16 × 16. The 8 × 8 matrix belongs to the four-node element.
 
 [notes-n6] Notes 6. Reporting an FE result, and the project
 A number without a mesh study and a check is an opinion. The project is marked on whether your numbers can be defended, and so is any FE result you will sign in practice.
@@ -181,6 +196,9 @@ Key points:
 Quick check (not graded): Which sentence meets the reporting standard?
 Options: “The FE results agree well with beam theory.” | “The 32 × 16 tip deflection, 0.191 m, is 0.7% below Timoshenko beam theory; the last refinement changed it by 1.0%.” | “The maximum bending stress is 7467 kN m^{−2}, at the fixed corner.”
 Explanation shown after answering: (b) gives the number, the comparison with its sign and the convergence. (a) has no number. (c) quotes a singular peak: 7467 kN m^{−2} is σ_{xx} at the corner centroid of the 64 × 32 mesh, and it would rise again on the next mesh.
+Quick check (not graded): What is the smallest number of meshes that a convergence table should contain?
+Options: One, if it is fine enough | Two | Three
+Explanation shown after answering: At least three: the change between the last two shows whether the answer has stopped moving, and three meshes also give an estimate of the error. One mesh proves nothing, however fine it is.
 
 [slides-1] Slide 1: Plane Stress Part 3 of 3
 SEAA 4243 Finite Element Method · 2L + 1T Plane Stress Part 3 of 3 Stresses from displacements, how far to trust them, the 8-node element, how to report FE results — and the project briefing Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with

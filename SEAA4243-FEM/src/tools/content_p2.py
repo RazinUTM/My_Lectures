@@ -1,6 +1,6 @@
 """Content of Part 2 — 2D Heat Transfer (Part 2): Galerkin, element matrices, assembly, solution,
 post-processing. Numbers are those of the deck and the companion (verified against fe_core/fe_heat)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ, EXAMPLES_INTRO as _INTRO1
 
 PART = {
@@ -85,6 +85,10 @@ def notes(A):
              [("a", "the shape functions themselves", "shape function itu sendiri"), ("b", "the constants 1, x, x²", "pemalar 1, x, x²"), ("c", "the nodal temperatures", "nodal temperature")],
              "a", "Galerkin takes the weights equal to the trial functions, so the equations come out symmetric. Weights 1, x, x² give a Petrov–Galerkin (basic WRM) system that is not symmetric.",
              "Galerkin mengambil weight function sama dengan trial function, jadi persamaannya simetri. Pemberat 1, x, x² memberi sistem Petrov–Galerkin (WRM asas) yang tidak simetri.")
+        + QC("q1b", "After the integration by parts with Green’s theorem, which boundary quantity appears in the equations by itself?", "Selepas integration by parts dengan teorem Green, kuantiti boundary manakah yang muncul dengan sendiri dalam persamaan?",
+             [("a", "The flux through the boundary, q<sub>b</sub>", "Flux melalui boundary, q<sub>b</sub>"), ("b", "The temperature on the boundary, T̄", "Temperature pada boundary, T̄"), ("c", "The heat source q<sub>h</sub>", "Heat source q<sub>h</sub>")],
+             "a", "The boundary integral left by Green’s theorem contains k ∂T/∂n, the flux through the edge: a known flux enters {b} without any extra step, and zero flux needs nothing at all. That is the natural condition. A known temperature is essential and is imposed after assembly; the source was in the equation from the start.",
+             "Boundary integral yang ditinggalkan oleh teorem Green mengandungi k ∂T/∂n, iaitu flux melalui tepi: flux yang diketahui masuk ke dalam {b} tanpa langkah tambahan, dan flux sifar tidak memerlukan apa-apa. Itulah natural condition. Temperature yang diketahui ialah essential dan dikenakan selepas assembly; source pula sudah ada dalam persamaan dari awal.")
     )
     S.append(("n1", "Galerkin and integration by parts", "Galerkin dan integration by parts", body))
 
@@ -115,6 +119,7 @@ def notes(A):
                P("a = b = 0.5 m, k<sub>x</sub> = k<sub>y</sub> = 300 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 600 W m<sup>−3</sup>, unit thickness.", "a = b = 0.5 m, k<sub>x</sub> = k<sub>y</sub> = 300 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 600 W m<sup>−3</sup>, ketebalan unit.")
                + A.eq("w_act2") + A.eq("w_k251", "(2.51)") + A.eq("w_r252", "(2.52)")
                + P("All four elements of the 2 × 2 mesh are identical, so one [k] and one {r} serve the whole mesh. Row check: 200 − 50 − 100 − 50 = 0.", "Keempat-empat element mesh 2 × 2 serupa, jadi satu [k] dan satu {r} mencukupi untuk seluruh mesh. Semakan baris: 200 − 50 − 100 − 50 = 0."))
+        + MINI("ht2-k")
         + KP([("[k] = t[s<sub>1</sub> s<sub>2</sub> s<sub>3</sub> s<sub>4</sub>; …] with s<sub>1</sub> = bk<sub>x</sub>/3a + ak<sub>y</sub>/3b and the three others of (2.49); rows sum to zero.", "[k] = t[s<sub>1</sub> s<sub>2</sub> s<sub>3</sub> s<sub>4</sub>; …] dengan s<sub>1</sub> = bk<sub>x</sub>/3a + ak<sub>y</sub>/3b dan tiga yang lain daripada (2.49); baris berjumlah sifar."),
               ("{q} = q<sub>h</sub>ab/4 at each node; an edge flux gives q<sub>b</sub>b/2 at each of its two nodes.", "{q} = q<sub>h</sub>ab/4 pada setiap node; flux tepi memberi q<sub>b</sub>b/2 pada setiap satu daripada dua node-nya."),
               ("Text element: s = 200, −50, −100, −50 W K<sup>−1</sup>; r<sub>i</sub> = 37.5 W.", "Element dalam teks: s = 200, −50, −100, −50 W K<sup>−1</sup>; r<sub>i</sub> = 37.5 W.")])
@@ -122,6 +127,10 @@ def notes(A):
              [("a", "−k/6", "−k/6"), ("b", "−k/3", "−k/3"), ("c", "+k/6", "+k/6")],
              "a", "s<sub>2</sub> = −bk/3a + ak/6b = −k/3 + k/6 = −k/6. The diagonal pair is s<sub>3</sub> = −k/3, twice as strong, and s<sub>1</sub> = 2k/3.",
              "s<sub>2</sub> = −bk/3a + ak/6b = −k/3 + k/6 = −k/6. Pasangan pepenjuru ialah s<sub>3</sub> = −k/3, dua kali lebih kuat, dan s<sub>1</sub> = 2k/3.")
+        + QC("q2b", "An element has a = b = 0.5 m and a uniform source q<sub>h</sub> = 600 W m<sup>−3</sup>. What load does each of its four nodes receive?", "Satu element mempunyai a = b = 0.5 m dan source seragam q<sub>h</sub> = 600 W m<sup>−3</sup>. Berapakah load yang diterima oleh setiap satu daripada empat node-nya?",
+             [("a", "37.5", "37.5"), ("b", "75", "75"), ("c", "150", "150")],
+             "a", "q<sub>i</sub> = q<sub>h</sub>ab/4 = 600(0.5)(0.5)/4 = 37.5: the element generates 150 and each node takes a quarter, (2.52). 75 and 150 are what a side node and the centre node collect after assembly, from two and from four elements.",
+             "q<sub>i</sub> = q<sub>h</sub>ab/4 = 600(0.5)(0.5)/4 = 37.5: element menjana 150 dan setiap node mengambil satu perempat, (2.52). 75 dan 150 ialah apa yang dikumpul oleh node sisi dan node tengah selepas assembly, daripada dua dan daripada empat element.")
     )
     S.append(("n2", "The element matrix and the load vectors", "Matrix element dan load vector", body))
 
@@ -140,6 +149,7 @@ def notes(A):
                "Node 5 muncul dalam keempat-empat element, jadi empat matrix element ditambah ke dalam baris 5 [K]: K<sub>55</sub> = 4s<sub>1</sub>. Node 2 muncul dalam element 1 dan 2: K<sub>22</sub> = 2s<sub>1</sub>. Node bucu muncul sekali: K<sub>11</sub> = s<sub>1</sub>.")
         + STEP("Counting the equations", "Mengira persamaan", P("Nine nodes give nine equations. The top edge (nodes 7, 8, 9) and the left edge (nodes 1, 4, 7) are at 0 °C: five known temperatures, so four equations remain, for T<sub>2</sub>, T<sub>3</sub>, T<sub>5</sub>, T<sub>6</sub>.",
                                                               "Sembilan node memberi sembilan persamaan. Tepi atas (node 7, 8, 9) dan tepi kiri (node 1, 4, 7) berada pada 0 °C: lima temperature diketahui, jadi empat persamaan tinggal, bagi T<sub>2</sub>, T<sub>3</sub>, T<sub>5</sub>, T<sub>6</sub>."))
+        + MINI("ht2-conn")
         + KP([("Connectivity: global node numbers of each element in local anticlockwise order.", "Connectivity: nombor node global setiap element mengikut susunan local lawan jam."),
               ("K<sub>ii</sub> = s<sub>1</sub> × (number of elements at node i); a shared side adds twice.", "K<sub>ii</sub> = s<sub>1</sub> × (bilangan element pada node i); sisi yang dikongsi menambah dua kali."),
               ("Text plate: 9 equations, 5 known temperatures, 4 unknowns.", "Plat teks: 9 persamaan, 5 temperature diketahui, 4 unknown.")])
@@ -147,6 +157,10 @@ def notes(A):
              [("a", "one", "satu"), ("b", "two", "dua"), ("c", "four", "empat")],
              "b", "Nodes 2 and 5 are both in elements 1 and 2 (they share the side 2–5), so two matrices add: K<sub>25</sub> = k<sub>23</sub> + k<sub>14</sub> = 2s<sub>4</sub>. Node 5 alone is in four elements, but a coupling counts only the elements that contain both nodes.",
              "Node 2 dan 5 kedua-duanya dalam element 1 dan 2 (berkongsi sisi 2–5), jadi dua matrix ditambah: K<sub>25</sub> = k<sub>23</sub> + k<sub>14</sub> = 2s<sub>4</sub>. Node 5 sahaja berada dalam empat element, tetapi gandingan hanya mengira element yang mengandungi kedua-dua node.")
+        + QC("q3b", "In the 2 × 2 mesh, what is K<sub>19</sub>, the entry that links nodes 1 and 9?", "Dalam mesh 2 × 2, berapakah K<sub>19</sub>, entri yang mengaitkan node 1 dan 9?",
+             [("a", "0", "0"), ("b", "s<sub>3</sub>", "s<sub>3</sub>"), ("c", "2s<sub>3</sub>", "2s<sub>3</sub>")],
+             "a", "Node 1 belongs to element 1 only and node 9 to element 4 only: no element holds both, so nothing is ever added to K<sub>19</sub>. s<sub>3</sub> links opposite corners of one element, such as nodes 1 and 5.",
+             "Node 1 hanya dimiliki element 1 dan node 9 hanya dimiliki element 4: tiada element yang mengandungi kedua-duanya, jadi tiada apa yang ditambah kepada K<sub>19</sub>. s<sub>3</sub> mengaitkan bucu bertentangan dalam satu element, seperti node 1 dan 5.")
     )
     S.append(("n3", "The worked example and its connectivity table", "Contoh bekerja dan connectivity table-nya", body))
 
@@ -169,6 +183,7 @@ def notes(A):
                A.eq("w_act5") + LI([("T<sub>3</sub> is the largest: the corner farthest from both cold edges, between the two insulated edges, where heat accumulates.", "T<sub>3</sub> paling besar: bucu paling jauh daripada kedua-dua tepi sejuk, antara dua tepi insulated, tempat haba terkumpul."),
                                     ("T<sub>5</sub> is the smallest of the four: the centre is closer to the cold edges than node 3.", "T<sub>5</sub> paling kecil antara empat: pusat lebih hampir dengan tepi sejuk berbanding node 3."),
                                     ("T<sub>2</sub> = T<sub>6</sub> exactly: the mesh, loads and boundary conditions are symmetric about the diagonal from node 1 to node 9.", "T<sub>2</sub> = T<sub>6</sub> dengan tepat: mesh, load dan boundary condition simetri tentang pepenjuru dari node 1 ke node 9.")]))
+        + MINI("ht2-solve")
         + TRY("book2 right0 allins")
         + KP([("Scatter-add: K<sub>IJ</sub> += k<sub>ij</sub> with I, J from the connectivity table; same for {R}.", "Scatter-add: K<sub>IJ</sub> += k<sub>ij</sub> dengan I, J daripada connectivity table; sama untuk {R}."),
               ("Known T: move its column × T̄ to the right, delete row and column; the struck rows later give the heat flows.", "T yang diketahui: pindahkan lajurnya × T̄ ke kanan, buang baris dan lajur; baris yang dibuang kemudian memberi aliran haba."),
@@ -177,6 +192,10 @@ def notes(A):
              [("a", "is deleted and nothing else changes", "dibuang dan tiada yang lain berubah"), ("b", "times 100 is subtracted from the right-hand side of every remaining equation, then deleted", "kali 100 ditolak daripada sebelah kanan setiap persamaan yang tinggal, kemudian dibuang"), ("c", "is replaced by zeros and the diagonal set to 1", "digantikan dengan sifar dan pepenjuru ditetapkan 1")],
              "b", "The column multiplies a known value, so its product K<sub>ik</sub> × 100 is a known number in every remaining equation and moves to the right-hand side. Only when the prescribed value is zero does nothing move. Option (c) is a valid computer trick but is not the hand method of this course.",
              "Lajur itu mendarab nilai yang diketahui, jadi hasil darabnya K<sub>ik</sub> × 100 ialah nombor yang diketahui dalam setiap persamaan yang tinggal dan berpindah ke sebelah kanan. Hanya apabila nilai yang ditetapkan ialah sifar, tiada yang berpindah. Pilihan (c) ialah helah komputer yang sah tetapi bukan kaedah tangan kursus ini.")
+        + QC("q4b", "The top and left edges of the text’s plate are held at 20 °C instead of 0 °C, with the same source. The free temperatures", "Tepi atas dan kiri plat dalam teks dikekalkan pada 20 °C dan bukan 0 °C, dengan source yang sama. Temperature bebas",
+             [("a", "all rise by exactly 20 °C", "semuanya naik tepat 20 °C"), ("b", "stay as they were", "kekal seperti sebelumnya"), ("c", "are multiplied by 20", "didarab dengan 20")],
+             "a", "Every row of [K] adds to zero, so a uniform 20 °C on all nodes needs no heat flow: the columns of the held nodes, times 20, move to the right-hand side and lift every free temperature by 20 °C, to 20.482, 20.621 and 20.386. Set T̄ = 20 in the figure above to see it.",
+             "Setiap baris [K] berjumlah sifar, jadi 20 °C yang seragam pada semua node tidak memerlukan aliran haba: lajur bagi node yang ditetapkan, didarab dengan 20, berpindah ke sebelah kanan dan menaikkan setiap temperature bebas sebanyak 20 °C, kepada 20.482, 20.621 dan 20.386. Tetapkan T̄ = 20 dalam rajah di atas untuk melihatnya.")
     )
     S.append(("n4", "Assembly and the known temperatures", "Assembly dan temperature yang diketahui", body))
 
@@ -207,6 +226,7 @@ def notes(A):
         + '<div class="figrow"><img src="slides/img/w10_aster.png" alt="Temperature in a solid plate computed with Code_Aster, shown in Gmsh" class="figimg" style="flex:1 1 300px"><img src="slides/img/w10_mapdl_thermal.png" alt="ANSYS MAPDL nodal temperature in a plate held at 5 and 100 degrees on two opposite faces" class="figimg" style="flex:1 1 300px"></div>'
         + '<p class="credit">' + B("Other codes, the same equations. Left: Code_Aster, preCICE tutorials “Flow over a heated plate, steady state”, LGPL-3.0. Right: ANSYS MAPDL, PyMAPDL documentation “Basic thermal analysis”, © ANSYS, Inc., MIT licence. With no source and two fixed faces the solution is linear and any mesh reproduces it exactly: a quick check of any new model.",
                                    "Kod lain, persamaan yang sama. Kiri: Code_Aster, tutorial preCICE “Flow over a heated plate, steady state”, LGPL-3.0. Kanan: ANSYS MAPDL, dokumentasi PyMAPDL “Basic thermal analysis”, © ANSYS, Inc., lesen MIT. Tanpa source dan dengan dua muka tetap, penyelesaiannya linear dan mana-mana mesh menghasilkannya dengan tepat: semakan pantas untuk mana-mana model baharu.") + '</p>'
+        + MINI("ht2-post")
         + TRY("study")
         + KP([("Post-process per element: locate, convert to local coordinates, interpolate with the nodal values in local order.", "Post-process setiap element: cari, tukar kepada koordinat local, interpolate dengan nilai node mengikut susunan local."),
               ("T(0.3, 0.2) = 0.266 °C; flux at the centroid of element 2 = (−70.7, +70.7) W m<sup>−2</sup>.", "T(0.3, 0.2) = 0.266 °C; flux pada centroid element 2 = (−70.7, +70.7) W m<sup>−2</sup>."),
@@ -215,6 +235,10 @@ def notes(A):
              [("a", "(0.8, 0.2)", "(0.8, 0.2)"), ("b", "(0.3, 0.2)", "(0.3, 0.2)"), ("c", "(0.3, 0.7)", "(0.3, 0.7)")],
              "b", "Element 2 has its local node 1 at global (0.5, 0), so x<sub>loc</sub> = 0.8 − 0.5 = 0.3 and y<sub>loc</sub> = 0.2 − 0 = 0.2. Using (0.8, 0.2) in N<sub>i</sub> gives negative shape functions, the usual sign that the coordinates were not converted.",
              "Element 2 mempunyai node local 1 pada global (0.5, 0), jadi x<sub>loc</sub> = 0.8 − 0.5 = 0.3 dan y<sub>loc</sub> = 0.2 − 0 = 0.2. Menggunakan (0.8, 0.2) dalam N<sub>i</sub> memberi shape function negatif, tanda biasa bahawa koordinat tidak ditukar.")
+        + QC("q5b", "Inside one bilinear element, how does the flux component q<sub>x</sub> change from point to point?", "Di dalam satu element bilinear, bagaimanakah komponen flux q<sub>x</sub> berubah dari titik ke titik?",
+             [("a", "It is the same everywhere", "Ia sama di mana-mana"), ("b", "It changes with y only, in a straight line", "Ia berubah dengan y sahaja, secara garis lurus"), ("c", "It changes with x and with y", "Ia berubah dengan x dan dengan y")],
+             "b", "T contains 1, x, y and xy, so ∂T/∂x contains a constant and y: q<sub>x</sub> = −k ∂T/∂x is linear in y and does not change along x. Move the point sideways in the figure above and q<sub>x</sub> stays; move it up and q<sub>x</sub> changes.",
+             "T mengandungi 1, x, y dan xy, jadi ∂T/∂x mengandungi satu pemalar dan y: q<sub>x</sub> = −k ∂T/∂x adalah linear dalam y dan tidak berubah di sepanjang x. Gerakkan titik ke sisi dalam rajah di atas dan q<sub>x</sub> kekal; gerakkan ke atas dan q<sub>x</sub> berubah.")
     )
     S.append(("n5", "Post-processing and accuracy", "Post-processing dan ketepatan", body))
 
@@ -252,6 +276,10 @@ def notes(A):
              [("a", "the exact linear field", "field linear yang tepat"), ("b", "an answer about 5% high", "jawapan kira-kira 5% tinggi"), ("c", "a singular matrix", "matrix singular")],
              "a", "The exact field is linear in x, and the bilinear element contains 1, x and y, so it reproduces that field exactly on any mesh. This is the patch-test check of §5; the 5% error belongs to the curved field of the plate with a source.",
              "Field tepat adalah linear dalam x, dan element bilinear mengandungi 1, x dan y, jadi ia menghasilkan semula field itu dengan tepat pada mana-mana mesh. Inilah semakan patch-test dalam §5; ralat 5% itu milik field melengkung bagi plat dengan source.")
+        + QC("q6b", "Plane stress, the next topic, has two unknowns at each node. For a four-node element, the element matrix becomes", "Plane stress, topik seterusnya, mempunyai dua unknown pada setiap node. Bagi element empat node, matrix element menjadi",
+             [("a", "4 × 4", "4 × 4"), ("b", "8 × 8", "8 × 8"), ("c", "16 × 16", "16 × 16")],
+             "b", "Four nodes with u and v at each give eight dofs, so [k] is 8 × 8. Every step of this part is repeated: only the number of unknowns per node, [E] and the operator {∂} change.",
+             "Empat node dengan u dan v pada setiap satu memberi lapan dof, jadi [k] ialah 8 × 8. Setiap langkah bahagian ini diulang: hanya bilangan unknown setiap node, [E] dan operator {∂} yang berubah.")
     )
     S.append(("n6", "The script, the assignment and what comes next", "Skrip, tugasan dan apa yang seterusnya", body))
     return S

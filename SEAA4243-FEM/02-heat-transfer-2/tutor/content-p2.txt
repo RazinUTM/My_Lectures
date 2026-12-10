@@ -37,6 +37,9 @@ Key points:
 Quick check (not graded): In the Galerkin method the weighting functions are
 Options: the shape functions themselves | the constants 1, x, x² | the nodal temperatures
 Explanation shown after answering: Galerkin takes the weights equal to the trial functions, so the equations come out symmetric. Weights 1, x, x² give a Petrov–Galerkin (basic WRM) system that is not symmetric.
+Quick check (not graded): After the integration by parts with Green’s theorem, which boundary quantity appears in the equations by itself?
+Options: The flux through the boundary, q_b | The temperature on the boundary, T̄ | The heat source q_h
+Explanation shown after answering: The boundary integral left by Green’s theorem contains k ∂T/∂n, the flux through the edge: a known flux enters {b} without any extra step, and zero flux needs nothing at all. That is the natural condition. A known temperature is essential and is imposed after assembly; the source was in the equation from the start.
 
 [notes-n2] Notes 2. The element matrix and the load vectors
 The matrix product inside [k] is best read from the inside out. Take the entry k_{34}: shape function 3 on the left, shape function 4 on the right, and the operator acting on each.
@@ -75,6 +78,9 @@ Key points:
 Quick check (not graded): For a square element with k_x = k_y = k, the coupling between the two nodes of one side, s_2, is
 Options: −k/6 | −k/3 | +k/6
 Explanation shown after answering: s_2 = −bk/3a + ak/6b = −k/3 + k/6 = −k/6. The diagonal pair is s_3 = −k/3, twice as strong, and s_1 = 2k/3.
+Quick check (not graded): An element has a = b = 0.5 m and a uniform source q_h = 600 W m^{−3}. What load does each of its four nodes receive?
+Options: 37.5 | 75 | 150
+Explanation shown after answering: q_i = q_hab/4 = 600(0.5)(0.5)/4 = 37.5: the element generates 150 and each node takes a quarter, (2.52). 75 and 150 are what a side node and the centre node collect after assembly, from two and from four elements.
 
 [notes-n3] Notes 3. The worked example and its connectivity table
 The text’s plate: 1 m square, q_h = 600 W m^{−3}, k = 300 W m^{−1} K^{−1}, top and left edges at 0 °C, right and bottom insulated. Four elements, nine global nodes, numbered left to right and bottom to top like the loops of the code. Coarse on purpose: the hand calculation must be traceable.
@@ -98,6 +104,9 @@ Key points:
 Quick check (not graded): In the 2 × 2 mesh, how many element matrices contribute to K_{25} (nodes 2 and 5)?
 Options: one | two | four
 Explanation shown after answering: Nodes 2 and 5 are both in elements 1 and 2 (they share the side 2–5), so two matrices add: K_{25} = k_{23} + k_{14} = 2s_4. Node 5 alone is in four elements, but a coupling counts only the elements that contain both nodes.
+Quick check (not graded): In the 2 × 2 mesh, what is K_{19}, the entry that links nodes 1 and 9?
+Options: 0 | s_3 | 2s_3
+Explanation shown after answering: Node 1 belongs to element 1 only and node 9 to element 4 only: no element holds both, so nothing is ever added to K_{19}. s_3 links opposite corners of one element, such as nodes 1 and 5.
 
 [notes-n4] Notes 4. Assembly and the known temperatures
 Assembly is one rule applied many times: every entry of an element matrix is added into the global matrix at the row and column given by the connectivity table. The same scatter-add builds {R} from the element load vectors.
@@ -128,6 +137,9 @@ Key points:
 Quick check (not graded): A node has a prescribed temperature of 100 K. When the system is reduced, the column of that node
 Options: is deleted and nothing else changes | times 100 is subtracted from the right-hand side of every remaining equation, then deleted | is replaced by zeros and the diagonal set to 1
 Explanation shown after answering: The column multiplies a known value, so its product K_{ik} × 100 is a known number in every remaining equation and moves to the right-hand side. Only when the prescribed value is zero does nothing move. Option (c) is a valid computer trick but is not the hand method of this course.
+Quick check (not graded): The top and left edges of the text’s plate are held at 20 °C instead of 0 °C, with the same source. The free temperatures
+Options: all rise by exactly 20 °C | stay as they were | are multiplied by 20
+Explanation shown after answering: Every row of [K] adds to zero, so a uniform 20 °C on all nodes needs no heat flow: the columns of the held nodes, times 20, move to the right-hand side and lift every free temperature by 20 °C, to 20.482, 20.621 and 20.386. Set T̄ = 20 in the figure above to see it.
 
 [notes-n5] Notes 5. Post-processing and accuracy
 The solution is a list of nodal values. Everything else — the temperature at a point, the flux, the hottest spot — is post-processing with the shape functions of Part 1, done one element at a time in that element’s local coordinates.
@@ -161,6 +173,9 @@ Key points:
 Quick check (not graded): The point (0.8, 0.2) m in the text’s 2 × 2 mesh (a = b = 0.5 m) lies in element 2. Its local coordinates are
 Options: (0.8, 0.2) | (0.3, 0.2) | (0.3, 0.7)
 Explanation shown after answering: Element 2 has its local node 1 at global (0.5, 0), so x_{loc} = 0.8 − 0.5 = 0.3 and y_{loc} = 0.2 − 0 = 0.2. Using (0.8, 0.2) in N_i gives negative shape functions, the usual sign that the coordinates were not converted.
+Quick check (not graded): Inside one bilinear element, how does the flux component q_x change from point to point?
+Options: It is the same everywhere | It changes with y only, in a straight line | It changes with x and with y
+Explanation shown after answering: T contains 1, x, y and xy, so ∂T/∂x contains a constant and y: q_x = −k ∂T/∂x is linear in y and does not change along x. Move the point sideways in the figure above and q_x stays; move it up and q_x changes.
 
 [notes-n6] Notes 6. The script, the assignment and what comes next
 The script is the pipeline in thirty lines. Read it against the seven steps and every block has a name.
@@ -200,6 +215,9 @@ Key points:
 Quick check (not graded): With no heat source and two opposite edges held at fixed temperatures, a 1 × 1 mesh of one bilinear element gives
 Options: the exact linear field | an answer about 5% high | a singular matrix
 Explanation shown after answering: The exact field is linear in x, and the bilinear element contains 1, x and y, so it reproduces that field exactly on any mesh. This is the patch-test check of §5; the 5% error belongs to the curved field of the plate with a source.
+Quick check (not graded): Plane stress, the next topic, has two unknowns at each node. For a four-node element, the element matrix becomes
+Options: 4 × 4 | 8 × 8 | 16 × 16
+Explanation shown after answering: Four nodes with u and v at each give eight dofs, so [k] is 8 × 8. Every step of this part is repeated: only the number of unknowns per node, [E] and the operator {∂} change.
 
 [slides-1] Slide 1: 2D Heat Transfer Part 2 of 2
 SEAA 4243 Finite Element Method · 2L + 1T 2D Heat Transfer Part 2 of 2 From the weak form to the solution: [k], assembly, Dirichlet conditions, post-processing and the MATLAB code Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab) ,

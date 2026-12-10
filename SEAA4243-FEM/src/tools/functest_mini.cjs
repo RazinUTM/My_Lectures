@@ -406,6 +406,56 @@ const PARTS = {
       ok(!bad.length && near(one1, 3.5327 * sq, 0.0051) && near(one2, 34.807 * sq, 0.011), '§5: the roots found in the browser equal the notes: 20.59, 130.08, 439.94, 1276.91 rad/s with two elements, Table 5.2 for 4 and 8, and 3.5327, 34.807 √(EI/ρAL⁴) for one: ' + bad.join(' ; ') + ' ' + one1 + ' ' + one2);
       await set(page, 'mini-n5', { n: 2, mode: 4 }); o = await outs(page, 'mini-n5'); ok(o[2] === '+80.43' || /^\+80\.4/.test(o[2]), '§5 quick check 5: with two elements ω4 is 80.4% too high: ' + o.join(' '));
     }
+  },
+  '02-heat-transfer-2': {
+    where: 'mini-n2:ht2-k mini-n3:ht2-conn mini-n4:ht2-solve mini-n5:ht2-post',
+    bm: { set: ['mini-n4', { qh: 600, k: 300, Tb: 0 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /semua yang dijana/.test(document.querySelector('#mini-n4 .mout').textContent) },
+    async body(page) {
+      const sv = (a, b, kx, ky) => [b * kx / (3 * a) + a * ky / (3 * b), -b * kx / (3 * a) + a * ky / (6 * b), -b * kx / (6 * a) - a * ky / (6 * b), b * kx / (6 * a) - a * ky / (3 * b)];
+      const cells = id => page.evaluate(id => [...document.querySelectorAll('#' + id + ' svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent), id);
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '200.0 · −50.0 | −100.0 · −50.0 | 0.0 | 37.50', '§2 the element of the text: s = 200, −50, −100, −50 (2.51), row sum 0, load 37.5 (2.52): ' + o.join(' | '));
+      let bad = [];
+      const dN = (x, y, a, b) => [[-(b - y), b - y, y, -y].map(v => v / (a * b)), [-(a - x), -x, x, a - x].map(v => v / (a * b))];   // ∂N/∂x and ∂N/∂y of the bilinear element
+      for (const P of [{ a: 0.5, b: 0.5, kx: 300, ky: 300 }, { a: 2, b: 0.25, kx: 50, ky: 600 }, { a: 0.75, b: 1.5, kx: 450, ky: 100 }, { a: 1, b: 1, kx: 600, ky: 600 }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const k = (await cells('mini-n2')).map(num), s = sv(P.a, P.b, P.kx, P.ky);
+        // k_ij = ∫∫ (kx N_i,x N_j,x + ky N_i,y N_j,y) dA by the 2 × 2 Gauss rule, exact for these integrands
+        const ref = [], gp = [0.5 - 0.5 / Math.sqrt(3), 0.5 + 0.5 / Math.sqrt(3)];
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let I = 0; for (const u of gp) for (const v of gp) { const d = dN(u * P.a, v * P.b, P.a, P.b); I += (P.kx * d[0][i] * d[0][j] + P.ky * d[1][i] * d[1][j]) * P.a * P.b / 4; } ref.push(I); }
+        const sh = o[0].split(' · ').concat(o[1].split(' · ')).map(num);
+        if (k.length !== 16 || k.some((v, i) => !near(v, ref[i], 0.051)) || sh.some((v, i) => !near(v, s[i], 0.051)) || num(o[2]) !== 0 || !near(num(o[3]), 600 * P.a * P.b / 4, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: s1 … s4 of (2.49) and the sixteen entries against ∫∫ {∂N}ᵀ[E]{∂N} dA by Gauss integration written out in the test, for four elements: ' + bad.join(' ; '));
+      const KF = [[200, -50, 0, -50, -100, 0, 0, 0, 0], [-50, 400, -50, -100, -100, -100, 0, 0, 0], [0, -50, 200, 0, -100, -50, 0, 0, 0], [-50, -100, 0, 400, -100, 0, -50, -100, 0], [-100, -100, -100, -100, 800, -100, -100, -100, -100], [0, -100, -50, 0, -100, 400, 0, -100, -50], [0, 0, 0, -50, -100, 0, 200, -50, 0], [0, 0, 0, -100, -100, -100, -50, 400, -50], [0, 0, 0, 0, -100, -50, 0, -50, 200]];
+      bad = [];
+      for (let I = 1; I <= 9; I++) for (let J = 1; J <= 9; J++) { await set(page, 'mini-n3', { I, J }); o = await outs(page, 'mini-n3'); if (num(o[1]) !== KF[I - 1][J - 1] || (KF[I - 1][J - 1] === 0) !== /none/.test(o[0])) bad.push(I + ',' + J + ': ' + o.join(' | ')); }
+      ok(!bad.length, '§3: all 81 entries K_IJ equal the matrix (2.53) typed from the notes; a zero exactly where no element holds both nodes: ' + bad.join(' ; '));
+      await set(page, 'mini-n3', { I: 2, J: 5 }); o = await outs(page, 'mini-n3'); ok(o[0] === '1 · 2' && o[1] === '−100', '§3 quick check 3: two elements contribute to K25 = −100: ' + o.join(' | '));
+      await set(page, 'mini-n4', { qh: 600, k: 300, Tb: 0 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' ') === '0.482 0.621 0.386 600.0', '§4 the plate of the text, (2.55): T2 = 0.482, T3 = 0.621, T5 = 0.386 °C; 600 W/m leaves, all that is generated: ' + o.join(' '));
+      await set(page, 'mini-n4', { Tb: 20 }); o = await outs(page, 'mini-n4'); ok(o.join(' ') === '20.482 20.621 20.386 600.0', '§4 the new quick check: held edges at 20 °C lift every free temperature by 20 °C: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ qh: 1200, k: 100, Tb: 50 }, { qh: 100, k: 600, Tb: 5 }, { qh: 0, k: 250, Tb: 35 }, { qh: 900, k: 450, Tb: 0 }]) {
+        await set(page, 'mini-n4', P); o = (await outs(page, 'mini-n4')).map(num); const f = P.qh / 600 * 300 / P.k;
+        // the reduced system (2.54) of the notes scales with q_h/k; residual of its first row checked with the shown values
+        const t2 = o[0] - P.Tb, t3 = o[1] - P.Tb, t5 = o[2] - P.Tb, res = (400 * t2 - 50 * t3 - 100 * t5 - 100 * t2) * P.k / 300 - 75 * P.qh / 600;
+        if (!near(t2, 0.48214 * f, 0.0011) || !near(t3, 0.62143 * f, 0.0011) || !near(t5, 0.38571 * f, 0.0011) || Math.abs(res) > 0.25 * Math.max(1, f) || !near(o[3], P.qh, 0.051)) bad.push(JSON.stringify(P) + ': ' + o.join(' ') + ' res ' + res);
+      }
+      ok(!bad.length, '§4: the rise above T̄ scales with q_h/k, the first row of (2.54) is satisfied, and the heat leaving equals q_h × 1 m², for four plates: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { x: 0.3, y: 0.2 }); o = await outs(page, 'mini-n5');
+      ok(/^1 · \(0\.30, 0\.20\)/.test(o[0]) && o[1] === '0.24 · 0.36 · 0.24 · 0.16' && o[2] === '0.266', '§5 Activity 6: (0.3, 0.2) lies in element 1, N = 0.24, 0.36, 0.24, 0.16, T = 0.266 °C: ' + o.join(' | '));
+      await set(page, 'mini-n5', { x: 0.8, y: 0.2 }); o = await outs(page, 'mini-n5'); ok(/^2 · \(0\.30, 0\.20\)/.test(o[0]), '§5 quick check 5: (0.8, 0.2) lies in element 2 with local coordinates (0.3, 0.2): ' + o[0]);
+      await set(page, 'mini-n5', { x: 0.75, y: 0.25 }); o = await outs(page, 'mini-n5'); ok(o[3] === '−70.7 · 70.7', '§5 the centroid of element 2: q = (−70.7, +70.7) W/m², as in the notes: ' + o[3]);
+      const a5 = (await outs(page, 'mini-n5'))[3]; await set(page, 'mini-n5', { x: 0.95 }); const b5 = (await outs(page, 'mini-n5'))[3]; await set(page, 'mini-n5', { y: 0.45 }); const c5 = (await outs(page, 'mini-n5'))[3];
+      ok(a5.split(' · ')[0] === b5.split(' · ')[0] && b5.split(' · ')[0] !== c5.split(' · ')[0], '§5 the new quick check: inside an element q_x does not change along x and does change with y: ' + [a5, b5, c5].join(' | '));
+      bad = [];
+      const Tn = [0, 0.482143, 0.621429, 0, 0.385714, 0.482143, 0, 0, 0], conn = [[1, 2, 5, 4], [2, 3, 6, 5], [4, 5, 8, 7], [5, 6, 9, 8]];
+      for (const P of [{ x: 0.3, y: 0.2 }, { x: 1, y: 0 }, { x: 0.55, y: 0.9 }, { x: 0.1, y: 0.65 }, { x: 0.5, y: 0.5 }]) {
+        await set(page, 'mini-n5', P); o = await outs(page, 'mini-n5'); const ix = P.x > 0.5 ? 1 : 0, iy = P.y > 0.5 ? 1 : 0, c = conn[2 * iy + ix], xl = P.x - 0.5 * ix, yl = P.y - 0.5 * iy, N = [(0.5 - xl) * (0.5 - yl), xl * (0.5 - yl), xl * yl, yl * (0.5 - xl)].map(v => v / 0.25), T = N.reduce((s, v, i) => s + v * Tn[c[i] - 1], 0);
+        if (!near(num(o[2]), T, 0.00051) || o[1] !== N.map(v => v.toFixed(2)).join(' · ')) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§5: the element, the shape functions and T = {N}{T̂} from the nodal values of the notes, at five points: ' + bad.join(' ; '));
+    }
   }
 };
 

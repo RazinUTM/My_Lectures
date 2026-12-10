@@ -4,7 +4,7 @@ model, and verification against validation with the stage gates of the hybrid pr
 Every number was recomputed with SEAA4243-FEM/code/fe_heat_q4.py and fe_plane_stress.py; the patch test of Example 4
 with a small independent assembly that calls fe_plane_stress.element_stiffness. ANSYS values are never quoted as
 measured: the page gives the predictions a correct run must reproduce, and says where Mechanical may differ."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MINI, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 import re
 
@@ -104,6 +104,7 @@ def notes(A):
         + NOTE("The most common failure in student projects", "Kegagalan paling biasa dalam projek pelajar",
                "A wrong unit system: geometry drawn in mm with loads in N and E in Pa is a model of a different structure, and nothing in the solver objects. A wrong unit shows up as a factor of 10³ or 10⁶ somewhere — which is why every result is predicted first.",
                "Unit system yang salah: geometri dilukis dalam mm dengan load dalam N dan E dalam Pa ialah model struktur yang lain, dan solver tidak membantah langsung. Unit yang salah muncul sebagai faktor 10³ atau 10⁶ di suatu tempat — sebab itulah setiap keputusan diramal dahulu.")
+        + MINI("an-load")
         + KP([("Six Workbench cells = six hand steps; the software integrates and assembles, you decide the idealisation.", "Enam sel Workbench = enam langkah tangan; perisian meng-integrate dan assemble, anda menentukan idealisation."),
               ("q<sub>y</sub> = −5 kN m<sup>−1</sup> on a 2 m edge, t = 0.01 m: Force −10 000 N or Pressure −500 kPa; Pressure × edge area gives the Force back.", "q<sub>y</sub> = −5 kN m<sup>−1</sup> pada tepi 2 m, t = 0.01 m: Force −10 000 N atau Pressure −500 kPa; Pressure × luas tepi memberi semula Force."),
               ("Hand mesh: Edge Sizing 2 and 2, Linear. Plate 16 × 16: Element Size 0.0625 m.", "Mesh tangan: Edge Sizing 2 dan 2, Linear. Plat 16 × 16: Element Size 0.0625 m.")])
@@ -111,6 +112,10 @@ def notes(A):
              [("a", "150 kPa", "150 kPa"), ("b", "4.5 kPa", "4.5 kPa"), ("c", "0.06 kPa", "0.06 kPa")],
              "a", "p = q/t = 3/0.02 = 150 kN m<sup>−2</sup> = 150 kPa. Check: 150 × (1.5 × 0.02) = 4.5 kN = q × 1.5, the total Force. 4.5 is that Force in kN, not a pressure; 0.06 is q × t.",
              "p = q/t = 3/0.02 = 150 kN m<sup>−2</sup> = 150 kPa. Semak: 150 × (1.5 × 0.02) = 4.5 kN = q × 1.5, iaitu jumlah Force. 4.5 ialah Force itu dalam kN, bukan pressure; 0.06 ialah q × t.")
+        + QC('q1b', 'The hand mesh of the cantilever has elements 2 m × 1 m. Which mesh setting reproduces it?', 'Mesh tangan cantilever mempunyai element 2 m × 1 m. Tetapan mesh mana yang menghasilkannya semula?',
+             [('a', 'Element Size 1 m', 'Element Size 1 m'), ('b', 'Edge Sizing: 2 divisions on every edge', 'Edge Sizing: 2 bahagian pada setiap tepi'), ('c', 'Element Size 2 m', 'Element Size 2 m')],
+             'b', 'An Element Size of 1 m gives 4 × 2 elements, and 2 m gives 2 × 1: one size cannot make a 2 m × 1 m element. The hand mesh is set by the number of divisions on each edge, 2 and 2, with Element Order Linear.',
+             'Element Size 1 m memberi 4 × 2 element, dan 2 m memberi 2 × 1: satu saiz tidak boleh menghasilkan element 2 m × 1 m. Mesh tangan ditetapkan dengan bilangan bahagian pada setiap tepi, 2 dan 2, dengan Element Order Linear.')
     )
     S.append(("n1", "From the textbook to Workbench", "Dari buku teks ke Workbench", body))
 
@@ -144,6 +149,7 @@ def notes(A):
         + NOTE("If the 2 × 2 run does not give 0.6214", "Jika run 2 × 2 tidak memberi 0.6214",
                "Check the node count first: 9 nodes means the hand mesh, 25 means a 4 × 4 mesh (corner 0.5968). Then the element order: Program Controlled gives quadratic elements. Both are common, and both are found in a minute because the answer was predicted.",
                "Semak bilangan node dahulu: 9 node bermaksud mesh tangan, 25 bermaksud mesh 4 × 4 (bucu 0.5968). Kemudian element order: Program Controlled memberi quadratic element. Kedua-duanya biasa, dan kedua-duanya ditemui dalam seminit kerana jawapannya sudah diramal.")
+        + MINI("an-plate")
         + KP([("Linear 2 × 2: 0.6214 at the corner, 0.4821 at the mid-edges — the hand calculation, to four decimals.", "Linear 2 × 2: 0.6214 di bucu, 0.4821 di tengah tepi — pengiraan tangan, hingga empat tempat perpuluhan."),
               ("16 × 16: 0.5898, +0.02% from the converged 0.5897; the hand mesh is +5.4%.", "16 × 16: 0.5898, +0.02% daripada 0.5897 yang converge; mesh tangan +5.4%."),
               ("Reaction on the cold edges = −Q A t: heat out equals heat generated on every mesh.", "Reaction pada tepi sejuk = −Q A t: haba keluar sama dengan haba dijana pada setiap mesh.")])
@@ -151,6 +157,10 @@ def notes(A):
              [("a", "the mesh is 4 × 4, not 2 × 2", "mesh ialah 4 × 4, bukan 2 × 2"), ("b", "the thickness is wrong", "ketebalan salah"), ("c", "the heat generation was entered per unit area", "penjanaan haba dimasukkan per unit luas")],
              "a", "0.5968 is exactly the 4 × 4 linear value: an Element Size of 0.25 m instead of 0.5 m. Thickness cannot change a temperature in this problem; a source in the wrong unit would change it by a large factor, not by 4%. Check Mesh → Statistics: 25 nodes.",
              "0.5968 ialah tepat nilai linear 4 × 4: Element Size 0.25 m dan bukannya 0.5 m. Ketebalan tidak boleh mengubah suhu dalam masalah ini; sumber dalam unit yang salah akan mengubahnya dengan faktor yang besar, bukan 4%. Semak Mesh → Statistics: 25 node.")
+        + QC('q2b', 'Your 2 × 2 run reads 0.6214 °C at the corner, but the Reaction probe on the cold edges reads −6 W, not −600 W. What explains it?', 'Run 2 × 2 anda menunjukkan 0.6214 °C di bucu, tetapi Reaction probe pada tepi sejuk menunjukkan −6 W, bukan −600 W. Apakah penjelasannya?',
+             [('a', 'the source was entered as 6 W m<sup>−3</sup>', 'source dimasukkan sebagai 6 W m<sup>−3</sup>'), ('b', 'the mesh is too coarse for the heat balance', 'mesh terlalu kasar untuk imbangan haba'), ('c', 'the thickness of the model is 0.01 m', 'ketebalan model ialah 0.01 m')],
+             'c', 'The temperature is right, so the source and the conductivity are right: a source 100 times smaller would give 0.0062 °C. The balance holds on every mesh, so the mesh is not the reason. The reaction is −Q A t: with t = 0.01 m it is −600 × 1 × 0.01 = −6 W. Thickness scales every heat flow and no temperature.',
+             'Suhu betul, jadi source dan conductivity betul: source yang 100 kali lebih kecil akan memberi 0.0062 °C. Imbangan haba tepat pada setiap mesh, jadi mesh bukan puncanya. Reaction ialah −Q A t: dengan t = 0.01 m, nilainya −600 × 1 × 0.01 = −6 W. Ketebalan menskala setiap aliran haba dan tidak mengubah sebarang suhu.')
     )
     S.append(("n2", "Demo 1 · the heat plate", "Demo 1 · plat haba", body))
 
@@ -184,6 +194,7 @@ def notes(A):
              "Laporkan mesh pertama yang selepasnya perubahan jatuh di bawah toleransi anda. Pada 1%: mesh quadratic 8 × 4, kerana refine seterusnya hanya mengubah deflection sebanyak 0.35%; ia 0.7% di bawah Timoshenko, dan 16 × 8 0.35% di bawah. Nyatakan dalam satu ayat dengan kedua-dua nombor.")
         + SB(P("The reaction column never changes: equilibrium holds exactly for every mesh, because the struck rows of [K]{U} − {R} balance the applied loads whatever the displacements. A reaction checks the loads and the supports; it says nothing about accuracy.",
                "Lajur reaction tidak pernah berubah: keseimbangan tepat bagi setiap mesh, kerana baris yang dibuang [K]{U} − {R} mengimbangi load yang dikenakan tanpa mengira displacement. Reaction menyemak load dan support; ia tidak memberitahu apa-apa tentang ketepatan."))
+        + MINI("an-study")
         + TRY("book22 study")
         + KP([("Linear 2 × 2 = the hand calculation (0.1306 m) when the element is the textbook Q4; quadratic 2 × 1 already gives 0.1780 m.", "Linear 2 × 2 = pengiraan tangan (0.1306 m) apabila element ialah Q4 buku teks; quadratic 2 × 1 sudah memberi 0.1780 m."),
               ("Quadratic study: changes 5.57%, 1.12%, 0.35%; report 8 × 4 or finer; Timoshenko 0.1919 m.", "Kajian quadratic: perubahan 5.57%, 1.12%, 0.35%; laporkan 8 × 4 atau lebih halus; Timoshenko 0.1919 m."),
@@ -192,6 +203,10 @@ def notes(A):
              [("a", "the 4 × 2 mesh, because the change from 2 × 1 is the largest", "mesh 4 × 2, kerana perubahan dari 2 × 1 paling besar"), ("b", "the 8 × 4 mesh (or finer): the next refinement changed it by 0.35%", "mesh 8 × 4 (atau lebih halus): refine seterusnya mengubahnya sebanyak 0.35%"), ("c", "only a mesh with zero change", "hanya mesh dengan perubahan sifar")],
              "b", "The change attached to a mesh tells how much that refinement moved the result. After 8 × 4 the next step moved it 0.35%, below 1%, so 8 × 4 is converged to the tolerance; reporting 16 × 8 is also fine. A zero change never comes: each halving only shrinks the error.",
              "Perubahan yang dilekatkan pada sesuatu mesh menunjukkan sejauh mana refine itu menggerakkan keputusan. Selepas 8 × 4 langkah seterusnya menggerakkannya 0.35%, di bawah 1%, jadi 8 × 4 sudah converge mengikut toleransi; melaporkan 16 × 8 juga boleh. Perubahan sifar tidak akan berlaku: setiap pembahagian dua hanya mengecilkan ralat.")
+        + QC('q3b', 'Your linear run has 9 nodes and the right reaction, but its tip deflection is much closer to 0.19 m than to the hand value, 0.1306 m. The most likely reason is', 'Run linear anda mempunyai 9 node dan reaction yang betul, tetapi tip deflection-nya jauh lebih dekat kepada 0.19 m berbanding nilai tangan, 0.1306 m. Punca yang paling mungkin ialah',
+             [('a', 'the element: with Element Control on Program Controlled, the linear element may use an enhanced-strain formulation', 'element: dengan Element Control pada Program Controlled, linear element mungkin menggunakan formulasi enhanced strain'), ('b', 'the load: it must be about 45% too large', 'load: ia mesti kira-kira 45% terlalu besar'), ('c', 'the mesh: it must be finer than 2 × 2', 'mesh: ia mesti lebih halus daripada 2 × 2')],
+             'a', 'Nine nodes is the 2 × 2 mesh, and a right reaction means the load is right. What differs is the element: ANSYS may give PLANE182 an enhanced-strain formulation that bends far better than the textbook Q4. Set Element Control to Manual with full integration to see 0.1306 m, and say in the report which element you used.',
+             'Sembilan node ialah mesh 2 × 2, dan reaction yang betul bermaksud load betul. Yang berbeza ialah element: ANSYS mungkin memberi PLANE182 formulasi enhanced strain yang melentur jauh lebih baik daripada Q4 buku teks. Tetapkan Element Control kepada Manual dengan full integration untuk melihat 0.1306 m, dan nyatakan dalam laporan element mana yang anda gunakan.')
     )
     S.append(("n3", "Demo 2 · the cantilever and the mesh study", "Demo 2 · cantilever dan kajian mesh", body))
 
@@ -225,6 +240,7 @@ def notes(A):
         + OK("The reaction was right in all four", "Reaction betul dalam keempat-empatnya",
              "R<sub>y</sub> = +10 000 N in every wrong model (the thickness one included): equilibrium does not catch idealisation errors. A wrong reaction means an input error — load, unit, direction, a missing or doubled support. A right reaction with a wrong deflection means an idealisation error. Different fixes.",
              "R<sub>y</sub> = +10 000 N dalam setiap model yang salah (termasuk model ketebalan): keseimbangan tidak menangkap ralat idealisation. Reaction yang salah bermaksud ralat input — load, unit, arah, support yang tertinggal atau berganda. Reaction yang betul dengan deflection yang salah bermaksud ralat idealisation. Pembetulan yang berbeza.")
+        + MINI("an-wrong")
         + TRY("pstrain point vonly thick")
         + KP([("Elemental Mean = centroid value: compare it with M(y − H/2)/I; ignore the Max tag at the fixed corner.", "Elemental Mean = nilai centroid: bandingkan dengan M(y − H/2)/I; abaikan tag Max di bucu tetap."),
               ("Plane strain −10%; vertex force +20% at the node; v-only support: warning; thickness: a power of ten.", "Plane strain −10%; daya bucu +20% pada node; support v sahaja: amaran; ketebalan: kuasa sepuluh."),
@@ -233,6 +249,10 @@ def notes(A):
              [("a", "the load: it must be a hundred times too small", "load: ia mesti seratus kali terlalu kecil"), ("b", "the thickness (and the unit system): the deflection is off by exactly 100", "ketebalan (dan unit system): deflection tersasar tepat 100 kali"), ("c", "the mesh: refine until it reaches 0.19 m", "mesh: refine sehingga mencapai 0.19 m")],
              "b", "The reaction is right, so the load and supports are right. A clean factor of 100 in a linear model points at a scaling input: t = 1 m instead of 0.01 m gives exactly 0.0019 m. Refinement never repairs an idealisation.",
              "Reaction betul, jadi load dan support betul. Faktor 100 yang tepat dalam model linear menunjukkan input penskalaan: t = 1 m dan bukannya 0.01 m memberi tepat 0.0019 m. Refine tidak pernah membaiki idealisation.")
+        + QC('q4b', 'With the Force moved to the top-right vertex, the loaded node deflects 0.2298 m (+20%) and the mid-depth node of the same edge 0.1875 m (−0.7%). Which do you compare with beam theory?', 'Dengan Force dipindahkan ke bucu kanan atas, node yang dibebankan melentur 0.2298 m (+20%) dan node tengah kedalaman pada tepi yang sama 0.1875 m (−0.7%). Yang mana anda bandingkan dengan beam theory?',
+             [('a', 'the loaded node: it is the largest deflection', 'node yang dibebankan: ia deflection yang terbesar'), ('b', 'the mid-depth node: away from the point load the solution is hardly changed', 'node tengah kedalaman: jauh dari point load, penyelesaian hampir tidak berubah'), ('c', 'the average of the two', 'purata kedua-duanya')],
+             'b', 'A force on a single vertex is a singularity: the value under it is a local effect of how the load was put on, not a deflection of the beam, while a short distance away the solution is almost that of the distributed load (St-Venant). Better still, put the load back on the edge, where it belongs.',
+             'Daya pada satu bucu ialah singularity: nilai di bawahnya ialah kesan setempat daripada cara load dikenakan, bukan deflection rasuk, manakala pada jarak yang pendek darinya penyelesaian hampir sama dengan load teragih (St-Venant). Lebih baik lagi, letakkan semula load pada tepi, tempat asalnya.')
     )
     S.append(("n4", "Stresses on screen, and four wrong models", "Stress pada skrin, dan empat model yang salah", body))
 
@@ -261,6 +281,7 @@ def notes(A):
                "<b>Masalah biasa run pertama:</b> geometri dalam mm; ketebalan tidak ditetapkan; point force pada bucu; seluruh tepi ditetapkan sedangkan struktur duduk di atas bearing; tiada kekangan dalam satu arah dalam satah (amaran rigid-body)."),
               ("<b>Deliverable at the end of the lab:</b> a screenshot of the reaction probe and of the coarse-mesh result, with the hand estimate written on the model plan.",
                "<b>Hasil di akhir makmal:</b> tangkapan skrin probe reaction dan keputusan mesh kasar, dengan anggaran tangan ditulis pada pelan model.")])
+        + MINI("an-gate")
         + KP([("Eight checks in order; stop at the first failure.", "Lapan semakan mengikut urutan; berhenti pada kegagalan pertama."),
               ("Reaction = load, and a hand estimate within a factor of 2, before any refinement.", "Reaction = load, dan anggaran tangan dalam faktor 2, sebelum sebarang refine."),
               ("Report: number, check, signed difference, convergence — one sentence.", "Laporan: nombor, semakan, perbezaan bertanda, convergence — satu ayat.")])
@@ -268,6 +289,10 @@ def notes(A):
              [("a", "refine the mesh until the deflection settles", "refine mesh sehingga deflection stabil"), ("b", "look for an idealisation or input error (supports, thickness, E, plane strain/stress) before refining", "cari ralat idealisation atau input (support, ketebalan, E, plane strain/stress) sebelum refine"), ("c", "report 3.1 mm, since the software is more accurate than a hand estimate", "laporkan 3.1 mm, kerana perisian lebih tepat daripada anggaran tangan")],
              "b", "A factor of 3.4 is outside the factor-of-2 gate. The reaction is right, so the loads are; the difference lies in stiffness or restraint — or in the hand estimate itself, which then needs fixing too. Refinement would converge to the same wrong model.",
              "Faktor 3.4 berada di luar pintu faktor 2. Reaction betul, jadi load betul; perbezaan terletak pada kekakuan atau kekangan — atau pada anggaran tangan itu sendiri, yang kemudiannya perlu dibaiki juga. Refine akan converge kepada model salah yang sama.")
+        + QC('q5b', 'The reaction probe of your coarse project model reads 8.0 kN; the load on your model plan is 10 kN. Next step?', 'Reaction probe model projek kasar anda menunjukkan 8.0 kN; load dalam pelan model anda ialah 10 kN. Langkah seterusnya?',
+             [('a', 'refine the mesh: a coarse mesh loses part of the load', 'refine mesh: mesh kasar kehilangan sebahagian load'), ('b', 'find the input error (load value, unit, the edge it acts on) before anything else', 'cari ralat input (nilai load, unit, tepi tempat ia bertindak) sebelum perkara lain'), ('c', 'go on to the hand estimate: 20% is inside the factor-of-2 gate', 'teruskan ke anggaran tangan: 20% berada di dalam gate faktor 2')],
+             'b', 'Step 7 has failed, so stop there. Equilibrium holds exactly on every mesh, so refinement cannot change a reaction: the model is carrying a different load from the one on your plan. The factor-of-2 gate belongs to the hand estimate of step 8; the reaction must equal the load.',
+             'Langkah 7 telah gagal, jadi berhenti di situ. Keseimbangan tepat pada setiap mesh, jadi refine tidak boleh mengubah reaction: model itu membawa load yang berbeza daripada load dalam pelan anda. Gate faktor 2 ialah untuk anggaran tangan dalam langkah 8; reaction mesti sama dengan load.')
     )
     S.append(("n5", "Your project model: the first verified run", "Model projek anda: run pertama yang disahkan", body))
 
@@ -325,6 +350,10 @@ def notes(A):
              [("a", "yes: an exact patch test proves the element", "ya: patch test yang tepat membuktikan element itu"), ("b", "no: it proves consistency for that stress state only; a wrong shear term passes it, so Gate 2 (bending against Timoshenko) is still needed", "tidak: ia membuktikan konsistensi bagi keadaan stress itu sahaja; term shear yang salah melepasinya, jadi Gate 2 (bending berbanding Timoshenko) masih diperlukan"), ("c", "yes, if ANSYS gives the same displacement", "ya, jika ANSYS memberi displacement yang sama")],
              "b", "In uniform tension σ<sub>xy</sub> = 0, so the shear row of [E] is never exercised: with Ē in place of Ē(1 − ν)/2 the patch is still exact, while the cantilever comes out 11.6% stiff. Each gate proves something specific; together they build the case. ANSYS would agree on the patch too — for the same reason.",
              "Dalam tegangan seragam σ<sub>xy</sub> = 0, jadi baris shear [E] tidak pernah diuji: dengan Ē menggantikan Ē(1 − ν)/2 patch masih tepat, manakala cantilever menjadi 11.6% terlalu kaku. Setiap gate membuktikan sesuatu yang khusus; bersama-sama ia membina hujah. ANSYS juga akan sepakat pada patch itu — atas sebab yang sama.")
+        + QC('q6b', 'ANSYS and your group’s solver agree on the tip deflection of your model to 0.1%. What has been shown?', 'ANSYS dan solver kumpulan anda sepakat pada tip deflection model anda hingga 0.1%. Apakah yang telah ditunjukkan?',
+             [('a', 'that the model represents the real structure', 'bahawa model itu mewakili struktur sebenar'), ('b', 'nothing: one program cannot check another', 'tiada apa-apa: satu program tidak boleh menyemak program lain'), ('c', 'that both solve the same mathematical model correctly; whether that model represents the real structure is still open', 'bahawa kedua-duanya menyelesaikan model matematik yang sama dengan betul; sama ada model itu mewakili struktur sebenar masih belum terjawab')],
+             'c', 'Two independent implementations that agree are strong evidence of verification: the equations are solved right. Validation asks whether they are the right equations, and only measurements answer it: both codes would agree just as well on a plane strain model of a thin plate.',
+             'Dua pelaksanaan bebas yang sepakat ialah bukti verification yang kuat: persamaan diselesaikan dengan betul. Validation bertanya sama ada itu persamaan yang betul, dan hanya pengukuran boleh menjawabnya: kedua-dua kod akan sepakat sama baiknya pada model plane strain bagi plat nipis.')
     )
     S.append(("n6", "Verification, validation and the hybrid project", "Verification, validation dan projek hibrid", body))
 
@@ -393,6 +422,7 @@ def notes(A):
         + NOTE("Check these against your own screen", "Semak semua ini dengan skrin anda sendiri",
                "Menus move between releases, and videos online often use another release or another geometry editor. When a step here and a video disagree, follow the object names here and check the result against a prediction, as in §2–§5; ask the lecturer when a menu named here cannot be found.",
                "Menu berubah tempat antara release, dan video dalam talian sering menggunakan release lain atau editor geometri lain. Apabila satu langkah di sini dan sebuah video tidak sepadan, ikut nama objek di sini dan semak keputusan dengan ramalan, seperti dalam §2–§5; tanya pensyarah apabila menu yang dinamakan di sini tidak dapat dijumpai.")
+        + MINI("an-func")
         + KP([("“Curve” means a curved edge (Geometry), a varying load (Function), a result along a line (Path) or a convergence curve (your table).", "“Curve” bermaksud tepi melengkung (Geometry), load yang berubah (Function), keputusan sepanjang garisan (Path) atau lengkung convergence (jadual anda)."),
               ("Analysis Type 2D first; right-click Geometry → New DesignModeler Geometry; sketch on XYPlane; Surfaces From Sketches needs a closed sketch.", "Analysis Type 2D dahulu; klik kanan Geometry → New DesignModeler Geometry; sketch pada XYPlane; Surfaces From Sketches memerlukan sketch tertutup."),
               ("Path: Construction Geometry → Path (Two Points or Edge), then the result with Scoping Method = Path; Export for Excel.", "Path: Construction Geometry → Path (Two Points atau Edge), kemudian keputusan dengan Scoping Method = Path; Export untuk Excel."),
@@ -403,6 +433,10 @@ def notes(A):
               ("c", "a finer mesh, then read the colours of the contour plot", "mesh yang lebih halus, kemudian baca warna contour plot")],
              "a", "A path samples the result at evenly spaced points along the line and gives the graph and its table, ready to export. A probe gives one value (here σ<sub>x</sub> ≈ 0 at mid-depth); colours give a range, not a curve.",
              "Path mengambil sampel keputusan pada titik berjarak sama sepanjang garisan dan memberi graf serta jadualnya, sedia untuk di-export. Probe memberi satu nilai (di sini σ<sub>x</sub> ≈ 0 di tengah kedalaman); warna memberi julat, bukan lengkung.")
+        + QC('q7b', 'Water 4 m deep stands against a wall whose base is at y = 0 (m, N). Which Function do you type for the Pressure?', 'Air sedalam 4 m menolak dinding yang tapaknya pada y = 0 (m, N). Function mana yang anda taip untuk Pressure?',
+             [('a', '<code>=9810*(4-y)</code>', '<code>=9810*(4-y)</code>'), ('b', '<code>=9810*y</code>', '<code>=9810*y</code>'), ('c', '<code>=9810*4</code>', '<code>=9810*4</code>')],
+             'a', 'The depth below the surface is 4 − y, so the pressure is γ<sub>w</sub>(4 − y): zero at the surface, 39.2 kPa at the base. =9810*y is the same triangle upside down; =9810*4 puts the base pressure on the whole height and doubles the total. Check after Solve: ½ × 9810 × 4² × t = 78.5 kN per metre of thickness.',
+             'Kedalaman di bawah permukaan ialah 4 − y, jadi tekanannya γ<sub>w</sub>(4 − y): sifar di permukaan, 39.2 kPa di tapak. =9810*y ialah segi tiga yang sama tetapi terbalik; =9810*4 meletakkan tekanan tapak pada seluruh ketinggian dan menggandakan jumlahnya. Semak selepas Solve: ½ × 9810 × 4² × t = 78.5 kN bagi setiap meter ketebalan.')
     )
     S.append(("n7", "Workbench how-to: the steps students ask about", "Panduan Workbench: langkah yang sering ditanya pelajar", body))
     return S

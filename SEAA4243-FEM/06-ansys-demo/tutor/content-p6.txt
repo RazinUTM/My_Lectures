@@ -39,6 +39,9 @@ Key points:
 Quick check (not graded): A load of 3 kN m^{−1} acts on a 1.5 m edge of a plate 0.02 m thick. The Pressure to enter is
 Options: 150 kPa | 4.5 kPa | 0.06 kPa
 Explanation shown after answering: p = q/t = 3/0.02 = 150 kN m^{−2} = 150 kPa. Check: 150 × (1.5 × 0.02) = 4.5 kN = q × 1.5, the total Force. 4.5 is that Force in kN, not a pressure; 0.06 is q × t.
+Quick check (not graded): The hand mesh of the cantilever has elements 2 m × 1 m. Which mesh setting reproduces it?
+Options: Element Size 1 m | Edge Sizing: 2 divisions on every edge | Element Size 2 m
+Explanation shown after answering: An Element Size of 1 m gives 4 × 2 elements, and 2 m gives 2 × 1: one size cannot make a 2 m × 1 m element. The hand mesh is set by the number of divisions on each edge, 2 and 2, with Element Order Linear.
 
 [notes-n2] Notes 2. Demo 1 · the heat plate
 The first demonstration is the plate of Heat Transfer Part 2: 1 m square, k = 300 W m^{−1} K^{−1}, 600 W m^{−3} generated inside, 0 °C on the top and left edges, nothing on the other two. Its answers are already known, so the run is a test of the model, not a source of new numbers.
@@ -70,6 +73,9 @@ Key points:
 Quick check (not graded): Your “linear 2 × 2” plate run shows 0.5968 °C at the corner instead of 0.6214. The most likely cause is
 Options: the mesh is 4 × 4, not 2 × 2 | the thickness is wrong | the heat generation was entered per unit area
 Explanation shown after answering: 0.5968 is exactly the 4 × 4 linear value: an Element Size of 0.25 m instead of 0.5 m. Thickness cannot change a temperature in this problem; a source in the wrong unit would change it by a large factor, not by 4%. Check Mesh → Statistics: 25 nodes.
+Quick check (not graded): Your 2 × 2 run reads 0.6214 °C at the corner, but the Reaction probe on the cold edges reads −6 W, not −600 W. What explains it?
+Options: the source was entered as 6 W m^{−3} | the mesh is too coarse for the heat balance | the thickness of the model is 0.01 m
+Explanation shown after answering: The temperature is right, so the source and the conductivity are right: a source 100 times smaller would give 0.0062 °C. The balance holds on every mesh, so the mesh is not the reason. The reaction is −Q A t: with t = 0.01 m it is −600 × 1 × 0.01 = −6 W. Thickness scales every heat flow and no temperature.
 
 [notes-n3] Notes 3. Demo 2 · the cantilever and the mesh study
 The second demonstration is the cantilever of Plane Stress Part 2: 4 m × 2 m, t = 0.01 m, fixed on the left, −10 kN on the right edge. Two things are predicted: the 2 × 2 linear run must give the hand value, 0.1306 m, and a refined quadratic mesh must approach Timoshenko beam theory, 0.1919 m.
@@ -100,6 +106,9 @@ Key points:
 Quick check (not graded): A group’s quadratic study gives tip deflections whose changes are 5.6%, 1.1% and 0.35% (meshes 4 × 2, 8 × 4, 16 × 8). With a 1% tolerance they should report
 Options: the 4 × 2 mesh, because the change from 2 × 1 is the largest | the 8 × 4 mesh (or finer): the next refinement changed it by 0.35% | only a mesh with zero change
 Explanation shown after answering: The change attached to a mesh tells how much that refinement moved the result. After 8 × 4 the next step moved it 0.35%, below 1%, so 8 × 4 is converged to the tolerance; reporting 16 × 8 is also fine. A zero change never comes: each halving only shrinks the error.
+Quick check (not graded): Your linear run has 9 nodes and the right reaction, but its tip deflection is much closer to 0.19 m than to the hand value, 0.1306 m. The most likely reason is
+Options: the element: with Element Control on Program Controlled, the linear element may use an enhanced-strain formulation | the load: it must be about 45% too large | the mesh: it must be finer than 2 × 2
+Explanation shown after answering: Nine nodes is the 2 × 2 mesh, and a right reaction means the load is right. What differs is the element: ANSYS may give PLANE182 an enhanced-strain formulation that bends far better than the textbook Q4. Set Element Control to Manual with full integration to see 0.1306 m, and say in the report which element you used.
 
 [notes-n4] Notes 4. Stresses on screen, and four wrong models
 A stress contour is the most persuasive and the least reliable picture Mechanical draws. Three questions from Plane Stress Part 3 decide what it means: what is being averaged, where the maximum sits, and whether that maximum converges.
@@ -131,6 +140,9 @@ Key points:
 Quick check (not graded): A run of the cantilever reads R_y = +10 000 N and a tip deflection of 0.0019 m. What do you check first?
 Options: the load: it must be a hundred times too small | the thickness (and the unit system): the deflection is off by exactly 100 | the mesh: refine until it reaches 0.19 m
 Explanation shown after answering: The reaction is right, so the load and supports are right. A clean factor of 100 in a linear model points at a scaling input: t = 1 m instead of 0.01 m gives exactly 0.0019 m. Refinement never repairs an idealisation.
+Quick check (not graded): With the Force moved to the top-right vertex, the loaded node deflects 0.2298 m (+20%) and the mid-depth node of the same edge 0.1875 m (−0.7%). Which do you compare with beam theory?
+Options: the loaded node: it is the largest deflection | the mid-depth node: away from the point load the solution is hardly changed | the average of the two
+Explanation shown after answering: A force on a single vertex is a singularity: the value under it is a local effect of how the load was put on, not a deflection of the beam, while a short distance away the solution is almost that of the distributed load (St-Venant). Better still, put the load back on the edge, where it belongs.
 
 [notes-n5] Notes 5. Your project model: the first verified run
 The last block of the session is your own structure, from the model plan of Plane Stress Part 3. The aim is not a refined answer; it is a coarse model you can trust enough to refine. That takes eight checks, in this order, stopping at the first failure.
@@ -155,6 +167,9 @@ Key points:
 Quick check (not graded): Your coarse project model has the right reaction, but its deflection is 3.1 mm where your hand estimate is 0.9 mm. Next step?
 Options: refine the mesh until the deflection settles | look for an idealisation or input error (supports, thickness, E, plane strain/stress) before refining | report 3.1 mm, since the software is more accurate than a hand estimate
 Explanation shown after answering: A factor of 3.4 is outside the factor-of-2 gate. The reaction is right, so the loads are; the difference lies in stiffness or restraint — or in the hand estimate itself, which then needs fixing too. Refinement would converge to the same wrong model.
+Quick check (not graded): The reaction probe of your coarse project model reads 8.0 kN; the load on your model plan is 10 kN. Next step?
+Options: refine the mesh: a coarse mesh loses part of the load | find the input error (load value, unit, the edge it acts on) before anything else | go on to the hand estimate: 20% is inside the factor-of-2 gate
+Explanation shown after answering: Step 7 has failed, so stop there. Equilibrium holds exactly on every mesh, so refinement cannot change a reaction: the model is carrying a different load from the one on your plan. The factor-of-2 gate belongs to the hand estimate of step 8; the reaction must equal the load.
 
 [notes-n6] Notes 6. Verification, validation and the hybrid project
 Two different questions hide behind “is the model right?”. Asking them separately is what turns a colour plot into evidence.
@@ -189,6 +204,9 @@ Key points:
 Quick check (not graded): Your group’s solver reproduces the tension patch test to 10^{−17} m. Can you conclude that it is correct?
 Options: yes: an exact patch test proves the element | no: it proves consistency for that stress state only; a wrong shear term passes it, so Gate 2 (bending against Timoshenko) is still needed | yes, if ANSYS gives the same displacement
 Explanation shown after answering: In uniform tension σ_{xy} = 0, so the shear row of [E] is never exercised: with Ē in place of Ē(1 − ν)/2 the patch is still exact, while the cantilever comes out 11.6% stiff. Each gate proves something specific; together they build the case. ANSYS would agree on the patch too — for the same reason.
+Quick check (not graded): ANSYS and your group’s solver agree on the tip deflection of your model to 0.1%. What has been shown?
+Options: that the model represents the real structure | nothing: one program cannot check another | that both solve the same mathematical model correctly; whether that model represents the real structure is still open
+Explanation shown after answering: Two independent implementations that agree are strong evidence of verification: the equations are solved right. Validation asks whether they are the right equations, and only measurements answer it: both codes would agree just as well on a plane strain model of a thin plate.
 
 [notes-n7] Notes 7. Workbench how-to: the steps students ask about
 The demonstrations use rectangles. Your project structure will not: it has arcs, holes and fillets, loads that vary along an edge, and results you want as a curve rather than a colour plot. This section collects those steps for ANSYS Student, the free version downloaded from the Ansys website, which includes Workbench, DesignModeler, Discovery and Mechanical. The menu names were checked against the Ansys Help for release 2026 R1; if a menu sits elsewhere in your version, the object and its name are the same.
@@ -245,6 +263,9 @@ Key points:
 Quick check (not graded): You need σ_x across the depth of the cantilever at x = 2 m as a graph for your report. What do you add in Mechanical?
 Options: a Path from (2, 0, 0) to (2, 2, 0), then Normal Stress X with Scoping Method = Path | a Probe at (2, 1, 0) | a finer mesh, then read the colours of the contour plot
 Explanation shown after answering: A path samples the result at evenly spaced points along the line and gives the graph and its table, ready to export. A probe gives one value (here σ_x ≈ 0 at mid-depth); colours give a range, not a curve.
+Quick check (not graded): Water 4 m deep stands against a wall whose base is at y = 0 (m, N). Which Function do you type for the Pressure?
+Options: =9810*(4-y) | =9810*y | =9810*4
+Explanation shown after answering: The depth below the surface is 4 − y, so the pressure is γ_w(4 − y): zero at the surface, 39.2 kPa at the base. =9810*y is the same triangle upside down; =9810*4 puts the base pressure on the whole height and doubles the total. Check after Solve: ½ × 9810 × 4² × t = 78.5 kN per metre of thickness.
 
 [slides-1] Slide 1: ANSYS demo: hand calculation versus software
 SEAA 4243 Finite Element Method · computer lab · 3 hours ANSYS demo: hand calculation versus software The two textbook problems rebuilt in Workbench — predict, run, compare, explain — then your project model gets its first run Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., MSNM 2020 — §2.3 (plate) and §3.4 (cantil

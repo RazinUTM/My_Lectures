@@ -598,6 +598,82 @@ const PARTS = {
       }
       ok(!bad.length, '§5: qℓ/6, 2qℓ/3, qℓ/6 equal ∫ q N ds with the quadratic shape functions of a side, for two loads: ' + bad.join(' ; '));
     }
+  },
+  '06-ansys-demo': {
+    where: 'mini-n1:an-load mini-n2:an-plate mini-n3:an-study mini-n4:an-wrong mini-n5:an-gate mini-n7:an-func',
+    phone: [['mini-n7', { H: 10, t: 1, y: 10 }], ['mini-n3', { order: 'lin', tol: 1 }]],
+    bm: { set: ['mini-n5', { r: 0.3, fe: 33.4 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n1').textContent) && /di dalam gate/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      const sp = t => num(String(t).replace(/\s/g, ''));      // "−10 000" -> −10000
+      let o = await outs(page, 'mini-n1');
+      ok(sp(o[0]) === -500 && sp(o[1]) === -10000 && sp(o[2]) === -10000, '§1 the worked conversion: q = −5 kN/m on 2 m, t = 0.01 m gives Pressure −500 kPa, Force −10 000 N, and Pressure × (ℓ t) returns the Force: ' + o.join(' | '));
+      ok(/only −100\sN: 100 times too little/.test(await all(page, 'mini-n1')), '§1 the note: q typed into the Pressure field gives −100 N, 100 times too little');
+      await set(page, 'mini-n1', { q: 3, l: 1.5, t: 0.02 }); o = await outs(page, 'mini-n1');
+      ok(sp(o[0]) === 150 && sp(o[1]) === 4500 && sp(o[2]) === 4500, '§1 quick check 1: 3 kN/m on 1.5 m, t = 0.02 m gives 150 kPa and 4500 N: ' + o.join(' | '));
+      let bad = [];
+      for (const P of [{ q: -12.5, l: 3.5, t: 0.015 }, { q: 7, l: 0.5, t: 0.05 }, { q: -0.5, l: 6, t: 0.005 }]) {
+        await set(page, 'mini-n1', P); o = (await outs(page, 'mini-n1')).map(sp);
+        if (!near(o[0], P.q / P.t, 0.051) || !near(o[1], 1000 * P.q * P.l, 0.6) || !near(o[2], (P.q / P.t) * 1000 * P.l * P.t, 0.6)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§1: Pressure = q/t, Force = q ℓ and their check, written out here, for three loads: ' + bad.join(' ; '));
+      await set(page, 'mini-n1', { q: -5, l: 2, t: 0.01 });
+      // §2: the 2 × 2 plate of Heat Transfer Part 2 solved here from its own four equations (K_22 = 400, K_23 = −50, K_25 = −100, K_26 = −100, K_33 = 200, K_35 = −100, K_36 = −50, K_55 = 800, K_56 = −100, K_66 = 400; loads 75, 37.5, 150, 75)
+      const A = [[400, -50, -100, -100], [-50, 200, -100, -50], [-100, -100, 800, -100], [-100, -50, -100, 400]], F = [75, 37.5, 150, 75], T = [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const f = A[j][i] / A[i][i]; for (let k = i; k < 4; k++) A[j][k] -= f * A[i][k]; F[j] -= f * F[i]; }
+      for (let i = 3; i >= 0; i--) { let f = F[i]; for (let k = i + 1; k < 4; k++) f -= A[i][k] * T[k]; T[i] = f / A[i][i]; }
+      o = await outs(page, 'mini-n2');
+      ok(o[0] === '0.6214' && o[1] === '+5.4' && o[2] === '9 · 0.5 m' && o[3] === '600.0' && /0\.4821/.test(await txt(page, 'mini-n2')), '§2 the hand mesh: 0.6214 °C at the corner (+5.4%), 0.4821 at the mid-edges, 9 nodes, Element Size 0.5 m, 600 W out: ' + o.join(' | '));
+      ok(near(num(o[0]), T[1], 6e-5) && near(T[0], 0.4821, 6e-5) && near(T[0], T[3], 1e-12), '§2: the four equations of Part 2, solved in this test, give the same corner value (and T_2 = T_6 = 0.4821): ' + T.map(v => v.toFixed(4)).join(', '));
+      bad = [];
+      for (const [mesh, corner, nodes] of [['4x4', '0.5968', '25 · 0.25 m'], ['8x8', null, '81 · 0.125 m'], ['16x16', '0.5898', '289 · 0.0625 m']]) {
+        await set(page, 'mini-n2', { mesh }); o = await outs(page, 'mini-n2'); const e = 100 * (num(o[0]) - 0.5897) / 0.5897;
+        if ((corner && o[0] !== corner) || o[2] !== nodes || o[3] !== '600.0' || !near(num(o[1]), e, 0.03)) bad.push(mesh + ': ' + o.join(' | '));
+        if (mesh === '16x16' && o[1] !== '+0.02') bad.push('16x16 difference ' + o[1]);
+      }
+      ok(!bad.length, '§2: 4 × 4 gives 0.5968 (25 nodes, the case of quick check 2), 16 × 16 gives 0.5898 (+0.02%), and 600 W leaves on every mesh: ' + bad.join(' ; '));
+      await set(page, 'mini-n2', { mesh: '2x2' });
+      // §3: the changes of the notes' table and Timoshenko's deflection, written out here
+      const vq = [0.17796, 0.18846, 0.19059, 0.19125], chg = vq.slice(1).map((v, i) => (100 * (v - vq[i]) / v).toFixed(2) + '%'), G = 200e6 / (2 * 1.33), timo = 10000 * 64 / (3 * 200e6 * 0.01 * 8 / 12) + 1.2 * 10000 * 4 / (G * 0.02);
+      o = await outs(page, 'mini-n3'); let t3 = await all(page, 'mini-n3');
+      ok(chg.join(' ') === '5.57% 1.12% 0.35%' && chg.every(c => t3.includes(c)) && near(timo, 0.1919, 5e-5), '§3: the changes of the quadratic table are 5.57%, 1.12%, 0.35% (computed here and shown above the meshes); Timoshenko gives ' + timo.toFixed(4) + ' m');
+      ok(o[0] === '8 × 4' && o[1] === '0.1906' && o[2] === '242' && /0\.35%/.test(await txt(page, 'mini-n3')) && /−0\.7%/.test(await txt(page, 'mini-n3')), '§3 at 1%: report the quadratic 8 × 4 mesh, 0.1906 m, 242 dofs, 0.7% below Timoshenko (the box of the notes and quick check 3): ' + o.join(' | '));
+      await set(page, 'mini-n3', { tol: 2 }); o = await outs(page, 'mini-n3'); ok(o[0] === '4 × 2' && o[1] === '0.1885', '§3 at 2%: the 4 × 2 mesh, 0.1885 m: ' + o.join(' | '));
+      await set(page, 'mini-n3', { tol: 0.25 }); o = await outs(page, 'mini-n3'); ok(/finer than 16 × 8/.test(o[0]) && /refine again/.test(await all(page, 'mini-n3')), '§3 at 0.25%: none of the four meshes passes; refine again: ' + o.join(' | '));
+      await set(page, 'mini-n3', { order: 'lin', tol: 1 }); o = await outs(page, 'mini-n3'); t3 = await all(page, 'mini-n3');
+      ok(o[0] === '32 × 16' && o[1] === '0.1906' && o[2] === '1122' && ['22.88%', '9.93%', '3.29%', '1.05%', '0.35%'].every(c => t3.includes(c)) && /8 × 4, with 242 dofs against 1122/.test(t3), '§3 linear at 1%: 32 × 16, 0.1906 m, 1122 dofs, where the quadratic element needs 242: ' + o.join(' | '));
+      bad = [];
+      for (const [tol, mesh, v] of [[10, '4 × 2', '0.1643'], [5, '8 × 4', '0.1824'], [2, '16 × 8', '0.1886']]) { await set(page, 'mini-n3', { tol }); o = await outs(page, 'mini-n3'); if (o[0] !== mesh || o[1] !== v) bad.push(tol + '%: ' + o.join(' | ')); }
+      ok(!bad.length, '§3: the four-node meshes solved in the browser give the linear values of the notes, 0.1643, 0.1824, 0.1886 m: ' + bad.join(' ; '));
+      await set(page, 'mini-n3', { order: 'quad', tol: 1 });
+      o = await outs(page, 'mini-n4');
+      ok(near(num(o[0]), 0.899, 0.002) && o[1] === '0.891' && o[2] === '1' && sp(o[3]) === 10000 && /0\.1906 → 0\.171\d m \(−10\.\d%\)/.test(await txt(page, 'mini-n4')), '§4 wrong model (a) at ν = 0.33: plane strain ÷ plane stress = ' + o[0] + ' on the linear 32 × 16 mesh (notes: 0.899 with Q8), 1 − ν² = 0.891, about −10%: ' + o.join(' | '));
+      await set(page, 'mini-n4', { t: '1' }); o = await outs(page, 'mini-n4'); ok(o[2] === '1/100' && /0\.001906 m/.test(await txt(page, 'mini-n4')) && sp(o[3]) === 10000, '§4 wrong model (d): t = 1 m gives 1/100 of the deflection, the same reaction (quick check 4): ' + o.join(' | '));
+      await set(page, 'mini-n4', { t: '0.01' });
+      bad = []; let prev = 2;
+      for (const nu of [0, 0.1, 0.2, 0.3, 0.4]) { await set(page, 'mini-n4', { nu }); o = await outs(page, 'mini-n4'); const q = num(o[0]); if (!near(q, 1 - nu * nu, 0.012) || q >= prev || (nu === 0 && o[0] !== '1.000')) bad.push(nu + ': ' + o[0]); prev = q; }
+      ok(!bad.length, '§4: the ratio is 1.000 at ν = 0, falls as ν grows and stays within 0.012 of 1 − ν² up to ν = 0.4: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { nu: 0.33 });
+      o = await outs(page, 'mini-n5');
+      ok(o.join(' | ') === '14.29 | 2.35 | 33.5 | 1.00' && /inside the gate \(−0\.4%\)/.test(await txt(page, 'mini-n5')), '§5 the plate with a hole: net-section stress 14.29 MPa, K_t = 2.35, estimate 33.5 MPa; the run of 33.4 MPa is −0.4% from it, inside the gate: ' + o.join(' | '));
+      await set(page, 'mini-n5', { fe: 70 }); o = await outs(page, 'mini-n5'); ok(o[3] === '2.09' && /outside the gate/.test(await txt(page, 'mini-n5')) && /Do not refine/.test(await all(page, 'mini-n5')), '§5: a run of 70 MPa is 2.09 times the estimate: outside the gate, do not refine: ' + o[3]);
+      await set(page, 'mini-n5', { fe: 16 }); o = await outs(page, 'mini-n5'); ok(o[3] === '0.48' && /outside the gate/.test(await txt(page, 'mini-n5')), '§5: a run of 16 MPa is 0.48 of the estimate: outside the gate on the low side: ' + o[3]);
+      bad = [];
+      for (const r of [0, 0.15, 0.45, 0.6]) { await set(page, 'mini-n5', { r, fe: 40 }); o = (await outs(page, 'mini-n5')).map(num); const kt = 3 - 3.14 * r + 3.667 * r * r - 1.527 * r ** 3, net = 10 / (1 - r); if (!near(o[0], net, 0.0051) || !near(o[1], kt, 0.0051) || !near(o[2], kt * net, 0.051) || !near(o[3], 40 / (kt * net), 0.0051)) bad.push(r + ': ' + o.join(' | ')); if (r === 0 && o[1] !== 3) bad.push('K_t at d/W = 0 is ' + o[1]); }
+      ok(!bad.length, '§5: Peterson’s polynomial, the net-section stress and their product, written out here, for four d/W (K_t = 3 at d/W = 0, Kirsch): ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { r: 0.3, fe: 33.4 });
+      o = await outs(page, 'mini-n7');
+      ok(o.join(' | ') === '=9810*(5-y) | 49.05 | 122.6', '§7 the example: =9810*(5-y), 49.05 kPa at the base, a reaction of 122.6 kN per metre of thickness: ' + o.join(' | '));
+      await set(page, 'mini-n7', { H: 4 }); o = await outs(page, 'mini-n7'); ok(o.join(' | ') === '=9810*(4-y) | 39.24 | 78.5', '§7 quick check 7b: 4 m of water gives =9810*(4-y), 39.24 kPa and 78.5 kN: ' + o.join(' | '));
+      await set(page, 'mini-n7', { y: 6 }); o = await outs(page, 'mini-n7'); ok(o[1] === '−19.62' && /negative: above the water/.test(await txt(page, 'mini-n7')) && /only to the wetted part/.test(await all(page, 'mini-n7')), '§7: above the water the expression is negative (−19.62 kPa at y = 6 m), and the figure says so: ' + o[1]);
+      bad = [];
+      for (const P of [{ H: 7.5, t: 0.3, y: 2.25 }, { H: 1, t: 1, y: 0.5 }]) {
+        await set(page, 'mini-n7', P); o = await outs(page, 'mini-n7'); let R = 0; const n = 2000;
+        for (let i = 0; i < n; i++) R += 9.81 * (P.H - (i + 0.5) * P.H / n) * P.t * P.H / n;      // ∫ γ (H − y) t dy by the midpoint rule, kN
+        if (!near(num(o[2]), R, 0.051) || !near(num(o[1]), 9.81 * (P.H - P.y), 0.0051) || o[0] !== '=9810*(' + P.H + '-y)') bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' R=' + R.toFixed(2));
+      }
+      ok(!bad.length, '§7: the reaction equals ∫ γ (H − y) t dy integrated numerically here, and the pressure at y is γ (H − y), for two walls: ' + bad.join(' ; '));
+      await set(page, 'mini-n7', { H: 5, t: 1, y: 0 });
+    }
   }
 };
 

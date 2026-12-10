@@ -226,6 +226,60 @@ const PARTS = {
       }
       ok(!bad.length, '§6: the assembled solution gives EI w″(0) = M(0) − qL_e²/12, EI w‴ = the exact shear at the middle of element 1, and exact end forces, for six meshes and loads: ' + bad.join(' ; '));
     }
+  },
+  '1d-04-truss': {
+    where: 'mini-n2:tr-cs mini-n3:tr-k mini-n4:tr-map mini-n5:tr-solve mini-n6:tr-forces',
+    bm: { set: ['mini-n6', { Px: 0, Py: -10, h: 5 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /member force mengimbangi load/.test(document.querySelector('#mini-n6 .mout').textContent) },
+    async body(page) {
+      const EA = 8e6;
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '5.0000 | 0.6000 · 0.8000 | 53.1 | 0.6000', '§2 quick check 2: (1, 1) to (4, 5) gives L = 5, c = 0.6, s = 0.8; 1 mm along x is 0.6 mm along the member: ' + o.join(' | '));
+      await set(page, 'mini-n2', { dx: -4, dy: 5, dir: 'y' }); o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '6.4031 | −0.6247 · 0.7809 | 128.7 | 0.7809', '§2 element 2 of Worked Example 4.1: L = √41 = 6.4031 m, c = −0.6247, s = 0.7809, β = 128.7°: ' + o.join(' | '));
+      await set(page, 'mini-n2', { dx: 0, dy: 0 }); ok(/coincide/.test(await txt(page, 'mini-n2')), '§2 Δx = Δy = 0: no member, said on the page');
+      let bad = [];
+      for (const P of [{ dx: 3, dy: 4, dir: 'x' }, { dx: -5, dy: -0.5, dir: 'y' }, { dx: 0, dy: -2.5, dir: 'x' }, { dx: 4.5, dy: 0, dir: 'y' }, { dx: -1.5, dy: 3, dir: 'x' }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const L = Math.hypot(P.dx, P.dy), c = P.dx / L, s = P.dy / L, cs = o[1].split(' · ').map(num);
+        if (!near(num(o[0]), L, 0.000051) || !near(cs[0], c, 0.000051) || !near(cs[1], s, 0.000051) || !near(num(o[3]), P.dir === 'x' ? c : s, 0.000051) || !near(Math.cos(num(o[2]) * Math.PI / 180), c, 2e-3)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: L, c, s and β from the coordinates and u′ = c u + s v, (4.1), for five members: ' + bad.join(' ; '));
+      const cells = id => page.evaluate(id => [...document.querySelectorAll('#' + id + ' svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent), id);
+      await set(page, 'mini-n3', { beta: 90 }); let k = await cells('mini-n3');
+      ok(k.join(' ') === '0.000 0.000 0.000 0.000 0.000 1.000 0.000 −1.000 0.000 0.000 0.000 0.000 0.000 −1.000 0.000 1.000', '§3 quick check 3: a vertical member has only k22, k24, k42, k44: ' + k.join(' '));
+      await set(page, 'mini-n3', { beta: 128.7 }); k = await cells('mini-n3');
+      ok([0, 1, 2, 3].map(j => (12.5 * num(k[j])).toFixed(2)).join(' ') === '4.89 -6.10 -4.89 6.10', '§3 element 2: row 1 × EA/L = (4.89, −6.10, −4.89, 6.10) × 10⁵, (4.23): ' + k.slice(0, 4).join(' '));
+      bad = [];
+      for (const beta of [0, 30, 45, 77, 135, 180]) {
+        await set(page, 'mini-n3', { beta }); k = (await cells('mini-n3')).map(num); const c = Math.cos(beta * Math.PI / 180), s = Math.sin(beta * Math.PI / 180);
+        // [k] = [T]ᵀ[k′][T] multiplied out here, entry by entry
+        const T = [[c, s, 0, 0], [0, 0, c, s]], kp = [[1, -1], [-1, 1]], ref = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let v = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) v += T[a][i] * kp[a][b] * T[b][j]; ref.push(v); }
+        if (k.length !== 16 || k.some((v, i) => !near(v, ref[i], 0.00051))) bad.push(beta + ': ' + k.join(' '));
+      }
+      ok(!bad.length, '§3: the sixteen entries equal [T]ᵀ[k′][T] multiplied out in the test, at six angles: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { i: 2, j: 4, a: 3, b: 1 }); o = await outs(page, 'mini-n4');
+      ok(o[0] === '3 · 4 · 7 · 8' && /K73/.test((await txt(page, 'mini-n4')).replace(/\s/g, '')), '§4 quick check 4: an element from node 2 to node 4 has dofs 3, 4, 7, 8 and its k31 goes to K73: ' + o.join(' | '));
+      await set(page, 'mini-n4', { i: 3, j: 3 }); ok(/two different nodes/.test(await txt(page, 'mini-n4')), '§4 the same node twice is refused');
+      bad = [];
+      for (const P of [{ i: 1, j: 2, a: 1, b: 1 }, { i: 4, j: 1, a: 2, b: 3 }, { i: 3, j: 4, a: 4, b: 4 }, { i: 2, j: 3, a: 1, b: 4 }]) {
+        await set(page, 'mini-n4', P); o = await outs(page, 'mini-n4'); const d = [2 * P.i - 1, 2 * P.i, 2 * P.j - 1, 2 * P.j], shown = (await txt(page, 'mini-n4')).replace(/\s/g, '');
+        const n = await page.evaluate(() => [document.querySelectorAll('#mini-n4 svg rect.block').length, document.querySelectorAll('#mini-n4 svg rect.baracc').length]);
+        if (o[0] !== d.join(' · ') || !shown.includes('K' + d[P.a - 1] + d[P.b - 1] + 'row' + d[P.a - 1] + ',column' + d[P.b - 1]) || n[0] !== 15 || n[1] !== 1) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' ' + n);
+      }
+      ok(!bad.length, '§4: dofs 2i − 1, 2i, 2j − 1, 2j and the place of k_ab, sixteen cells shaded, for four elements: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { Px: 0, Py: -10, h: 5 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' | ') === '−4.00 | −22.58 | −6.25 | 8.00 · 10.00 · −8.00', '§5 Worked Example 4.1 with exact coordinates: U3 = −4.00, U4 = −22.58, U6 = −6.25 × 10⁻⁶ m (notes, with L2 = 6.4 m: −4.01, −22.6, −6.25); reactions 8, 10, −8 kN: ' + o.join(' | '));
+      await set(page, 'mini-n6', { Px: 0, Py: -10, h: 5 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' | ') === '−8.00 | 12.81 | −10.00 | 0.00 · 0.00' && /320\.2 kN\/m²/.test(await txt(page, 'mini-n6')), '§6 Worked Example 4.1: N = −8.00, +12.81, −10.00 kN (notes: −8.01, +12.81, −10); joint 2 in equilibrium: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ Px: 0, Py: -10, h: 5 }, { Px: 12, Py: 0, h: 3 }, { Px: -7, Py: 15, h: 7 }, { Px: 20, Py: -20, h: 4.5 }, { Px: -3, Py: -1, h: 6 }]) {
+        await set(page, 'mini-n5', P); await set(page, 'mini-n6', P); const u = (await outs(page, 'mini-n5')), f = (await outs(page, 'mini-n6')), B = u[3].split(' · ').map(num);
+        // the method of joints, written out here: joint 2, joint 3, joint 1; then displacements by the unit-load method
+        const L2 = Math.hypot(4, P.h), N2 = -P.Py * L2 / P.h, N1 = P.Px + 4 * P.Py / P.h, N3 = P.Py, B5 = 4 * P.Py / P.h, B1 = -N1, B2 = -N3;
+        const U3 = N1 * 4 / EA, U6 = N3 * P.h / EA, n1 = 4 / P.h, n2 = -L2 / P.h, n3 = 1, U4 = (N1 * n1 * 4 + N2 * n2 * L2 + N3 * n3 * P.h) / EA;
+        if (!near(num(f[0]), N1, 0.0051) || !near(num(f[1]), N2, 0.0051) || !near(num(f[2]), N3, 0.0051) || f[3] !== '0.00 · 0.00' || !near(B[0], B1, 0.0051) || !near(B[1], B2, 0.0051) || !near(B[2], B5, 0.0051) || !near(num(u[0]), 1e6 * U3, 0.0051) || !near(num(u[1]), 1e6 * U4, 0.0051) || !near(num(u[2]), 1e6 * U6, 0.0051)) bad.push(JSON.stringify(P) + ': ' + u.join(' | ') + ' // ' + f.join(' | ') + ' ref ' + [N1, N2, N3, 1e6 * U3, 1e6 * U4, 1e6 * U6].map(v => v.toFixed(2)));
+      }
+      ok(!bad.length, '§5, §6: the assembled solution equals the method of joints (member forces, reactions) and the unit-load method (U3, U4, U6), written out here, for five trusses: ' + bad.join(' ; '));
+    }
   }
 };
 

@@ -3,7 +3,7 @@ direction cosines, the transformation matrix [T], [k] = [T]^T[k'][T], assembly b
 reactions, member forces and stresses back in local axes, Worked Example 4.1, the method of joints as a statics check.
 Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab),
 MSNM 2018, §4.1-§4.2 (book pp. 101-120). Every number is printed by code/fe_truss.py (see src/mj/eqs_truss.py)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -110,6 +110,10 @@ def notes(A):
              [("a", "U<sub>4</sub> and U<sub>5</sub>", "U<sub>4</sub> dan U<sub>5</sub>"), ("b", "U<sub>7</sub> and U<sub>8</sub>", "U<sub>7</sub> dan U<sub>8</sub>"), ("c", "U<sub>8</sub> and U<sub>9</sub>", "U<sub>8</sub> dan U<sub>9</sub>")],
              "b", "Node i carries U<sub>2i−1</sub> (x) and U<sub>2i</sub> (y): for i = 4, U<sub>7</sub> and U<sub>8</sub>.",
              "Node i membawa U<sub>2i−1</sub> (x) dan U<sub>2i</sub> (y): bagi i = 4, U<sub>7</sub> dan U<sub>8</sub>.")
+        + QC("q1b", "A plane truss has 6 nodes. How many global dofs does it have before the supports are applied?", "Sebuah plane truss mempunyai 6 node. Berapakah bilangan dof global sebelum support dikenakan?",
+             [("a", "6", "6"), ("b", "12", "12"), ("c", "18", "18")],
+             "b", "Each node of a plane truss has two dofs, U<sub>2i−1</sub> along x and U<sub>2i</sub> along y: n nodes give 2n = 12 dofs, so [K] is 12 × 12. A pin-jointed member carries no moment, so a node has no rotation dof.",
+             "Setiap node plane truss mempunyai dua dof, U<sub>2i−1</sub> dalam arah x dan U<sub>2i</sub> dalam arah y: n node memberi 2n = 12 dof, jadi [K] ialah 12 × 12. Member bersendi pin tidak membawa moment, jadi node tiada dof rotation.")
     )
     S.append(("n1", "Plane structures: local and global axes", "Struktur satah: paksi local dan global", body))
 
@@ -147,6 +151,7 @@ def notes(A):
              "Choose one order per member and use it for β, for c and s, and for the element dofs.",
              "Memasukkan member dari node j ke node i menambah 180° kepada β, jadi c dan s bertukar tanda, begitu juga [T]. [k] = [T]<sup>T</sup>[k′][T] mengandungi [T] dua kali dan tidak berubah, begitu juga axial force N. "
              "Pilih satu susunan bagi setiap member dan gunakannya untuk β, untuk c dan s, dan untuk dof element.")
+        + MINI("tr-cs")
         + MORE("truss-turn")
         + KP([("u′<sub>1</sub> = u<sub>1</sub>c + u<sub>2</sub>s, u′<sub>2</sub> = u<sub>3</sub>c + u<sub>4</sub>s: the projection on the member.", "u′<sub>1</sub> = u<sub>1</sub>c + u<sub>2</sub>s, u′<sub>2</sub> = u<sub>3</sub>c + u<sub>4</sub>s: unjuran pada member."),
               ("{u′} = [T]{u}, [T] = [c s 0 0; 0 0 c s].", "{u′} = [T]{u}, [T] = [c s 0 0; 0 0 c s]."),
@@ -155,6 +160,10 @@ def notes(A):
              [("a", "c = 0.6, s = 0.8", "c = 0.6, s = 0.8"), ("b", "c = 0.8, s = 0.6", "c = 0.8, s = 0.6"), ("c", "c = 0.75, s = 1.0", "c = 0.75, s = 1.0")],
              "a", "Δx = 3, Δy = 4, L = 5 m: c = 3/5 = 0.6, s = 4/5 = 0.8. Check: c² + s² = 1.",
              "Δx = 3, Δy = 4, L = 5 m: c = 3/5 = 0.6, s = 4/5 = 0.8. Semak: c² + s² = 1.")
+        + QC("q2b", "A member has c = 0.6 and s = 0.8. Its node 2 moves 2 mm along x and 1 mm along y. How far does it move along the member?", "Satu member mempunyai c = 0.6 dan s = 0.8. Node 2-nya bergerak 2 mm dalam arah x dan 1 mm dalam arah y. Berapa jauhkah ia bergerak di sepanjang member?",
+             [("a", "2.0 mm", "2.0 mm"), ("b", "2.2 mm", "2.2 mm"), ("c", "3.0 mm", "3.0 mm")],
+             "a", "u′<sub>2</sub> = c u<sub>3</sub> + s u<sub>4</sub> = 0.6 × 2 + 0.8 × 1 = 2.0 mm, the second row of [T]. Adding the two movements, 3.0 mm, forgets that only the part along the member counts; 2.2 mm has c and s exchanged.",
+             "u′<sub>2</sub> = c u<sub>3</sub> + s u<sub>4</sub> = 0.6 × 2 + 0.8 × 1 = 2.0 mm, iaitu baris kedua [T]. Menjumlahkan dua pergerakan itu, 3.0 mm, terlupa bahawa hanya bahagian di sepanjang member yang dikira; 2.2 mm pula tertukar c dengan s.")
     )
     S.append(("n2", "The bar at an angle: direction cosines and [T]", "Bar pada satu sudut: direction cosine dan [T]", body))
 
@@ -186,6 +195,7 @@ def notes(A):
         + NOTE("Misprints in (4.22)–(4.24)", "Salah cetak dalam (4.22)–(4.24)",
                "The product for element 3 in (4.24) is written with [k′<sup>2</sup>]; it should be [k′<sup>3</sup>] (the result, 1.60 × 10<sup>6</sup>, is right). The three equations also write {k} and {T} with braces where matrices [k], [T] are meant.",
                "Hasil darab bagi element 3 dalam (4.24) ditulis dengan [k′<sup>2</sup>]; sepatutnya [k′<sup>3</sup>] (keputusannya, 1.60 × 10<sup>6</sup>, betul). Ketiga-tiga persamaan juga menulis {k} dan {T} dengan kurungan kerinting sedangkan matrix [k], [T] yang dimaksudkan.")
+        + MINI("tr-k")
         + TRY("k2")
         + MORE("truss-tkt")
         + KP([("{r} = [T]<sup>T</sup>{r′}; [k] = [T]<sup>T</sup>[k′][T], 4 × 4.", "{r} = [T]<sup>T</sup>{r′}; [k] = [T]<sup>T</sup>[k′][T], 4 × 4."),
@@ -195,6 +205,10 @@ def notes(A):
              [("a", "k<sub>22</sub>, k<sub>24</sub>, k<sub>42</sub>, k<sub>44</sub>", "k<sub>22</sub>, k<sub>24</sub>, k<sub>42</sub>, k<sub>44</sub>"), ("b", "k<sub>11</sub>, k<sub>13</sub>, k<sub>31</sub>, k<sub>33</sub>", "k<sub>11</sub>, k<sub>13</sub>, k<sub>31</sub>, k<sub>33</sub>"), ("c", "All sixteen", "Kesemua enam belas")],
              "a", "c = 0, s = 1: only the s² terms survive, at the y dofs u<sub>2</sub> and u<sub>4</sub>. Element 3 of Worked Example 4.1, (4.24), has exactly this pattern.",
              "c = 0, s = 1: hanya sebutan s² yang kekal, pada dof y iaitu u<sub>2</sub> dan u<sub>4</sub>. Element 3 dalam Worked Example 4.1, (4.24), mempunyai corak ini.")
+        + QC("q3b", "For a member at β = 45°, what is k<sub>11</sub> in units of EA/L?", "Bagi member pada β = 45°, berapakah k<sub>11</sub> dalam unit EA/L?",
+             [("a", "0.5", "0.5"), ("b", "0.707", "0.707"), ("c", "1", "1")],
+             "a", "k<sub>11</sub> = (EA/L)c² and c = cos 45° = 0.707, so c² = 0.5. At 45° all sixteen entries are ±0.5 EA/L. The value 1 belongs to a horizontal member.",
+             "k<sub>11</sub> = (EA/L)c² dan c = cos 45° = 0.707, jadi c² = 0.5. Pada 45°, kesemua enam belas entri ialah ±0.5 EA/L. Nilai 1 ialah bagi member mengufuk.")
     )
     S.append(("n3", "Forces, and the element matrix [k] = [T]ᵀ[k′][T]", "Force, dan element matrix [k] = [T]ᵀ[k′][T]", body))
 
@@ -229,6 +243,7 @@ def notes(A):
         + OK("Count before you solve", "Kira sebelum menyelesaikan",
              "With m members, r restrained dofs and n nodes: m + r = 2n for a statically determinate truss (Worked Example 4.1: 3 + 3 = 6). With m + r &lt; 2n the truss is a mechanism and the reduced [K] is singular; with m + r &gt; 2n it is indeterminate, which the finite element method solves just as easily.",
              "Dengan m member, r dof yang ditahan dan n node: m + r = 2n bagi truss statically determinate (Worked Example 4.1: 3 + 3 = 6). Dengan m + r &lt; 2n truss itu ialah mechanism dan reduced [K] adalah singular; dengan m + r &gt; 2n ia indeterminate, yang dapat diselesaikan oleh finite element method dengan sama mudahnya.")
+        + MINI("tr-map")
         + TRY("assem")
         + KP([("Member i → j: dofs {2i − 1, 2i, 2j − 1, 2j}; k<sub>ab</sub> → K at (dof of a, dof of b).", "Member i → j: dof {2i − 1, 2i, 2j − 1, 2j}; k<sub>ab</sub> → K pada (dof bagi a, dof bagi b)."),
               ("Pin: two dofs fixed. Roller: the dof normal to its surface fixed.", "Pin: dua dof ditetapkan. Roller: dof yang normal kepada permukaannya ditetapkan."),
@@ -237,6 +252,10 @@ def notes(A):
              [("a", "K<sub>31</sub>", "K<sub>31</sub>"), ("b", "K<sub>73</sub>", "K<sub>73</sub>"), ("c", "K<sub>53</sub>", "K<sub>53</sub>")],
              "b", "Its dofs are {3, 4, 7, 8}: local 3 → global 7 (row), local 1 → global 3 (column), so K<sub>73</sub>.",
              "Dof-nya ialah {3, 4, 7, 8}: local 3 → global 7 (baris), local 1 → global 3 (lajur), jadi K<sub>73</sub>.")
+        + QC("q4b", "A plane truss has 5 nodes, a pin at one node and a roller at another. How large is the reduced system?", "Sebuah plane truss mempunyai 5 node, satu pin pada satu node dan satu roller pada node lain. Berapakah saiz reduced system?",
+             [("a", "5 × 5", "5 × 5"), ("b", "7 × 7", "7 × 7"), ("c", "10 × 10", "10 × 10")],
+             "b", "Five nodes give 10 dofs. The pin holds two of them and the roller one, so three rows and columns are struck out: 10 − 3 = 7 unknown displacements.",
+             "Lima node memberi 10 dof. Pin menahan dua daripadanya dan roller satu, jadi tiga baris dan lajur dibuang: 10 − 3 = 7 displacement yang tidak diketahui.")
     )
     S.append(("n4", "Assembly by dof numbers, supports and loads", "Assembly mengikut nombor dof, support dan load", body))
 
@@ -261,6 +280,7 @@ def notes(A):
                + CHK("ΣF<sub>x</sub>: B<sub>1</sub> + B<sub>5</sub> = 0 ✓; ΣF<sub>y</sub>: B<sub>2</sub> − 10 = 0 ✓."))
         + SB(P("The text prints B<sub>1</sub> = 8 and B<sub>5</sub> = −8; with its own data they are ±8.01 kN. Moments about node 1 of the real geometry give 5|B<sub>5</sub>| = 10 × 4, so |B<sub>5</sub>| = 8 kN exactly: the 0.01 kN comes only from rounding β<sub>2</sub>, because with β<sub>2</sub> = 128.7° node 3 is not quite at (0, 5).",
                "Teks mencetak B<sub>1</sub> = 8 dan B<sub>5</sub> = −8; dengan datanya sendiri nilainya ±8.01 kN. Moment terhadap node 1 bagi geometri sebenar memberi 5|B<sub>5</sub>| = 10 × 4, jadi |B<sub>5</sub>| = 8 kN tepat: 0.01 kN itu datang hanya daripada pembundaran β<sub>2</sub>, kerana dengan β<sub>2</sub> = 128.7° node 3 tidak betul-betul berada pada (0, 5)."))
+        + MINI("tr-solve")
         + TRY("we41")
         + KP([("Worked Example 4.1: [K] 6 × 6 with K<sub>33</sub> = 24.9, K<sub>66</sub> = 23.6 (× 10<sup>5</sup>); R<sub>4</sub> = −10 kN.", "Worked Example 4.1: [K] 6 × 6 dengan K<sub>33</sub> = 24.9, K<sub>66</sub> = 23.6 (× 10<sup>5</sup>); R<sub>4</sub> = −10 kN."),
               ("U<sub>3</sub> = −4.01 × 10<sup>−6</sup>, U<sub>4</sub> = −2.26 × 10<sup>−5</sup>, U<sub>6</sub> = −6.25 × 10<sup>−6</sup> m.", "U<sub>3</sub> = −4.01 × 10<sup>−6</sup>, U<sub>4</sub> = −2.26 × 10<sup>−5</sup>, U<sub>6</sub> = −6.25 × 10<sup>−6</sup> m."),
@@ -269,6 +289,10 @@ def notes(A):
              [("a", "R<sub>3</sub> = −10", "R<sub>3</sub> = −10"), ("b", "R<sub>4</sub> = −10", "R<sub>4</sub> = −10"), ("c", "R<sub>6</sub> = −10", "R<sub>6</sub> = −10")],
              "b", "The load acts at node 2 along −y; the y dof of node 2 is U<sub>2×2</sub> = U<sub>4</sub>, so R<sub>4</sub> = −10 kN.",
              "Load bertindak pada node 2 dalam arah −y; dof y bagi node 2 ialah U<sub>2×2</sub> = U<sub>4</sub>, jadi R<sub>4</sub> = −10 kN.")
+        + QC("q5b", "In Worked Example 4.1, which dofs are struck out before solving?", "Dalam Worked Example 4.1, dof manakah yang dibuang sebelum penyelesaian?",
+             [("a", "U<sub>1</sub>, U<sub>2</sub> and U<sub>5</sub>", "U<sub>1</sub>, U<sub>2</sub> dan U<sub>5</sub>"), ("b", "U<sub>1</sub>, U<sub>2</sub> and U<sub>6</sub>", "U<sub>1</sub>, U<sub>2</sub> dan U<sub>6</sub>"), ("c", "U<sub>3</sub>, U<sub>4</sub> and U<sub>6</sub>", "U<sub>3</sub>, U<sub>4</sub> dan U<sub>6</sub>")],
+             "a", "Node 1 is pinned, so U<sub>1</sub> = U<sub>2</sub> = 0, and the roller at node 3 holds the x-direction, U<sub>5</sub> = 0. The unknowns left are U<sub>3</sub>, U<sub>4</sub> and U<sub>6</sub>: node 3 is free to move along y.",
+             "Node 1 ialah pin, jadi U<sub>1</sub> = U<sub>2</sub> = 0, dan roller pada node 3 menahan arah x, U<sub>5</sub> = 0. Unknown yang tinggal ialah U<sub>3</sub>, U<sub>4</sub> dan U<sub>6</sub>: node 3 bebas bergerak dalam arah y.")
     )
     S.append(("n5", "Worked Example 4.1: assembled, solved, reactions", "Worked Example 4.1: assembly, penyelesaian, reaction", body))
 
@@ -308,6 +332,7 @@ def notes(A):
                "The text’s MATLAB code (§4.4.1) and this course’s <code>fe_truss.py</code> (Explorer tab) do every step; use them to check your matrices and numbers.",
                "<b>Assignment 2</b> dikeluarkan minggu ini: plane truss yang diselesaikan secara tangan melalui langkah §4–§6. §4.5 Exercises 1–3 dalam teks (Rajah 4.12–4.14) ialah latihan jenis yang sama. "
                "Kod MATLAB dalam teks (§4.4.1) dan <code>fe_truss.py</code> kursus ini (tab Explorer) melakukan setiap langkah; gunakannya untuk menyemak matrix dan nombor anda."))
+        + MINI("tr-forces")
         + TRY("joints")
         + MORE("truss-stable")
         + KP([("{u′} = [T]{u}, {b′} = [k′]{u′}; N = b′<sub>2</sub> (tension +), σ = N/A.", "{u′} = [T]{u}, {b′} = [k′]{u′}; N = b′<sub>2</sub> (tension +), σ = N/A."),
@@ -317,6 +342,10 @@ def notes(A):
              [("a", "in tension, N = 12.8 kN", "dalam tension, N = 12.8 kN"), ("b", "in compression, N = −12.8 kN", "dalam compression, N = −12.8 kN"), ("c", "unloaded: the two forces cancel", "tidak dibebani: dua force itu saling membatalkan")],
              "a", "b′<sub>1</sub> acts at node 1 along −x′ and b′<sub>2</sub> at node 2 along +x′: both pull outwards, so the member is stretched. N = b′<sub>2</sub> = +12.8 kN. The two end forces always cancel; that is the member’s equilibrium, not zero force.",
              "b′<sub>1</sub> bertindak pada node 1 dalam arah −x′ dan b′<sub>2</sub> pada node 2 dalam arah +x′: kedua-duanya menarik ke luar, jadi member itu diregangkan. N = b′<sub>2</sub> = +12.8 kN. Dua end force sentiasa saling membatalkan; itu ialah equilibrium member, bukan force sifar.")
+        + QC("q6b", "At joint 2 of Worked Example 4.1, which member carries the vertical 10 kN load?", "Di joint 2 dalam Worked Example 4.1, member manakah yang membawa load menegak 10 kN?",
+             [("a", "Member 1, the horizontal one", "Member 1, yang mengufuk"), ("b", "Member 2, the inclined one", "Member 2, yang condong"), ("c", "Member 3, the vertical one", "Member 3, yang menegak")],
+             "b", "Only members 1 and 2 meet at joint 2, and a horizontal member has no vertical component. So ΣF<sub>y</sub> = 0 gives (5/√41)N<sub>2</sub> = 10 and N<sub>2</sub> = +12.81 kN, tension. Member 3 does not reach joint 2.",
+             "Hanya member 1 dan 2 bertemu di joint 2, dan member mengufuk tiada komponen menegak. Jadi ΣF<sub>y</sub> = 0 memberi (5/√41)N<sub>2</sub> = 10 dan N<sub>2</sub> = +12.81 kN, tension. Member 3 tidak sampai ke joint 2.")
     )
     S.append(("n6", "Back to the members: forces, stresses and a statics check", "Kembali kepada member: force, stress dan semakan statik", body))
     return S

@@ -70,6 +70,98 @@ const PARTS = {
       }
       ok(!bad.length, '§5: the gradient of (2.33) and the flux −[E] × gradient at five points: ' + bad.join(' ; '));
     }
+  },
+  '1d-01-bar-1': {
+    where: 'mini-n3:b1-exact mini-n4:b1-colloc mini-n5:b1-weight',
+    bm: { set: ['mini-n5', { n: 1 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n3').textContent) && /sama dengan nilai tepat/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      const EA = 8e6, L = 5;
+      let o = await outs(page, 'mini-n3');
+      ok(o.join(' ') === '15.00 5.469 9.375 20.00', '§3 the worked example at x = 2.5 m: F = 15 kN (quick check 3), u = 5.469, u(L) = 9.375 × 10⁻⁶ m, F(0) = 20 kN: ' + o.join(' '));
+      await set(page, 'mini-n3', { P: 20 }); o = await outs(page, 'mini-n3'); ok(o[2] === '15.625', '§3 the new quick check: P = 20 kN gives u(L) = 15.625 × 10⁻⁶ m: ' + o[2]);
+      await set(page, 'mini-n3', { P: 7, q: 0 }); o = await outs(page, 'mini-n3'); ok(o[0] === '7.00' && o[3] === '7.00' && near(num(o[2]), 1e6 * 7 * L / EA, 0.00051) && /PL\/EA/.test(await all(page, 'mini-n3')), '§3 q = 0: the same force at every section and u(L) = PL/EA: ' + o.join(' '));
+      let bad = [];
+      for (const P of [{ P: 10, q: 2, x: 2.5 }, { P: 0, q: 4, x: 5 }, { P: 20, q: 0.5, x: 0 }, { P: 13, q: 3.5, x: 3.75 }, { P: 4, q: 1, x: 0.25 }]) {
+        await set(page, 'mini-n3', P); o = await outs(page, 'mini-n3'); const u = x => 1e6 * ((P.P + P.q * L) * x - P.q * x * x / 2) / EA;
+        if (!near(num(o[0]), P.P + P.q * (L - P.x), 0.0051) || !near(num(o[1]), u(P.x), 0.00051) || !near(num(o[2]), u(L), 0.00051) || !near(num(o[3]), P.P + P.q * L, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§3: F = P + q(L − x) and u of (1.4) at five states: ' + bad.join(' ; '));
+      o = await outs(page, 'mini-n4');
+      ok(o.join(' ') === '−3.125 0.833 12.50 7.031' && /−6\.3%/.test(await txt(page, 'mini-n4')) && /−10\.0%/.test(await txt(page, 'mini-n4')), '§4 collocation at L/2, as in the notes: a3 = −q0/8EA = −3.125 × 10⁻⁸, reaction 12.50 against 13.33 kN, tip 10.0% low: ' + o.join(' '));
+      await set(page, 'mini-n4', { t: 1 / Math.sqrt(3) }); o = await outs(page, 'mini-n4'); ok(o[2] === '13.33' && o[1] === '0.000' && o[3] === '7.292' && /L\/√3/.test(await all(page, 'mini-n4')), '§4 at L/√3 the areas cancel and the reaction is exact, 13.33 kN (the a3 of weight 1): ' + o.join(' '));
+      await set(page, 'mini-n4', { t: Math.SQRT1_2 }); o = await outs(page, 'mini-n4'); ok(o[3] === '7.813' && o[2] === '15.00' && /sama dengan|equal to the exact/.test(await txt(page, 'mini-n4')), '§4 at L/√2 the tip is exact, 7.813 × 10⁻⁶ m, and the reaction is 15.00 kN: ' + o.join(' '));
+      bad = [];
+      for (const t of [0.2, 0.35, 0.5, 0.64, 0.8, 1]) {
+        await set(page, 'mini-n4', { t }); o = await outs(page, 'mini-n4'); const a3 = -2 * t * t / (2 * EA), F0 = 10 - 2 * EA * a3 * L, uL = 1e6 * (10 * L / EA - a3 * L * L), net = 2 * L * (1 / 3 - t * t);
+        if (!near(num(o[0]), 1e8 * a3, 0.00051) || !near(num(o[1]), net, 0.00051) || !near(num(o[2]), F0, 0.0051) || !near(num(o[3]), uL, 0.00051) || !near(13.3333 - F0, net, 1e-3)) bad.push(t + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§4: a3 from R(x_c) = 0, EA u′(0) and u(L) of the guess, and the area under R equal to the force missing at the support, at six points: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { n: 0 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' ') === '−1.283 + 1.283 −4.167 13.33 7.292' && /−6\.7%/.test(await txt(page, 'mini-n5')), '§5 weight 1, as in the notes: a3 = −q0/6EA, reaction 13.33 kN exact, tip 6.7% low: ' + o.join(' '));
+      await set(page, 'mini-n5', { n: 1 }); o = await outs(page, 'mini-n5'); ok(o[2] === '15.00' && o[3] === '7.813' && o[1] === '−6.250', '§5 weight x: tip exact (7.813), reaction 15.00 kN, a3 = −q0/4EA: ' + o.join(' '));
+      await set(page, 'mini-n5', { n: 2 }); o = await outs(page, 'mini-n5'); ok(o[2] === '16.00' && o[3] === '8.125' && o[1] === '−7.500', '§5 weight x²: neither exact (16.00 kN, 8.125): ' + o.join(' '));
+      bad = [];
+      for (const P of [{ n: 0, P: 10, q0: 2 }, { n: 1, P: 0, q0: 4 }, { n: 2, P: 20, q0: 0.5 }, { n: 0, P: 3, q0: 3.5 }, { n: 1, P: 17, q0: 1 }, { n: 2, P: 6, q0: 2.5 }]) {
+        await set(page, 'mini-n5', P); o = await outs(page, 'mini-n5'); const c2 = (P.n + 1) / (P.n + 3), a3 = -P.q0 * c2 / (2 * EA);
+        // the weighted integral of R = 2 EA a3 + q0 x²/L², by Simpson's rule with 2000 strips, must vanish
+        let I = 0; const f = x => Math.pow(x, P.n) * (2 * EA * a3 + P.q0 * x * x / (L * L)), N = 2000; for (let i = 0; i <= N; i++) I += (i === 0 || i === N ? 1 : i % 2 ? 4 : 2) * f(L * i / N); I *= L / N / 3;
+        const F0 = P.P - 2 * EA * a3 * L, uL = 1e6 * (P.P * L / EA - a3 * L * L), exF = P.P + P.q0 * L / 3, exU = 1e6 * (P.P * L + P.q0 * L * L / 4) / EA, t = await txt(page, 'mini-n5');
+        if (Math.abs(I) > 1e-9 || !near(num(o[1]), 1e8 * a3, 0.00051) || !near(num(o[2]), F0, 0.0051) || !near(num(o[3]), uL, 0.00051) || (P.n === 0) !== near(F0, exF, 1e-9) || (P.n === 1) !== near(uL, exU, 1e-9)) bad.push(JSON.stringify(P) + ': ' + o.join(' ') + ' I=' + I);
+      }
+      ok(!bad.length, '§5: ∫ w R dx = 0 (Simpson, written out here) for the a3 shown, the reaction and the tip; weight 1 alone gives the exact reaction and weight x alone the exact tip, for six cases: ' + bad.join(' ; '));
+    }
+  },
+  '1d-02-bar-2': {
+    where: 'mini-n2:b2-shape mini-n4:b2-load mini-n5:b2-assem mini-n6:b2-mesh',
+    bm: { set: ['mini-n6', { n: 2, P: 10, q: 2 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /tepat pada setiap mesh/.test(document.querySelector('#mini-n6 .mout').textContent) },
+    async body(page) {
+      const EA = 8e6, L = 5, ue = x => (20 * x - x * x) / 8;
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '0.375 · 0.750 · −0.125 | 1.000 | 2.930 | 2.930', '§2 quadratic element at x = L/4: N = 0.375, 0.750 (quick check 2), −0.125; u = 2.93 × 10⁻⁶ m as in (2.72): ' + o.join(' | '));
+      await set(page, 'mini-n2', { el: 'lin', t: 0.5 }); o = await outs(page, 'mini-n2'); ok(o[0] === '0.500 · 0.500' && o[2] === '4.688' && o[3] === '5.469' && /14\.3% low/.test(await txt(page, 'mini-n2')), '§2 one linear element at mid-length: 4.688 against the exact 5.469 × 10⁻⁶ m: ' + o.join(' | '));
+      await set(page, 'mini-n2', { el: 'quad', t: 0.5 }); o = await outs(page, 'mini-n2'); ok(o[0] === '0.000 · 1.000 · 0.000' && /Kronecker delta/.test(await all(page, 'mini-n2')), '§2 on the mid-node: N2 = 1, the others 0: ' + o[0]);
+      let bad = [];
+      for (const el of ['lin', 'quad']) for (const t of [0, 0.15, 0.4, 0.75, 0.9, 1]) {
+        await set(page, 'mini-n2', { el, t }); o = await outs(page, 'mini-n2');
+        const N = el === 'quad' ? [(1 - 2 * t) * (1 - t), 4 * t * (1 - t), t * (2 * t - 1)] : [1 - t, t], U = el === 'quad' ? [0, ue(2.5), ue(5)] : [0, ue(5)], u = N.reduce((a, v, i) => a + v * U[i], 0);
+        if (o[0] !== N.map(v => v.toFixed(3).replace('-', '−').replace(/^−0\.000$/, '0.000')).join(' · ') || o[1] !== '1.000' || !near(num(o[2]), u, 0.00051) || !near(num(o[3]), ue(t * L), 0.00051) || (el === 'quad' && !near(u, ue(t * L), 1e-9))) bad.push(el + ' ' + t + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: N of (2.16) and (2.20), their sum, u = N_i u_i and the exact u at six points of each element; the quadratic element equals the exact u: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { el: 'lin', load: 'uni', q: 2, L: 2.5 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' | ') === '2.500 · 2.500 | 5.000 | 3.20', '§4 the element of Worked Example 2.1: 2.5 and 2.5 kN, k11 = EA/L = 3.2 × 10⁶ kN/m: ' + o.join(' | '));
+      await set(page, 'mini-n4', { el: 'quad' }); o = await outs(page, 'mini-n4'); ok(o.join(' | ') === '0.833 · 3.333 · 0.833 | 5.000 | 7.47', '§4 the quadratic element of (2.71): 0.833, 3.333, 0.833 kN and k11 = 7.47 × 10⁶: ' + o.join(' | '));
+      await set(page, 'mini-n4', { el: 'lin', load: 'tri', q: 6, L: 2 }); o = await outs(page, 'mini-n4'); ok(o.join(' | ') === '2.000 · 4.000 | 6.000 | 4.00', '§4 the new quick check: q0 = 6 kN/m, L = 2 m gives 2 and 4 kN: ' + o.join(' | '));
+      bad = [];
+      const Nf = { lin: [t => 1 - t, t => t], quad: [t => (1 - 2 * t) * (1 - t), t => 4 * t * (1 - t), t => t * (2 * t - 1)] };
+      for (const P of [{ el: 'lin', load: 'uni', q: 3.5, L: 4.25 }, { el: 'lin', load: 'tri', q: 0.5, L: 1 }, { el: 'quad', load: 'uni', q: 6, L: 5 }, { el: 'quad', load: 'tri', q: 4, L: 3.75 }, { el: 'quad', load: 'tri', q: 1.5, L: 1.25 }]) {
+        await set(page, 'mini-n4', P); o = await outs(page, 'mini-n4');
+        // q_i = ∫ q N_i dx by Simpson's rule with 400 strips, written out here
+        const qi = Nf[P.el].map(Ni => { let I = 0; const N = 400; for (let i = 0; i <= N; i++) { const t = i / N; I += (i === 0 || i === N ? 1 : i % 2 ? 4 : 2) * (P.load === 'uni' ? P.q : P.q * t) * Ni(t); } return I * P.L / N / 3; });
+        const shown = o[0].split(' · ').map(num);
+        if (shown.length !== qi.length || shown.some((v, i) => !near(v, qi[i], 0.00051)) || !near(num(o[1]), (P.load === 'uni' ? 1 : 0.5) * P.q * P.L, 0.00051) || !near(num(o[2]), (P.el === 'quad' ? 7 / 3 : 1) * EA / P.L / 1e6, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' / ' + qi.map(v => v.toFixed(4)));
+      }
+      ok(!bad.length, '§4: q_i = ∫ q N_i dx (Simpson, written out here), their sum and k11 for five elements: ' + bad.join(' ; '));
+      o = await outs(page, 'mini-n5');
+      ok(o.join(' ') === '6.4 3.125 6.250 −10.00', '§5 two elements of Worked Example 2.1 with P alone: K22 = 2k = 6.4, U3 = PL/EA = 6.25 × 10⁻⁶ m, B1 = −10 kN: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ k1: 3.2, k2: 3.2, P: 10 }, { k1: 0.8, k2: 8, P: 20 }, { k1: 6.4, k2: 1.2, P: 3 }, { k1: 2, k2: 4.4, P: 0 }, { k1: 8, k2: 8, P: 17 }]) {
+        await set(page, 'mini-n5', P); o = await outs(page, 'mini-n5');
+        // solve the 2 × 2 system left after striking row and column 1, by Cramer's rule
+        const a = P.k1 + P.k2, b = -P.k2, d = P.k2, det = a * d - b * b, U2 = (0 * d - b * P.P) / det, U3 = (a * P.P - b * 0) / det;
+        const cells = await page.evaluate(() => [...document.querySelectorAll('#mini-n5 svg text.num, #mini-n5 svg text.ac')].map(t => t.textContent));
+        if (!near(num(o[0]), a, 0.051) || !near(num(o[1]), U2, 0.00051) || !near(num(o[2]), U3, 0.00051) || !near(num(o[3]), -P.P, 0.0051) || cells.length !== 9 || Math.abs(cells.map(num).reduce((x, y) => x + y, 0)) > 0.051) bad.push(JSON.stringify(P) + ': ' + o.join(' ') + ' / ' + cells.join(','));
+      }
+      ok(!bad.length, '§5: K22 = k1 + k2, U2 and U3 from the condensed 2 × 2 system (Cramer, written out here), B1 = −P, nine entries of [K] that add to zero, for five cases: ' + bad.join(' ; '));
+      o = await outs(page, 'mini-n6');
+      ok(o.join(' ') === '9.375 17.50 −20.00 437.5' && /12\.5% low/.test(await txt(page, 'mini-n6')), '§6 Worked Example 2.1: U3 = 9.375 × 10⁻⁶ m, EA du/dx = 17.5 kN (12.5% low), b1 = −20 kN, σ = 437.5 kN/m²: ' + o.join(' '));
+      await set(page, 'mini-n6', { n: 4 }); o = await outs(page, 'mini-n6'); ok(o[1] === '18.75' && o[0] === '9.375' && o[2] === '−20.00', '§6 four elements: EA du/dx = 18.75 kN, half the error; the tip and the reaction unchanged: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ n: 1, P: 10, q: 2 }, { n: 2, P: 0, q: 4 }, { n: 4, P: 20, q: 0.5 }, { n: 8, P: 7, q: 3.5 }, { n: 8, P: 10, q: 2 }, { n: 4, P: 5, q: 0 }]) {
+        await set(page, 'mini-n6', P); o = await outs(page, 'mini-n6'); const Le = L / P.n, uL = 1e6 * (P.P * L + P.q * L * L / 2) / EA, F1 = P.P + P.q * (L - Le / 2);
+        if (!near(num(o[0]), uL, 0.00051) || !near(num(o[1]), F1, 0.0051) || !near(num(o[2]), -(P.P + P.q * L), 0.0051) || !near(num(o[3]), F1 / 0.04, 0.051)) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§6: the assembled solution gives the exact u(L) of (1.4), the exact force at the midpoint of element 1 and the exact reaction, for six meshes and loads: ' + bad.join(' ; '));
+    }
   }
 };
 

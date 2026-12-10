@@ -2,7 +2,7 @@
 accuracy of stresses and singularities, the 8-node element, reporting an FE result, and the project brief.
 Every number was recomputed with SEAA4243-FEM/code/fe_plane_stress.py (and a sparse copy of it for the 64 x 32 and
 128 x 64 meshes); the worked examples follow FEM by Hand, Examples 9.7, 10.5 and 10.6."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 import re
 
@@ -102,6 +102,7 @@ def notes(A):
         + A.eq("wn_round")
         + SB(P("Software does exactly this at the Gauss points of every element, and then averages to the nodes for the contour plot (§4). A hand calculation lets you see what is being averaged.",
                "Perisian membuat perkara yang sama pada Gauss point setiap element, kemudian membuat purata ke node untuk contour plot (§4). Pengiraan tangan membolehkan anda melihat apa yang dipuratakan."))
+        + MINI("ps3-stress")
         + KP([("{ε} = [B]{û}, {σ} = [E][B]{û}, from the nodal displacements of the element that contains the point, at its local coordinates.", "{ε} = [B]{û}, {σ} = [E][B]{û}, daripada nodal displacement element yang mengandungi titik itu, pada koordinat local-nya."),
               ("Cantilever at (3.5, 1.3): ε = {0.00165, −0.000745, −0.00413}; σ = {315.2, −44.9, −310.9} kN m<sup>−2</sup>.", "Cantilever pada (3.5, 1.3): ε = {0.00165, −0.000745, −0.00413}; σ = {315.2, −44.9, −310.9} kN m<sup>−2</sup>."),
               ("Keep five or six decimals in the displacements: strains are their differences.", "Kekalkan lima atau enam tempat perpuluhan dalam displacement: strain ialah beza antaranya.")])
@@ -111,6 +112,10 @@ def notes(A):
               ("c", "the nodal forces of the element divided by its area", "nodal force element itu dibahagi dengan luasnya")],
              "a", "Only that element’s eight displacements enter, through [B] evaluated at the point’s local coordinates and then [E]. [K]{U} gives nodal forces (reactions), not stresses.",
              "Hanya lapan displacement element itu yang terlibat, melalui [B] yang dinilai pada koordinat local titik itu dan kemudian [E]. [K]{U} memberi nodal force (reaction), bukan stress.")
+        + QC("q1b", "The nodal displacements are rounded to three decimals before the strains are computed. What happens to the stresses?", "Nodal displacement dibundarkan kepada tiga tempat perpuluhan sebelum strain dikira. Apakah yang berlaku kepada stress?",
+             [("a", "They hardly change", "Ia hampir tidak berubah"), ("b", "They can change completely", "Ia boleh berubah sepenuhnya"), ("c", "They all become zero", "Kesemuanya menjadi sifar")],
+             "b", "Strains are small differences of displacements that are almost equal, so the lost decimals are most of the answer: at (3.5, 1.3) the stresses become {259, −214, −297} instead of {315, −45, −311} kN m<sup>−2</sup>. Keep five or six decimals in the displacements.",
+             "Strain ialah beza kecil antara displacement yang hampir sama, jadi tempat perpuluhan yang hilang ialah sebahagian besar jawapan: pada (3.5, 1.3) stress menjadi {259, −214, −297} dan bukan {315, −45, −311} kN m<sup>−2</sup>. Kekalkan lima atau enam tempat perpuluhan dalam displacement.")
     )
     S.append(("n1", "Stresses from the nodal displacements", "Stress daripada nodal displacement", body))
 
@@ -133,6 +138,7 @@ def notes(A):
         + OK("Invariant check", "Semakan invariant",
              "σ<sub>1</sub> + σ<sub>2</sub> = σ<sub>xx</sub> + σ<sub>yy</sub> for any rotation: 494.4 − 224.1 = 270.3 = 315.2 − 44.9. A slip in the square root fails this check at once.",
              "σ<sub>1</sub> + σ<sub>2</sub> = σ<sub>xx</sub> + σ<sub>yy</sub> bagi sebarang putaran: 494.4 − 224.1 = 270.3 = 315.2 − 44.9. Kesilapan dalam punca kuasa dua akan gagal semakan ini serta-merta.")
+        + MINI("ps3-principal")
         + TRY("p13")
         + KP([("σ<sub>1,2</sub> = centre ± radius of Mohr’s circle; θ<sub>p</sub> = ½ tan<sup>−1</sup>[2σ<sub>xy</sub>/(σ<sub>xx</sub> − σ<sub>yy</sub>)].", "σ<sub>1,2</sub> = pusat ± jejari Mohr’s circle; θ<sub>p</sub> = ½ tan<sup>−1</sup>[2σ<sub>xy</sub>/(σ<sub>xx</sub> − σ<sub>yy</sub>)]."),
               ("Cantilever at (3.5, 1.3): σ<sub>1</sub> = 494.4, σ<sub>2</sub> = −224.1 at −30.0°; σ<sub>vM</sub> = 636.8 kN m<sup>−2</sup>.", "Cantilever pada (3.5, 1.3): σ<sub>1</sub> = 494.4, σ<sub>2</sub> = −224.1 pada −30.0°; σ<sub>vM</sub> = 636.8 kN m<sup>−2</sup>."),
@@ -141,6 +147,10 @@ def notes(A):
              [("a", "+100 and −100 kN m<sup>−2</sup>, at 45° to the axes", "+100 dan −100 kN m<sup>−2</sup>, pada 45° kepada paksi"), ("b", "100 and 0 kN m<sup>−2</sup>, along the axes", "100 dan 0 kN m<sup>−2</sup>, di sepanjang paksi"), ("c", "+141 and −141 kN m<sup>−2</sup>, at 45°", "+141 dan −141 kN m<sup>−2</sup>, pada 45°")],
              "a", "The centre of Mohr’s circle is 0 and its radius is √(0 + 100²) = 100, so σ<sub>1,2</sub> = ±100; tan 2θ<sub>p</sub> is infinite, so θ<sub>p</sub> = 45°. Von Mises is √3 × 100 = 173 kN m<sup>−2</sup>.",
              "Pusat Mohr’s circle ialah 0 dan jejarinya √(0 + 100²) = 100, jadi σ<sub>1,2</sub> = ±100; tan 2θ<sub>p</sub> infiniti, jadi θ<sub>p</sub> = 45°. Von Mises ialah √3 × 100 = 173 kN m<sup>−2</sup>.")
+        + QC("q2b", "A point is in simple tension: σ<sub>xx</sub> = 200 kN m<sup>−2</sup>, σ<sub>yy</sub> = σ<sub>xy</sub> = 0. Its von Mises stress is", "Satu titik berada dalam tension mudah: σ<sub>xx</sub> = 200 kN m<sup>−2</sup>, σ<sub>yy</sub> = σ<sub>xy</sub> = 0. Von Mises stress-nya ialah",
+             [("a", "141 kN m<sup>−2</sup>", "141 kN m<sup>−2</sup>"), ("b", "200 kN m<sup>−2</sup>", "200 kN m<sup>−2</sup>"), ("c", "346 kN m<sup>−2</sup>", "346 kN m<sup>−2</sup>")],
+             "b", "σ<sub>vM</sub> = √(200² − 0 + 0 + 0) = 200 kN m<sup>−2</sup>: von Mises is built to equal the stress of a simple tension test, which is why it is compared with f<sub>y</sub>. 346 = √3 × 200 would be right for a pure shear of 200.",
+             "σ<sub>vM</sub> = √(200² − 0 + 0 + 0) = 200 kN m<sup>−2</sup>: von Mises dibina supaya sama dengan stress dalam ujian tension mudah, sebab itulah ia dibandingkan dengan f<sub>y</sub>. 346 = √3 × 200 betul bagi pure shear 200.")
     )
     S.append(("n2", "Principal and von Mises stresses", "Principal stress dan von Mises stress", body))
 
@@ -169,6 +179,7 @@ def notes(A):
         + OK("Where to read a stress", "Di mana membaca stress",
              "At element centroids, on a mesh that has converged, at least one depth away from supports and concentrated loads. Use beam theory there as the check, and quote the difference with its sign.",
              "Pada centroid element, pada mesh yang telah converge, sekurang-kurangnya satu kedalaman jauh dari support dan load tertumpu. Gunakan beam theory di situ sebagai semakan, dan nyatakan perbezaannya bersama tandanya.")
+        + MINI("ps3-depth")
         + TRY("refine")
         + KP([("Stresses are derivatives of the displacements: less accurate, and discontinuous between elements.", "Stress ialah derivative displacement: kurang tepat, dan tidak continuous antara element."),
               ("2 × 2 centroids: 73% of the converged bending stress; 32 × 16 centroids at mid-span: within 0.25% of beam theory.", "Centroid 2 × 2: 73% daripada bending stress yang converge; centroid 32 × 16 di tengah rentang: dalam 0.25% daripada beam theory."),
@@ -177,6 +188,10 @@ def notes(A):
              [("a", "the mesh is still too coarse", "mesh masih terlalu kasar"), ("b", "near the loaded end the uniform traction is not the parabolic shear beam theory assumes (St-Venant)", "berhampiran hujung berbeban, traction seragam bukan shear parabola yang diandaikan beam theory (St-Venant)"), ("c", "plane stress is the wrong idealisation", "plane stress ialah idealisation yang salah")],
              "b", "The FE value has converged (64 × 32 Q8), and at mid-span the same model matches beam theory to 0.03%. The 0.5 m point is inside the end zone where the way the load is applied still matters; it is the check that is wrong there, not the model.",
              "Nilai FE telah converge (64 × 32 Q8), dan di tengah rentang model yang sama sepadan dengan beam theory hingga 0.03%. Titik 0.5 m berada dalam zon hujung di mana cara load dikenakan masih penting; semakan itulah yang salah di situ, bukan model.")
+        + QC("q3b", "On the 2 × 2 mesh the two elements that meet at (2.0, 1.3) give σ<sub>xx</sub> = 857 and 185 kN m<sup>−2</sup> there. Why two values?", "Dengan mesh 2 × 2, dua element yang bertemu di (2.0, 1.3) memberi σ<sub>xx</sub> = 857 dan 185 kN m<sup>−2</sup> di situ. Mengapa ada dua nilai?",
+             [("a", "Stresses come from derivatives of the displacements, which are not continuous across an element side", "Stress datang daripada derivative bagi displacement, yang tidak selanjar merentasi sisi element"), ("b", "One of the two elements was assembled wrongly", "Salah satu daripada dua element itu di-assemble dengan salah"), ("c", "The mesh is not in equilibrium", "Mesh itu tidak berada dalam equilibrium")],
+             "a", "The elements share their nodes, so u and v are continuous; their slopes are not, and the strains and stresses jump at the side. The size of the jump measures the mesh error: on the converged mesh both sides give 900. Read stresses at centroids, not on element sides.",
+             "Element berkongsi node, jadi u dan v selanjar; kecerunannya tidak, dan strain serta stress melompat pada sisi itu. Saiz lompatan mengukur ralat mesh: pada mesh yang converge, kedua-dua belah memberi 900. Baca stress pada centroid, bukan pada sisi element.")
     )
     S.append(("n3", "How far can a computed stress be trusted?", "Sejauh mana stress yang dikira boleh dipercayai?", body))
 
@@ -206,6 +221,7 @@ def notes(A):
         + A.eq("wn_peterson")
         + SB(P("The net-section check: the nominal stress across the remaining width is 10.0/(1 − 0.3) = 14.3 MPa, and 33.4/14.3 = 2.34. That is the kind of independent check the project asks for.",
                "Semakan keratan bersih: stress nominal merentasi lebar yang tinggal ialah 10.0/(1 − 0.3) = 14.3 MPa, dan 33.4/14.3 = 2.34. Itulah jenis semakan bebas yang diminta dalam projek."))
+        + MINI("ps3-corner")
         + TRY("corner disp3")
         + KP([("Elemental mean = centroids; Unaveraged shows the jumps; Averaged is smooth but not more accurate.", "Elemental mean = centroid; Unaveraged menunjukkan lompatan; Averaged licin tetapi tidak lebih tepat."),
               ("Fixed corner: 4134 → 5372 → 6400 → 7467 kN m<sup>−2</sup>, no limit. Never report a peak at a singularity.", "Bucu tetap: 4134 → 5372 → 6400 → 7467 kN m<sup>−2</sup>, tiada had. Jangan sekali-kali laporkan puncak pada singularity."),
@@ -214,6 +230,10 @@ def notes(A):
              [("a", "report the finest-mesh value as the design stress", "melaporkan nilai mesh paling halus sebagai design stress"), ("b", "treat it as a singularity: report stresses a short distance away, or model the support realistically", "menganggapnya sebagai singularity: melaporkan stress sedikit jauh dari situ, atau memodelkan support secara realistik"), ("c", "switch to plane strain", "menukar kepada plane strain")],
              "b", "A peak that grows without limit is a singularity of the idealised support, not a property of the structure. Show the divergence in the mesh study, then report values outside the corner zone, or model the real support (a bearing, a flexible wall) so the peak becomes finite.",
              "Puncak yang meningkat tanpa had ialah singularity bagi support yang diidealkan, bukan sifat struktur. Tunjukkan divergence dalam kajian mesh, kemudian laporkan nilai di luar zon bucu, atau modelkan support sebenar (bearing, dinding fleksibel) supaya puncak menjadi terhingga.")
+        + QC("q4b", "A plate with a smooth circular hole shows a peak stress at the edge of the hole that stops changing as the mesh is refined. This peak is", "Satu plat dengan lubang bulat yang licin menunjukkan puncak stress di tepi lubang yang berhenti berubah apabila mesh di-refine. Puncak ini ialah",
+             [("a", "a stress concentration: finite, and after a check it can be reported", "stress concentration: terhingga, dan selepas disemak ia boleh dilaporkan"), ("b", "a singularity: it must never be reported", "singularity: ia tidak boleh dilaporkan sama sekali"), ("c", "a mesh error that more elements will remove", "ralat mesh yang akan dihapuskan oleh lebih banyak element")],
+             "a", "A peak that converges is a concentration, the number the design needs: 33.4 MPa in the notes, K<sub>t</sub> = 2.34 against Peterson’s 2.35. A singularity, as at the fully fixed corner, keeps rising with every refinement and has no value to report.",
+             "Puncak yang converge ialah concentration, iaitu nombor yang diperlukan reka bentuk: 33.4 MPa dalam nota, K<sub>t</sub> = 2.34 berbanding 2.35 daripada Peterson. Singularity, seperti di bucu yang fixed sepenuhnya, terus meningkat dengan setiap refinement dan tiada nilai untuk dilaporkan.")
     )
     S.append(("n4", "Display options, singularities and concentrations", "Pilihan paparan, singularity dan concentration", body))
 
@@ -240,6 +260,7 @@ def notes(A):
         + OK("Cost is degrees of freedom, not elements", "Kos ialah degree of freedom, bukan element",
              "For the same 0.5% error the Q8 8 × 4 mesh needs 242 dofs and the Q4 32 × 16 mesh 1122. In ANSYS, PLANE183 is the 8-node element and PLANE182 the 4-node one; Workbench meshes 2D solids with the quadratic element by default — now you know why.",
              "Untuk ralat 0.5% yang sama, mesh Q8 8 × 4 memerlukan 242 dof dan mesh Q4 32 × 16 memerlukan 1122. Dalam ANSYS, PLANE183 ialah 8-node element dan PLANE182 ialah 4-node; Workbench menggunakan element quadratic untuk 2D solid secara default — kini anda tahu sebabnya.")
+        + MINI("ps3-q8")
         + KP([("Q8: 16 dofs, quadratic sides that can curve; no parasitic shear in bending.", "Q8: 16 dof, sisi quadratic yang boleh melengkung; tiada parasitic shear dalam bending."),
               ("Uniform edge load: qℓ/6, 2qℓ/3, qℓ/6. Cantilever 2 × 1: −1667, −6667, −1667 N.", "Edge load seragam: qℓ/6, 2qℓ/3, qℓ/6. Cantilever 2 × 1: −1667, −6667, −1667 N."),
               ("Two Q8 elements: −7%; four Q4: −32%. Compare meshes by dofs.", "Dua Q8 element: −7%; empat Q4: −32%. Bandingkan mesh mengikut dof.")])
@@ -247,6 +268,10 @@ def notes(A):
              [("a", "qℓ/2", "qℓ/2"), ("b", "2qℓ/3", "2qℓ/3"), ("c", "qℓ/3", "qℓ/3")],
              "b", "The quadratic edge shape functions integrate to ℓ/6, 2ℓ/3 and ℓ/6, so the mid-side node takes two thirds and each corner one sixth; the total is qℓ. qℓ/2 is the share of the middle node of two 4-node sides.",
              "Shape function tepi quadratic ber-integral kepada ℓ/6, 2ℓ/3 dan ℓ/6, jadi node tengah sisi mengambil dua pertiga dan setiap bucu satu perenam; jumlahnya qℓ. qℓ/2 ialah bahagian node tengah bagi dua sisi 4-node.")
+        + QC("q5b", "How large is the stiffness matrix of an 8-node plane-stress element?", "Berapakah saiz stiffness matrix bagi 8-node plane-stress element?",
+             [("a", "8 × 8", "8 × 8"), ("b", "16 × 16", "16 × 16"), ("c", "24 × 24", "24 × 24")],
+             "b", "Eight nodes with u and v at each give sixteen dofs: [N] is 2 × 16, [B] is 3 × 16 and [k] is 16 × 16. The 8 × 8 matrix belongs to the four-node element.",
+             "Lapan node dengan u dan v pada setiap satu memberi enam belas dof: [N] ialah 2 × 16, [B] ialah 3 × 16 dan [k] ialah 16 × 16. Matrix 8 × 8 ialah bagi four-node element.")
     )
     S.append(("n5", "The 8-node element", "8-node element", body))
 
@@ -320,6 +345,10 @@ def notes(A):
               ("c", "“The maximum bending stress is 7467 kN m<sup>−2</sup>, at the fixed corner.”", "“The maximum bending stress is 7467 kN m<sup>−2</sup>, at the fixed corner.”")],
              "b", "(b) gives the number, the comparison with its sign and the convergence. (a) has no number. (c) quotes a singular peak: 7467 kN m<sup>−2</sup> is σ<sub>xx</sub> at the corner centroid of the 64 × 32 mesh, and it would rise again on the next mesh.",
              "(b) memberi nombor, perbandingan bersama tandanya dan convergence. (a) tiada nombor. (c) memetik puncak singular: 7467 kN m<sup>−2</sup> ialah σ<sub>xx</sub> pada centroid bucu mesh 64 × 32, dan ia akan naik lagi pada mesh seterusnya.")
+        + QC("q6b", "What is the smallest number of meshes that a convergence table should contain?", "Berapakah bilangan mesh paling sedikit yang patut ada dalam convergence table?",
+             [("a", "One, if it is fine enough", "Satu, jika ia cukup halus"), ("b", "Two", "Dua"), ("c", "Three", "Tiga")],
+             "c", "At least three: the change between the last two shows whether the answer has stopped moving, and three meshes also give an estimate of the error. One mesh proves nothing, however fine it is.",
+             "Sekurang-kurangnya tiga: perubahan antara dua yang terakhir menunjukkan sama ada jawapan sudah berhenti berubah, dan tiga mesh juga memberi anggaran ralat. Satu mesh tidak membuktikan apa-apa, walau sehalus mana pun.")
     )
     S.append(("n6", "Reporting an FE result, and the project", "Melaporkan keputusan FE, dan projek", body))
     return S

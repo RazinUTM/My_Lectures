@@ -553,6 +553,51 @@ const PARTS = {
       ok(!bad.length, '§6: the four meshes solved in the browser give the refinement table of the notes: −0.1306, −0.1643, −0.1824, −0.1886 m against 0.1919 m (−32, −14, −5.0, −1.7 %): ' + bad.join(' ; '));
       await set(page, 'mini-n6', { mesh: '2x2' });
     }
+  },
+  '05-plane-stress-3': {
+    where: 'mini-n1:ps3-stress mini-n2:ps3-principal mini-n3:ps3-depth mini-n4:ps3-corner mini-n5:ps3-q8',
+    bm: { set: ['mini-n5', { kind: 'q8', q: -5000, l: 2 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n1').textContent) && /keseluruhan load/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      await set(page, 'mini-n1', { x: 3.5, y: 1.3 }); let o = await outs(page, 'mini-n1');
+      ok(/^4 · \(1\.50, 0\.3\)/.test(o[0]) && o[1] === '1.650 · −0.745 · −4.135' && o[2] === '315.2' && o[3] === '−44.9 · −310.9', '§1 Activity 1 at (3.5, 1.3): element 4, ε = 1.650, −0.745, −4.135 × 10⁻³, σ = 315.2, −44.9, −310.9 kN/m²: ' + o.join(' | '));
+      await set(page, 'mini-n1', { x: 2, y: 1.3 }); o = await outs(page, 'mini-n1'); ok(o[2] === '856.9' && /184\.7/.test(await txt(page, 'mini-n1')), '§1 on the side shared by elements 3 and 4: 857 on one side, 185 on the other, as in the table of §3: ' + o.join(' | '));
+      let bad = [];
+      for (const [x, y, ref] of [[1, 1.5, 1645], [3, 1.5, 519], [1, 0.5, -1645], [3, 0.5, -519]]) { await set(page, 'mini-n1', { x, y }); o = await outs(page, 'mini-n1'); if (!near(num(o[2]), ref, 0.6)) bad.push(x + ',' + y + ': ' + o[2]); }
+      ok(!bad.length, '§1: σ_xx at the four element centroids of the 2 × 2 mesh: ±1645 and ±519 kN/m², the table of §3: ' + bad.join(' ; '));
+      await set(page, 'mini-n2', { sxx: 315.2, syy: -44.9, sxy: -310.9 }); o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '494.4 · −224.1 | −30.0 | 636.8 | 270.3', '§2 the point of §1: σ1 = 494.4, σ2 = −224.1 kN/m², θp = −30.0°, σvM = 636.8; invariant 270.3: ' + o.join(' | '));
+      await set(page, 'mini-n2', { sxx: 0, syy: 0, sxy: 100 }); o = await outs(page, 'mini-n2'); ok(o[0] === '100.0 · −100.0' && o[1] === '45.0', '§2 quick check 2: pure shear of 100 gives σ1,2 = ±100 kN/m² at 45°: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ sxx: 200, syy: 0, sxy: 0 }, { sxx: -500, syy: 300, sxy: 120 }, { sxx: 150, syy: 150, sxy: 0 }, { sxx: 40, syy: -260, sxy: -500 }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const pr = o[0].split(' · ').map(num), th = num(o[1]) * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+        // rotate the stress tensor by θp, written out here: the rotated shear must vanish and the rotated σ_x′x′ must be σ1
+        const s11 = P.sxx * c * c + P.syy * sn * sn + 2 * P.sxy * sn * c, s12 = (P.syy - P.sxx) * sn * c + P.sxy * (c * c - sn * sn), vm = Math.sqrt(pr[0] ** 2 - pr[0] * pr[1] + pr[1] ** 2);
+        if (!near(s11, pr[0], 0.6) || Math.abs(s12) > 1.5 || !near(num(o[2]), vm, 0.11) || !near(num(o[3]), P.sxx + P.syy, 0.051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' s12=' + s12.toFixed(2));
+      }
+      ok(!bad.length, '§2: rotating the stress by θp (written out here) removes the shear and gives σ1; σvM from the principal stresses; the invariant, for four states: ' + bad.join(' ; '));
+      await set(page, 'mini-n3', { mesh: '2x2', x: 1, y: 1.5 }); o = await outs(page, 'mini-n3');
+      ok(o[0] === '1645' && o[1] === '2250', '§3 the table: (1.0, 1.5) on the 2 × 2 mesh gives 1645 against 2250 kN/m² by beam theory: ' + o.join(' | '));
+      await set(page, 'mini-n3', { x: 3.5, y: 1.3 }); o = await outs(page, 'mini-n3'); ok(o[0] === '315' && o[1] === '225', '§3 (3.5, 1.3): 315 against 225 kN/m²: ' + o.join(' | '));
+      bad = [];
+      for (const [mesh, x, y] of [['2x2', 1, 1.5], ['4x2', 1.5, 1.5], ['8x4', 1.75, 1.75], ['16x8', 1.875, 1.875]]) { await set(page, 'mini-n3', { mesh, x, y }); o = await outs(page, 'mini-n3'); bad.push(num(o[0]) / num(o[1])); }
+      ok(near(bad[0], 0.731, 0.002) && near(bad[1], 0.885, 0.002) && near(bad[2], 0.970, 0.002) && near(bad[3], 0.992, 0.002), '§3: at the centroid of the top element just left of mid-span, elements / beam theory = 0.73, 0.89, 0.97, 0.99 for 2 × 2, 4 × 2, 8 × 4, 16 × 8: the centroid values converge: ' + bad.map(v => v.toFixed(3)).join(', '));
+      await set(page, 'mini-n3', { mesh: '2x2', x: 1, y: 1.5 });
+      bad = [];
+      for (const [mesh, fe, bm, ratio] of [['8x4', 4134, 4219, 0.98], ['16x8', 5372, 5086, 1.06], ['32x16', 6400, 5537, 1.16], ['64x32', 7467, 5767, 1.29]]) { await set(page, 'mini-n4', { mesh }); o = await outs(page, 'mini-n4'); if (num(o[0]) !== fe || num(o[1]) !== bm || num(o[2]) !== ratio) bad.push(mesh + ': ' + o.join(' | ')); }
+      ok(!bad.length, '§4: the corner table of the notes, solved in the browser: 4134, 5372, 6400, 7467 against 4219, 5086, 5537, 5767 kN/m² (ratios 0.98, 1.06, 1.16, 1.29; the notes print 1.30 for the last): ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { mesh: '8x4' });
+      await set(page, 'mini-n5', { kind: 'q8', q: -5000, l: 2 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' | ') === '−1667 · −6667 · −1667 | −10000', '§5 the cantilever’s edge as one three-node side, (3.51): −1667, −6667, −1667 N: ' + o.join(' | '));
+      await set(page, 'mini-n5', { kind: 'q4' }); o = await outs(page, 'mini-n5'); ok(o[0] === '−2500 · −5000 · −2500', '§5 as two two-node sides: −2500, −5000, −2500 N, the loads of Part 2: ' + o[0]);
+      bad = [];
+      for (const P of [{ kind: 'q8', q: -3000, l: 3.5 }, { kind: 'q8', q: -10000, l: 0.5 }]) {
+        await set(page, 'mini-n5', P); o = (await outs(page, 'mini-n5'))[0].split(' · ').map(num);
+        // ∫ q N ds with the three quadratic shape functions of a side, by Simpson's rule (exact for them)
+        const N = [t => (1 - t) * (1 - 2 * t), t => 4 * t * (1 - t), t => t * (2 * t - 1)], ref = N.map(f => P.q * P.l * (f(0) + 4 * f(0.5) + f(1)) / 6);
+        if (o.some((v, i) => !near(v, ref[i], 0.6))) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§5: qℓ/6, 2qℓ/3, qℓ/6 equal ∫ q N ds with the quadratic shape functions of a side, for two loads: ' + bad.join(' ; '));
+    }
   }
 };
 

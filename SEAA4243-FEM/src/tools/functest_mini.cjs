@@ -162,6 +162,171 @@ const PARTS = {
       }
       ok(!bad.length, '§6: the assembled solution gives the exact u(L) of (1.4), the exact force at the midpoint of element 1 and the exact reaction, for six meshes and loads: ' + bad.join(' ; '));
     }
+  },
+  '1d-03-beam': {
+    where: 'mini-n1:bm-exact mini-n2:bm-hermite mini-n4:bm-load mini-n5:bm-assem mini-n6:bm-recover',
+    phone: [['mini-n4', { load: 'pt' }]],
+    bm: { set: ['mini-n5', { L1: 2, L2: 2 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n1').textContent) && /tepat pada setiap mesh/.test(document.querySelector('#mini-n6 .mout').textContent) },
+    async body(page) {
+      const EI = 26660, L = 4;
+      const M = (P, q, x) => P * (L - x) + q * (L - x) ** 2 / 2, V = (P, q, x) => -P - q * (L - x), w = (P, q, x) => (P * (L * x * x / 2 - x ** 3 / 6) + q * (L * L * x * x / 4 - L * x ** 3 / 6 + x ** 4 / 24)) / EI;
+      const H = (t, Le) => [1 - 3 * t * t + 2 * t ** 3, Le * (t - 2 * t * t + t ** 3), 3 * t * t - 2 * t ** 3, Le * (-t * t + t ** 3)];
+      let o = await outs(page, 'mini-n1');
+      ok(o.join(' | ') === '−2.101 | −14.00 | 9.00 | 13.00 · 36.00', '§1 Worked Example 3.1 at x = 2 m: w = −2.101 × 10⁻³ m, M = −14 kN m, V = 9 kN; reactions 13 kN and 36 kN m: ' + o.join(' | '));
+      await set(page, 'mini-n1', { x: 4 }); o = await outs(page, 'mini-n1'); ok(o[0] === '−6.402' && o[1] === '0.00' && o[2] === '5.00', '§1 at the tip: w = −6.402 × 10⁻³ m, M = 0, V = 5 kN: ' + o.join(' | '));
+      let bad = [];
+      for (const P of [{ P: -5, q: -2, x: 2 }, { P: 0, q: -4, x: 0 }, { P: -10, q: 0, x: 3.25 }, { P: -7, q: -1.5, x: 0.75 }, { P: -3, q: -3.5, x: 4 }]) {
+        await set(page, 'mini-n1', P); o = await outs(page, 'mini-n1');
+        // the exact solution must satisfy EI w″ = M: checked here by a central difference of w
+        const h = 1e-3, xx = Math.min(L - h, Math.max(h, P.x)), d2 = EI * (w(P.P, P.q, xx + h) - 2 * w(P.P, P.q, xx) + w(P.P, P.q, xx - h)) / (h * h);
+        if (!near(num(o[0]), 1e3 * w(P.P, P.q, P.x), 0.00051) || !near(num(o[1]), M(P.P, P.q, P.x), 0.0051) || !near(num(o[2]), V(P.P, P.q, P.x), 0.0051) || !near(d2, M(P.P, P.q, xx), 1e-3) || o[3] !== [V(P.P, P.q, 0), -M(P.P, P.q, 0)].map(v => v.toFixed(2)).join(' · ')) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' d2=' + d2);
+      }
+      ok(!bad.length, '§1: w, M = EI w″ (central difference, written out here) and V of (3.52), and the reactions, at five states: ' + bad.join(' ; '));
+      o = await outs(page, 'mini-n2');
+      ok(o[0] === '0.500 · 0.500 · 0.500 · −0.500' && o[1] === '1.000' && o[2] === '−2.051' && o[3] === '−2.101', '§2 at mid-length: N2 = L/8 = 0.5 m for L = 4 m (quick check 2); one cubic gives −2.051 against the exact −2.101 × 10⁻³ m: ' + o.join(' | '));
+      await set(page, 'mini-n2', { t: 1 }); o = await outs(page, 'mini-n2'); ok(o[0] === '0.000 · 0.000 · 1.000 · 0.000' && o[2] === '−6.402' && o[3] === '−6.402', '§2 at node 2: N3 = 1, the others 0, w = the nodal value: ' + o.join(' | '));
+      bad = [];
+      const dH = [0, 0, w(-5, -2, 4), (-5 * (16 - 8) - 2 * (32 - 32 + 64 / 6)) / EI];
+      for (const t of [0, 0.1, 0.35, 0.5, 0.8, 0.95]) {
+        await set(page, 'mini-n2', { t, i: 1 + Math.round(t * 3) }); o = await outs(page, 'mini-n2'); const N = H(t, 4), wh = N.reduce((a, v, i) => a + v * dH[i], 0);
+        // the error of the Hermite interpolant of the exact quartic is q x²(L − x)²/24EI
+        if (o[0] !== N.map(v => v.toFixed(3).replace('-', '−').replace(/^−0\.000$/, '0.000')).join(' · ') || o[1] !== '1.000' || !near(num(o[2]), 1e3 * wh, 0.00051) || !near(num(o[3]), 1e3 * w(-5, -2, 4 * t), 0.00051) || !near(w(-5, -2, 4 * t) - wh, -2 * (4 * t) ** 2 * (4 - 4 * t) ** 2 / (24 * EI), 1e-12)) bad.push(t + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: N1 … N4 of (3.18)–(3.19), N1 + N3 = 1, w = N_i d_i and the exact w at six points; the gap is q x²(L − x)²/24EI: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { load: 'uni', mag: -10, L: 3 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' | ') === '−15.00 · −15.00 | −7.50 · 7.50 | −30.00 | −45.00', '§4 quick check 4: q = −10 kN/m on 3 m gives q4 = +7.5 kN m; total −30 kN, moment −45 kN m: ' + o.join(' | '));
+      await set(page, 'mini-n4', { mag: -2, L: 2 }); o = await outs(page, 'mini-n4'); ok(o[0] === '−2.00 · −2.00' && o[1] === '−0.67 · 0.67', '§4 the element of Worked Example 3.1: −2, −0.67, −2, 0.67, (3.54): ' + o.join(' | '));
+      await set(page, 'mini-n4', { load: 'pt', mag: -8, L: 2, a: 0.5 }); o = await outs(page, 'mini-n4'); ok(o[0] === '−4.00 · −4.00' && o[1] === '−2.00 · 2.00', '§4 the new quick check: P = −8 kN at mid-length of 2 m gives {−4, −2, −4, +2}: ' + o.join(' | '));
+      await set(page, 'mini-n4', { a: 1 }); o = await outs(page, 'mini-n4'); ok(o[0] === '0.00 · −8.00' && o[1] === '0.00 · 0.00', '§4 a point load on node 2 goes to node 2 alone, no couples: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ load: 'uni', mag: -7, L: 4.5 }, { load: 'pt', mag: -20, L: 6, a: 0.25 }, { load: 'pt', mag: -3, L: 1.5, a: 0.8 }, { load: 'uni', mag: -1, L: 1 }, { load: 'pt', mag: -11, L: 3, a: 0.05 }]) {
+        await set(page, 'mini-n4', P); o = await outs(page, 'mini-n4');
+        // q_i = ∫ q N_i dx by Simpson's rule with 400 strips (uniform load), or P N_i(a) (point load)
+        const qi = P.load === 'uni' ? [0, 1, 2, 3].map(i => { let I = 0; const N = 400; for (let k = 0; k <= N; k++) I += (k === 0 || k === N ? 1 : k % 2 ? 4 : 2) * P.mag * H(k / N, P.L)[i]; return I * P.L / N / 3; }) : H(P.a, P.L).map(v => P.mag * v);
+        const f = o[0].split(' · ').map(num), c = o[1].split(' · ').map(num), tot = P.load === 'uni' ? P.mag * P.L : P.mag, mom = P.load === 'uni' ? P.mag * P.L * P.L / 2 : P.mag * P.a * P.L;
+        if (!near(f[0], qi[0], 0.0051) || !near(c[0], qi[1], 0.0051) || !near(f[1], qi[2], 0.0051) || !near(c[1], qi[3], 0.0051) || !near(num(o[2]), tot, 0.0051) || !near(num(o[3]), mom, 0.0051) || !near(qi[0] + qi[2], tot, 1e-9) || !near(qi[1] + qi[3] + P.L * qi[2], mom, 1e-9)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§4: the four nodal loads (Simpson, or P N_i(a), written out here) and the two checks of the notes for five loads: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { L1: 2, L2: 2 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' ') === '8.00 0.00 10.66', '§5 Worked Example 3.1: K33 = 8.00, K34 = 0, K44 = 10.66 × 10⁴: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ L1: 1, L2: 4 }, { L1: 3.5, L2: 1.5 }, { L1: 4, L2: 4 }, { L1: 2.5, L2: 2 }]) {
+        await set(page, 'mini-n5', P); o = await outs(page, 'mini-n5');
+        if (!near(num(o[0]), 12 * EI * (1 / P.L1 ** 3 + 1 / P.L2 ** 3) / 1e4, 0.0051) || !near(num(o[1]), 6 * EI * (1 / P.L2 ** 2 - 1 / P.L1 ** 2) / 1e4, 0.0051) || !near(num(o[2]), 4 * EI * (1 / P.L1 + 1 / P.L2) / 1e4, 0.0051) || (P.L1 === P.L2) !== (o[1] === '0.00')) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§5: K33, K34 and K44 from (3.43) for four pairs of lengths; K34 = 0 only for equal lengths: ' + bad.join(' ; '));
+      await set(page, 'mini-n6', { n: 2, P: -5, q: -2 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' ') === '−35.33 −36.00 11.00 13.00', '§6 two elements, as in the notes: EI w″ = −35.33 against −b2 = −36 kN m; EI w‴ = 11 against b1 = 13 kN: ' + o.join(' '));
+      const mesh = {}; for (const n of [1, 2, 4, 8]) { await set(page, 'mini-n6', { n }); mesh[n] = (await outs(page, 'mini-n6'))[0]; }
+      ok(mesh[1] === '−33.33' && mesh[4] === '−35.83' && mesh[8] === '−35.96', '§6 the mesh list of the notes: −33.33, −35.33, −35.83, −35.96 for 1, 2, 4, 8 elements: ' + JSON.stringify(mesh));
+      bad = [];
+      for (const P of [{ n: 1, P: -5, q: -2 }, { n: 2, P: 0, q: -4 }, { n: 4, P: -10, q: -0.5 }, { n: 8, P: -7, q: -3.5 }, { n: 4, P: -6, q: 0 }, { n: 8, P: -5, q: -2 }]) {
+        await set(page, 'mini-n6', P); o = await outs(page, 'mini-n6'); const Le = L / P.n;
+        if (!near(num(o[0]), M(P.P, P.q, 0) - P.q * Le * Le / 12, 0.0051) || !near(num(o[1]), M(P.P, P.q, 0), 0.0051) || !near(num(o[2]), V(P.P, P.q, Le / 2), 0.0051) || !near(num(o[3]), V(P.P, P.q, 0), 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§6: the assembled solution gives EI w″(0) = M(0) − qL_e²/12, EI w‴ = the exact shear at the middle of element 1, and exact end forces, for six meshes and loads: ' + bad.join(' ; '));
+    }
+  },
+  '1d-04-truss': {
+    where: 'mini-n2:tr-cs mini-n3:tr-k mini-n4:tr-map mini-n5:tr-solve mini-n6:tr-forces',
+    bm: { set: ['mini-n6', { Px: 0, Py: -10, h: 5 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /member force mengimbangi load/.test(document.querySelector('#mini-n6 .mout').textContent) },
+    async body(page) {
+      const EA = 8e6;
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '5.0000 | 0.6000 · 0.8000 | 53.1 | 0.6000', '§2 quick check 2: (1, 1) to (4, 5) gives L = 5, c = 0.6, s = 0.8; 1 mm along x is 0.6 mm along the member: ' + o.join(' | '));
+      await set(page, 'mini-n2', { dx: -4, dy: 5, dir: 'y' }); o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '6.4031 | −0.6247 · 0.7809 | 128.7 | 0.7809', '§2 element 2 of Worked Example 4.1: L = √41 = 6.4031 m, c = −0.6247, s = 0.7809, β = 128.7°: ' + o.join(' | '));
+      await set(page, 'mini-n2', { dx: 0, dy: 0 }); ok(/coincide/.test(await txt(page, 'mini-n2')), '§2 Δx = Δy = 0: no member, said on the page');
+      let bad = [];
+      for (const P of [{ dx: 3, dy: 4, dir: 'x' }, { dx: -5, dy: -0.5, dir: 'y' }, { dx: 0, dy: -2.5, dir: 'x' }, { dx: 4.5, dy: 0, dir: 'y' }, { dx: -1.5, dy: 3, dir: 'x' }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const L = Math.hypot(P.dx, P.dy), c = P.dx / L, s = P.dy / L, cs = o[1].split(' · ').map(num);
+        if (!near(num(o[0]), L, 0.000051) || !near(cs[0], c, 0.000051) || !near(cs[1], s, 0.000051) || !near(num(o[3]), P.dir === 'x' ? c : s, 0.000051) || !near(Math.cos(num(o[2]) * Math.PI / 180), c, 2e-3)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: L, c, s and β from the coordinates and u′ = c u + s v, (4.1), for five members: ' + bad.join(' ; '));
+      const cells = id => page.evaluate(id => [...document.querySelectorAll('#' + id + ' svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent), id);
+      await set(page, 'mini-n3', { beta: 90 }); let k = await cells('mini-n3');
+      ok(k.join(' ') === '0.000 0.000 0.000 0.000 0.000 1.000 0.000 −1.000 0.000 0.000 0.000 0.000 0.000 −1.000 0.000 1.000', '§3 quick check 3: a vertical member has only k22, k24, k42, k44: ' + k.join(' '));
+      await set(page, 'mini-n3', { beta: 128.7 }); k = await cells('mini-n3');
+      ok([0, 1, 2, 3].map(j => (12.5 * num(k[j])).toFixed(2)).join(' ') === '4.89 -6.10 -4.89 6.10', '§3 element 2: row 1 × EA/L = (4.89, −6.10, −4.89, 6.10) × 10⁵, (4.23): ' + k.slice(0, 4).join(' '));
+      bad = [];
+      for (const beta of [0, 30, 45, 77, 135, 180]) {
+        await set(page, 'mini-n3', { beta }); k = (await cells('mini-n3')).map(num); const c = Math.cos(beta * Math.PI / 180), s = Math.sin(beta * Math.PI / 180);
+        // [k] = [T]ᵀ[k′][T] multiplied out here, entry by entry
+        const T = [[c, s, 0, 0], [0, 0, c, s]], kp = [[1, -1], [-1, 1]], ref = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let v = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) v += T[a][i] * kp[a][b] * T[b][j]; ref.push(v); }
+        if (k.length !== 16 || k.some((v, i) => !near(v, ref[i], 0.00051))) bad.push(beta + ': ' + k.join(' '));
+      }
+      ok(!bad.length, '§3: the sixteen entries equal [T]ᵀ[k′][T] multiplied out in the test, at six angles: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { i: 2, j: 4, a: 3, b: 1 }); o = await outs(page, 'mini-n4');
+      ok(o[0] === '3 · 4 · 7 · 8' && /K73/.test((await txt(page, 'mini-n4')).replace(/\s/g, '')), '§4 quick check 4: an element from node 2 to node 4 has dofs 3, 4, 7, 8 and its k31 goes to K73: ' + o.join(' | '));
+      await set(page, 'mini-n4', { i: 3, j: 3 }); ok(/two different nodes/.test(await txt(page, 'mini-n4')), '§4 the same node twice is refused');
+      bad = [];
+      for (const P of [{ i: 1, j: 2, a: 1, b: 1 }, { i: 4, j: 1, a: 2, b: 3 }, { i: 3, j: 4, a: 4, b: 4 }, { i: 2, j: 3, a: 1, b: 4 }]) {
+        await set(page, 'mini-n4', P); o = await outs(page, 'mini-n4'); const d = [2 * P.i - 1, 2 * P.i, 2 * P.j - 1, 2 * P.j], shown = (await txt(page, 'mini-n4')).replace(/\s/g, '');
+        const n = await page.evaluate(() => [document.querySelectorAll('#mini-n4 svg rect.block').length, document.querySelectorAll('#mini-n4 svg rect.baracc').length]);
+        if (o[0] !== d.join(' · ') || !shown.includes('K' + d[P.a - 1] + d[P.b - 1] + 'row' + d[P.a - 1] + ',column' + d[P.b - 1]) || n[0] !== 15 || n[1] !== 1) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' ' + n);
+      }
+      ok(!bad.length, '§4: dofs 2i − 1, 2i, 2j − 1, 2j and the place of k_ab, sixteen cells shaded, for four elements: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { Px: 0, Py: -10, h: 5 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' | ') === '−4.00 | −22.58 | −6.25 | 8.00 · 10.00 · −8.00', '§5 Worked Example 4.1 with exact coordinates: U3 = −4.00, U4 = −22.58, U6 = −6.25 × 10⁻⁶ m (notes, with L2 = 6.4 m: −4.01, −22.6, −6.25); reactions 8, 10, −8 kN: ' + o.join(' | '));
+      await set(page, 'mini-n6', { Px: 0, Py: -10, h: 5 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' | ') === '−8.00 | 12.81 | −10.00 | 0.00 · 0.00' && /320\.2 kN\/m²/.test(await txt(page, 'mini-n6')), '§6 Worked Example 4.1: N = −8.00, +12.81, −10.00 kN (notes: −8.01, +12.81, −10); joint 2 in equilibrium: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ Px: 0, Py: -10, h: 5 }, { Px: 12, Py: 0, h: 3 }, { Px: -7, Py: 15, h: 7 }, { Px: 20, Py: -20, h: 4.5 }, { Px: -3, Py: -1, h: 6 }]) {
+        await set(page, 'mini-n5', P); await set(page, 'mini-n6', P); const u = (await outs(page, 'mini-n5')), f = (await outs(page, 'mini-n6')), B = u[3].split(' · ').map(num);
+        // the method of joints, written out here: joint 2, joint 3, joint 1; then displacements by the unit-load method
+        const L2 = Math.hypot(4, P.h), N2 = -P.Py * L2 / P.h, N1 = P.Px + 4 * P.Py / P.h, N3 = P.Py, B5 = 4 * P.Py / P.h, B1 = -N1, B2 = -N3;
+        const U3 = N1 * 4 / EA, U6 = N3 * P.h / EA, n1 = 4 / P.h, n2 = -L2 / P.h, n3 = 1, U4 = (N1 * n1 * 4 + N2 * n2 * L2 + N3 * n3 * P.h) / EA;
+        if (!near(num(f[0]), N1, 0.0051) || !near(num(f[1]), N2, 0.0051) || !near(num(f[2]), N3, 0.0051) || f[3] !== '0.00 · 0.00' || !near(B[0], B1, 0.0051) || !near(B[1], B2, 0.0051) || !near(B[2], B5, 0.0051) || !near(num(u[0]), 1e6 * U3, 0.0051) || !near(num(u[1]), 1e6 * U4, 0.0051) || !near(num(u[2]), 1e6 * U6, 0.0051)) bad.push(JSON.stringify(P) + ': ' + u.join(' | ') + ' // ' + f.join(' | ') + ' ref ' + [N1, N2, N3, 1e6 * U3, 1e6 * U4, 1e6 * U6].map(v => v.toFixed(2)));
+      }
+      ok(!bad.length, '§5, §6: the assembled solution equals the method of joints (member forces, reactions) and the unit-load method (U3, U4, U6), written out here, for five trusses: ' + bad.join(' ; '));
+    }
+  },
+  '1d-05-frame': {
+    where: 'mini-n2:fr-load mini-n3:fr-T mini-n4:fr-solve mini-n5:fr-nvm mini-n6:fr-portal',
+    bm: { set: ['mini-n4', { H: 10, q: -5, h: 5 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /statik dipenuhi/.test(document.querySelector('#mini-n4 .mout').textContent) },
+    async body(page) {
+      const EI = 200e6 * 1.333e-4, EA = 200e6 * 0.04;
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '0.00 · 0.00 | −24.00 · −24.00 | −24.00 · 24.00', '§2 quick check 2: 8 kN/m down on 6 m gives q′2 = −24 kN and q′3 = −24 kN m: ' + o.join(' | '));
+      await set(page, 'mini-n2', { q: -5, qx: 0, L: 4 }); o = await outs(page, 'mini-n2'); ok(o[1] === '−10.00 · −10.00' && o[2] === '−6.67 · 6.67', '§2 the beam of Worked Example 4.2: qL/2 = −10 kN, qL²/12 = −6.67 kN m: ' + o.join(' | '));
+      let bad = [];
+      for (const P of [{ q: -10, qx: 6, L: 8 }, { q: 0, qx: 2.5, L: 3 }, { q: -3.5, qx: 0.5, L: 2 }]) {
+        await set(page, 'mini-n2', P); o = (await outs(page, 'mini-n2')).map(t => t.split(' · ').map(num));
+        if (!near(o[0][0], P.qx * P.L / 2, 0.0051) || !near(o[0][1], P.qx * P.L / 2, 0.0051) || !near(o[1][0], P.q * P.L / 2, 0.0051) || !near(o[1][1], P.q * P.L / 2, 0.0051) || !near(o[2][0], P.q * P.L ** 2 / 12, 0.0051) || !near(o[2][1], -P.q * P.L ** 2 / 12, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: the six entries of (4.44) for three loads: ' + bad.join(' ; '));
+      const cells = () => page.evaluate(() => [...document.querySelectorAll('#mini-n3 svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent));
+      await set(page, 'mini-n3', { beta: 90 }); o = await outs(page, 'mini-n3');
+      ok(o[0] === '2.56' && o[1] === '1600.00' && o[2] === '−6.40 · 0.00' && o[3] === '21.33', '§3 the column of Worked Example 4.2: k11 = 2.56, k22 = 1600, k13 = −6.40 (× 10³), (4.56): ' + o.join(' | '));
+      bad = [];
+      for (const beta of [0, 30, 45, 90, 135, 180]) {
+        await set(page, 'mini-n3', { beta }); const k = (await cells()).map(num), c = Math.cos(beta * Math.PI / 180), s = Math.sin(beta * Math.PI / 180), a = EA / 5 / 1e3, b = 12 * EI / 125 / 1e3, c6 = 6 * EI / 25 / 1e3, d = 4 * EI / 5 / 1e3;
+        // the node-1 block of [T]ᵀ[k′][T], multiplied out by hand
+        const ref = [c * c * a + s * s * b, c * s * (a - b), -s * c6, c * s * (a - b), s * s * a + c * c * b, c * c6, -s * c6, c * c6, d];
+        if (k.length !== 9 || k.some((v, i) => !near(v, ref[i], 0.0051))) bad.push(beta + ': ' + k.join(' '));
+      }
+      ok(!bad.length, '§3: the nine entries of the block equal [T]ᵀ[k′][T] multiplied out by hand in the test, at six angles: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { H: 10, q: -5, h: 5 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' | ') === '76.2 · −155.4 | 5.25 · −5.26 | 0.49 · 8.42 | −10.49 · 11.58 · −8.79 | 0.00 · 0.00 · 0.00', '§4 Worked Example 4.2: D3 = 7.62 × 10⁻⁵, D6 = −1.55 × 10⁻⁴, D4 = 5.25 × 10⁻⁶, D5 = −5.26 × 10⁻⁶; B = 0.49, 8.42, −10.49, 11.58, −8.79: ' + o.join(' | '));
+      await set(page, 'mini-n5', { H: 10, q: -5, h: 5 }); o = await outs(page, 'mini-n5');
+      ok(o[0] === '−2.47' && o[1] === '4.62' && o[2] === '−8.79' && /1\.684 m/.test(await txt(page, 'mini-n5')), '§5 Worked Example 4.2: M = −2.47 at the knee, 4.62 at 1.684 m, −8.79 kN m at the clamp: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ H: 0, q: -5, h: 5 }, { H: 20, q: 0, h: 3 }, { H: 7, q: -10, h: 6 }, { H: 13, q: -2.5, h: 4.5 }]) {
+        await set(page, 'mini-n4', P); await set(page, 'mini-n5', P); const u = await outs(page, 'mini-n4'), f = await outs(page, 'mini-n5'), B12 = u[2].split(' · ').map(num), B789 = u[3].split(' · ').map(num), NV = f[3].split(' · ').map(num);
+        // statics written out here: the whole frame; the column cut at the knee (pinned base, no load on it); the beam cut at its ends
+        const Mk = -B12[0] * P.h, Mc = Mk + B12[1] * 4 + P.q * 16 / 2;
+        if (!near(B12[0] + B789[0] + P.H, 0, 0.011) || !near(B12[1] + B789[1] + P.q * 4, 0, 0.011) || u[4] !== '0.00 · 0.00 · 0.00' || !near(num(f[0]), Mk, 0.03) || !near(num(f[2]), Mc, 0.06) || !near(num(f[2]), B789[2], 0.0051) || !near(NV[0], -B12[1], 0.0051) || !near(NV[1], -B12[0], 0.0051)) bad.push(JSON.stringify(P) + ': ' + u.join(' | ') + ' // ' + f.join(' | '));
+      }
+      ok(!bad.length, '§4, §5: reactions balance the loads; the knee moment is −B1 h, the clamp moment follows from the beam’s statics and equals B9; column N = −B2 and V = −B1, for four frames: ' + bad.join(' ; '));
+      await set(page, 'mini-n6', { rb: 2, h: 5, H: 10 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' ') === '2.500 13.28 11.72 2.320', '§6 the portal of the notes: ρ = 2.5, 13.28 and 11.72 kN m, sway 2.320 × 10⁻³ m: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ rb: 0.1, h: 3, H: 5 }, { rb: 10, h: 6, H: 20 }, { rb: 1, h: 4, H: 12 }, { rb: 4.5, h: 5.5, H: 8 }]) {
+        await set(page, 'mini-n6', P); o = (await outs(page, 'mini-n6')).map(num); const rho = P.rb * P.h / 4, m = P.H * P.h / 2;
+        if (!near(o[0], rho, 0.00051) || !near(o[1], m * (1 + 3 * rho) / (1 + 6 * rho), 0.0051) || !near(o[2], m * 3 * rho / (1 + 6 * rho), 0.0051) || !near(o[1] + o[2], m, 0.011) || !near(o[3], 1e3 * P.H * P.h ** 3 * (2 + 3 * rho) / (12 * EI * (1 + 6 * rho)), 0.00051) || o[2] > m / 2 + 0.006 || o[1] < m / 2 - 0.006) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§6: the slope-deflection formulas of the notes; base + top = Hh/2, the top never above Hh/4 and the base never below it, for four portals: ' + bad.join(' ; '));
+    }
   }
 };
 
@@ -189,11 +354,12 @@ const PARTS = {
     await pg.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await pg.goto(PAGE + '#notes'); await pg.waitForFunction(() => window.RZ && window.RZMini); await pg.evaluate(() => RZ.show('notes')); await pg.waitForTimeout(500);
     ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll in the Notes');
+    for (const [id, kv] of D.phone || []) await pg.evaluate(([id, kv]) => { const m = document.getElementById(id).__mini; for (const k in kv) m.set(k, kv[k]); }, [id, kv]);   // the state with the most controls shown
     for (const id of ids) {
-      const r = await pg.evaluate(id => { const m = document.getElementById(id), cs = m.querySelectorAll('.mctl input[type=range], .mctl .mseg'), last = cs[cs.length - 1];
+      const r = await pg.evaluate(id => { const m = document.getElementById(id), cs = [...m.querySelectorAll('.mctl input[type=range], .mctl .mseg')].filter(e => e.getBoundingClientRect().height > 0), last = cs[cs.length - 1];
         scrollTo(0, last.getBoundingClientRect().bottom + scrollY - innerHeight + 30); const f = m.querySelector('.mfig').getBoundingClientRect(), o = m.querySelector('.mout').getBoundingClientRect(), l = last.getBoundingClientRect(), nav = document.querySelector('.navwrap').getBoundingClientRect(), s = m.querySelector('svg').getBoundingClientRect();
         return { view: f.top >= nav.bottom - 1 && o.bottom <= l.top + 1 && l.bottom <= innerHeight, texts: [...m.querySelectorAll('svg text')].filter(t => { const b = t.getBoundingClientRect(); return b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1; }).map(t => t.textContent),
-          small: [...m.querySelectorAll('input[type=range], .mseg button')].filter(e => e.getBoundingClientRect().height < 35.5).length }; }, id);
+          small: [...m.querySelectorAll('input[type=range], .mseg button')].filter(e => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 35.5).length }; }, id);
       ok(r.view, `${id}: the drawing and the numbers are in view above the last control`); ok(!r.texts.length, `${id}: no label leaves the drawing: ${r.texts.join(' / ')}`); ok(!r.small, `${id}: controls at least 36 px high`);
     }
     ok(!pe.length, 'no errors: ' + pe.join(' | ')); await pc.close();

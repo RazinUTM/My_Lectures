@@ -28,6 +28,9 @@ Key points:
 Quick check (not graded): Weighting the plane-stress residual with [N]ᵀ gives, for one four-node element,
 Options: four equations, one per node | eight equations, one per degree of freedom | two equations, one per direction
 Explanation shown after answering: [N]ᵀ is 8 × 2 and the residual is 2 × 1, so the weighted residual is an 8 × 1 vector: one equation for each of u_1, v_1, …, u_4, v_4. Heat transfer gave four, one per node, because it had one unknown per node.
+Quick check (not graded): After the integration by parts, what does the boundary term of plane stress contain?
+Options: The traction on the edges of the element | The displacements of the supports | The body force
+Explanation shown after answering: The boundary integral holds [N]ᵀ times the traction (b_x, b_y): a loaded edge becomes nodal loads, and a free edge contributes nothing. Known displacements are essential conditions, imposed after assembly; the body force has its own area integral.
 
 [notes-n2] Notes 2. The strain–displacement matrix [B] and the stiffness matrix
 In heat transfer the 2 × 4 matrix {∂}ᵀ{N} turned the nodal temperatures into the gradient. Its plane-stress counterpart turns the eight nodal displacements into the three strains, and it has a name of its own: the strain–displacement matrix [B].
@@ -56,6 +59,9 @@ Key points:
 Quick check (not graded): Why must every row of [B] add up to zero?
 Options: Because [B] is symmetric | Because each shape function is 1 at its own node | A rigid translation of the element produces no strain
 Explanation shown after answering: Giving every node the same u (or the same v) moves the element without deforming it, so [B]{û}ᵀ must be zero; that is a sum of the u-entries (or the v-entries) of each row. [B] is 3 × 8 and cannot be symmetric; the Kronecker property is true but is not the reason.
+Quick check (not graded): What is the size of [B] for a four-node plane-stress element, and what does it multiply?
+Options: 2 × 8, times the eight nodal displacements | 3 × 8, times the eight nodal displacements | 3 × 3, times the three strains
+Explanation shown after answering: {ε} = [B]{û}: three strains from eight dofs, so [B] is 3 × 8. The 2 × 8 matrix is [N], which gives u and v; the 3 × 3 matrix is [E], which turns strains into stresses.
 
 [notes-n3] Notes 3. The 8 × 8 stiffness matrix and its twelve values
 One entry in full is enough to see how all of them are made. Take k_{34}: row 3 belongs to u_2 and column 4 to v_2, so it couples the horizontal and the vertical displacement of the same node.
@@ -95,6 +101,9 @@ Key points:
 Quick check (not graded): For ν = 1/3, the entries s_4 and s_8 of a rectangle are
 Options: zero | equal to s_2 | the largest entries of [k]
 Explanation shown after answering: s_8 = −s_4 = Et(1 − 3ν)/(8(1 − ν²)), and 1 − 3ν = 0 at ν = 1/3. That is why the cantilever element (ν = 0.33) shows only ±0.003 × 10⁶ there.
+Quick check (not graded): Which of the twelve values do not depend on the sides a and b of the rectangle?
+Options: s_1 and s_9 | s_2, s_4, s_6 and s_8 | None: all twelve contain a and b
+Explanation shown after answering: s_2, s_4, s_6 and s_8 are E t times a function of ν alone: they couple a u dof with a v dof, and in those integrals a and b cancel. s_1 and s_9, on the diagonal, do change with the shape. Change a in the figure above and watch which numbers stay.
 
 [notes-n4] Notes 4. Loads: edge tractions and body forces
 The load vector follows the same rule as in heat transfer, now in the plane-stress dof order: along an edge only the shape functions of its two nodes are non-zero, and along that edge they are the linear functions of a bar. A uniform load is therefore shared equally by the two nodes, in the direction it acts and nowhere else.
@@ -120,6 +129,9 @@ Key points:
 Quick check (not graded): The self-weight of an element a × b of thickness t and unit weight γ is shared as
 Options: −γtab/2 at the two bottom nodes | −γtab/4 in each of the four v-dofs | −γtab/8 in all eight dofs
 Explanation shown after answering: Each shape function integrates to ab/4, so each node carries a quarter of the weight γtab, and the weight acts in −y: only v_1…v_4 are loaded. Putting it all on the bottom nodes, or into the u-dofs, changes the load the element feels.
+Quick check (not graded): A side 1 m long carries a load that rises in a straight line from 0 at node i to 6 kN m^{−1} at node j. What are the two nodal loads?
+Options: 1 kN at i and 2 kN at j | 1.5 kN at each | 0 at i and 3 kN at j
+Explanation shown after answering: r_i = ℓ(2p_i + p_j)/6 = 6/6 = 1 kN and r_j = ℓ(p_i + 2p_j)/6 = 12/6 = 2 kN. Together 3 kN, the area of the triangle. Equal shares are right only for a uniform load, and node i is not unloaded just because the intensity is zero there.
 
 [notes-n5] Notes 5. Assembly with two dofs per node, supports and the solution
 Assembly is the heat-transfer scatter-add with one extra step: node numbers become dof numbers. Node n owns U_{2n−1} (x) and U_{2n} (y), so each element’s four nodes give eight global dofs, in local order.
@@ -161,6 +173,9 @@ Key points:
 Quick check (not graded): In the 2 × 2 cantilever, why is u = 0 at nodes 5 and 6?
 Options: They are fixed by the supports | Their rows were struck from [K] | They lie on the neutral axis of the bending plate
 Explanation shown after answering: Under bending the fibres above mid-height stretch and those below shorten by the same amount, so the mid-height line neither stretches nor shortens. Only nodes 1, 4 and 7 are supported, and only their rows were struck.
+Quick check (not graded): The 2 × 2 cantilever carries 10 000 N downward in all. What must the six reactions at the fixed edge satisfy?
+Options: ΣR_y = +10 000 N and a moment of 40 000 N m about the fixed edge | ΣR_y = +10 000 N only | Each reaction equals 10 000/6 N
+Explanation shown after answering: The reactions must balance both the load and its moment, 10 000 × 4 m. Every correct model gives exactly these two values on any mesh, so they are the first check of a solution; a coarse mesh can pass them and still have a poor deflection.
 
 [notes-n6] Notes 6. Is the answer right? Beam theory, refinement and shear locking
 The computer will always return numbers. Whether they are right is the engineer’s question, and it has two independent answers: compare with a simpler theory, and refine the mesh until the answer stops moving.
@@ -214,6 +229,9 @@ Key points:
 Quick check (not graded): The same eight Q4 elements as a 4 × 2 mesh or as a 2 × 4 mesh. Which is stiffer?
 Options: 2 × 4: its elements are four times longer than deep and lock in bending | 4 × 2: it has more elements along the length | Neither: the same number of elements gives the same stiffness
 Explanation shown after answering: 2 × 4 gives −0.133 m against −0.164 m for 4 × 2: the 2 m × 0.5 m elements cannot curve along their length, so they develop most spurious shear. The count of elements is the same; their shape is not.
+Quick check (not graded): The 2 × 2 mesh gives a tip deflection of 0.1306 m; Timoshenko beam theory gives 0.1919 m. The coarse mesh is
+Options: too stiff, by 32% | too flexible, by 32% | right: beam theory is the one in error
+Explanation shown after answering: (0.1306 − 0.1919)/0.1919 = −32%: the model deflects too little. Bilinear elements cannot curve and lock in shear under bending. Refining brings the answer up towards beam theory: −14%, −5.0%, −1.7% for 4 × 2, 8 × 4 and 16 × 8.
 
 [slides-1] Slide 1: Plane Stress Part 2 of 3
 SEAA 4243 Finite Element Method · 2L + 1T Plane Stress Part 2 of 3 [B] = [∂]ᵀ[N], the 8 × 8 stiffness matrix [k] = t∫[B]ᵀ[E][B] dA, nodal loads, assembly with two dofs per node, and the cantilever solved by hand Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, So

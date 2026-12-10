@@ -496,6 +496,63 @@ const PARTS = {
       }
       ok(!bad.length, '§6: u = ΣN_i u_i and v = ΣN_i v_i at two nodes, the centroid (the averages) and one more point: ' + bad.join(' ; '));
     }
+  },
+  '04-plane-stress-2': {
+    where: 'mini-n2:ps2-B mini-n3:ps2-k mini-n4:ps2-load mini-n5:ps2-solve mini-n6:ps2-mesh',
+    bm: { set: ['mini-n5', { Q: -5000, E: 200, nu: 0.33 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /load itu/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      const cells = id => page.evaluate(id => [...document.querySelectorAll('#' + id + ' svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent), id);
+      const U4 = [0, -0.043013, 0, -0.130421, 0.041967, -0.130578, 0.030966, -0.045520];
+      await set(page, 'mini-n2', { x: 1.5, y: 0.3 }); let k = (await cells('mini-n2')).map(num), o = await outs(page, 'mini-n2');
+      ok(k.join(' ') === '-0.35 0 0.35 0 0.15 0 -0.15 0 0 -0.25 0 -0.75 0 0.75 0 0.25 -0.25 -0.35 -0.75 0.35 0.75 0.15 0.25 -0.15' && o[3] === '0.00 · 0.00 · 0.00', '§2 [B] at (1.5, 0.3) equals the matrix of the notes; every row adds to zero: ' + k.join(' '));
+      let bad = [];
+      for (const P of [{ x: 0, y: 0 }, { x: 2, y: 1 }, { x: 0.7, y: 0.55 }, { x: 1.5, y: 0.3 }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const h = 1e-5, N = (x, y) => [(2 - x) * (1 - y) / 2, x * (1 - y) / 2, x * y / 2, y * (2 - x) / 2];
+        // strains by central differences of u = ΣN_i u_i and v = ΣN_i v_i, written out here
+        const uv = (x, y) => { const n = N(x, y); return [n.reduce((s, v, i) => s + v * U4[2 * i], 0), n.reduce((s, v, i) => s + v * U4[2 * i + 1], 0)]; }, xx = Math.min(2 - h, Math.max(h, P.x)), yy = Math.min(1 - h, Math.max(h, P.y));
+        const dx = [0, 1].map(i => (uv(xx + h, P.y)[i] - uv(xx - h, P.y)[i]) / (2 * h)), dy = [0, 1].map(i => (uv(P.x, yy + h)[i] - uv(P.x, yy - h)[i]) / (2 * h));
+        if (!near(num(o[0]), 1e3 * dx[0], 0.0006) || !near(num(o[1]), 1e3 * dy[1], 0.0006) || !near(num(o[2]), 1e3 * (dy[0] + dx[1]), 0.0006)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: [B]{û} equals the strains found by differencing u and v of element 4 in the test, at four points: ' + bad.join(' ; '));
+      await set(page, 'mini-n3', { a: 2, b: 1, nu: 0.33 }); k = (await cells('mini-n3')).map(num); o = await outs(page, 'mini-n3');
+      const K344 = [0.875, 0.373, -0.123, -0.003, -0.438, -0.373, -0.314, 0.003, 0.373, 1.622, 0.003, 0.623, -0.373, -0.811, -0.003, -1.434];
+      ok(o[0] === '0.875 · 1.622' && o[1] === '0.373 · −0.123' && o[2] === '−0.003 · 0.003' && o[3] === '0.000' && K344.every((v, i) => near(k[i], v, 0.0051)), '§3 the cantilever element, (3.44): 0.875, 0.373, −0.123, −0.003 …, 1.622; row 1 adds to zero: ' + o.join(' | '));
+      await set(page, 'mini-n3', { nu: 1 / 3 }); o = await outs(page, 'mini-n3'); ok(o[2] === '0.000 · 0.000', '§3 quick check 3: for ν = 1/3, s4 = s8 = 0: ' + o[2]);
+      bad = [];
+      const kq4 = (a, b, nu) => { const f = 2 / (1 - nu * nu), D = [[f, f * nu, 0], [f * nu, f, 0], [0, 0, f * (1 - nu) / 2]], gp = [0.5 - 0.5 / Math.sqrt(3), 0.5 + 0.5 / Math.sqrt(3)], K = Array.from({ length: 8 }, () => Array(8).fill(0));
+        for (const u of gp) for (const v of gp) { const x = u * a, y = v * b, dx = [-(b - y), b - y, y, -y].map(q => q / (a * b)), dy = [-(a - x), -x, x, a - x].map(q => q / (a * b)), B = [[], [], []];
+          for (let i = 0; i < 4; i++) { B[0].push(dx[i], 0); B[1].push(0, dy[i]); B[2].push(dy[i], dx[i]); }
+          for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { let q = 0; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) q += B[r][i] * D[r][c] * B[c][j]; K[i][j] += q * a * b / 4; } }
+        return K.flat(); };
+      for (const P of [{ a: 2, b: 1, nu: 0.33 }, { a: 0.5, b: 2, nu: 0 }, { a: 3, b: 0.75, nu: 0.45 }, { a: 1, b: 1, nu: 0.2 }]) {
+        await set(page, 'mini-n3', P); k = (await cells('mini-n3')).map(num); const ref = kq4(P.a, P.b, P.nu);
+        if (k.length !== 64 || k.some((v, i) => !near(v, ref[i], 0.0051))) bad.push(JSON.stringify(P));
+      }
+      ok(!bad.length, '§3: the 64 entries built from the closed forms (3.42) equal t∫[B]ᵀ[E][B] dA by Gauss integration written out in the test, for four elements: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { p2: -5000, p3: -5000, l: 1 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' ') === '−2500.0 −2500.0 −5000.0', '§4 the cantilever’s edge, (3.45): −2500 N to each node: ' + o.join(' '));
+      await set(page, 'mini-n4', { p2: 0, p3: -6000, l: 1 }); o = await outs(page, 'mini-n4'); ok(o.join(' ') === '−1000.0 −2000.0 −3000.0', '§4 the new quick check: a triangle of 6 kN/m on 1 m gives 1 and 2 kN: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ p2: -10000, p3: -500, l: 2 }, { p2: -1500, p3: -8000, l: 0.25 }, { p2: -4000, p3: 0, l: 1.75 }]) {
+        await set(page, 'mini-n4', P); o = (await outs(page, 'mini-n4')).map(num);
+        // ∫ p(s) N(s) ds on the side by Simpson's rule, written out here
+        let r2 = 0, r3 = 0; const N = 200; for (let i = 0; i <= N; i++) { const t = i / N, w = (i === 0 || i === N ? 1 : i % 2 ? 4 : 2), p = P.p2 + (P.p3 - P.p2) * t; r2 += w * p * (1 - t); r3 += w * p * t; } r2 *= P.l / N / 3; r3 *= P.l / N / 3;
+        if (!near(o[0], r2, 0.051) || !near(o[1], r3, 0.051) || !near(o[2], P.l * (P.p2 + P.p3) / 2, 0.051)) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§4: the nodal loads equal ∫ p N ds on the side (Simpson, written out here), for three loads: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { Q: -5000, E: 200, nu: 0.33 }); o = await outs(page, 'mini-n5');
+      ok(o.join(' | ') === '−0.1306 · −0.1304 · −0.1306 | −0.0420 · 0.0000 · 0.0420 | 10000 | 40000', '§5 the solution table of the notes: v = −0.1306, −0.1304, −0.1306 m, u = ∓0.0420 m; ΣR_y = 10 000 N, ΣM = 40 000 N m: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ Q: -10000, E: 50, nu: 0.33 }, { Q: -2500, E: 250, nu: 0.33 }, { Q: -7000, E: 120, nu: 0 }, { Q: -500, E: 200, nu: 0.45 }]) {
+        await set(page, 'mini-n5', P); o = await outs(page, 'mini-n5'); const v = o[0].split(' · ').map(num), u = o[1].split(' · ').map(num), f = (P.Q / -5000) * (200 / P.E);
+        if (num(o[2]) !== -2 * P.Q || num(o[3]) !== -8 * P.Q || u[1] !== 0 || !near(u[0], -u[2], 1e-9) || !near(v[0], v[2], 1e-9) || (P.nu === 0.33 && (!near(v[0], -0.130578 * f, 0.00006) || !near(u[2], 0.041967 * f, 0.00006)))) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§5: the reactions balance the load and its moment; u is antisymmetric with zero at mid-height; the displacements scale with Q_y/E, for four cases: ' + bad.join(' ; '));
+      bad = [];
+      for (const [mesh, v, e] of [['2x2', -0.1306, -32], ['4x2', -0.1643, -14], ['8x4', -0.1824, -5.0], ['16x8', -0.1886, -1.7]]) { await set(page, 'mini-n6', { mesh }); o = await outs(page, 'mini-n6'); if (num(o[0]) !== v || o[1] !== '−0.1919' || !near(num(o[2]), e, 0.51)) bad.push(mesh + ': ' + o.join(' | ')); }
+      ok(!bad.length, '§6: the four meshes solved in the browser give the refinement table of the notes: −0.1306, −0.1643, −0.1824, −0.1886 m against 0.1919 m (−32, −14, −5.0, −1.7 %): ' + bad.join(' ; '));
+      await set(page, 'mini-n6', { mesh: '2x2' });
+    }
   }
 };
 

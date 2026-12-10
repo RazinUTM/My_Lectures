@@ -84,10 +84,10 @@ Explorer and Dr RJ's manifest load. The 3D model has its own test, run against t
 
 Mini-Explorers inside the Notes (9 Dec 2026): `shared/mini.js` is the framework (its header says what a figure's definition
 holds); a Unit adds `web/src/mini.js` and a marker `<div class="mini" data-mini="id"></div>` in its notes, and its
-`build_page.py` puts both scripts in the page. Units 7 to 14 have them (four to eight a Unit), with the worked calculations
+`build_page.py` puts both scripts in the page. All 14 Units have them (four to eight a Unit), with the worked calculations
 of the notes folded as LaTeX steps (`details.calc`) and two or three quick checks in every section; test each Unit with
 `node <unit>/web/functest_mini.cjs http://localhost:8000` (numbers against the notes and the Lab, both languages, phone width;
-Unit 7's also checks the folded description, the full-screen Explorer and its way back). Units 1 to 6 are still to do.
+Unit 7's also checks the folded description, the full-screen Explorer and its way back).
 
 ## Privacy
 

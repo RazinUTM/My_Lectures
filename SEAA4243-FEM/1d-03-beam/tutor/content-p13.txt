@@ -51,6 +51,9 @@ Key points:
 Quick check (not graded): A propped cantilever is fixed at x = 0 and rests on a roller at x = L. Which four conditions apply?
 Options: w(0) = 0, θ(0) = 0, w(L) = 0, M(L) = 0 | w(0) = 0, θ(0) = 0, w(L) = 0, θ(L) = 0 | w(0) = 0, M(0) = 0, w(L) = 0, M(L) = 0
 Explanation shown after answering: The fixed end holds both w and θ; the roller holds w but lets the beam rotate freely, so the moment there is zero. Three essential conditions and one natural one: four in all.
+Quick check (not graded): In the worked example (q = −2 kN m^{−1}, P = −5 kN, L = 4 m), what is the bending moment at x = 2 m?
+Options: −10 kN m | −14 kN m | −18 kN m
+Explanation shown after answering: M(2) = −36 + 13(2) − 2² = −14 kN m: the tip load gives −5 × 2 = −10 and the 4 kN of distributed load to the right of the section, acting 1 m away, gives −4. Half of the wall moment, −18, would be right only if M were a straight line.
 
 [notes-n2] Notes 2. Degrees of freedom and the Hermite shape functions
 The beam element has two nodes, and each node carries two degrees of freedom: a deflection and a rotation. The text writes all four as d_i, with the arrows of Fig. 3.2 as the positive directions, so that one symbol serves both kinds:
@@ -85,6 +88,9 @@ Key points:
 Quick check (not graded): What is N_2 of a beam element of length L at mid-length, x = L/2?
 Options: L/8 | L/4 | 1/2
 Explanation shown after answering: N_2 = L/2 − 2(L/2)²/L + (L/2)³/L² = L/2 − L/2 + L/8 = L/8. At mid-length N_1 = N_3 = 1/2 and N_4 = −L/8.
+Quick check (not graded): Why does a beam element need the rotation as a dof at each node?
+Options: So that the slope, and not only the deflection, is continuous across a node | So that the stiffness matrix is symmetric | So that the load can be uniform
+Explanation shown after answering: The weak form contains the curvature d²w/dx². With w and θ shared at a node the field is C¹: no kink, so the bending energy is counted inside the elements. A field with a kink at every node cannot be used.
 
 [notes-n3] Notes 3. Galerkin with two integrations by parts
 The steps are the bar’s (Week 2), with integration by parts done twice where the bar needed it once. Put the guess w = N_jd_j into the ODE. It is not the solution, so a residual remains:
@@ -116,6 +122,9 @@ Key points:
 Quick check (not graded): In (3.34), which end quantity reaches the equation i = 2?
 Options: −M_0, the couple at x = 0 | V_0, the shear at x = 0 | −M_L, the couple at x = L
 Explanation shown after answering: N_2 is zero at both nodes and its slope is 1 at x = 0 and 0 at x = L, so of the four boundary terms only −N_2′|_0M_0 = −M_0 survives: b_2 = −M_0.
+Quick check (not graded): How many integrations by parts does the beam need, and what do their boundary terms give?
+Options: One: the end shears | Two: the end shears and the end moments | Two: the end deflections and the end rotations
+Explanation shown after answering: The fourth derivative is lowered twice. The first integration by parts leaves the shear at the ends and the second leaves the moment: the four natural quantities b_1 … b_4. Deflection and rotation are the essential quantities, imposed after assembly.
 
 [notes-n4] Notes 4. The element stiffness matrix and the load vector
 Written for one element, the weak form (3.34) is the local equilibrium equation of the element, [k]{d} = {r} (3.39), with
@@ -145,6 +154,9 @@ Key points:
 Quick check (not graded): An element 3 m long carries a uniform load q = −10 kN m^{−1} (down). What is q_4?
 Options: +7.5 kN m | −7.5 kN m | +15 kN m
 Explanation shown after answering: q_4 = −qL²/12 = −(−10)(9)/12 = +7.5 kN m, anticlockwise at node 2, while q_2 = −7.5 kN m is clockwise at node 1. A clamp under the same downward load would apply the opposite couples (anticlockwise at the left end): {q} is the fixed-end moments with the sign reversed.
+Quick check (not graded): A point load P = −8 kN (down) acts at mid-length of an element 2 m long. What is q_2?
+Options: −4 kN | −2 kN m | +2 kN m
+Explanation shown after answering: q_2 = P N_2(L/2) = PL/8 = −8 × 2/8 = −2 kN m. The whole vector is {−4 kN, −2 kN m, −4 kN, +2 kN m}: −4 kN is q_1, a force, and +2 kN m is q_4. Set this load in the figure above to see it.
 
 [notes-n5] Notes 5. Assembly, supports and Worked Example 3.1
 A beam of several elements is assembled as the bar was, now with two dofs per node. Number the nodes from 1, left to right; node n carries D_{2n−1} = w_n and D_{2n} = θ_n, and a superscript names the element:
@@ -179,6 +191,9 @@ Key points:
 Quick check (not graded): In the assembled [K] of Worked Example 3.1, why is K_{34} = 0?
 Options: k^1_{34} = −6EI/L_e² and k^2_{12} = +6EI/L_e² cancel | Node 1 is fixed | The load is uniform
 Explanation shown after answering: Node 2 is the right end of element 1 and the left end of element 2: K_{34} = k^1_{34} + k^2_{12}. With equal lengths the two sway terms are equal and opposite. With unequal elements K_{34} would not vanish.
+Quick check (not graded): The cantilever of the worked example is meshed with two beam elements. How large is the system left to solve after D_1 = D_2 = 0?
+Options: 2 × 2 | 4 × 4 | 6 × 6
+Explanation shown after answering: Three nodes with two dofs each give a 6 × 6 [K]. The fixed end removes two rows and two columns, which leaves 4 × 4 for D_3 … D_6, (3.59).
 
 [notes-n6] Notes 6. End forces and the recovery of M and V
 With {D} known, each element reads its own dofs {d}^e from it ((3.63)–(3.64)) and its end forces follow from its own equation, (3.39) turned round:
@@ -209,6 +224,9 @@ Key points:
 Quick check (not graded): With two elements, EI w″ of element 1 at the wall of the worked example is −35.33 kN m. Which moment do you report there?
 Options: −36 kN m, from −b^1_2 | −35.33 kN m | Their average, −35.67 kN m
 Explanation shown after answering: The end force b^1_2 = 36 kN m comes from the equilibrium of element 1 and is exact on any mesh; EI w″ is 0.67 kN m = |q|L_e²/12 off.
+Quick check (not graded): The worked example is solved again with four elements instead of two. What happens to the error of EI w″ at the wall?
+Options: It is halved, to 0.33 kN m | It falls to a quarter, 0.17 kN m | It stays 0.67 kN m
+Explanation shown after answering: The error is |q|L_e²/12: with L_e = 1 m it is 2 × 1/12 = 0.17 kN m, so EI w″ = −35.83 kN m. It falls as the square of the element size. It is the shear from EI w‴ that is only halved.
 
 [slides-1] Slide 1: 1D Beam Element
 SEAA 4243 Finite Element Method · Week 3 · 2L + 1T 1D Beam Element The Euler–Bernoulli beam: the ODE from equilibrium, Hermite shape functions, two integrations by parts, [k] and {q}, assembly and the worked example Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics

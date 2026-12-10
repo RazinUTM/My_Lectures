@@ -169,6 +169,11 @@ def MORE(ids):
     section, separated by spaces. Empty on purpose, as TRY(): shared/course.js fills it from the Explorer shelf."""
     return f'<aside class="xtry" data-labs="{ids}"></aside>'
 
+def MINI(mid):
+    """Marker for a mini-Explorer inside the notes (shared/mini.js): a small figure with two to five controls, next to
+    the equation it belongs to. The figure is defined in src/tools/mini_<content module>.js under the same id."""
+    return f'<div class="mini" data-mini="{mid}"></div>'
+
 def QC(qid, q_en, q_ms, options, ans, fb_en, fb_ms):
     """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\")."""
     opts = "".join(f'<button class="opt" type="button" data-k="{k}">{B(e, m)}</button>' for k, e, m in options)
@@ -400,6 +405,9 @@ def page(cfg, body, head_extra="", script_extra=""):
     share = (SHARED / "rz-share.js").read_text()        # the QR button (open this page on a phone): its own script
     # My slide ink (prototype): only on the pages whose course config carries "slideink", as its own script, last
     slideink = (f'<script>\n{(SHARED / "slideink.js").read_text()}</script>\n' if cfg["course"].get("slideink") else "")
+    # mini-Explorers inside the notes (10 Dec 2026, as in SEAA 4333): the shared framework, then this part's figures
+    # (src/tools/mini_<content module>.js), only on the parts that have any; their own scripts, after the engine
+    mini = (f'<script>\n{(SHARED / "mini.js").read_text()}</script>\n<script>\n{cfg["mini"]}</script>\n' if cfg.get("mini") else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -423,7 +431,7 @@ def page(cfg, body, head_extra="", script_extra=""):
 {js}
 </script>
 {script_extra}
-<script>
+{mini}<script>
 {annot}</script>
 <script>
 {share}</script>

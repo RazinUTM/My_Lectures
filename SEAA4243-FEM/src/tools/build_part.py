@@ -322,6 +322,17 @@ drawer = f'''
 '''
 
 body = head + start + notes_v + slides_v + examples_v + ex_v + lab_v + gl_v + fb_v + drawer
+# mini-Explorers inside the notes: mini_<content module>.js beside the content file, with a marker MINI("id") in the notes;
+# every marker must have its figure and every figure its marker
+mini_src = pathlib.Path(__file__).parent / f"mini_{sys.argv[1].replace('content_', '')}.js"
+import re as _re
+_marks = sorted(_re.findall(r'data-mini="([^"]+)"', body))
+if mini_src.exists():
+    cfg["mini"] = mini_src.read_text(encoding="utf-8")
+    _defs = sorted(_re.findall(r'RZMini\.add\("([^"]+)"', cfg["mini"]))
+    if _marks != _defs: raise SystemExit(f"{sys.argv[1]}: the MINI() markers are {_marks}, {mini_src.name} defines {_defs}")
+elif _marks:
+    raise SystemExit(f"{sys.argv[1]}: MINI() markers {_marks} but no {mini_src.name}")
 html_out = page(cfg, body, script_extra=f"<script>\n{mod.EX_JS}\n</script>")
 (OUT / "index.html").write_text(html_out)
 print(PART["slug"], "written:", len(html_out) // 1024, "KB,", nslides, "slides,", len(NOTES), "sections")

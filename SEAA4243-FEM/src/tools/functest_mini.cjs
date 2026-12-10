@@ -327,6 +327,53 @@ const PARTS = {
       }
       ok(!bad.length, '§6: the slope-deflection formulas of the notes; base + top = Hh/2, the top never above Hh/4 and the base never below it, for four portals: ' + bad.join(' ; '));
     }
+  },
+  '1d-06-buckling': {
+    where: 'mini-n2:bk-euler mini-n3:bk-kg mini-n4:bk-amp mini-n5:bk-mesh mini-n6:bk-K',
+    bm: { set: ['mini-n5', { n: 2, mode: 1 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /sentiasa dari atas/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      const EI = 200e6 * 0.2 ** 4 / 12, n0 = t => parseFloat(String(t).replace(/\s/g, '').replace(/−/g, '-').replace(/^[+×]/, ''));
+      let o = await outs(page, 'mini-n2');
+      ok(n0(o[0]) === 16449.3 && !/ /.test(o[0]) && o[1] === '1' && o[2] === '4.000', '§2 the column of Worked Example 5.2: P1 = π²EI/L² = 16 449.3 kN: ' + o.join(' | '));
+      let bad = [];
+      for (const P of [{ n: 2, L: 4 }, { n: 3, L: 4 }, { n: 4, L: 8 }, { n: 1, L: 2 }, { n: 2, L: 6.5 }]) {
+        await set(page, 'mini-n2', P); o = await outs(page, 'mini-n2'); const ref = P.n ** 2 * Math.PI ** 2 * EI / P.L ** 2;
+        if (!near(n0(o[0]), ref, ref < 1e5 ? 0.051 : 0.51) || o[1] !== String(P.n * P.n) || !near(n0(o[2]), P.L / P.n, 0.00051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: P_n = n²π²EI/L² (65 797 and 148 044 kN for modes 2 and 3) for five columns: ' + bad.join(' ; '));
+      const cells = id => page.evaluate(id => [...document.querySelectorAll('#' + id + ' svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent), id);
+      await set(page, 'mini-n3', { L: 2 }); o = await outs(page, 'mini-n3'); let k = (await cells('mini-n3')).map(num);
+      ok(o.join(' | ') === '0.6000 | 0.1000 | 0.2667 · −0.0667' && k.length === 16, '§3 the element of Worked Example 5.2, (5.85): 0.6, 0.1, 0.2667, −0.0667: ' + o.join(' | '));
+      bad = [];
+      const H1 = (t, L) => [(-6 * t + 6 * t * t) / L, 1 - 4 * t + 3 * t * t, (6 * t - 6 * t * t) / L, -2 * t + 3 * t * t];   // dN_i/dx of the Hermite functions
+      for (const L of [1, 2, 3, 4.5, 6]) {
+        await set(page, 'mini-n3', { L }); k = (await cells('mini-n3')).map(num);
+        // k_Gij = ∫ N_i′ N_j′ dx by Simpson's rule with 200 strips, written out here
+        const ref = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let I = 0; const N = 200; for (let q = 0; q <= N; q++) { const h = H1(q / N, L); I += (q === 0 || q === N ? 1 : q % 2 ? 4 : 2) * h[i] * h[j]; } ref.push(I * L / N / 3); }
+        if (k.length !== 16 || k.some((v, i) => !near(v, ref[i], 0.000051))) bad.push(L + ': ' + k.join(' '));
+      }
+      ok(!bad.length, '§3: the sixteen entries equal ∫ N_i′N_j′ dx (Simpson, written out here) for five lengths (L = 3 m: quick check 3): ' + bad.join(' ; '));
+      o = await outs(page, 'mini-n4'); ok(o[0] === '5.00' && o[1] === '20', '§4 quick check 4: at 0.8 P_cr the deflection is 5 times as large, 20% of the stiffness is left: ' + o.join(' | '));
+      bad = []; for (const r of [0, 0.5, 0.95, 0.98]) { await set(page, 'mini-n4', { r }); o = await outs(page, 'mini-n4'); if (!near(num(o[0]), 1 / (1 - r), 0.0051)) bad.push(r + ': ' + o[0]); }
+      ok(!bad.length, '§4: 1/(1 − P/P_cr) = 1, 2, 20, 50, the last row of the table in the notes: ' + bad.join(' ; '));
+      const T53 = { 1: [20000, 100000], 2: [16573.1, 80000, 214538, 400000], 4: [16458, 66292, 152974, 320000], 8: [16450, 65831, 148414, 265169] };
+      bad = [];
+      for (const n of [1, 2, 4, 8]) for (let m = 1; m <= T53[n].length; m++) {
+        await set(page, 'mini-n5', { n, mode: m }); o = await outs(page, 'mini-n5'); const ex = m * m * Math.PI ** 2 * EI / 16;
+        if (!near(n0(o[0]), T53[n][m - 1], T53[n][m - 1] < 1e5 && n === 2 ? 0.06 : 0.6) || !near(n0(o[1]), ex, ex < 1e5 ? 0.051 : 0.51) || !near(n0(o[2]), 100 * (n0(o[0]) - ex) / ex, 0.006) || n0(o[0]) < ex) bad.push(n + '/' + m + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§5: the roots found in the browser equal Table 5.3 of the notes for 2, 4 and 8 elements (and 12EI/L², 60EI/L² for one), all above the exact loads: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { n: 1, mode: 3 }); ok(/two modes only/.test(await txt(page, 'mini-n5')), '§5 one element has two modes only, said on the page');
+      await set(page, 'mini-n5', { n: 2, mode: 1 }); o = await outs(page, 'mini-n5'); ok(n0(o[0]) === 16573.1 && o[2] === '+0.75', '§5 Worked Example 5.2: P1 = 16 573.1 kN, 0.75% above Euler: ' + o.join(' | '));
+      await set(page, 'mini-n6', { e: 'ff', L: 6 }); o = await outs(page, 'mini-n6');
+      ok(o[0] === '2.000' && o[1] === '12.00' && /× 0\.25/.test(await txt(page, 'mini-n6')), '§6 quick check 6: a 6 m fixed–free column has L_eff = 12 m and a quarter of the pinned load: ' + o.join(' | '));
+      bad = [];
+      for (const [e, K] of [['pp', 1], ['ff', 2], ['fp', 0.699], ['fx', 0.5]]) for (const L of [2, 4, 7.5]) {
+        await set(page, 'mini-n6', { e, L }); o = await outs(page, 'mini-n6'); const ref = Math.PI ** 2 * EI / (K * L) ** 2;
+        if (!near(num(o[0]), K, 0.00051) || !near(num(o[1]), K * L, 0.0051) || !near(n0(o[2]), ref, ref < 1e5 ? 0.051 : 0.51)) bad.push(e + ' ' + L + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§6: K = 1, 2, 0.699, 0.5 and P_cr = π²EI/(KL)² for twelve columns: ' + bad.join(' ; '));
+    }
   }
 };
 

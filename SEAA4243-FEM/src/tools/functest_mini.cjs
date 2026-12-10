@@ -280,6 +280,53 @@ const PARTS = {
       }
       ok(!bad.length, '§5, §6: the assembled solution equals the method of joints (member forces, reactions) and the unit-load method (U3, U4, U6), written out here, for five trusses: ' + bad.join(' ; '));
     }
+  },
+  '1d-05-frame': {
+    where: 'mini-n2:fr-load mini-n3:fr-T mini-n4:fr-solve mini-n5:fr-nvm mini-n6:fr-portal',
+    bm: { set: ['mini-n4', { H: 10, q: -5, h: 5 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n2').textContent) && /statik dipenuhi/.test(document.querySelector('#mini-n4 .mout').textContent) },
+    async body(page) {
+      const EI = 200e6 * 1.333e-4, EA = 200e6 * 0.04;
+      let o = await outs(page, 'mini-n2');
+      ok(o.join(' | ') === '0.00 · 0.00 | −24.00 · −24.00 | −24.00 · 24.00', '§2 quick check 2: 8 kN/m down on 6 m gives q′2 = −24 kN and q′3 = −24 kN m: ' + o.join(' | '));
+      await set(page, 'mini-n2', { q: -5, qx: 0, L: 4 }); o = await outs(page, 'mini-n2'); ok(o[1] === '−10.00 · −10.00' && o[2] === '−6.67 · 6.67', '§2 the beam of Worked Example 4.2: qL/2 = −10 kN, qL²/12 = −6.67 kN m: ' + o.join(' | '));
+      let bad = [];
+      for (const P of [{ q: -10, qx: 6, L: 8 }, { q: 0, qx: 2.5, L: 3 }, { q: -3.5, qx: 0.5, L: 2 }]) {
+        await set(page, 'mini-n2', P); o = (await outs(page, 'mini-n2')).map(t => t.split(' · ').map(num));
+        if (!near(o[0][0], P.qx * P.L / 2, 0.0051) || !near(o[0][1], P.qx * P.L / 2, 0.0051) || !near(o[1][0], P.q * P.L / 2, 0.0051) || !near(o[1][1], P.q * P.L / 2, 0.0051) || !near(o[2][0], P.q * P.L ** 2 / 12, 0.0051) || !near(o[2][1], -P.q * P.L ** 2 / 12, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§2: the six entries of (4.44) for three loads: ' + bad.join(' ; '));
+      const cells = () => page.evaluate(() => [...document.querySelectorAll('#mini-n3 svg text.sm')].filter(t => !t.classList.contains('mu')).map(t => t.textContent));
+      await set(page, 'mini-n3', { beta: 90 }); o = await outs(page, 'mini-n3');
+      ok(o[0] === '2.56' && o[1] === '1600.00' && o[2] === '−6.40 · 0.00' && o[3] === '21.33', '§3 the column of Worked Example 4.2: k11 = 2.56, k22 = 1600, k13 = −6.40 (× 10³), (4.56): ' + o.join(' | '));
+      bad = [];
+      for (const beta of [0, 30, 45, 90, 135, 180]) {
+        await set(page, 'mini-n3', { beta }); const k = (await cells()).map(num), c = Math.cos(beta * Math.PI / 180), s = Math.sin(beta * Math.PI / 180), a = EA / 5 / 1e3, b = 12 * EI / 125 / 1e3, c6 = 6 * EI / 25 / 1e3, d = 4 * EI / 5 / 1e3;
+        // the node-1 block of [T]ᵀ[k′][T], multiplied out by hand
+        const ref = [c * c * a + s * s * b, c * s * (a - b), -s * c6, c * s * (a - b), s * s * a + c * c * b, c * c6, -s * c6, c * c6, d];
+        if (k.length !== 9 || k.some((v, i) => !near(v, ref[i], 0.0051))) bad.push(beta + ': ' + k.join(' '));
+      }
+      ok(!bad.length, '§3: the nine entries of the block equal [T]ᵀ[k′][T] multiplied out by hand in the test, at six angles: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { H: 10, q: -5, h: 5 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' | ') === '76.2 · −155.4 | 5.25 · −5.26 | 0.49 · 8.42 | −10.49 · 11.58 · −8.79 | 0.00 · 0.00 · 0.00', '§4 Worked Example 4.2: D3 = 7.62 × 10⁻⁵, D6 = −1.55 × 10⁻⁴, D4 = 5.25 × 10⁻⁶, D5 = −5.26 × 10⁻⁶; B = 0.49, 8.42, −10.49, 11.58, −8.79: ' + o.join(' | '));
+      await set(page, 'mini-n5', { H: 10, q: -5, h: 5 }); o = await outs(page, 'mini-n5');
+      ok(o[0] === '−2.47' && o[1] === '4.62' && o[2] === '−8.79' && /1\.684 m/.test(await txt(page, 'mini-n5')), '§5 Worked Example 4.2: M = −2.47 at the knee, 4.62 at 1.684 m, −8.79 kN m at the clamp: ' + o.join(' | '));
+      bad = [];
+      for (const P of [{ H: 0, q: -5, h: 5 }, { H: 20, q: 0, h: 3 }, { H: 7, q: -10, h: 6 }, { H: 13, q: -2.5, h: 4.5 }]) {
+        await set(page, 'mini-n4', P); await set(page, 'mini-n5', P); const u = await outs(page, 'mini-n4'), f = await outs(page, 'mini-n5'), B12 = u[2].split(' · ').map(num), B789 = u[3].split(' · ').map(num), NV = f[3].split(' · ').map(num);
+        // statics written out here: the whole frame; the column cut at the knee (pinned base, no load on it); the beam cut at its ends
+        const Mk = -B12[0] * P.h, Mc = Mk + B12[1] * 4 + P.q * 16 / 2;
+        if (!near(B12[0] + B789[0] + P.H, 0, 0.011) || !near(B12[1] + B789[1] + P.q * 4, 0, 0.011) || u[4] !== '0.00 · 0.00 · 0.00' || !near(num(f[0]), Mk, 0.03) || !near(num(f[2]), Mc, 0.06) || !near(num(f[2]), B789[2], 0.0051) || !near(NV[0], -B12[1], 0.0051) || !near(NV[1], -B12[0], 0.0051)) bad.push(JSON.stringify(P) + ': ' + u.join(' | ') + ' // ' + f.join(' | '));
+      }
+      ok(!bad.length, '§4, §5: reactions balance the loads; the knee moment is −B1 h, the clamp moment follows from the beam’s statics and equals B9; column N = −B2 and V = −B1, for four frames: ' + bad.join(' ; '));
+      await set(page, 'mini-n6', { rb: 2, h: 5, H: 10 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' ') === '2.500 13.28 11.72 2.320', '§6 the portal of the notes: ρ = 2.5, 13.28 and 11.72 kN m, sway 2.320 × 10⁻³ m: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ rb: 0.1, h: 3, H: 5 }, { rb: 10, h: 6, H: 20 }, { rb: 1, h: 4, H: 12 }, { rb: 4.5, h: 5.5, H: 8 }]) {
+        await set(page, 'mini-n6', P); o = (await outs(page, 'mini-n6')).map(num); const rho = P.rb * P.h / 4, m = P.H * P.h / 2;
+        if (!near(o[0], rho, 0.00051) || !near(o[1], m * (1 + 3 * rho) / (1 + 6 * rho), 0.0051) || !near(o[2], m * 3 * rho / (1 + 6 * rho), 0.0051) || !near(o[1] + o[2], m, 0.011) || !near(o[3], 1e3 * P.H * P.h ** 3 * (2 + 3 * rho) / (12 * EI * (1 + 6 * rho)), 0.00051) || o[2] > m / 2 + 0.006 || o[1] < m / 2 - 0.006) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
+      }
+      ok(!bad.length, '§6: the slope-deflection formulas of the notes; base + top = Hh/2, the top never above Hh/4 and the base never below it, for four portals: ' + bad.join(' ; '));
+    }
   }
 };
 

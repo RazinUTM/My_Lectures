@@ -175,7 +175,9 @@ def MINI(mid):
     return f'<div class="mini" data-mini="{mid}"></div>'
 
 def QC(qid, q_en, q_ms, options, ans, fb_en, fb_ms):
-    """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\")."""
+    """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\").
+    shared/course.js shows the options in a new order on every visit and letters them by place: write a feedback so that
+    "(a)" always means option a (it is re-lettered with the options), and no option as "both of the above"."""
     opts = "".join(f'<button class="opt" type="button" data-k="{k}">{B(e, m)}</button>' for k, e, m in options)
     if qid.startswith("r"):
         label = B(f"Recall {qid[1:]}", f"Ingat semula {qid[1:]}")

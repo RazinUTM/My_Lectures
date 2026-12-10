@@ -231,6 +231,20 @@
     if (kids.length < 2 || kids.every(function (n) { return n.nodeType === 1 && n.tagName === "SPAN" && (n.classList.contains("en") || n.classList.contains("ms")); })) return;
     var w = document.createElement("span"); while (o.firstChild) w.appendChild(o.firstChild); o.appendChild(w);
   });
+  /* Options in a new order on every visit (the lecturer, 10 Dec 2026: most of the right answers stood at "b", and a
+     student should answer from the question, not from a neighbour's letter). The options of a quick check, a recall
+     question and a multiple-choice exercise are shuffled when the page loads and lettered by their place (data-l;
+     data-k stays the key the answer is marked by). A feedback that names an option by its letter, "(a)", follows the
+     new letters, so in a feedback "(a)" must always mean option a. Lines of working to spot (.errline) keep their order. */
+  $$(".qc, .q[data-ans]").forEach(function (q) {
+    var box = $(".opts", q), opts = box ? $$(".opt", box) : [], i, j, t, map = {}, fb = $(".fb", q), w, n, nodes = [];
+    if (opts.length < 2) return;
+    for (i = opts.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    opts.forEach(function (o, k) { box.appendChild(o); var l = "abcdefgh".charAt(k); o.setAttribute("data-l", l); map[o.getAttribute("data-k")] = l; });
+    if (!fb || !document.createTreeWalker) return;
+    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (x) { if (/\([a-h]\)/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/\(([a-h])\)/g, function (m, c) { return "(" + (map[c] || c) + ")"; }); });
+  });
   $$(".qc").forEach(function (q) {
     var id = q.getAttribute("data-qc"), ans = q.getAttribute("data-ans"), opts = $$(".opt", q), fb = $(".fb", q);
     function paint() { var r = ST.qc[id]; if (!r) return; markOpts(opts, ans, r.pick); q.setAttribute("data-done", r.ok ? "ok" : "no");

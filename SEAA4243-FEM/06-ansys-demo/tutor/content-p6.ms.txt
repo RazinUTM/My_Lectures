@@ -39,6 +39,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Load 3 kN m^{−1} bertindak pada tepi 1.5 m bagi plat setebal 0.02 m. Pressure yang perlu dimasukkan ialah
 Pilihan: 150 kPa | 4.5 kPa | 0.06 kPa
 Penjelasan yang dipaparkan selepas menjawab: p = q/t = 3/0.02 = 150 kN m^{−2} = 150 kPa. Semak: 150 × (1.5 × 0.02) = 4.5 kN = q × 1.5, iaitu jumlah Force. 4.5 ialah Force itu dalam kN, bukan pressure; 0.06 ialah q × t.
+Semakan pantas (tidak dimarkah): Mesh tangan cantilever mempunyai element 2 m × 1 m. Tetapan mesh mana yang menghasilkannya semula?
+Pilihan: Element Size 1 m | Edge Sizing: 2 bahagian pada setiap tepi | Element Size 2 m
+Penjelasan yang dipaparkan selepas menjawab: Element Size 1 m memberi 4 × 2 element, dan 2 m memberi 2 × 1: satu saiz tidak boleh menghasilkan element 2 m × 1 m. Mesh tangan ditetapkan dengan bilangan bahagian pada setiap tepi, 2 dan 2, dengan Element Order Linear.
 
 [notes-n2] Nota 2. Demo 1 · plat haba
 Demonstrasi pertama ialah plat Heat Transfer Part 2: segi empat sama 1 m, k = 300 W m^{−1} K^{−1}, 600 W m^{−3} dijana di dalam, 0 °C pada tepi atas dan kiri, tiada apa pada dua tepi lagi. Jawapannya sudah diketahui, jadi run ini menguji model, bukan sumber nombor baharu.
@@ -70,6 +73,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Run plat “linear 2 × 2” anda menunjukkan 0.5968 °C di bucu dan bukannya 0.6214. Punca yang paling mungkin ialah
 Pilihan: mesh ialah 4 × 4, bukan 2 × 2 | ketebalan salah | penjanaan haba dimasukkan per unit luas
 Penjelasan yang dipaparkan selepas menjawab: 0.5968 ialah tepat nilai linear 4 × 4: Element Size 0.25 m dan bukannya 0.5 m. Ketebalan tidak boleh mengubah suhu dalam masalah ini; sumber dalam unit yang salah akan mengubahnya dengan faktor yang besar, bukan 4%. Semak Mesh → Statistics: 25 node.
+Semakan pantas (tidak dimarkah): Run 2 × 2 anda menunjukkan 0.6214 °C di bucu, tetapi Reaction probe pada tepi sejuk menunjukkan −6 W, bukan −600 W. Apakah penjelasannya?
+Pilihan: source dimasukkan sebagai 6 W m^{−3} | mesh terlalu kasar untuk imbangan haba | ketebalan model ialah 0.01 m
+Penjelasan yang dipaparkan selepas menjawab: Suhu betul, jadi source dan conductivity betul: source yang 100 kali lebih kecil akan memberi 0.0062 °C. Imbangan haba tepat pada setiap mesh, jadi mesh bukan puncanya. Reaction ialah −Q A t: dengan t = 0.01 m, nilainya −600 × 1 × 0.01 = −6 W. Ketebalan menskala setiap aliran haba dan tidak mengubah sebarang suhu.
 
 [notes-n3] Nota 3. Demo 2 · cantilever dan kajian mesh
 Demonstrasi kedua ialah cantilever Plane Stress Part 2: 4 m × 2 m, t = 0.01 m, tetap di kiri, −10 kN pada tepi kanan. Dua perkara diramal: run linear 2 × 2 mesti memberi nilai tangan, 0.1306 m, dan mesh quadratic yang di-refine mesti menghampiri Timoshenko beam theory, 0.1919 m.
@@ -100,6 +106,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Kajian quadratic satu kumpulan memberi perubahan tip deflection 5.6%, 1.1% dan 0.35% (mesh 4 × 2, 8 × 4, 16 × 8). Dengan toleransi 1% mereka patut melaporkan
 Pilihan: mesh 4 × 2, kerana perubahan dari 2 × 1 paling besar | mesh 8 × 4 (atau lebih halus): refine seterusnya mengubahnya sebanyak 0.35% | hanya mesh dengan perubahan sifar
 Penjelasan yang dipaparkan selepas menjawab: Perubahan yang dilekatkan pada sesuatu mesh menunjukkan sejauh mana refine itu menggerakkan keputusan. Selepas 8 × 4 langkah seterusnya menggerakkannya 0.35%, di bawah 1%, jadi 8 × 4 sudah converge mengikut toleransi; melaporkan 16 × 8 juga boleh. Perubahan sifar tidak akan berlaku: setiap pembahagian dua hanya mengecilkan ralat.
+Semakan pantas (tidak dimarkah): Run linear anda mempunyai 9 node dan reaction yang betul, tetapi tip deflection-nya jauh lebih dekat kepada 0.19 m berbanding nilai tangan, 0.1306 m. Punca yang paling mungkin ialah
+Pilihan: element: dengan Element Control pada Program Controlled, linear element mungkin menggunakan formulasi enhanced strain | load: ia mesti kira-kira 45% terlalu besar | mesh: ia mesti lebih halus daripada 2 × 2
+Penjelasan yang dipaparkan selepas menjawab: Sembilan node ialah mesh 2 × 2, dan reaction yang betul bermaksud load betul. Yang berbeza ialah element: ANSYS mungkin memberi PLANE182 formulasi enhanced strain yang melentur jauh lebih baik daripada Q4 buku teks. Tetapkan Element Control kepada Manual dengan full integration untuk melihat 0.1306 m, dan nyatakan dalam laporan element mana yang anda gunakan.
 
 [notes-n4] Nota 4. Stress pada skrin, dan empat model yang salah
 Contour stress ialah gambar yang paling meyakinkan tetapi paling kurang boleh dipercayai yang dilukis oleh Mechanical. Tiga soalan daripada Plane Stress Part 3 menentukan maknanya: apa yang dipuratakan, di mana maksimum berada, dan sama ada maksimum itu converge.
@@ -131,6 +140,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Satu run cantilever menunjukkan R_y = +10 000 N dan tip deflection 0.0019 m. Apa yang anda semak dahulu?
 Pilihan: load: ia mesti seratus kali terlalu kecil | ketebalan (dan unit system): deflection tersasar tepat 100 kali | mesh: refine sehingga mencapai 0.19 m
 Penjelasan yang dipaparkan selepas menjawab: Reaction betul, jadi load dan support betul. Faktor 100 yang tepat dalam model linear menunjukkan input penskalaan: t = 1 m dan bukannya 0.01 m memberi tepat 0.0019 m. Refine tidak pernah membaiki idealisation.
+Semakan pantas (tidak dimarkah): Dengan Force dipindahkan ke bucu kanan atas, node yang dibebankan melentur 0.2298 m (+20%) dan node tengah kedalaman pada tepi yang sama 0.1875 m (−0.7%). Yang mana anda bandingkan dengan beam theory?
+Pilihan: node yang dibebankan: ia deflection yang terbesar | node tengah kedalaman: jauh dari point load, penyelesaian hampir tidak berubah | purata kedua-duanya
+Penjelasan yang dipaparkan selepas menjawab: Daya pada satu bucu ialah singularity: nilai di bawahnya ialah kesan setempat daripada cara load dikenakan, bukan deflection rasuk, manakala pada jarak yang pendek darinya penyelesaian hampir sama dengan load teragih (St-Venant). Lebih baik lagi, letakkan semula load pada tepi, tempat asalnya.
 
 [notes-n5] Nota 5. Model projek anda: run pertama yang disahkan
 Blok terakhir sesi ialah struktur anda sendiri, daripada pelan model Plane Stress Part 3. Tujuannya bukan jawapan yang halus; tujuannya model kasar yang cukup dipercayai untuk di-refine. Itu memerlukan lapan semakan, mengikut urutan ini, berhenti pada kegagalan pertama.
@@ -155,6 +167,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Model projek kasar anda mempunyai reaction yang betul, tetapi deflection-nya 3.1 mm sedangkan anggaran tangan anda 0.9 mm. Langkah seterusnya?
 Pilihan: refine mesh sehingga deflection stabil | cari ralat idealisation atau input (support, ketebalan, E, plane strain/stress) sebelum refine | laporkan 3.1 mm, kerana perisian lebih tepat daripada anggaran tangan
 Penjelasan yang dipaparkan selepas menjawab: Faktor 3.4 berada di luar pintu faktor 2. Reaction betul, jadi load betul; perbezaan terletak pada kekakuan atau kekangan — atau pada anggaran tangan itu sendiri, yang kemudiannya perlu dibaiki juga. Refine akan converge kepada model salah yang sama.
+Semakan pantas (tidak dimarkah): Reaction probe model projek kasar anda menunjukkan 8.0 kN; load dalam pelan model anda ialah 10 kN. Langkah seterusnya?
+Pilihan: refine mesh: mesh kasar kehilangan sebahagian load | cari ralat input (nilai load, unit, tepi tempat ia bertindak) sebelum perkara lain | teruskan ke anggaran tangan: 20% berada di dalam gate faktor 2
+Penjelasan yang dipaparkan selepas menjawab: Langkah 7 telah gagal, jadi berhenti di situ. Keseimbangan tepat pada setiap mesh, jadi refine tidak boleh mengubah reaction: model itu membawa load yang berbeza daripada load dalam pelan anda. Gate faktor 2 ialah untuk anggaran tangan dalam langkah 8; reaction mesti sama dengan load.
 
 [notes-n6] Nota 6. Verification, validation dan projek hibrid
 Dua soalan yang berbeza tersembunyi di sebalik “betulkah model ini?”. Bertanya kedua-duanya secara berasingan itulah yang menukar contour plot kepada bukti.
@@ -189,6 +204,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Solver kumpulan anda menghasilkan semula patch test tegangan hingga 10^{−17} m. Bolehkah anda simpulkan bahawa ia betul?
 Pilihan: ya: patch test yang tepat membuktikan element itu | tidak: ia membuktikan konsistensi bagi keadaan stress itu sahaja; term shear yang salah melepasinya, jadi Gate 2 (bending berbanding Timoshenko) masih diperlukan | ya, jika ANSYS memberi displacement yang sama
 Penjelasan yang dipaparkan selepas menjawab: Dalam tegangan seragam σ_{xy} = 0, jadi baris shear [E] tidak pernah diuji: dengan Ē menggantikan Ē(1 − ν)/2 patch masih tepat, manakala cantilever menjadi 11.6% terlalu kaku. Setiap gate membuktikan sesuatu yang khusus; bersama-sama ia membina hujah. ANSYS juga akan sepakat pada patch itu — atas sebab yang sama.
+Semakan pantas (tidak dimarkah): ANSYS dan solver kumpulan anda sepakat pada tip deflection model anda hingga 0.1%. Apakah yang telah ditunjukkan?
+Pilihan: bahawa model itu mewakili struktur sebenar | tiada apa-apa: satu program tidak boleh menyemak program lain | bahawa kedua-duanya menyelesaikan model matematik yang sama dengan betul; sama ada model itu mewakili struktur sebenar masih belum terjawab
+Penjelasan yang dipaparkan selepas menjawab: Dua pelaksanaan bebas yang sepakat ialah bukti verification yang kuat: persamaan diselesaikan dengan betul. Validation bertanya sama ada itu persamaan yang betul, dan hanya pengukuran boleh menjawabnya: kedua-dua kod akan sepakat sama baiknya pada model plane strain bagi plat nipis.
 
 [notes-n7] Nota 7. Panduan Workbench: langkah yang sering ditanya pelajar
 Demonstrasi menggunakan segi empat tepat. Struktur projek anda tidak begitu: ia ada arc, lubang dan fillet, load yang berubah sepanjang tepi, dan keputusan yang anda mahu sebagai lengkung, bukan contour plot. Bahagian ini menghimpunkan langkah-langkah itu untuk ANSYS Student, versi percuma yang dimuat turun dari laman web Ansys, yang mengandungi Workbench, DesignModeler, Discovery dan Mechanical. Nama menu telah disemak dengan Ansys Help bagi release 2026 R1; jika sesuatu menu berada di tempat lain dalam versi anda, objek dan namanya tetap sama.
@@ -245,6 +263,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Anda perlukan σ_x merentasi kedalaman cantilever pada x = 2 m sebagai graf untuk laporan. Apa yang anda tambah dalam Mechanical?
 Pilihan: Path dari (2, 0, 0) ke (2, 2, 0), kemudian Normal Stress X dengan Scoping Method = Path | Probe pada (2, 1, 0) | mesh yang lebih halus, kemudian baca warna contour plot
 Penjelasan yang dipaparkan selepas menjawab: Path mengambil sampel keputusan pada titik berjarak sama sepanjang garisan dan memberi graf serta jadualnya, sedia untuk di-export. Probe memberi satu nilai (di sini σ_x ≈ 0 di tengah kedalaman); warna memberi julat, bukan lengkung.
+Semakan pantas (tidak dimarkah): Air sedalam 4 m menolak dinding yang tapaknya pada y = 0 (m, N). Function mana yang anda taip untuk Pressure?
+Pilihan: =9810*(4-y) | =9810*y | =9810*4
+Penjelasan yang dipaparkan selepas menjawab: Kedalaman di bawah permukaan ialah 4 − y, jadi tekanannya γ_w(4 − y): sifar di permukaan, 39.2 kPa di tapak. =9810*y ialah segi tiga yang sama tetapi terbalik; =9810*4 meletakkan tekanan tapak pada seluruh ketinggian dan menggandakan jumlahnya. Semak selepas Solve: ½ × 9810 × 4² × t = 78.5 kN bagi setiap meter ketebalan.
 
 [slides-1] Slide 1: ANSYS demo: hand calculation versus software
 SEAA 4243 Finite Element Method · computer lab · 3 hours ANSYS demo: hand calculation versus software The two textbook problems rebuilt in Workbench — predict, run, compare, explain — then your project model gets its first run Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., MSNM 2020 — §2.3 (plate) and §3.4 (cantilever) · ANSYS Mechanical (Workbench), Student edition is sufficient

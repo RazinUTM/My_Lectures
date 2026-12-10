@@ -31,6 +31,9 @@ Key points:
 Quick check (not graded): A column is at its critical load. You double the amplitude of its buckling mode {d}. What happens to the equilibrium equations ([K] − P[K_G]){d} = 0?
 Options: They are still satisfied: any multiple of a mode is a mode | They fail: the load must double too | They give a new, higher critical load
 Explanation shown after answering: The system is homogeneous: if {d} satisfies it, so does 2{d} or any c{d}. That is why the amplitude is undetermined and one dof is set to 1. Only the shape and the load P belong to the structure.
+Quick check (not graded): In the buckling eigenproblem ([K] − P[K_G]){d} = {0}, what is the eigenvalue?
+Options: The load P | The vector {d} | The matrix [K_G]
+Explanation shown after answering: P takes the place of λ in ([A] − λ[B]){d} = {0}: the loads at which a non-trivial {d} exists. {d} is the eigenvector, the buckling mode, and [K_G] is the matrix [B]. In vibration the same roles are played by ω², the mode shape and [M].
 
 [notes-n2] Notes 2. The beam equation with a constant axial load
 Buckling needs the beam of Week 3 with one addition: a constant axial compression P. Two things change in the slice. The axial load is the same on both faces, so unlike the bar of Week 1 it is not expanded by a Taylor series; and the slice is drawn deflected, because a compressive force acting on a bent member produces a moment. Over dx the right face rises by dw, so about the point n on that face the left-hand P has a lever arm dw and a moment P dw.
@@ -64,6 +67,9 @@ Key points:
 Quick check (not graded): In the slice of Fig. 5.5, why is the axial load on the right face P, and not P + dP as for the bar in Week 1?
 Options: Because P is a constant axial load: no axial load acts along the member to change it | Because dP is of second order | Because the slice is in tension
 Explanation shown after answering: The column carries only end loads along its axis, so the axial force is the same P at every section. In the bar of Week 1 a distributed axial load q changed the force along the member; here q acts across it.
+Quick check (not graded): A pinned column has P_1 = 16 449 kN. What is its second critical load P_2?
+Options: 32 899 kN | 65 797 kN | 148 044 kN
+Explanation shown after answering: P_n = n²π²EI/L², so P_2 = 4P_1 = 65 797 kN: the second mode has two half-waves, each a pinned column of half the length. Twice P_1 forgets the square; 148 044 kN is P_3 = 9P_1.
 
 [notes-n3] Notes 3. Galerkin: the stiffness [k] and the stress stiffness [k_G ]
 The discretisation follows Week 3 step by step. The guess is the Hermite interpolation of one beam element, with the dofs d_1 = w_1, d_2 = θ_1, d_3 = w_2, d_4 = θ_2:
@@ -105,6 +111,9 @@ Key points:
 Quick check (not graded): Which entry of the stress stiffness matrix (5.82) is right for an element of length L = 3 m?
 Options: k_{G22} = 4L/30 = 0.4 m | k_{G22} = 4EI/L | k_{G24} = +L/30 = 0.1 m
 Explanation shown after answering: k_{G22} = 4L²/(30L) = 4L/30 = 0.4 m. [k_G] has no EI, and k_{G24} = −L²/(30L) = −0.1 m: the negative sign is easily lost (Exercise 5.2 of the text prints it wrongly).
+Quick check (not graded): k_{G11} = 36/(30L). With L in metres, what is its unit, so that P[k_G] can be subtracted from [k]?
+Options: m^{−1} | kN m^{−1} | kN
+Explanation shown after answering: [k_G] contains only the length: 36/(30L) is in m^{−1}. The force comes from P, in kN, so P k_{G11} is in kN m^{−1}, the unit of k_{11} = 12EI/L³.
 
 [notes-n4] Notes 4. The eigenproblem: critical loads and buckling modes
 The element matrices are assembled exactly as in Weeks 2 and 3, node n carrying D_{2n−1} = w_n and D_{2n} = θ_n, and the supports are imposed by striking the rows and columns of the held dofs. The assembled eigenproblem, with capital letters, is
@@ -130,6 +139,9 @@ Key points:
 Quick check (not graded): A pinned column with a small lateral load is loaded to P = 0.8 P_{cr}. Roughly how much larger is its deflection than with P = 0?
 Options: 1.25 times | 5 times | the same: P is axial
 Explanation shown after answering: w/w_0 ≈ 1/(1 − 0.8) = 5 (the exact value for a uniform q is 5.015). The axial load does not push sideways, but it removes bending stiffness, so the same lateral load bends the column more.
+Quick check (not graded): One element for a pinned column gives P_1 = 12EI/L². How does it compare with the exact π²EI/L²?
+Options: 21.6% too high | 21.6% too low | It is exact
+Explanation shown after answering: 12/π² = 1.216: the one-element load is 21.6% above Euler’s. A cubic cannot follow the sine exactly, and a constrained shape is always stiffer than the real one, so the finite element buckling load comes from above.
 
 [notes-n5] Notes 5. Worked Example 5.2: a pinned column of two elements
 Worked Example 5.2 of the text puts the whole procedure together on a column 4 m long, pinned at both ends, with the material and section of Worked Example 5.1: a 0.2 m square steel section.
@@ -165,6 +177,9 @@ Key points:
 Quick check (not graded): In Worked Example 5.2, why are D_1 and D_5 struck out, and not D_2 and D_6?
 Options: A pin holds the deflection but lets the column rotate | D_2 and D_6 are always zero in buckling | The axial load acts along D_1 and D_5
 Explanation shown after answering: D_1 and D_5 are the lateral deflections at the pins, held at zero; D_2 and D_6 are the end rotations, which a pin leaves free. In every mode the end rotations are non-zero.
+Quick check (not graded): In Table 5.3, mode 1 is 16 573, 16 458 and 16 450 kN with 2, 4 and 8 elements; the exact load is 16 449 kN. The finite element loads approach it
+Options: from above | from below | from either side, in turn
+Explanation shown after answering: Every value is larger than 16 449 kN and each refinement brings it down. A design based on a coarse mesh therefore overestimates the buckling load: refine until P_1 stops changing.
 
 [notes-n6] Notes 6. Euler, the effective length and convergence
 Euler’s formula of Mechanics of Materials covers other end conditions through the effective length L_{eff} = KL, the length of the pinned column with the same critical load (L_e stays the element length):
@@ -195,6 +210,9 @@ Key points:
 Quick check (not graded): A 6 m column is fixed at its base and free at its top. Its effective length is
 Options: 3 m | 6 m | 12 m
 Explanation shown after answering: K = 2: the fixed–free column buckles as half of a pinned column of twice its length, so L_{eff} = 12 m and P_{cr} = π²EI/144, a quarter of the pinned value.
+Quick check (not graded): A column is changed from pinned–pinned to fixed–fixed, with the same L and EI. Its critical load becomes
+Options: 2 times as large | 4 times as large | a quarter as large
+Explanation shown after answering: K falls from 1 to 0.5 and P_{cr} = π²EI/(KL)² goes with 1/K² = 4. A quarter is the fixed–free column, K = 2.
 
 [slides-1] Slide 1: Eigenproblems Part 1 of 2 · Buckling
 SEAA 4243 Finite Element Method · Week 6 · 2L + 1T Eigenproblems Part 1 of 2 · Buckling Ungoverned by the loads: the beam with a constant axial load, the stress stiffness matrix, and critical loads as eigenvalues of ([K] − P[K_G]){D} = 0 Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations fo

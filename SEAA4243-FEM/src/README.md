@@ -26,6 +26,8 @@ Order of work after a content change:
 4. Run the checks: `python3 tools/functest.py 01-heat-transfer-1`, `functest_p2.py` … `functest_p5.py`,
    `NODE_PATH=$(npm root -g) node tools/functest_mini.cjs 01-heat-transfer-1 http://localhost:8765` (the mini-Explorers inside
    the Notes: figures in `tools/mini_p<n>.js`, placed with `MINI("id")`; so far Heat Transfer Part 1),
+   `NODE_PATH=$(npm root -g) node tools/functest_shuffle.cjs http://localhost:8765` (the options of every quick check come in a
+   new order on each visit and are lettered by place; a feedback's “(a)” must mean option a),
    `functest_slides.py`, `functest_py.py` (needs a local Pyodide 0.29.5 in `$PYODIDE_DIR`), and
    `functest_try.py` (every “Try it yourself” button of the six parts, at 1400 px and 400 px), and
    `functest_annotate.py` (the annotation toolbar with a mouse, with touch and a pen, and on a phone;

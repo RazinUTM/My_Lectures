@@ -213,6 +213,7 @@ details.kp li{margin:3px 0}
 .opts{display:grid;gap:6px}
 .opt{text-align:left;border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:8px;padding:8px 10px;font:calc(14px*var(--ts)) var(--font-ui);cursor:pointer;display:flex;gap:10px;align-items:baseline}
 .opt::before{content:attr(data-k);flex:none;font:600 calc(12px*var(--ts)) var(--font-num);color:var(--muted);text-transform:lowercase;min-width:1.1em}
+.opt[data-l]::before{content:attr(data-l)}   /* lettered by place once course.js has shuffled the options */
 .opt:not(:disabled):hover{border-color:var(--accent)}
 .opt[data-state="right"],.errline button[data-state="right"]{background:var(--good-bg);border:2px solid var(--good);color:var(--fg)}
 .opt[data-state="wrong"],.errline button[data-state="wrong"]{background:var(--bad-bg);border:2px solid var(--bad);color:var(--fg)}
@@ -1174,6 +1175,20 @@ details.more p{margin:8px 0 6px}
     var kids = Array.prototype.filter.call(o.childNodes, function (n) { return n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim() !== ""); });
     if (kids.length < 2 || kids.every(function (n) { return n.nodeType === 1 && n.tagName === "SPAN" && (n.classList.contains("en") || n.classList.contains("ms")); })) return;
     var w = document.createElement("span"); while (o.firstChild) w.appendChild(o.firstChild); o.appendChild(w);
+  });
+  /* Options in a new order on every visit (the lecturer, 10 Dec 2026: most of the right answers stood at "b", and a
+     student should answer from the question, not from a neighbour's letter). The options of a quick check, a recall
+     question and a multiple-choice exercise are shuffled when the page loads and lettered by their place (data-l;
+     data-k stays the key the answer is marked by). A feedback that names an option by its letter, "(a)", follows the
+     new letters, so in a feedback "(a)" must always mean option a. Lines of working to spot (.errline) keep their order. */
+  $$(".qc, .q[data-ans]").forEach(function (q) {
+    var box = $(".opts", q), opts = box ? $$(".opt", box) : [], i, j, t, map = {}, fb = $(".fb", q), w, n, nodes = [];
+    if (opts.length < 2) return;
+    for (i = opts.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    opts.forEach(function (o, k) { box.appendChild(o); var l = "abcdefgh".charAt(k); o.setAttribute("data-l", l); map[o.getAttribute("data-k")] = l; });
+    if (!fb || !document.createTreeWalker) return;
+    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (x) { if (/\([a-h]\)/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/\(([a-h])\)/g, function (m, c) { return "(" + (map[c] || c) + ")"; }); });
   });
   $$(".qc").forEach(function (q) {
     var id = q.getAttribute("data-qc"), ans = q.getAttribute("data-ans"), opts = $$(".opt", q), fb = $(".fb", q);

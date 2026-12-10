@@ -456,6 +456,46 @@ const PARTS = {
       }
       ok(!bad.length, '§5: the element, the shape functions and T = {N}{T̂} from the nodal values of the notes, at five points: ' + bad.join(' ; '));
     }
+  },
+  '03-plane-stress-1': {
+    where: 'mini-n3:ps1-E mini-n4:ps1-strain mini-n5:ps1-trac mini-n6:ps1-N',
+    bm: { set: ['mini-n5', { edge: 'top', sxx: 0, syy: 0, sxy: 0 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n3').textContent) && /tidak menanggung apa-apa/.test(document.getElementById('mini-n5').textContent) },
+    async body(page) {
+      let o = await outs(page, 'mini-n3');
+      ok(o.join(' ') === '224.44 74.07 75.19', '§3 Activity 3: E = 200 × 10⁶, ν = 0.33 in plane stress: 224.44, 74.07, 75.19 × 10⁶ N/m²: ' + o.join(' '));
+      let bad = [];
+      for (const P of [{ E: 200, nu: 0.33, kind: 'strain' }, { E: 30, nu: 0.2, kind: 'stress' }, { E: 30, nu: 0.2, kind: 'strain' }, { E: 220, nu: 0, kind: 'strain' }, { E: 70, nu: 0.45, kind: 'stress' }]) {
+        await set(page, 'mini-n3', P); o = (await outs(page, 'mini-n3')).map(num); const G = P.E / (2 * (1 + P.nu));
+        // 3D Hooke's law written out here: plane stress eliminates σzz = 0, plane strain sets εzz = 0
+        const lam = P.E * P.nu / ((1 + P.nu) * (1 - 2 * P.nu)), d3 = lam + 2 * G, ref = P.kind === 'strain' ? [d3, lam, G] : [d3 - lam * lam / d3, lam - lam * lam / d3, G];
+        if (o.some((v, i) => !near(v, ref[i], 0.0051))) bad.push(JSON.stringify(P) + ': ' + o.join(' ') + ' ref ' + ref.map(v => v.toFixed(2)));
+      }
+      ok(!bad.length, '§3: [E] of (3.11) and of plane strain against 3D Hooke’s law (Lamé constants) written out in the test; E33 = G in both: ' + bad.join(' ; '));
+      await set(page, 'mini-n4', { a: 0, b: 2, c: 0, d: 0 }); o = await outs(page, 'mini-n4');
+      ok(o.join(' ') === '0.0 0.0 2.0 −1.00', '§4 quick check 4: u = 0.002y gives ε_xy = 0.002 and no direct strain: ' + o.join(' '));
+      await set(page, 'mini-n4', { a: 0, b: -2, c: 2, d: 0 }); o = await outs(page, 'mini-n4'); ok(o.join(' ') === '0.0 0.0 0.0 2.00' && /rigid body/.test(await all(page, 'mini-n4')), '§4 the new quick check: u = −θy, v = θx is a rigid rotation, all strains zero: ' + o.join(' '));
+      bad = [];
+      for (const P of [{ a: 3, b: -1.5, c: 4, d: -4 }, { a: -0.5, b: 0, c: 0, d: 2.5 }, { a: 0, b: 1, c: 1, d: 0 }]) { await set(page, 'mini-n4', P); o = (await outs(page, 'mini-n4')).map(num); if (o[0] !== P.a || o[1] !== P.d || o[2] !== P.b + P.c || !near(o[3], (P.c - P.b) / 2, 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' ')); }
+      ok(!bad.length, '§4: ε_xx = ∂u/∂x, ε_yy = ∂v/∂y, ε_xy = ∂u/∂y + ∂v/∂x for three fields: ' + bad.join(' ; '));
+      await set(page, 'mini-n5', { edge: 'right', sxx: 0, syy: 0, sxy: -50 }); o = await outs(page, 'mini-n5');
+      ok(o[1] === '0' && o[2] === '−50', '§5 the loaded edge of the cantilever: b_x = σ_xx = 0, b_y = σ_xy, downward: ' + o.join(' | '));
+      bad = [];
+      const nn = { right: [1, 0], left: [-1, 0], top: [0, 1], bottom: [0, -1] };
+      for (const edge of ['right', 'left', 'top', 'bottom']) for (const S of [{ sxx: 80, syy: -30, sxy: 40 }, { sxx: -100, syy: 100, sxy: -10 }]) {
+        await set(page, 'mini-n5', Object.assign({ edge }, S)); o = await outs(page, 'mini-n5'); const n = nn[edge];
+        if (num(o[1]) !== S.sxx * n[0] + S.sxy * n[1] || num(o[2]) !== S.sxy * n[0] + S.syy * n[1]) bad.push(edge + JSON.stringify(S) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§5: b = [σ]n, (3.18a) and (3.19a), on the four edges for two stress states: ' + bad.join(' ; '));
+      await set(page, 'mini-n6', { x: 1.5, y: 0.3 }); o = await outs(page, 'mini-n6');
+      ok(o.join(' | ') === '0.175 · 0.525 · 0.225 · 0.075 | 0.0118 | −0.1087', '§6 Activity 5: N = 0.175, 0.525, 0.225, 0.075; u = 0.0118 m, v = −0.1087 m: ' + o.join(' | '));
+      bad = [];
+      const UE = [0, 0, 0.042, 0.031], VE = [-0.043, -0.130, -0.131, -0.046];
+      for (const P of [{ x: 0, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 0.5 }, { x: 0.4, y: 0.85 }]) {
+        await set(page, 'mini-n6', P); o = await outs(page, 'mini-n6'); const N = [(2 - P.x) * (1 - P.y) / 2, P.x * (1 - P.y) / 2, P.x * P.y / 2, P.y * (2 - P.x) / 2];
+        if (!near(num(o[1]), N.reduce((s, v, i) => s + v * UE[i], 0), 0.000051) || !near(num(o[2]), N.reduce((s, v, i) => s + v * VE[i], 0), 0.000051)) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
+      }
+      ok(!bad.length, '§6: u = ΣN_i u_i and v = ΣN_i v_i at two nodes, the centroid (the averages) and one more point: ' + bad.join(' ; '));
+    }
   }
 };
 

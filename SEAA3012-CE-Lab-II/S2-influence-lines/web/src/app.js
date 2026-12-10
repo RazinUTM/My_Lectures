@@ -312,7 +312,7 @@ function buildTables(){
    Views, progress and badges
    ===================================================================== */
 var VIEWS=["start","notes","slides","explorer","exercises","lab","glossary","feedback"],current="start",typesetDone={};
-var NSECS=["n1","n2","n3","n4","n5","n6","n7","n8"],QCS=["qc1","qc6","qc2","qc7","qc3","qc4","qc5"];
+var NSECS=["n1","n2","n3","n4","n5","n6","n7","n8"],QCS=["qc1","qc8","qc6","qc9","qc7","qc2","qc3","qc10","qc4","qc11","qc12","qc13","qc5","qc14","qc15","qc16"];
 function cnt(o){return Object.keys(o).filter(function(k){return o[k]}).length}
 function parts(){var lab=0;for(var i=1;i<=5;i++)if(ST.lab.ck["ck"+i])lab++;if(ST.lab.done1)lab++;if(ST.lab.done2)lab++;
   return {notes:[NSECS.filter(function(s){return ST.read[s]}).length,8],slides:[Math.min(cnt(ST.seen),slides.length),slides.length],
@@ -356,6 +356,9 @@ document.querySelectorAll("input[data-read]").forEach(function(cb){cb.addEventLi
 function paintQC(box){var id=box.getAttribute("data-qc"),st=ST.qc[id],ans=box.getAttribute("data-ans");
   box.querySelectorAll(".opt").forEach(function(o){var v=o.getAttribute("data-v");o.dataset.state=st?(v===ans?"right":(v===st.v?"wrong":"")):""});
   box.querySelector(".fb").hidden=!st}
+/* The options of every quick check come in a new order on each visit (the lecturer's request, 10 Dec 2026), so that an
+   answer is read and not remembered by its place. The stored answer is the option's data-v, so it survives the new order. */
+document.querySelectorAll(".qc .opts").forEach(function(o){var b=[].slice.call(o.children),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t}b.forEach(function(x){o.appendChild(x)})});
 document.querySelectorAll(".qc").forEach(function(box){var id=box.getAttribute("data-qc");
   box.querySelectorAll(".opt").forEach(function(o){o.addEventListener("click",function(){if(ST.qc[id])return;ST.qc[id]={v:o.getAttribute("data-v"),ok:o.getAttribute("data-v")===box.getAttribute("data-ans")};save();paintQC(box);syncRead()})});paintQC(box)});
 document.querySelectorAll('.toc a').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})})});

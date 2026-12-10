@@ -374,6 +374,38 @@ const PARTS = {
       }
       ok(!bad.length, '§6: K = 1, 2, 0.699, 0.5 and P_cr = π²EI/(KL)² for twelve columns: ' + bad.join(' ; '));
     }
+  },
+  '1d-07-vibration': {
+    where: 'mini-n1:vb-sdof mini-n2:vb-bar mini-n3:vb-mass mini-n4:vb-barfe mini-n5:vb-beam',
+    bm: { set: ['mini-n5', { n: 2, mode: 1 }], test: () => /Cuba di sini/.test(document.getElementById('mini-n1').textContent) && /sentiasa dari atas/.test(document.querySelector('#mini-n5 .mout').textContent) },
+    async body(page) {
+      const c = Math.sqrt(200e6 / 76), n0 = t => parseFloat(String(t).replace(/−/g, '-').replace(/^\+/, ''));
+      let o = await outs(page, 'mini-n1');
+      ok(o.join(' ') === '400.0 20.00 3.183 0.314', '§1 quick check 1: λ = 400 s⁻² gives ω = 20 rad/s, f = 3.183 Hz, T = 0.314 s: ' + o.join(' '));
+      let bad = [];
+      for (const P of [{ k: 1600, m: 0.5 }, { k: 100, m: 8 }, { k: 750, m: 3.5 }]) { await set(page, 'mini-n1', P); o = (await outs(page, 'mini-n1')).map(num); const w = Math.sqrt(P.k / P.m); if (!near(o[0], P.k / P.m, 0.051) || !near(o[1], w, 0.0051) || !near(o[2], w / 2 / Math.PI, 0.00051) || !near(o[3], 2 * Math.PI / w, 0.00051)) bad.push(JSON.stringify(P) + ': ' + o.join(' ')); }
+      ok(!bad.length, '§1: ω = √(k/m), f = ω/2π, T = 1/f for three systems: ' + bad.join(' ; '));
+      bad = [];
+      for (const [n, ref] of [[1, 637.04], [2, 1911.13], [3, 3185.21]]) { await set(page, 'mini-n2', { n, L: 4 }); o = await outs(page, 'mini-n2'); if (!near(num(o[0]), ref, 0.0051) || o[2] !== String(2 * n - 1)) bad.push(n + ': ' + o.join(' ')); }
+      await set(page, 'mini-n2', { n: 2, L: 6.5 }); o = await outs(page, 'mini-n2'); if (!near(num(o[0]), 3 * Math.PI * c / 13, 0.0051) || !near(num(o[1]), 3 * c / 26, 0.0051)) bad.push('L = 6.5: ' + o.join(' '));
+      ok(!bad.length, '§2: ω_n = (2n − 1)πc/2L: 637.04, 1911.13, 3185.21 rad/s for L = 4 m, as in the notes: ' + bad.join(' ; '));
+      await set(page, 'mini-n3', { mt: 6, kind: 'con' }); o = await outs(page, 'mini-n3');
+      ok(o[0] === '2.000 · 1.000' && o[1] === '6.000' && o[2] === '1.732 c/L' && /\+10\.3%/.test(await txt(page, 'mini-n3')), '§3 quick check 3: ρAL = 6 t gives m11 = 2, m12 = 1 t; one element then gives √3 c/L, +10.3%: ' + o.join(' | '));
+      await set(page, 'mini-n3', { kind: 'lum', mt: 9.5 }); o = await outs(page, 'mini-n3');
+      ok(o[0] === '4.750 · 0.000' && o[1] === '9.500' && o[2] === '1.414 c/L' && /−10\.0%/.test(await txt(page, 'mini-n3')), '§3 lumped: half the mass on each node, the total kept, √2 c/L, 10.0% low: ' + o.join(' | '));
+      const BAR = { 1: [702.44], 2: [653.52, 2282.98] }, BEAM = { 2: [20.59, 130.08, 439.94, 1276.91], 4: [20.58, 129.13], 8: [20.58, 128.99] };
+      bad = [];
+      for (const n of [1, 2]) for (let m = 1; m <= BAR[n].length; m++) { await set(page, 'mini-n4', { n, mode: m }); o = await outs(page, 'mini-n4'); if (!near(num(o[0]), BAR[n][m - 1], 0.0051) || !near(num(o[1]), (2 * m - 1) * Math.PI * c / 8, 0.0051)) bad.push(n + '/' + m + ': ' + o.join(' ')); }
+      const e = []; for (const n of [1, 2, 4, 8]) { await set(page, 'mini-n4', { n, mode: 1 }); e.push(n0((await outs(page, 'mini-n4'))[2])); }
+      ok(!bad.length && near(e[0], 10.27, 0.011) && near(e[1], 2.59, 0.011) && near(e[2], 0.644, 0.0051) && near(e[3], 0.161, 0.0051), '§4: one and two bar elements equal the hand results of the notes (702.44; 653.52 and 2282.98 rad/s) and the error of ω1 is 10.3, 2.59, 0.644, 0.161 % for 1, 2, 4, 8 elements, the table of §5: ' + bad.join(' ; ') + ' ' + e.join(', '));
+      await set(page, 'mini-n4', { n: 1, mode: 2 }); ok(/1 mode only/.test(await txt(page, 'mini-n4')), '§4 one bar element has one mode, said on the page');
+      bad = [];
+      const exB = [20.58, 128.98, 361.15, 707.72];
+      for (const n of [2, 4, 8]) for (let m = 1; m <= BEAM[n].length; m++) { await set(page, 'mini-n5', { n, mode: m }); o = await outs(page, 'mini-n5'); if (!near(num(o[0]), BEAM[n][m - 1], 0.0051) || !near(num(o[1]), exB[m - 1], 0.0051) || num(o[0]) < num(o[1]) - 0.005) bad.push(n + '/' + m + ': ' + o.join(' ')); }
+      await set(page, 'mini-n5', { n: 1, mode: 1 }); o = await outs(page, 'mini-n5'); const one1 = num(o[0]); await set(page, 'mini-n5', { n: 1, mode: 2 }); const one2 = num((await outs(page, 'mini-n5'))[0]), sq = Math.sqrt(200e6 * 0.2 ** 4 / 12 / (3.04 * 256));
+      ok(!bad.length && near(one1, 3.5327 * sq, 0.0051) && near(one2, 34.807 * sq, 0.011), '§5: the roots found in the browser equal the notes: 20.59, 130.08, 439.94, 1276.91 rad/s with two elements, Table 5.2 for 4 and 8, and 3.5327, 34.807 √(EI/ρAL⁴) for one: ' + bad.join(' ; ') + ' ' + one1 + ' ' + one2);
+      await set(page, 'mini-n5', { n: 2, mode: 4 }); o = await outs(page, 'mini-n5'); ok(o[2] === '+80.43' || /^\+80\.4/.test(o[2]), '§5 quick check 5: with two elements ω4 is 80.4% too high: ' + o.join(' '));
+    }
   }
 };
 

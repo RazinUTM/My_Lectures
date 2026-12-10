@@ -7,7 +7,7 @@ Plane Structures (with Matlab), MSNM 2018, Sections 5.1-5.4 and 5.6.
 lambda = omega^2 > 0 and the statement is ([K] - lambda[M]){D} = 0 (Table 5.1, (5.26)). The beam mass uses
 m24 = -3L^2 rho A L/420 ((5.49) misprints -13L^2; the notes say so where students meet it). Beam signs as Weeks 3 and 6.
 Every number is printed by code/fe_vibration.py (src/mj/eqs_vib.py checks the typed ones against it)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 from content_p11 import TEXT1D
 from pyrun import course_example
@@ -108,6 +108,7 @@ def notes(A):
                "Dengan λ = ω² positif, bentuk negatif itulah yang diberi oleh penerbitan dalam §4 dan yang diselesaikan oleh eig([K],[M]) dalam MATLAB. Minggu 6 telah menunjukkan bahawa + P dalam lajur buckling teks ialah salah cetak atas sebab yang sama.")
         + SB(P("Three ways to quote the same frequency, and the units that make λ come out in s<sup>−2</sup>:", "Tiga cara untuk menyatakan frequency yang sama, dan unit yang menjadikan λ keluar dalam s<sup>−2</sup>:"))
         + A.eq("v_units") + A.eq("v_kmunits")
+        + MINI("vb-sdof")
         + KP([("Free vibration: no load, but inertia; [K]{D} + [M]{D̈} = {0}, governed by stiffness and mass only.", "Free vibration: tiada load, tetapi ada inertia; [K]{D} + [M]{D̈} = {0}, ditentukan oleh stiffness dan jisim sahaja."),
               ("Eigenproblem ([K] − λ[M]){d̂} = 0 with λ = ω²; eigenvector = mode shape (Table 5.1).", "Eigenproblem ([K] − λ[M]){d̂} = 0 dengan λ = ω²; eigenvector = mode shape (Jadual 5.1)."),
               ("ω = √λ in rad/s, f = ω/2π in Hz, T = 1/f in s; resonance when a load varies near a natural frequency.", "ω = √λ dalam rad/s, f = ω/2π dalam Hz, T = 1/f dalam s; resonance apabila load berubah pada kadar hampir dengan natural frequency.")])
@@ -115,6 +116,10 @@ def notes(A):
              [("a", "ω = 400 rad/s, f = 63.7 Hz", "ω = 400 rad/s, f = 63.7 Hz"), ("b", "ω = 20 rad/s, f = 3.18 Hz", "ω = 20 rad/s, f = 3.18 Hz"), ("c", "f = 400/2π = 63.7 Hz", "f = 400/2π = 63.7 Hz")],
              "b", "λ = ω², so ω = √400 = 20 rad/s and f = 20/2π = 3.18 Hz; the period is 0.314 s. Reading λ as ω is the commonest slip, and the units show it: λ is in s<sup>−2</sup>.",
              "λ = ω², jadi ω = √400 = 20 rad/s dan f = 20/2π = 3.18 Hz; tempohnya 0.314 s. Membaca λ sebagai ω ialah kesilapan paling biasa, dan unit menunjukkannya: λ dalam s<sup>−2</sup>.")
+        + QC("q1b", "The mass on a spring is made four times as large; the spring is not changed. The natural frequency", "Jisim pada satu spring dijadikan empat kali lebih besar; spring tidak diubah. Natural frequency-nya",
+             [("a", "is halved", "menjadi separuh"), ("b", "falls to a quarter", "turun kepada satu perempat"), ("c", "is doubled", "menjadi dua kali ganda")],
+             "a", "ω = √(k/m), so four times the mass divides ω by √4 = 2. A quarter would be right for ω², the eigenvalue λ, not for ω. More mass always means a slower vibration.",
+             "ω = √(k/m), jadi empat kali jisim membahagi ω dengan √4 = 2. Satu perempat betul bagi ω², iaitu eigenvalue λ, bukan bagi ω. Lebih banyak jisim sentiasa bermaksud getaran yang lebih perlahan.")
     )
     S.append(("n1", "Free vibration: the second eigenproblem", "Free vibration: eigenproblem kedua", body))
 
@@ -149,6 +154,7 @@ def notes(A):
         + A.eq("v_bar_exact_n")
         + SB(P("The beam has a fourth-order equation and a transcendental characteristic equation for each pair of supports; its roots β<sub>n</sub>L give the classical frequencies used in §5 to check the finite element results:", "Beam mempunyai persamaan peringkat keempat dan characteristic equation transcendental bagi setiap pasangan support; punca β<sub>n</sub>L memberi frequency klasik yang digunakan dalam §5 untuk menyemak keputusan finite element:"))
         + A.eq("v_beam_exact")
+        + MINI("vb-bar")
         + MORE("vib-sdof")
         + KP([("D’Alembert: the inertia force ρA ü (or ρA ẅ) per length acts against the acceleration; add it to the slice as a load.", "D’Alembert: inertia force ρA ü (atau ρA ẅ) per panjang bertindak bertentangan dengan pecutan; tambahkannya pada hirisan sebagai load."),
               ("Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration takes q = 0 and the essential conditions only.", "Bar: EA u″ − ρA ü = −q (5.10); beam: EI w⁗ + ρA ẅ = q (5.36); free vibration mengambil q = 0 dan essential condition sahaja."),
@@ -157,6 +163,10 @@ def notes(A):
              [("a", "Along the acceleration, like the load q", "Searah dengan pecutan, seperti load q"), ("b", "It does not act on a slice, only at the nodes", "Ia tidak bertindak pada hirisan, hanya pada node"), ("c", "Against the positive direction of the acceleration ü", "Bertentangan dengan arah positif pecutan ü")],
              "c", "D’Alembert’s principle writes Newton’s law as equilibrium: q dx + dF − ρA ü dx = 0. The term −ρA ü dx is a force opposing the acceleration, which is why it carries the opposite sign to q in (5.10).",
              "Prinsip d’Alembert menulis hukum Newton sebagai equilibrium: q dx + dF − ρA ü dx = 0. Term −ρA ü dx ialah force yang menentang pecutan, sebab itulah ia membawa tanda yang bertentangan dengan q dalam (5.10).")
+        + QC("q2b", "The fixed–free bar of the notes has ω<sub>1</sub> = 637.04 rad s<sup>−1</sup>. What is ω<sub>2</sub>?", "Bar fixed–free dalam nota mempunyai ω<sub>1</sub> = 637.04 rad s<sup>−1</sup>. Berapakah ω<sub>2</sub>?",
+             [("a", "1274.08 rad s<sup>−1</sup>", "1274.08 rad s<sup>−1</sup>"), ("b", "1911.13 rad s<sup>−1</sup>", "1911.13 rad s<sup>−1</sup>"), ("c", "2548.16 rad s<sup>−1</sup>", "2548.16 rad s<sup>−1</sup>")],
+             "b", "ω<sub>n</sub> = (2n − 1)πc/2L, so ω<sub>2</sub> = 3ω<sub>1</sub> = 1911.13 rad s<sup>−1</sup>: three quarter waves fit in the bar. Twice and four times ω<sub>1</sub> belong to other end conditions and to the buckling loads.",
+             "ω<sub>n</sub> = (2n − 1)πc/2L, jadi ω<sub>2</sub> = 3ω<sub>1</sub> = 1911.13 rad s<sup>−1</sup>: tiga suku gelombang muat dalam bar. Dua kali dan empat kali ω<sub>1</sub> ialah bagi keadaan hujung lain dan bagi buckling load.")
     )
     S.append(("n2", "The equations of motion of the bar and the beam", "Equation of motion bagi bar dan beam", body))
 
@@ -194,6 +204,7 @@ def notes(A):
         + A.eq("v_lumped")
         + SB(P("For the 2 m elements of Worked Example 5.1 the beam [m] is, with three decimals as the text prints it:", "Bagi element 2 m dalam Worked Example 5.1, [m] beam ialah, dengan tiga tempat perpuluhan seperti dicetak dalam teks:"))
         + A.eq("v_we_mm", "(5.56)")
+        + MINI("vb-mass")
         + TRY("m24")
         + MORE("vib-mass")
         + KP([("[k]{d} + [m]{d̈} = {0}; m<sub>ij</sub> = ρA∫N<sub>i</sub>N<sub>j</sub> dx with the same N<sub>i</sub> as [k] (consistent, the text’s “equivalent”).", "[k]{d} + [m]{d̈} = {0}; m<sub>ij</sub> = ρA∫N<sub>i</sub>N<sub>j</sub> dx dengan N<sub>i</sub> yang sama seperti [k] (consistent, “equivalent” dalam teks)."),
@@ -203,6 +214,10 @@ def notes(A):
              [("a", "2 t and 1 t", "2 t dan 1 t"), ("b", "3 t and 0", "3 t dan 0"), ("c", "6 t and 6 t", "6 t dan 6 t")],
              "a", "(ρAL/6)[2 1; 1 2] = [2 1; 1 2] t, and the four entries add up to 6 t, the mass of the element. 3 t and 0 is the lumped mass matrix, which the text does not use.",
              "(ρAL/6)[2 1; 1 2] = [2 1; 1 2] t, dan empat entri itu dijumlahkan menjadi 6 t, iaitu jisim element. 3 t dan 0 ialah lumped mass matrix, yang tidak digunakan dalam teks.")
+        + QC("q3b", "The four entries of the consistent mass matrix of a bar element add up to", "Empat entri consistent mass matrix bagi bar element berjumlah",
+             [("a", "zero", "sifar"), ("b", "ρAL/2", "ρAL/2"), ("c", "ρAL", "ρAL")],
+             "c", "(ρAL/6)(2 + 1 + 1 + 2) = ρAL: a rigid movement of the element carries its whole mass. It is the rows of [k] that add to zero, because a rigid movement needs no force.",
+             "(ρAL/6)(2 + 1 + 1 + 2) = ρAL: pergerakan rigid bagi element membawa keseluruhan jisimnya. Baris [k] pula yang berjumlah sifar, kerana pergerakan rigid tidak memerlukan force.")
     )
     S.append(("n3", "Galerkin: the consistent mass matrices", "Galerkin: consistent mass matrix", body))
 
@@ -233,6 +248,7 @@ def notes(A):
                "Setiap frequency berada di atas nilai tepat, dan mode yang lebih tinggi lebih teruk: 2.59% dan 19.5% dengan dua element. Bentuk displacement andaian lebih kaku daripada bentuk sebenar; dengan consistent mass, hal ini meletakkan frequency finite element di atas nilai tepat, seperti buckling load dalam Minggu 6. "
                "Satu beam element menunjukkan perkara yang sama, dengan mode pertama yang jauh lebih baik, kerana cubic mengikut lenturan cantilever dengan baik:"))
         + A.eq("v_beam1")
+        + MINI("vb-barfe")
         + KP([("{d} = {d̂} sin ωt turns [k]{d} + [m]{d̈} = 0 into ([k] − λ[m]){d̂} = 0, λ = ω² (5.26), (5.52).", "{d} = {d̂} sin ωt menukar [k]{d} + [m]{d̈} = 0 kepada ([k] − λ[m]){d̂} = 0, λ = ω² (5.26), (5.52)."),
               ("|[K] − λ[M]| = 0 after striking held dofs; modes mass-normalised (eig) or with one dof = 1.", "|[K] − λ[M]| = 0 selepas membuang dof yang ditahan; mode mass-normalised (eig) atau dengan satu dof = 1."),
               ("Fixed–free bar: 1 element √3 c/L (+10.3%); 2 elements 7μ² − 10μ + 1 = 0 (+2.59%, +19.5%): from above.", "Bar fixed–free: 1 element √3 c/L (+10.3%); 2 element 7μ² − 10μ + 1 = 0 (+2.59%, +19.5%): dari atas.")])
@@ -240,6 +256,10 @@ def notes(A):
              [("a", "Only eig: its vector is the true amplitude", "Hanya eig: vector-nya ialah amplitud sebenar"), ("b", "Both: the second is the first divided by 0.5741, so the tip is 1", "Kedua-duanya: yang kedua ialah yang pertama dibahagi 0.5741, jadi hujung = 1"), ("c", "Neither: a mode must have unit length", "Kedua-duanya salah: mode mesti mempunyai panjang unit")],
              "b", "A mode has a shape but no fixed size: the equations are homogeneous, one is always missing. eig scales so that {D}<sup>T</sup>[M]{D} = 1; the text’s option (ii) sets one dof, here the tip, to 1. The amplitude of a real vibration depends on how it was started.",
              "Mode mempunyai bentuk tetapi tiada saiz tetap: persamaannya homogen, satu sentiasa kurang. eig menskalakan supaya {D}<sup>T</sup>[M]{D} = 1; pilihan (ii) dalam teks menetapkan satu dof, di sini hujung, kepada 1. Amplitud getaran sebenar bergantung pada cara ia dimulakan.")
+        + QC("q4b", "One bar element with consistent mass gives ω = 1.732 c/L for the fixed–free bar; the exact value is 1.571 c/L. The finite element frequency is", "Satu bar element dengan consistent mass memberi ω = 1.732 c/L bagi bar fixed–free; nilai tepat ialah 1.571 c/L. Frequency finite element itu",
+             [("a", "10.3% too high", "10.3% terlalu tinggi"), ("b", "10.3% too low", "10.3% terlalu rendah"), ("c", "exact to three figures", "tepat hingga tiga angka")],
+             "a", "1.732/1.571 = 1.103: 702.44 against 637.04 rad s<sup>−1</sup>. With consistent mass the element is stiffer than the bar and the frequency comes from above, as the buckling load did.",
+             "1.732/1.571 = 1.103: 702.44 berbanding 637.04 rad s<sup>−1</sup>. Dengan consistent mass, element lebih kaku daripada bar sebenar dan frequency datang dari atas, sama seperti buckling load.")
     )
     S.append(("n4", "The eigenproblem: natural frequencies and mode shapes", "Eigenproblem: natural frequency dan mode shape", body))
 
@@ -283,6 +303,7 @@ def notes(A):
         + A.fig("fig_conv", "Convergence: the beam’s errors fall with slope 4 and the bar’s with slope 2 on log-log axes (left); the second cantilever frequency approaches 128.98 rad/s from above (right).", "Convergence: ralat beam jatuh dengan cerun 4 dan ralat bar dengan cerun 2 pada paksi log-log (kiri); frequency kedua cantilever menghampiri 128.98 rad/s dari atas (kanan).", 660)
         + SB(P("Halving the element length divides the beam’s frequency error by about 16 and the bar’s by 4: cubic Hermite elements against linear ones, as for the buckling loads of Week 6. With the consistent mass both approach from above. The lumped mass, not used in the text, approaches from below for the bar (620.79 rad/s with two elements against 637.04), so it can make a coarse model look better than it is.",
                "Membahagi dua panjang element membahagi ralat frequency beam dengan lebih kurang 16 dan ralat bar dengan 4: Hermite element kubik berbanding element linear, seperti buckling load dalam Minggu 6. Dengan consistent mass kedua-duanya menghampiri dari atas. Lumped mass, yang tidak digunakan dalam teks, menghampiri dari bawah bagi bar (620.79 rad/s dengan dua element berbanding 637.04), jadi ia boleh menjadikan model kasar kelihatan lebih baik daripada sebenarnya."))
+        + MINI("vb-beam")
         + TRY("we51 conv")
         + MORE("vib-lumped")
         + KP([("Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, two elements; free dofs D<sub>3</sub> … D<sub>6</sub>.", "Worked Example 5.1: EI = 26 666.7 kN m², ρA = 3.04, dua element; dof bebas D<sub>3</sub> … D<sub>6</sub>."),
@@ -292,6 +313,10 @@ def notes(A):
              [("a", "A lumped mass matrix", "Lumped mass matrix"), ("b", "Nothing: higher modes cannot be computed", "Tiada apa: mode yang lebih tinggi tidak boleh dikira"), ("c", "More elements: eight bring it within 0.3%", "Lebih banyak element: lapan membawanya ke dalam lingkungan 0.3%")],
              "c", "Mode 4 crosses the axis three times; four dofs cannot follow it. With eight elements ω<sub>4</sub> = 709.30 rad/s against the exact 707.72 (+0.22%). A lumped mass would lower the frequencies, but for the wrong reason.",
              "Mode 4 melintasi paksi tiga kali; empat dof tidak dapat mengikutinya. Dengan lapan element ω<sub>4</sub> = 709.30 rad/s berbanding 707.72 yang tepat (+0.22%). Lumped mass akan merendahkan frequency, tetapi atas sebab yang salah.")
+        + QC("q5b", "In Table 5.2, two elements give 20.59 and 130.08 rad s<sup>−1</sup>; the exact values are 20.58 and 128.98. Which mode needs more elements for the same accuracy?", "Dalam Table 5.2, dua element memberi 20.59 dan 130.08 rad s<sup>−1</sup>; nilai tepat ialah 20.58 dan 128.98. Mode manakah yang memerlukan lebih banyak element untuk ketepatan yang sama?",
+             [("a", "The first", "Yang pertama"), ("b", "The second", "Yang kedua"), ("c", "Both need the same", "Kedua-duanya memerlukan bilangan yang sama")],
+             "b", "Mode 1 is 0.048% high and mode 2 is 0.85% high: a higher mode has more waves, and each wave needs elements to follow it. With two elements, modes 3 and 4 are 21.8% and 80.4% high.",
+             "Mode 1 lebih tinggi 0.048% dan mode 2 lebih tinggi 0.85%: mode yang lebih tinggi mempunyai lebih banyak gelombang, dan setiap gelombang memerlukan element untuk mengikutinya. Dengan dua element, mode 3 dan 4 lebih tinggi 21.8% dan 80.4%.")
     )
     S.append(("n5", "Worked Example 5.1: a cantilever of two elements", "Worked Example 5.1: cantilever dua element", body))
 
@@ -354,6 +379,10 @@ def notes(A):
              [("a", "D<sub>13</sub>, the horizontal translation", "D<sub>13</sub>, translation mendatar"), ("b", "D<sub>14</sub>, the vertical (y) translation of node 5", "D<sub>14</sub>, translation menegak (y) bagi node 5"), ("c", "D<sub>15</sub>, the rotation", "D<sub>15</sub>, rotation")],
              "b", "Node n carries D<sub>3n−2</sub> = x, D<sub>3n−1</sub> = y and D<sub>3n</sub> = θ, so node 5 has D<sub>13</sub>, D<sub>14</sub>, D<sub>15</sub>. The roller holds y only: that is why the frame can sway in mode 1.",
              "Node n membawa D<sub>3n−2</sub> = x, D<sub>3n−1</sub> = y dan D<sub>3n</sub> = θ, jadi node 5 mempunyai D<sub>13</sub>, D<sub>14</sub>, D<sub>15</sub>. Roller hanya menahan y: sebab itulah frame boleh berayun ke tepi dalam mode 1.")
+        + QC("q6b", "In the local mass matrix [m′] of a frame element, (5.90), where does the bar’s mass matrix go?", "Dalam local mass matrix [m′] bagi frame element, (5.90), ke manakah mass matrix bagi bar pergi?",
+             [("a", "Dofs 1 and 4, the axial ones", "Dof 1 dan 4, iaitu dof axial"), ("b", "Dofs 2 and 5, the transverse ones", "Dof 2 dan 5, iaitu dof melintang"), ("c", "Dofs 3 and 6, the rotations", "Dof 3 dan 6, iaitu rotation")],
+             "a", "As for the stiffness in Week 5: the bar fills rows and columns 1 and 4 (as 140 and 70 over 420), the beam fills rows and columns 2, 3, 5 and 6, and the bar–beam entries are zero in local axes.",
+             "Sama seperti stiffness dalam Minggu 5: bar mengisi baris dan lajur 1 dan 4 (sebagai 140 dan 70 per 420), beam mengisi baris dan lajur 2, 3, 5 dan 6, dan entri bar–beam ialah sifar dalam paksi local.")
     )
     S.append(("n6", "The plane frame, Worked Example 5.3, and Weeks 1–7", "Plane frame, Worked Example 5.3, dan Minggu 1–7", body))
     return S

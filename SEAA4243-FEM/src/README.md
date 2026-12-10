@@ -25,7 +25,7 @@ Order of work after a content change:
 3. `./build.sh` for the site; `python3 tools/make_pdf.py <part-folder> <file>.pdf` for a slide PDF.
 4. Run the checks: `python3 tools/functest.py 01-heat-transfer-1`, `functest_p2.py` … `functest_p5.py`,
    `NODE_PATH=$(npm root -g) node tools/functest_mini.cjs 01-heat-transfer-1 http://localhost:8765` (the mini-Explorers inside
-   the Notes: figures in `tools/mini_p<n>.js`, placed with `MINI("id")`; so far Heat Transfer Part 1 and the seven 1D parts: give the part's folder name),
+   the Notes: figures in `tools/mini_p<n>.js`, placed with `MINI("id")`; so far Heat Transfer Parts 1 and 2, Plane Stress Parts 1 and 2 and the seven 1D parts: give the part's folder name),
    `NODE_PATH=$(npm root -g) node tools/functest_shuffle.cjs http://localhost:8765` (the options of every quick check come in a
    new order on each visit and are lettered by place; a feedback's “(a)” must mean option a),
    `functest_slides.py`, `functest_py.py` (needs a local Pyodide 0.29.5 in `$PYODIDE_DIR`), and

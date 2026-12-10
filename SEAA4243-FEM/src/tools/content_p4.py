@@ -1,7 +1,7 @@
 """Content of Plane Stress Part 2 (site part 4): Galerkin for the vector field, [B], the 8 x 8 [k],
 nodal loads, assembly with two dofs per node, the cantilever solved and checked.
 Numbers are those of deck W12 and the text, recomputed with fe_plane_stress.py (see functest_p4.py)."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from sitelib import QC as _QC
 from content_p1 import MCQ as _MCQ
 
@@ -99,6 +99,10 @@ def notes(A):
              [("a", "eight equations, one per degree of freedom", "lapan persamaan, satu setiap degree of freedom"), ("b", "four equations, one per node", "empat persamaan, satu setiap node"), ("c", "two equations, one per direction", "dua persamaan, satu setiap arah")],
              "a", "[N]ᵀ is 8 × 2 and the residual is 2 × 1, so the weighted residual is an 8 × 1 vector: one equation for each of u<sub>1</sub>, v<sub>1</sub>, …, u<sub>4</sub>, v<sub>4</sub>. Heat transfer gave four, one per node, because it had one unknown per node.",
              "[N]ᵀ ialah 8 × 2 dan residual ialah 2 × 1, jadi weighted residual ialah vector 8 × 1: satu persamaan bagi setiap u<sub>1</sub>, v<sub>1</sub>, …, u<sub>4</sub>, v<sub>4</sub>. Heat transfer memberi empat, satu setiap node, kerana ia ada satu unknown setiap node.")
+        + QC("q1b", "After the integration by parts, what does the boundary term of plane stress contain?", "Selepas integration by parts, apakah yang terkandung dalam boundary term bagi plane stress?",
+             [("a", "The traction on the edges of the element", "Traction pada tepi element"), ("b", "The displacements of the supports", "Displacement bagi support"), ("c", "The body force", "Body force")],
+             "a", "The boundary integral holds [N]ᵀ times the traction (b<sub>x</sub>, b<sub>y</sub>): a loaded edge becomes nodal loads, and a free edge contributes nothing. Known displacements are essential conditions, imposed after assembly; the body force has its own area integral.",
+             "Boundary integral memuatkan [N]ᵀ didarab dengan traction (b<sub>x</sub>, b<sub>y</sub>): tepi yang dibebani menjadi nodal load, dan tepi bebas tidak menyumbang apa-apa. Displacement yang diketahui ialah essential condition, dikenakan selepas assembly; body force mempunyai area integral-nya sendiri.")
     )
     S.append(("n1", "Galerkin and integration by parts, two unknowns per node", "Galerkin dan integration by parts, dua unknown setiap node", body))
 
@@ -131,6 +135,7 @@ def notes(A):
         + B("Software evaluates t[B]ᵀ[E][B] × det J at four Gauss points, ξ, η = ±1/√3, and adds them. For a rectangle the integrand is quadratic in each direction and the four-point sum equals the closed form of §3 exactly; for a distorted element like this one numerical integration is the only route.",
             "Perisian menilai t[B]ᵀ[E][B] × det J pada empat Gauss point, ξ, η = ±1/√3, dan menjumlahkannya. Bagi segi empat tepat integrand-nya quadratic dalam setiap arah dan jumlah empat titik itu sama dengan closed form §3 secara tepat; bagi element yang herot seperti ini, numerical integration ialah satu-satunya cara.")
         + '<span class="credit"> Image: PyMAPDL documentation, “Build a finite element model”, © ANSYS, Inc., MIT licence.</span></figcaption></figure>'
+        + MINI("ps2-B")
         + KP([("[B] = [∂]ᵀ[N], 3 × 8: strains from nodal displacements; every row adds up to zero.", "[B] = [∂]ᵀ[N], 3 × 8: strain daripada nodal displacement; setiap baris berjumlah sifar."),
               ("[k] = t∫[B]ᵀ[E][B] dA, 8 × 8, symmetric; k<sub>ij</sub> = force at i per unit displacement at j.", "[k] = t∫[B]ᵀ[E][B] dA, 8 × 8, simetri; k<sub>ij</sub> = daya pada i per unit displacement pada j."),
               ("Software integrates at 2 × 2 Gauss points; for a rectangle that is exact.", "Perisian meng-integrate pada 2 × 2 Gauss point; bagi segi empat tepat ia tepat.")])
@@ -138,6 +143,10 @@ def notes(A):
              [("a", "A rigid translation of the element produces no strain", "Translation tegar element tidak menghasilkan strain"), ("b", "Because [B] is symmetric", "Kerana [B] simetri"), ("c", "Because each shape function is 1 at its own node", "Kerana setiap shape function bernilai 1 pada node sendiri")],
              "a", "Giving every node the same u (or the same v) moves the element without deforming it, so [B]{û}ᵀ must be zero; that is a sum of the u-entries (or the v-entries) of each row. [B] is 3 × 8 and cannot be symmetric; the Kronecker property is true but is not the reason.",
              "Memberi setiap node u yang sama (atau v yang sama) menggerakkan element tanpa mengubah bentuknya, jadi [B]{û}ᵀ mesti sifar; itu ialah jumlah entri u (atau entri v) bagi setiap baris. [B] ialah 3 × 8 dan tidak boleh simetri; sifat Kronecker itu benar tetapi bukan sebabnya.")
+        + QC("q2b", "What is the size of [B] for a four-node plane-stress element, and what does it multiply?", "Apakah saiz [B] bagi four-node plane-stress element, dan apakah yang didarabnya?",
+             [("a", "2 × 8, times the eight nodal displacements", "2 × 8, didarab dengan lapan nodal displacement"), ("b", "3 × 8, times the eight nodal displacements", "3 × 8, didarab dengan lapan nodal displacement"), ("c", "3 × 3, times the three strains", "3 × 3, didarab dengan tiga strain")],
+             "b", "{ε} = [B]{û}: three strains from eight dofs, so [B] is 3 × 8. The 2 × 8 matrix is [N], which gives u and v; the 3 × 3 matrix is [E], which turns strains into stresses.",
+             "{ε} = [B]{û}: tiga strain daripada lapan dof, jadi [B] ialah 3 × 8. Matrix 2 × 8 ialah [N], yang memberi u dan v; matrix 3 × 3 ialah [E], yang menukar strain kepada stress.")
     )
     S.append(("n2", "The strain–displacement matrix [B] and the stiffness matrix", "Strain–displacement matrix [B] dan stiffness matrix", body))
 
@@ -168,6 +177,7 @@ def notes(A):
         + NOTE("The usual traps", "Perangkap biasa",
                "Plane strain [E] used where plane stress is asked (or the reverse); a and b swapped between s<sub>1</sub> and s<sub>9</sub>; a sign lost in s<sub>4</sub> = −s<sub>8</sub> or s<sub>6</sub> = −s<sub>2</sub>. The row-sum check catches only the lost sign: the other two give a matrix that is wrong but still balanced, so settle Ē = E/(1 − ν²) and which side is a before computing anything.",
                "[E] plane strain digunakan apabila plane stress diminta (atau sebaliknya); a dan b tertukar antara s<sub>1</sub> dan s<sub>9</sub>; tanda hilang dalam s<sub>4</sub> = −s<sub>8</sub> atau s<sub>6</sub> = −s<sub>2</sub>. Semakan jumlah baris hanya menangkap tanda yang hilang: dua yang lain memberi matrix yang salah tetapi masih seimbang, jadi tetapkan Ē = E/(1 − ν²) dan sisi mana a sebelum mengira apa-apa.")
+        + MINI("ps2-k")
         + KP([("Twelve values s<sub>1</sub>…s<sub>12</sub> in the pattern (3.42); the u–v couplings do not depend on a or b.", "Dua belas nilai s<sub>1</sub>…s<sub>12</sub> dalam pola (3.42); gandingan u–v tidak bergantung pada a atau b."),
               ("Cantilever element: k<sub>11</sub> = s<sub>1</sub> = 0.875 × 10⁶, s<sub>2</sub> = 0.373 × 10⁶, s<sub>9</sub> = 1.622 × 10⁶ N m<sup>−1</sup>.", "Element cantilever: k<sub>11</sub> = s<sub>1</sub> = 0.875 × 10⁶, s<sub>2</sub> = 0.373 × 10⁶, s<sub>9</sub> = 1.622 × 10⁶ N m<sup>−1</sup>."),
               ("u-entries and v-entries of every row sum to zero; three zero-energy modes.", "Entri u dan entri v setiap baris berjumlah sifar; tiga zero-energy mode.")])
@@ -175,6 +185,10 @@ def notes(A):
              [("a", "zero", "sifar"), ("b", "equal to s<sub>2</sub>", "sama dengan s<sub>2</sub>"), ("c", "the largest entries of [k]", "entri terbesar dalam [k]")],
              "a", "s<sub>8</sub> = −s<sub>4</sub> = Et(1 − 3ν)/(8(1 − ν²)), and 1 − 3ν = 0 at ν = 1/3. That is why the cantilever element (ν = 0.33) shows only ±0.003 × 10⁶ there.",
              "s<sub>8</sub> = −s<sub>4</sub> = Et(1 − 3ν)/(8(1 − ν²)), dan 1 − 3ν = 0 pada ν = 1/3. Sebab itulah element cantilever (ν = 0.33) hanya menunjukkan ±0.003 × 10⁶ di situ.")
+        + QC("q3b", "Which of the twelve values do not depend on the sides a and b of the rectangle?", "Antara dua belas nilai itu, yang manakah tidak bergantung pada sisi a dan b bagi segi empat tepat?",
+             [("a", "s<sub>1</sub> and s<sub>9</sub>", "s<sub>1</sub> dan s<sub>9</sub>"), ("b", "s<sub>2</sub>, s<sub>4</sub>, s<sub>6</sub> and s<sub>8</sub>", "s<sub>2</sub>, s<sub>4</sub>, s<sub>6</sub> dan s<sub>8</sub>"), ("c", "None: all twelve contain a and b", "Tiada: kesemua dua belas mengandungi a dan b")],
+             "b", "s<sub>2</sub>, s<sub>4</sub>, s<sub>6</sub> and s<sub>8</sub> are E t times a function of ν alone: they couple a u dof with a v dof, and in those integrals a and b cancel. s<sub>1</sub> and s<sub>9</sub>, on the diagonal, do change with the shape. Change a in the figure above and watch which numbers stay.",
+             "s<sub>2</sub>, s<sub>4</sub>, s<sub>6</sub> dan s<sub>8</sub> ialah E t didarab dengan fungsi ν sahaja: ia menggandingkan satu dof u dengan satu dof v, dan dalam integral itu a dan b saling membatalkan. s<sub>1</sub> dan s<sub>9</sub>, pada pepenjuru, berubah dengan bentuk. Ubah a dalam rajah di atas dan perhatikan nombor yang kekal.")
     )
     S.append(("n3", "The 8 × 8 stiffness matrix and its twelve values", "Stiffness matrix 8 × 8 dan dua belas nilainya", body))
 
@@ -201,6 +215,7 @@ def notes(A):
                + A.eq("r_R", "(3.47)")
                + P("The six entries B<sub>i</sub> at the fixed dofs 1, 2, 7, 8, 13 and 14 are the unknown support reactions. The total applied load is −10 000 N, which the reactions must balance.",
                    "Enam entri B<sub>i</sub> pada dof fixed 1, 2, 7, 8, 13 dan 14 ialah support reaction yang tidak diketahui. Jumlah load yang dikenakan ialah −10 000 N, yang mesti diimbangi oleh reaction."))
+        + MINI("ps2-load")
         + TRY("point")
         + KP([("Uniform edge load: p ℓ/2 at each of the two edge nodes, only in the dofs of its direction.", "Edge load seragam: p ℓ/2 pada setiap satu daripada dua node tepi, hanya pada dof arahnya."),
               ("Linearly varying: ℓ(2p<sub>i</sub> + p<sub>j</sub>)/6 and ℓ(p<sub>i</sub> + 2p<sub>j</sub>)/6; self-weight: γtab/4 in each v-dof.", "Berubah secara linear: ℓ(2p<sub>i</sub> + p<sub>j</sub>)/6 dan ℓ(p<sub>i</sub> + 2p<sub>j</sub>)/6; self-weight: γtab/4 pada setiap dof v."),
@@ -209,6 +224,10 @@ def notes(A):
              [("a", "−γtab/4 in each of the four v-dofs", "−γtab/4 pada setiap satu daripada empat dof v"), ("b", "−γtab/2 at the two bottom nodes", "−γtab/2 pada dua node bawah"), ("c", "−γtab/8 in all eight dofs", "−γtab/8 pada kesemua lapan dof")],
              "a", "Each shape function integrates to ab/4, so each node carries a quarter of the weight γtab, and the weight acts in −y: only v<sub>1</sub>…v<sub>4</sub> are loaded. Putting it all on the bottom nodes, or into the u-dofs, changes the load the element feels.",
              "Setiap shape function ber-integral kepada ab/4, jadi setiap node membawa satu perempat berat γtab, dan berat itu bertindak dalam −y: hanya v<sub>1</sub>…v<sub>4</sub> dibebankan. Meletakkan semuanya pada node bawah, atau pada dof u, mengubah load yang dirasai element.")
+        + QC("q4b", "A side 1 m long carries a load that rises in a straight line from 0 at node i to 6 kN m<sup>−1</sup> at node j. What are the two nodal loads?", "Satu sisi sepanjang 1 m menanggung load yang meningkat secara garis lurus daripada 0 pada node i kepada 6 kN m<sup>−1</sup> pada node j. Berapakah dua nodal load itu?",
+             [("a", "1 kN at i and 2 kN at j", "1 kN pada i dan 2 kN pada j"), ("b", "1.5 kN at each", "1.5 kN pada setiap satu"), ("c", "0 at i and 3 kN at j", "0 pada i dan 3 kN pada j")],
+             "a", "r<sub>i</sub> = ℓ(2p<sub>i</sub> + p<sub>j</sub>)/6 = 6/6 = 1 kN and r<sub>j</sub> = ℓ(p<sub>i</sub> + 2p<sub>j</sub>)/6 = 12/6 = 2 kN. Together 3 kN, the area of the triangle. Equal shares are right only for a uniform load, and node i is not unloaded just because the intensity is zero there.",
+             "r<sub>i</sub> = ℓ(2p<sub>i</sub> + p<sub>j</sub>)/6 = 6/6 = 1 kN dan r<sub>j</sub> = ℓ(p<sub>i</sub> + 2p<sub>j</sub>)/6 = 12/6 = 2 kN. Jumlahnya 3 kN, iaitu luas segi tiga itu. Bahagian yang sama hanya betul bagi load seragam, dan node i tidak semestinya tanpa load hanya kerana keamatan di situ sifar.")
     )
     S.append(("n4", "Loads: edge tractions and body forces", "Load: traction tepi dan body force", body))
 
@@ -250,6 +269,7 @@ def notes(A):
         + SB(P("Evaluate the struck rows, [K]{U} − {R}, at the six fixed dofs. Their sum must balance the applied load and their moment must balance its moment about the fixed edge. The 2 × 2 mesh gives exactly these values, as every correct model must, whatever its mesh:",
                "Nilaikan baris yang dibuang, [K]{U} − {R}, pada enam dof fixed. Jumlahnya mesti mengimbangi load yang dikenakan dan momennya mesti mengimbangi momen load itu terhadap tepi fixed. Mesh 2 × 2 memberi nilai ini dengan tepat, seperti yang mesti diberi oleh setiap model yang betul, tanpa mengira mesh-nya:"))
         + A.eq("v0_react")
+        + MINI("ps2-solve")
         + TRY("book22")
         + KP([("Dof map: node n → 2n − 1, 2n; scatter-add 8 × 8 blocks; K<sub>ii</sub> collects s<sub>1</sub> (or s<sub>9</sub>) once per element at the node.", "Dof map: node n → 2n − 1, 2n; scatter-add blok 8 × 8; K<sub>ii</sub> mengumpul s<sub>1</sub> (atau s<sub>9</sub>) sekali bagi setiap element pada node itu."),
               ("Six fixed dofs struck → 12 × 12; tip v = −0.1306 m.", "Enam dof fixed dibuang → 12 × 12; v hujung = −0.1306 m."),
@@ -258,6 +278,10 @@ def notes(A):
              [("a", "They lie on the neutral axis of the bending plate", "Ia terletak pada neutral axis plat yang melentur"), ("b", "They are fixed by the supports", "Ia ditahan oleh support"), ("c", "Their rows were struck from [K]", "Barisnya telah dibuang daripada [K]")],
              "a", "Under bending the fibres above mid-height stretch and those below shorten by the same amount, so the mid-height line neither stretches nor shortens. Only nodes 1, 4 and 7 are supported, and only their rows were struck.",
              "Di bawah lenturan, gentian di atas tengah ketinggian meregang dan yang di bawah memendek dengan jumlah yang sama, jadi garis tengah ketinggian tidak meregang mahupun memendek. Hanya node 1, 4 dan 7 yang ditahan, dan hanya barisnya yang dibuang.")
+        + QC("q5b", "The 2 × 2 cantilever carries 10 000 N downward in all. What must the six reactions at the fixed edge satisfy?", "Cantilever 2 × 2 menanggung 10 000 N ke bawah kesemuanya. Apakah yang mesti dipenuhi oleh enam reaction pada tepi fixed?",
+             [("a", "ΣR<sub>y</sub> = +10 000 N and a moment of 40 000 N m about the fixed edge", "ΣR<sub>y</sub> = +10 000 N dan moment 40 000 N m terhadap tepi fixed"), ("b", "ΣR<sub>y</sub> = +10 000 N only", "ΣR<sub>y</sub> = +10 000 N sahaja"), ("c", "Each reaction equals 10 000/6 N", "Setiap reaction sama dengan 10 000/6 N")],
+             "a", "The reactions must balance both the load and its moment, 10 000 × 4 m. Every correct model gives exactly these two values on any mesh, so they are the first check of a solution; a coarse mesh can pass them and still have a poor deflection.",
+             "Reaction mesti mengimbangi load dan juga moment-nya, 10 000 × 4 m. Setiap model yang betul memberi tepat dua nilai ini pada sebarang mesh, jadi ia ialah semakan pertama bagi sesuatu penyelesaian; mesh kasar boleh lulus semakan ini tetapi masih mempunyai deflection yang kurang baik.")
     )
     S.append(("n5", "Assembly with two dofs per node, supports and the solution", "Assembly dengan dua dof setiap node, support dan penyelesaian", body))
 
@@ -309,6 +333,7 @@ def notes(A):
                  ("Loads in the v-dofs of the loaded edge; six fixed dofs instead of fixed temperatures. The solve line is unchanged.", "Load pada dof v tepi yang dibebankan; enam dof fixed menggantikan temperature tetap. Baris penyelesaian tidak berubah.")]))
         + P("The Python version, fe_plane_stress.py, is in the Explorer tab; it builds [k] by Gauss quadrature, reproduces (3.49) and runs the convergence study above.",
             "Versi Python, fe_plane_stress.py, ada dalam tab Explorer; ia membina [k] melalui Gauss quadrature, menghasilkan semula (3.49) dan menjalankan kajian convergence di atas.")
+        + MINI("ps2-mesh")
         + TRY("layouts study")
         + KP([("Two independent checks: beam theory (0.192 m) and mesh refinement; plus the reactions.", "Dua semakan bebas: beam theory (0.192 m) dan mesh refinement; serta reaction."),
               ("The 2 × 2 Q4 mesh is 32% too stiff: straight-sided elements lock in bending.", "Mesh Q4 2 × 2 terlalu stiff sebanyak 32%: element bertepi lurus mengalami locking dalam lenturan."),
@@ -317,6 +342,10 @@ def notes(A):
              [("a", "2 × 4: its elements are four times longer than deep and lock in bending", "2 × 4: element-nya empat kali lebih panjang daripada dalam dan mengalami locking dalam lenturan"), ("b", "4 × 2: it has more elements along the length", "4 × 2: ia ada lebih banyak element sepanjang panjangnya"), ("c", "Neither: the same number of elements gives the same stiffness", "Tiada: bilangan element yang sama memberi stiffness yang sama")],
              "a", "2 × 4 gives −0.133 m against −0.164 m for 4 × 2: the 2 m × 0.5 m elements cannot curve along their length, so they develop most spurious shear. The count of elements is the same; their shape is not.",
              "2 × 4 memberi −0.133 m berbanding −0.164 m bagi 4 × 2: element 2 m × 0.5 m tidak boleh melengkung sepanjang panjangnya, jadi ia menghasilkan shear palsu paling banyak. Bilangan element sama; bentuknya tidak.")
+        + QC("q6b", "The 2 × 2 mesh gives a tip deflection of 0.1306 m; Timoshenko beam theory gives 0.1919 m. The coarse mesh is", "Mesh 2 × 2 memberi tip deflection 0.1306 m; Timoshenko beam theory memberi 0.1919 m. Mesh kasar itu",
+             [("a", "too stiff, by 32%", "terlalu kaku, sebanyak 32%"), ("b", "too flexible, by 32%", "terlalu fleksibel, sebanyak 32%"), ("c", "right: beam theory is the one in error", "betul: beam theory yang silap")],
+             "a", "(0.1306 − 0.1919)/0.1919 = −32%: the model deflects too little. Bilinear elements cannot curve and lock in shear under bending. Refining brings the answer up towards beam theory: −14%, −5.0%, −1.7% for 4 × 2, 8 × 4 and 16 × 8.",
+             "(0.1306 − 0.1919)/0.1919 = −32%: model melendut terlalu sedikit. Element bilinear tidak dapat melengkung dan mengalami shear locking di bawah bending. Refinement menaikkan jawapan ke arah beam theory: −14%, −5.0%, −1.7% bagi 4 × 2, 8 × 4 dan 16 × 8.")
     )
     S.append(("n6", "Is the answer right? Beam theory, refinement and shear locking", "Adakah jawapan betul? Beam theory, refinement dan shear locking", body))
     return S

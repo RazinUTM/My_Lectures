@@ -37,6 +37,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Dalam kaedah Galerkin, weighting function ialah
 Pilihan: shape function itu sendiri | pemalar 1, x, x² | nodal temperature
 Penjelasan yang dipaparkan selepas menjawab: Galerkin mengambil weight function sama dengan trial function, jadi persamaannya simetri. Pemberat 1, x, x² memberi sistem Petrov–Galerkin (WRM asas) yang tidak simetri.
+Semakan pantas (tidak dimarkah): Selepas integration by parts dengan teorem Green, kuantiti boundary manakah yang muncul dengan sendiri dalam persamaan?
+Pilihan: Flux melalui boundary, q_b | Temperature pada boundary, T̄ | Heat source q_h
+Penjelasan yang dipaparkan selepas menjawab: Boundary integral yang ditinggalkan oleh teorem Green mengandungi k ∂T/∂n, iaitu flux melalui tepi: flux yang diketahui masuk ke dalam {b} tanpa langkah tambahan, dan flux sifar tidak memerlukan apa-apa. Itulah natural condition. Temperature yang diketahui ialah essential dan dikenakan selepas assembly; source pula sudah ada dalam persamaan dari awal.
 
 [notes-n2] Nota 2. Matrix element dan load vector
 Hasil darab matrix di dalam [k] paling mudah dibaca dari dalam ke luar. Ambil entri k_{34}: shape function 3 di kiri, shape function 4 di kanan, dan operator bertindak ke atas setiap satu.
@@ -75,6 +78,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Bagi element segi empat sama dengan k_x = k_y = k, gandingan antara dua node satu sisi, s_2, ialah
 Pilihan: −k/6 | −k/3 | +k/6
 Penjelasan yang dipaparkan selepas menjawab: s_2 = −bk/3a + ak/6b = −k/3 + k/6 = −k/6. Pasangan pepenjuru ialah s_3 = −k/3, dua kali lebih kuat, dan s_1 = 2k/3.
+Semakan pantas (tidak dimarkah): Satu element mempunyai a = b = 0.5 m dan source seragam q_h = 600 W m^{−3}. Berapakah load yang diterima oleh setiap satu daripada empat node-nya?
+Pilihan: 37.5 | 75 | 150
+Penjelasan yang dipaparkan selepas menjawab: q_i = q_hab/4 = 600(0.5)(0.5)/4 = 37.5: element menjana 150 dan setiap node mengambil satu perempat, (2.52). 75 dan 150 ialah apa yang dikumpul oleh node sisi dan node tengah selepas assembly, daripada dua dan daripada empat element.
 
 [notes-n3] Nota 3. Contoh bekerja dan connectivity table-nya
 Plat dalam teks: segi empat sama 1 m, q_h = 600 W m^{−3}, k = 300 W m^{−1} K^{−1}, tepi atas dan kiri pada 0 °C, kanan dan bawah insulated. Empat element, sembilan node global, dinomborkan dari kiri ke kanan dan bawah ke atas seperti gelung dalam kod. Kasar dengan sengaja: pengiraan tangan mesti boleh dijejak.
@@ -98,6 +104,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Dalam mesh 2 × 2, berapa banyak matrix element yang menyumbang kepada K_{25} (node 2 dan 5)?
 Pilihan: satu | dua | empat
 Penjelasan yang dipaparkan selepas menjawab: Node 2 dan 5 kedua-duanya dalam element 1 dan 2 (berkongsi sisi 2–5), jadi dua matrix ditambah: K_{25} = k_{23} + k_{14} = 2s_4. Node 5 sahaja berada dalam empat element, tetapi gandingan hanya mengira element yang mengandungi kedua-dua node.
+Semakan pantas (tidak dimarkah): Dalam mesh 2 × 2, berapakah K_{19}, entri yang mengaitkan node 1 dan 9?
+Pilihan: 0 | s_3 | 2s_3
+Penjelasan yang dipaparkan selepas menjawab: Node 1 hanya dimiliki element 1 dan node 9 hanya dimiliki element 4: tiada element yang mengandungi kedua-duanya, jadi tiada apa yang ditambah kepada K_{19}. s_3 mengaitkan bucu bertentangan dalam satu element, seperti node 1 dan 5.
 
 [notes-n4] Nota 4. Assembly dan temperature yang diketahui
 Assembly ialah satu peraturan yang digunakan berkali-kali: setiap entri matrix element ditambah ke dalam matrix global pada baris dan lajur yang diberi oleh connectivity table. Scatter-add yang sama membina {R} daripada load vector element.
@@ -128,6 +137,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Satu node mempunyai temperature yang ditetapkan 100 K. Apabila sistem dikurangkan, lajur node itu
 Pilihan: dibuang dan tiada yang lain berubah | kali 100 ditolak daripada sebelah kanan setiap persamaan yang tinggal, kemudian dibuang | digantikan dengan sifar dan pepenjuru ditetapkan 1
 Penjelasan yang dipaparkan selepas menjawab: Lajur itu mendarab nilai yang diketahui, jadi hasil darabnya K_{ik} × 100 ialah nombor yang diketahui dalam setiap persamaan yang tinggal dan berpindah ke sebelah kanan. Hanya apabila nilai yang ditetapkan ialah sifar, tiada yang berpindah. Pilihan (c) ialah helah komputer yang sah tetapi bukan kaedah tangan kursus ini.
+Semakan pantas (tidak dimarkah): Tepi atas dan kiri plat dalam teks dikekalkan pada 20 °C dan bukan 0 °C, dengan source yang sama. Temperature bebas
+Pilihan: semuanya naik tepat 20 °C | kekal seperti sebelumnya | didarab dengan 20
+Penjelasan yang dipaparkan selepas menjawab: Setiap baris [K] berjumlah sifar, jadi 20 °C yang seragam pada semua node tidak memerlukan aliran haba: lajur bagi node yang ditetapkan, didarab dengan 20, berpindah ke sebelah kanan dan menaikkan setiap temperature bebas sebanyak 20 °C, kepada 20.482, 20.621 dan 20.386. Tetapkan T̄ = 20 dalam rajah di atas untuk melihatnya.
 
 [notes-n5] Nota 5. Post-processing dan ketepatan
 Penyelesaian ialah senarai nilai node. Segala yang lain — temperature pada satu titik, flux, titik paling panas — ialah post-processing dengan shape function Part 1, dibuat satu element pada satu masa dalam koordinat local element itu.
@@ -161,6 +173,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Titik (0.8, 0.2) m dalam mesh 2 × 2 teks (a = b = 0.5 m) terletak dalam element 2. Koordinat local-nya ialah
 Pilihan: (0.8, 0.2) | (0.3, 0.2) | (0.3, 0.7)
 Penjelasan yang dipaparkan selepas menjawab: Element 2 mempunyai node local 1 pada global (0.5, 0), jadi x_{loc} = 0.8 − 0.5 = 0.3 dan y_{loc} = 0.2 − 0 = 0.2. Menggunakan (0.8, 0.2) dalam N_i memberi shape function negatif, tanda biasa bahawa koordinat tidak ditukar.
+Semakan pantas (tidak dimarkah): Di dalam satu element bilinear, bagaimanakah komponen flux q_x berubah dari titik ke titik?
+Pilihan: Ia sama di mana-mana | Ia berubah dengan y sahaja, secara garis lurus | Ia berubah dengan x dan dengan y
+Penjelasan yang dipaparkan selepas menjawab: T mengandungi 1, x, y dan xy, jadi ∂T/∂x mengandungi satu pemalar dan y: q_x = −k ∂T/∂x adalah linear dalam y dan tidak berubah di sepanjang x. Gerakkan titik ke sisi dalam rajah di atas dan q_x kekal; gerakkan ke atas dan q_x berubah.
 
 [notes-n6] Nota 6. Skrip, tugasan dan apa yang seterusnya
 Skrip ini ialah pipeline dalam tiga puluh baris. Baca ia berpandukan tujuh langkah dan setiap blok ada namanya.
@@ -200,6 +215,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Tanpa heat source dan dua tepi bertentangan ditetapkan pada temperature tetap, mesh 1 × 1 dengan satu element bilinear memberi
 Pilihan: field linear yang tepat | jawapan kira-kira 5% tinggi | matrix singular
 Penjelasan yang dipaparkan selepas menjawab: Field tepat adalah linear dalam x, dan element bilinear mengandungi 1, x dan y, jadi ia menghasilkan semula field itu dengan tepat pada mana-mana mesh. Inilah semakan patch-test dalam §5; ralat 5% itu milik field melengkung bagi plat dengan source.
+Semakan pantas (tidak dimarkah): Plane stress, topik seterusnya, mempunyai dua unknown pada setiap node. Bagi element empat node, matrix element menjadi
+Pilihan: 4 × 4 | 8 × 8 | 16 × 16
+Penjelasan yang dipaparkan selepas menjawab: Empat node dengan u dan v pada setiap satu memberi lapan dof, jadi [k] ialah 8 × 8. Setiap langkah bahagian ini diulang: hanya bilangan unknown setiap node, [E] dan operator {∂} yang berubah.
 
 [slides-1] Slide 1: 2D Heat Transfer Part 2 of 2
 SEAA 4243 Finite Element Method · 2L + 1T 2D Heat Transfer Part 2 of 2 From the weak form to the solution: [k], assembly, Dirichlet conditions, post-processing and the MATLAB code Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab) , MSNM 2020 — §2.2.2 – §2.4

@@ -87,7 +87,9 @@ holds); a Unit adds `web/src/mini.js` and a marker `<div class="mini" data-mini=
 `build_page.py` puts both scripts in the page. All 14 Units have them (four to eight a Unit), with the worked calculations
 of the notes folded as LaTeX steps (`details.calc`) and two or three quick checks in every section; test each Unit with
 `node <unit>/web/functest_mini.cjs http://localhost:8000` (numbers against the notes and the Lab, both languages, phone width;
-Unit 7's also checks the folded description, the full-screen Explorer and its way back).
+Unit 7's also checks the folded description, the full-screen Explorer and its way back). The options of every quick check,
+recall question and multiple-choice exercise come in a new order on each visit (`shared/course.js`); test all 14 Units with
+`NODE_PATH=$(npm root -g) node shared/functest_shuffle.cjs http://localhost:8000`.
 
 ## Privacy
 

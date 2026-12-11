@@ -10883,16 +10883,24 @@ if __name__ == &quot;__main__&quot;:
   /* Options in a new order on every visit (the lecturer, 10 Dec 2026: most of the right answers stood at "b", and a
      student should answer from the question, not from a neighbour's letter). The options of a quick check, a recall
      question and a multiple-choice exercise are shuffled when the page loads and lettered by their place (data-l;
-     data-k stays the key the answer is marked by). A feedback that names an option by its letter, "(a)", follows the
-     new letters, so in a feedback "(a)" must always mean option a. Lines of working to spot (.errline) keep their order. */
+     data-k stays the key the answer is marked by). A feedback that names an option by its letter follows the new
+     letters, in the three forms the pages use: "(a)", "(answer a)" / "(jawapan a)" and "Option A" / "Pilihan A". So in
+     a feedback these forms must always mean an option. A "(b)" that is something else (a load case, a sub-figure) is
+     left alone when it follows a letter or a digit, as in "A(a)" or "Table 5.2(b)", or stands inside an element with
+     data-keep. Lines of working to spot (.errline) keep their order. */
   $$(".qc, .q[data-ans]").forEach(function (q) {
     var box = $(".opts", q), opts = box ? $$(".opt", box) : [], i, j, t, map = {}, fb = $(".fb", q), w, n, nodes = [];
     if (opts.length < 2) return;
     for (i = opts.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
     opts.forEach(function (o, k) { box.appendChild(o); var l = "abcdefgh".charAt(k); o.setAttribute("data-l", l); map[o.getAttribute("data-k")] = l; });
     if (!fb || !document.createTreeWalker) return;
-    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) nodes.push(n);
-    nodes.forEach(function (x) { if (/\([a-h]\)/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/\(([a-h])\)/g, function (m, c) { return "(" + (map[c] || c) + ")"; }); });
+    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) if (!(n.parentNode && n.parentNode.closest && n.parentNode.closest("[data-keep]"))) nodes.push(n);
+    nodes.forEach(function (x) {
+      var v = x.nodeValue, u = v.replace(/(^|[^A-Za-z0-9])\(([a-h])\)/g, function (m, p, c) { return p + "(" + (map[c] || c) + ")"; })
+        .replace(/\((answer|jawapan)(\s+)([a-h])\)/gi, function (m, wd, sp, c) { return "(" + wd + sp + (map[c] || c) + ")"; })
+        .replace(/\b(option|pilihan)(\s+)([A-H])\b/gi, function (m, wd, sp, c) { return c === c.toUpperCase() && map[c.toLowerCase()] ? wd + sp + map[c.toLowerCase()].toUpperCase() : m; });
+      if (u !== v) x.nodeValue = u;
+    });
   });
   $$(".qc").forEach(function (q) {
     var id = q.getAttribute("data-qc"), ans = q.getAttribute("data-ans"), opts = $$(".opt", q), fb = $(".fb", q);

@@ -1,19 +1,20 @@
 """Functional test of the "Try it yourself" boxes (Notes -> Explorer task -> back to the same box).
 
-    python3 functest_try.py                       all six parts, at 1400 px and 400 px
+    python3 functest_try.py                       all thirteen parts, at 1400 px and 400 px
     python3 functest_try.py 03-plane-stress-1     one part
 
 For every part and both widths: every Explorer task sits in exactly one box, the box text is the task card's
 text, and every "Open in the Explorer" button opens the Explorer view, leaves the Lab on the tab the task
-names ("Tab N" in the task text; the SEAA 4243 Explorers have no tabs, so the test checks that there is
-nothing to set and nothing was set), marks the task card, and shows the bar that leads back to the same box.
+names ("Tab N" in the task text: the 1D Explorers have tabs, and the test reads the tab that is selected inside
+the Lab; the 2D Explorers have none, so there the test checks that there is nothing to set and nothing was set),
+marks the task card, and shows the bar that leads back to the same box.
 Also: the tick of a finished task, the route #notes-try-<section>, Malay, print, and no page errors.
 """
 import http.server, pathlib, re, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 SITE = pathlib.Path(__file__).resolve().parent.parent.parent
-PARTS = sys.argv[1:] or sorted(p.name for p in SITE.glob("0*-*") if (p / "index.html").exists())
+PARTS = sys.argv[1:] or sorted(p.name for p in list(SITE.glob("0*-*")) + list(SITE.glob("1d-*")) if (p / "index.html").exists())
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=str(SITE), **k)
     def log_message(self, *a): pass
@@ -34,11 +35,11 @@ INFO = """() => { const T = e => e ? e.textContent.replace(/\\s+/g, ' ').trim() 
         items: [...x.querySelectorAll('li[data-ms]')].map(li => ({ id: li.getAttribute('data-ms'), n: T(li.querySelector('.tkn')), en: T(li.querySelector('.tt .en')), ms: T(li.querySelector('.tt .ms')), btn: !!li.querySelector('button[data-try]') })) }; }) }; }"""
 OPENED = """() => { const q = s => document.querySelector(s), vis = e => !!e && !e.hidden && e.getClientRects().length > 0;
   const bar = q('#v-lab .tryback'), nav = q('.navwrap'), lf = q('#labframe'), g = q('#v-lab .labgrid');
-  let tabs = -1, lhash = null; try { tabs = lf.contentWindow.document.querySelectorAll('button.tab[data-tab]').length; lhash = lf.contentWindow.location.hash; } catch (e) {}
+  let tabs = -1, lhash = null, tabIds = [], tabOn = -1; try { const tb = [...lf.contentWindow.document.querySelectorAll('button.tab[data-tab]')]; tabs = tb.length; tabIds = tb.map(b => b.getAttribute('data-tab')); tabOn = tb.findIndex(b => b.getAttribute('aria-selected') === 'true'); lhash = lf.contentWindow.location.hash; } catch (e) {}
   return { view: (q('.view:not([hidden])') || {}).id, tab: (q('.tab[aria-selected="true"]') || {}).id, hash: location.hash,
     bar: vis(bar), barText: bar ? bar.innerText.replace(/\\s+/g, ' ') : '', barTop: bar ? bar.getBoundingClientRect().top : null, barH: bar ? bar.offsetHeight : 0,
     navBottom: nav ? nav.getBoundingClientRect().bottom : 0, gridTop: g ? g.getBoundingClientRect().top : null,
-    flashed: [...document.querySelectorAll('.hflash')].map(e => e.id || e.getAttribute('data-ms')), labTabs: tabs, labHash: lhash, labSrc: lf ? lf.getAttribute('src') : null, vh: innerHeight }; }"""
+    flashed: [...document.querySelectorAll('.hflash')].map(e => e.id || e.getAttribute('data-ms')), labTabs: tabs, labHash: lhash, tabIds: tabIds, tabOn: tabOn, labSrc: lf ? lf.getAttribute('src') : null, vh: innerHeight }; }"""
 # resolves when the page has stopped scrolling (a smooth scroll over a long page takes more than a second)
 SETTLE = "() => new Promise(done => { let y = scrollY, n = 0; const t = setInterval(() => { if (scrollY === y) { if (++n >= 4) { clearInterval(t); done(scrollY); } } else { y = scrollY; n = 0; } }, 70); })"
 BACK = """id => { const x = document.getElementById(id), rc = x.getBoundingClientRect();
@@ -59,7 +60,10 @@ with sync_playwright() as p:
             cards = {c["id"]: c for c in info["cards"]}
             placed = [i["id"] for x in info["boxes"] for i in x["items"]]
             check(len(cards) >= 4 and sorted(placed) == sorted(cards), f"{tag}: every Explorer task in exactly one box ({len(placed)} placed, {len(cards)} tasks)")
-            check(all(not x["hidden"] and x["id"] == "try-" + x["sec"] and x["next"] == "kp" for x in info["boxes"]), f"{tag}: boxes shown, id try-<section>, just before Key points")
+            # 2D parts: the box is the last thing before the Key points. 1D parts: it stands after the reading it practises,
+            # which may be in the middle of a section, so only its presence, its id and its section are checked there.
+            if slug.startswith("1d-"): check(all(not x["hidden"] and x["id"] == "try-" + x["sec"] for x in info["boxes"]), f"{tag}: boxes shown, id try-<section>")
+            else: check(all(not x["hidden"] and x["id"] == "try-" + x["sec"] and x["next"] == "kp" for x in info["boxes"]), f"{tag}: boxes shown, id try-<section>, just before Key points")
             check(all(i["btn"] and i["en"] == cards[i["id"]]["en"] and i["ms"] == cards[i["id"]]["ms"] and i["n"] == cards[i["id"]]["n"] for x in info["boxes"] for i in x["items"]),
                   f"{tag}: box text and number are the task card's")
             check(pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{tag}: no sideways scroll in Notes")
@@ -90,7 +94,10 @@ with sync_playwright() as p:
                     # the bar may cover the frame's top edge by a few px: the scroll allows 16 px under the tab bar, the bar sits at --rz-top + 4
                     check(s["gridTop"] is not None and s["barTop"] + s["barH"] - 8 <= s["gridTop"] < s["vh"] * 0.6, f"{t}: scrolled to the Explorer (top {s['gridTop']:.0f}, bar ends {s['barTop'] + s['barH']:.0f})")
                     named = re.match(r"\s*Tab\s+(\d+)", cards[it["id"]]["en"])
-                    check(named is None and s["labTabs"] == 0 and s["labHash"] == "", f"{t}: Lab tab: task names {named and named.group(1)}, {s['labSrc']} has {s['labTabs']} tabs, hash {s['labHash']!r}")
+                    if s["labTabs"] > 0:      # a 1D Explorer: the task names its tab, and the Lab must be on it
+                        nt = int(named.group(1)) if named else 0
+                        check(1 <= nt <= s["labTabs"] and s["tabOn"] == nt - 1 and s["labHash"] == "#" + s["tabIds"][nt - 1], f"{t}: Lab tab: task names {nt or None}, {s['labSrc']} has {s['labTabs']} tabs, tab {s['tabOn'] + 1} is selected, hash {s['labHash']!r}")
+                    else: check(named is None and s["labTabs"] == 0 and s["labHash"] == "", f"{t}: Lab tab: task names {named and named.group(1)}, {s['labSrc']} has {s['labTabs']} tabs, hash {s['labHash']!r}")
                     pg.click("#v-lab .tryback button"); pg.wait_for_timeout(350)
                     marked = pg.evaluate("id => document.getElementById(id).classList.contains('hflash')", x["id"])
                     pg.evaluate(SETTLE); r = pg.evaluate(BACK, x["id"])

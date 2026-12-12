@@ -29,7 +29,7 @@ Order of work after a content change:
    `NODE_PATH=$(npm root -g) node tools/functest_shuffle.cjs http://localhost:8765` (the options of every quick check come in a
    new order on each visit and are lettered by place; a feedback's “(a)” must mean option a),
    `functest_slides.py`, `functest_py.py` (needs a local Pyodide 0.29.5 in `$PYODIDE_DIR`), and
-   `functest_try.py` (every “Try it yourself” button of the thirteen parts, at 1400 px and 400 px; in the 1D parts also the Lab tab that the task names), and
+   `functest_prefsdock.cjs` (the settings buttons that stay in reach, on pages of all three courses: `NODE_PATH=$(npm root -g) node src/tools/functest_prefsdock.cjs http://localhost:8765` from a server at the repository root), `functest_try.py` (every “Try it yourself” button of the thirteen parts, at 1400 px and 400 px; in the 1D parts also the Lab tab that the task names), and
    `functest_annotate.py` (the annotation toolbar with a mouse, with touch and a pen, and on a phone;
    `--site <course folder> <page>` runs it on a page of another course), and `functest_slideink.py` (My slide ink and My notebook: writing, per
    slide, eraser, undo, full screen, printing, backup and import, two tabs, blocked storage, the course home, a phone).

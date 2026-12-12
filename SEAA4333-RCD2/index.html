@@ -211,6 +211,7 @@ details.kp li{margin:3px 0}
 .opts{display:grid;gap:6px}
 .opt{text-align:left;border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:8px;padding:8px 10px;font:calc(14px*var(--ts)) var(--font-ui);cursor:pointer;display:flex;gap:10px;align-items:baseline}
 .opt::before{content:attr(data-k);flex:none;font:600 calc(12px*var(--ts)) var(--font-num);color:var(--muted);text-transform:lowercase;min-width:1.1em}
+.opt[data-l]::before{content:attr(data-l)}   /* lettered by place once course.js has shuffled the options */
 .opt:not(:disabled):hover{border-color:var(--accent)}
 .opt[data-state="right"],.errline button[data-state="right"]{background:var(--good-bg);border:2px solid var(--good);color:var(--fg)}
 .opt[data-state="wrong"],.errline button[data-state="wrong"]{background:var(--bad-bg);border:2px solid var(--bad);color:var(--fg)}
@@ -723,13 +724,13 @@ main [id],main h2,main h3,main tr{scroll-margin-top:104px}
 @container (max-width:699.9px){.mini .mleft{position:sticky;top:calc(var(--rz-top,64px) + 2px);z-index:3;background:var(--panel);padding:6px 0 8px;margin:-6px 0 -4px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}}
 .mini .mfig{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden}
 .mini .mfig svg{display:block;width:100%;height:auto}
-.mini .mout{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:8px}
-.mini .mo{border:1px solid var(--line);border-radius:8px;padding:5px 9px 6px;background:var(--panel);display:flex;flex-direction:column;min-width:0}
-.mini .mout .mo.good,.mini .mout .mo.bad{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.mini .mout{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini .mo{border:1px solid var(--line);border-radius:8px;padding:5px 9px 6px;background:var(--panel);display:flex;flex-direction:column;min-width:0;flex:1 1 92px}
+.mini .mout .mo.good,.mini .mout .mo.bad{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .mini .mo.good{background:var(--good-bg);border-color:var(--good)}.mini .mo.bad{background:var(--bad-bg);border-color:var(--bad)}
 .mini .mo .s{font-size:calc(13px*var(--ts));color:var(--muted);font-weight:600}
 .mini .mo b{font:700 calc(19px*var(--ts))/1.2 var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
-.mini .mo b small{font-size:.62em;font-weight:600;color:var(--muted)}
+.mini .mo b{white-space:normal}.mini .mo b small{font-size:.62em;font-weight:600;color:var(--muted);display:inline-block;white-space:nowrap}
 .mini .mo .w{font:500 calc(12px*var(--ts))/1.3 var(--font-num);white-space:nowrap}
 .mini .mo .w.up{color:var(--warm)}.mini .mo .w.dn{color:var(--good)}
 .mini .mo .sub{font-size:calc(12.5px*var(--ts));color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
@@ -758,6 +759,9 @@ main [id],main h2,main h3,main tr{scroll-margin-top:104px}
 .mini svg .track{fill:var(--grid);stroke:none}.mini svg .baracc{fill:var(--accent);stroke:none}.mini svg .barmut{fill:var(--muted);stroke:none}
 .mini svg .zgood{fill:var(--good-bg);stroke:var(--good);stroke-width:1}.mini svg .zbad{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1}
 .mini svg .mdiag{fill:var(--tint);stroke:var(--accent);stroke-width:1.4}
+.mini svg .barmut2{fill:var(--line);stroke:none}.mini svg .block{fill:var(--tint);stroke:var(--accent);stroke-width:1}.mini svg .bar{fill:var(--fg);stroke:none}
+.mini svg .grid{fill:none;stroke:var(--grid);stroke-width:1}.mini svg .goodl{fill:none;stroke:var(--good);stroke-width:1.8}.mini svg .badl{fill:none;stroke:var(--bad);stroke-width:1.8}
+.mini svg .colbox{fill:var(--panel);stroke:var(--muted);stroke-width:1.3}.mini svg .gold.thick{stroke-width:2.8}
 .keyonly .mini{display:none}
 @media print{.mini{display:none!important}}
 
@@ -807,6 +811,19 @@ details.calc .cnote{margin:0;padding:8px 0 6px;border-top:1px solid var(--grid)}
 details.more p{margin:8px 0 6px}
 @media (min-width:1000px){details.calc ol.csteps li{grid-template-columns:minmax(180px,.42fr) minmax(0,1fr)}}
 .keyonly details.calc,.keyonly details.more{display:none}
+aside.try summary.h{cursor:pointer;min-height:34px;padding:6px 0}
+aside.try summary.h .cnt{color:var(--muted);font-weight:600;letter-spacing:.02em}
+
+/* Settings buttons that stay in reach (12 Dec 2026; the script is at the end of the engine): the header's group moves
+   here when the header scrolls away. In the tab bar it sits at the right end of the progress row; on a page without a
+   tab bar, in a small holder fixed at the top right. */
+.prefs-dock{display:none}
+.prefs-docked .prefs-dock{display:flex}
+.prog{position:relative}
+.prog .prefs-dock{position:absolute;right:0;top:calc(50% - 2px);transform:translateY(-50%);z-index:1}
+.prefs-float{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:7;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 2px 10px rgb(0 0 0 / .14)}
+@media (max-width:600px){.prefs-docked .prog>.pct:first-child{display:none}}
+@media print{.prefs-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -1144,6 +1161,28 @@ details.more p{margin:8px 0 6px}
     if (kids.length < 2 || kids.every(function (n) { return n.nodeType === 1 && n.tagName === "SPAN" && (n.classList.contains("en") || n.classList.contains("ms")); })) return;
     var w = document.createElement("span"); while (o.firstChild) w.appendChild(o.firstChild); o.appendChild(w);
   });
+  /* Options in a new order on every visit (the lecturer, 10 Dec 2026: most of the right answers stood at "b", and a
+     student should answer from the question, not from a neighbour's letter). The options of a quick check, a recall
+     question and a multiple-choice exercise are shuffled when the page loads and lettered by their place (data-l;
+     data-k stays the key the answer is marked by). A feedback that names an option by its letter follows the new
+     letters, in the three forms the pages use: "(a)", "(answer a)" / "(jawapan a)" and "Option A" / "Pilihan A". So in
+     a feedback these forms must always mean an option. A "(b)" that is something else (a load case, a sub-figure) is
+     left alone when it follows a letter or a digit, as in "A(a)" or "Table 5.2(b)", or stands inside an element with
+     data-keep. Lines of working to spot (.errline) keep their order. */
+  $$(".qc, .q[data-ans]").forEach(function (q) {
+    var box = $(".opts", q), opts = box ? $$(".opt", box) : [], i, j, t, map = {}, fb = $(".fb", q), w, n, nodes = [];
+    if (opts.length < 2) return;
+    for (i = opts.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    opts.forEach(function (o, k) { box.appendChild(o); var l = "abcdefgh".charAt(k); o.setAttribute("data-l", l); map[o.getAttribute("data-k")] = l; });
+    if (!fb || !document.createTreeWalker) return;
+    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) if (!(n.parentNode && n.parentNode.closest && n.parentNode.closest("[data-keep]"))) nodes.push(n);
+    nodes.forEach(function (x) {
+      var v = x.nodeValue, u = v.replace(/(^|[^A-Za-z0-9])\(([a-h])\)/g, function (m, p, c) { return p + "(" + (map[c] || c) + ")"; })
+        .replace(/\((answer|jawapan)(\s+)([a-h])\)/gi, function (m, wd, sp, c) { return "(" + wd + sp + (map[c] || c) + ")"; })
+        .replace(/\b(option|pilihan)(\s+)([A-H])\b/gi, function (m, wd, sp, c) { return c === c.toUpperCase() && map[c.toLowerCase()] ? wd + sp + map[c.toLowerCase()].toUpperCase() : m; });
+      if (u !== v) x.nodeValue = u;
+    });
+  });
   $$(".qc").forEach(function (q) {
     var id = q.getAttribute("data-qc"), ans = q.getAttribute("data-ans"), opts = $$(".opt", q), fb = $(".fb", q);
     function paint() { var r = ST.qc[id]; if (!r) return; markOpts(opts, ans, r.pick); q.setAttribute("data-done", r.ok ? "ok" : "no");
@@ -1416,7 +1455,7 @@ details.more p{margin:8px 0 6px}
     var n = (/^\s*(\d+)\./.exec(h.textContent) || [])[1], en = $(".en", h), ms = $(".ms", h);
     return { en: "Notes §" + n + " · " + (en ? en.innerHTML : ""), ms: "Nota §" + n + " · " + (ms ? ms.innerHTML : "") }; }
   function tryBack() { var r = tryRet; tryRet = null; if (tryBar) tryBar.hidden = true; if (!r) return;
-    show("notes", { anchor: r.id }); var box = document.getElementById(r.id);
+    show("notes", { anchor: r.id }); var box = document.getElementById(r.id), bd = box && $("details", box); if (bd) bd.open = true;
     if (box) setTimeout(function () { box.classList.add("hflash"); setTimeout(function () { box.classList.remove("hflash"); }, 1800); }, 120); }
   function tryOpen(box, id) {
     var card = tkCard(id); if (!card) return;
@@ -1438,11 +1477,12 @@ details.more p{margin:8px 0 6px}
     var sec = box.closest("section.nsec"), base = "try-" + (sec ? sec.id : "n"), id = base, k = 2;
     while (document.getElementById(id)) id = base + "-" + k++; if (!box.id) box.id = id;
     var ids = box.getAttribute("data-tasks").split(/\s+/).filter(function (id) { return tkCard(id); }); if (!ids.length) { box.hidden = true; return; }
-    var html = '<div class="h">' + bi("Try it yourself · Explorer", "Cuba sendiri · Explorer") + "</div><ul>";
+    /* folded when it lists more than one task, so that the section stays short (9 Dec 2026): the mini-Explorer above it is for the lesson, these tasks are for the student's own practice */
+    var html = "<details" + (ids.length === 1 ? " open" : "") + '><summary class="h">' + bi("Try it yourself · Explorer", "Cuba sendiri · Explorer") + ' <span class="cnt">· ' + bi(ids.length + (ids.length === 1 ? " task" : " tasks"), ids.length + " tugasan") + "</span></summary><ul>";
     ids.forEach(function (id) { var c = tkCard(id), en = $("h4 .en", c), ms = $("h4 .ms", c);
       html += '<li data-ms="' + id + '"><span class="tkn">' + $(".tkn", c).textContent + '</span><span class="tt">' + bi(en ? en.innerHTML : "", ms ? ms.innerHTML : "") +
         '</span><span class="tkok" aria-label="done">✓</span><button class="btn ghost" type="button" data-try="' + id + '">' + bi("Open in the Explorer →", "Buka dalam Explorer →") + "</button></li>"; });
-    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p>";
+    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p></details>";
     $$("button[data-try]", box).forEach(function (b) { b.addEventListener("click", function () { tryOpen(box, b.getAttribute("data-try")); }); });
   });
   $$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.getAttribute("data-view") !== "lab" && tryBar) { tryRet = null; tryBar.hidden = true; } }); });
@@ -1625,6 +1665,48 @@ details.more p{margin:8px 0 6px}
     goSlide: function (i) { if (current !== "slides") show("slides"); goSlide(i); }, current: function () { return current; }, lang: function () { return P.lang; } };
   if (VIEWS.length) { updateProgress(); fromHash(); }
   window.COURSE_API = { show: show, state: ST, save: save, fmt: fmt, bi: bi, saveFile: saveFile, lang: function () { return P.lang; } };
+})();
+
+/* Settings buttons that stay in reach (the lecturer, 12 Dec 2026: while teaching, BM/EN, theme, text size, QR and ⓘ
+   must not scroll away with the header). When the header's button group starts to leave the top of the screen, the
+   group itself moves to the right end of the progress row of the sticky tab bar, or, on a page without a tab bar, into
+   a small holder fixed at the top right; it goes back when the header returns. The buttons are the same elements, so
+   their handlers, titles and state go with them. A placeholder keeps the header's width, the holder is placed
+   absolutely and the progress bar only gets shorter, so nothing on the page moves. Same text in
+   SEAA4243-FEM/shared/course.js (the source of record), SEAA4333-RCD2/shared/course.js and the Lab S2 engine. */
+(function () {
+  var g = document.querySelector("#hdr .prefs"), home = g && g.parentNode;
+  if (!home || !window.requestAnimationFrame) return;
+  var nav = document.getElementById("navwrap"), row = nav && nav.querySelector(".prog"), dock = document.createElement("div"),
+    ph = document.createElement("span"), on = false, raf = 0, root = document.documentElement;
+  dock.className = "prefs-dock" + (row ? "" : " prefs-float");
+  ph.className = "prefs-ph"; ph.setAttribute("aria-hidden", "true");
+  (row || document.body).appendChild(dock);
+  function place(want) {
+    if (want === on) return;
+    var f = document.activeElement, keep = f && g.contains(f);
+    on = want;
+    if (want) {
+      ph.style.width = g.offsetWidth + "px"; ph.style.height = g.offsetHeight + "px";
+      home.insertBefore(ph, g); dock.appendChild(g);
+      if (row) row.style.paddingRight = (g.offsetWidth + 12) + "px";
+    } else {
+      home.insertBefore(g, ph); home.removeChild(ph);
+      if (row) row.style.paddingRight = "";
+    }
+    root.classList.toggle("prefs-docked", want);
+    if (keep && f.focus) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+  }
+  function check() {
+    raf = 0;
+    var r = (on ? ph : g).getBoundingClientRect();
+    place(r.height > 0 && r.top < 0);
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(check); }
+  addEventListener("scroll", soon, { passive: true });
+  addEventListener("resize", soon);
+  addEventListener("hashchange", soon);
+  check();
 })();
 </script>
 <script>

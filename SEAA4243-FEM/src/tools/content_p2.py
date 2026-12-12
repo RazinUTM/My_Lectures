@@ -84,7 +84,7 @@ def notes(A):
         + QC("q1", "In the Galerkin method the weighting functions are", "Dalam kaedah Galerkin, weighting function ialah",
              [("a", "the shape functions themselves", "shape function itu sendiri"), ("b", "the constants 1, x, x²", "pemalar 1, x, x²"), ("c", "the nodal temperatures", "nodal temperature")],
              "a", "Galerkin takes the weights equal to the trial functions, so the equations come out symmetric. Weights 1, x, x² give a Petrov–Galerkin (basic WRM) system that is not symmetric.",
-             "Galerkin mengambil weight function sama dengan trial function, jadi persamaannya simetri. Pemberat 1, x, x² memberi sistem Petrov–Galerkin (WRM asas) yang tidak simetri.")
+             "Galerkin mengambil weight function sama dengan trial function, jadi persamaannya simetri. Weight function 1, x, x² memberi sistem Petrov–Galerkin (WRM asas) yang tidak simetri.")
         + QC("q1b", "After the integration by parts with Green’s theorem, which boundary quantity appears in the equations by itself?", "Selepas integration by parts dengan teorem Green, kuantiti boundary manakah yang muncul dengan sendiri dalam persamaan?",
              [("a", "The flux through the boundary, q<sub>b</sub>", "Flux melalui boundary, q<sub>b</sub>"), ("b", "The temperature on the boundary, T̄", "Temperature pada boundary, T̄"), ("c", "The heat source q<sub>h</sub>", "Heat source q<sub>h</sub>")],
              "a", "The boundary integral left by Green’s theorem contains k ∂T/∂n, the flux through the edge: a known flux enters {b} without any extra step, and zero flux needs nothing at all. That is the natural condition. A known temperature is essential and is imposed after assembly; the source was in the equation from the start.",
@@ -458,7 +458,7 @@ GLOSSARY = [
 
 def short_notes(A):
     return (
-        "<h3>§1 Galerkin</h3>" + A.eq("w_sys", "(2.42)", 0.5) + P("Weights = shape functions; integration by parts lowers the derivative order and exposes q<sub>b</sub>.", "Pemberat = shape function; integration by parts merendahkan peringkat derivative dan mendedahkan q<sub>b</sub>.")
+        "<h3>§1 Galerkin</h3>" + A.eq("w_sys", "(2.42)", 0.5) + P("Weights = shape functions; integration by parts lowers the derivative order and exposes q<sub>b</sub>.", "Weight function = shape function; integration by parts merendahkan peringkat derivative dan mendedahkan q<sub>b</sub>.")
         + "<h3>§2 [k], {q}, {b}</h3>" + A.eq("w_svals", "(2.49)", 0.5) + A.eq("w_qconst", "(2.39)", 0.5)
         + LI([("Edge flux: q<sub>b</sub>ℓ/2 at each of the two edge nodes.", "Flux tepi: q<sub>b</sub>ℓ/2 pada setiap satu daripada dua node tepi."), ("Rows sum to zero. Text element: 200, −50, −100, −50; r<sub>i</sub> = 37.5 W.", "Baris berjumlah sifar. Element teks: 200, −50, −100, −50; r<sub>i</sub> = 37.5 W.")])
         + "<h3>§3–§4 " + B("Assembly", "Assembly") + "</h3>" + A.eq("w_scatter", None, 0.5) + A.eq("w_nonzero", None, 0.5)

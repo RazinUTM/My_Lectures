@@ -584,7 +584,7 @@ const PARTS = {
       await set(page, 'mini-n3', { mesh: '2x2', x: 1, y: 1.5 });
       bad = [];
       for (const [mesh, fe, bm, ratio] of [['8x4', 4134, 4219, 0.98], ['16x8', 5372, 5086, 1.06], ['32x16', 6400, 5537, 1.16], ['64x32', 7467, 5767, 1.29]]) { await set(page, 'mini-n4', { mesh }); o = await outs(page, 'mini-n4'); if (num(o[0]) !== fe || num(o[1]) !== bm || num(o[2]) !== ratio) bad.push(mesh + ': ' + o.join(' | ')); }
-      ok(!bad.length, '§4: the corner table of the notes, solved in the browser: 4134, 5372, 6400, 7467 against 4219, 5086, 5537, 5767 kN/m² (ratios 0.98, 1.06, 1.16, 1.29; the notes print 1.30 for the last): ' + bad.join(' ; '));
+      ok(!bad.length, '§4: the corner table of the notes, solved in the browser: 4134, 5372, 6400, 7467 against 4219, 5086, 5537, 5767 kN/m² (ratios 0.98, 1.06, 1.16, 1.29, as the notes since 12 Dec 2026): ' + bad.join(' ; '));
       await set(page, 'mini-n4', { mesh: '8x4' });
       await set(page, 'mini-n5', { kind: 'q8', q: -5000, l: 2 }); o = await outs(page, 'mini-n5');
       ok(o.join(' | ') === '−1667 · −6667 · −1667 | −10000', '§5 the cantilever’s edge as one three-node side, (3.51): −1667, −6667, −1667 N: ' + o.join(' | '));
@@ -646,8 +646,12 @@ const PARTS = {
       ok(!bad.length, '§3: the four-node meshes solved in the browser give the linear values of the notes, 0.1643, 0.1824, 0.1886 m: ' + bad.join(' ; '));
       await set(page, 'mini-n3', { order: 'quad', tol: 1 });
       o = await outs(page, 'mini-n4');
-      ok(near(num(o[0]), 0.899, 0.002) && o[1] === '0.891' && o[2] === '1' && sp(o[3]) === 10000 && /0\.1906 → 0\.171\d m \(−10\.\d%\)/.test(await txt(page, 'mini-n4')), '§4 wrong model (a) at ν = 0.33: plane strain ÷ plane stress = ' + o[0] + ' on the linear 32 × 16 mesh (notes: 0.899 with Q8), 1 − ν² = 0.891, about −10%: ' + o.join(' | '));
-      await set(page, 'mini-n4', { t: '1' }); o = await outs(page, 'mini-n4'); ok(o[2] === '1/100' && /0\.001906 m/.test(await txt(page, 'mini-n4')) && sp(o[3]) === 10000, '§4 wrong model (d): t = 1 m gives 1/100 of the deflection, the same reaction (quick check 4): ' + o.join(' | '));
+      ok(o[0] === '0.899' && o[1] === '0.891' && o[2] === '1' && sp(o[3]) === 10000 && /0\.1915 → 0\.1722 m \(−10\.1%\)/.test(await txt(page, 'mini-n4')), '§4 wrong model (a) at ν = 0.33: plane strain ÷ plane stress = 0.899, the tips 0.1915 → 0.1722 m (−10.1%) of the table of the notes, 1 − ν² = 0.891: ' + o.join(' | '));
+      await set(page, 'mini-n4', { t: '1' }); o = await outs(page, 'mini-n4'); ok(o[2] === '1/100' && /0\.001915 m/.test(await txt(page, 'mini-n4')) && sp(o[3]) === 10000, '§4 wrong model (d): t = 1 m gives 0.001915 m, 1/100 of the deflection, with the same reaction (the notes and quick check 4): ' + o.join(' | '));
+      // other rows of the table against the course solver, values written out here from code/fe_plane_stress.py (Q8 32 × 16)
+      bad = [];
+      for (const [nu, want] of [[0.1, '0.991'], [0.25, '0.943'], [0.45, '0.806']]) { await set(page, 'mini-n4', { t: '0.01', nu }); o = await outs(page, 'mini-n4'); if (o[0] !== want) bad.push(nu + ': ' + o[0]); }
+      ok(!bad.length, '§4: at ν = 0.10, 0.25 and 0.45 the ratio is the course solver’s 0.991, 0.943 and 0.806: ' + bad.join(' ; '));
       await set(page, 'mini-n4', { t: '0.01' });
       bad = []; let prev = 2;
       for (const nu of [0, 0.1, 0.2, 0.3, 0.4]) { await set(page, 'mini-n4', { nu }); o = await outs(page, 'mini-n4'); const q = num(o[0]); if (!near(q, 1 - nu * nu, 0.012) || q >= prev || (nu === 0 && o[0] !== '1.000')) bad.push(nu + ': ' + o[0]); prev = q; }

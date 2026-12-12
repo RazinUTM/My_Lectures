@@ -208,7 +208,7 @@ def notes(A):
                "Purata menyembunyikan lompatan; ia tidak menghapuskan ralat. Lihat plot unaveraged dahulu: saiz lompatan antara jiran ialah anggaran percuma bagi ralat setempat.")
         + H3("The fixed corner never converges", "Bucu tetap tidak pernah converge")
         + _tbl([B("4-node mesh", "Mesh 4-node"), B("centroid of the top-left element (m)", "centroid element kiri atas (m)"), "FE σ<sub>xx</sub>", B("beam theory there", "beam theory di situ"), "FE / beam"],
-               [["8 × 4", "(0.25, 1.75)", "4134", "4219", "0.98"], ["16 × 8", "(0.125, 1.875)", "5372", "5086", "1.06"], ["32 × 16", "(0.0625, 1.9375)", "6400", "5537", "1.16"], ["64 × 32", "(0.031, 1.969)", "7467", "5767", "1.30"]], "num")
+               [["8 × 4", "(0.25, 1.75)", "4134", "4219", "0.98"], ["16 × 8", "(0.125, 1.875)", "5372", "5086", "1.06"], ["32 × 16", "(0.0625, 1.9375)", "6400", "5537", "1.16"], ["64 × 32", "(0.031, 1.969)", "7467", "5767", "1.29"]], "num")
         + P("Every halving of the elements raises the peak, and it passes beam theory, which itself tends to 6000 kN m<sup>−2</sup> at the corner. The elastic solution at the re-entrant corner of a fully fixed edge is infinite: refining chases infinity. A point load produces the same kind of singularity under it.",
             "Setiap kali saiz element dibahagi dua, puncaknya meningkat, dan ia melepasi beam theory, yang sendiri menghampiri 6000 kN m<sup>−2</sup> di bucu itu. Penyelesaian elastic pada re-entrant corner bagi tepi yang tetap sepenuhnya ialah infiniti: refine bermakna mengejar infiniti. Point load menghasilkan singularity yang sama di bawahnya.")
         + DEF("Singularity or concentration?", "Singularity atau concentration?",

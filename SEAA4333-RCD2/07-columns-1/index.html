@@ -813,6 +813,17 @@ details.more p{margin:8px 0 6px}
 .keyonly details.calc,.keyonly details.more{display:none}
 aside.try summary.h{cursor:pointer;min-height:34px;padding:6px 0}
 aside.try summary.h .cnt{color:var(--muted);font-weight:600;letter-spacing:.02em}
+
+/* Settings buttons that stay in reach (12 Dec 2026; the script is at the end of the engine): the header's group moves
+   here when the header scrolls away. In the tab bar it sits at the right end of the progress row; on a page without a
+   tab bar, in a small holder fixed at the top right. */
+.prefs-dock{display:none}
+.prefs-docked .prefs-dock{display:flex}
+.prog{position:relative}
+.prog .prefs-dock{position:absolute;right:0;top:calc(50% - 2px);transform:translateY(-50%);z-index:1}
+.prefs-float{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:7;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:0 2px 10px rgb(0 0 0 / .14)}
+@media (max-width:600px){.prefs-docked .prog>.pct:first-child{display:none}}
+@media print{.prefs-dock{display:none!important}}
 </style>
 <meta name="rz-tutor" content="https://rz-tutor.arazin.workers.dev/v1/chat">
 <style>
@@ -2215,6 +2226,48 @@ aside.try summary.h .cnt{color:var(--muted);font-weight:600;letter-spacing:.02em
     goSlide: function (i) { if (current !== "slides") show("slides"); goSlide(i); }, current: function () { return current; }, lang: function () { return P.lang; } };
   if (VIEWS.length) { updateProgress(); fromHash(); }
   window.COURSE_API = { show: show, state: ST, save: save, fmt: fmt, bi: bi, saveFile: saveFile, lang: function () { return P.lang; } };
+})();
+
+/* Settings buttons that stay in reach (the lecturer, 12 Dec 2026: while teaching, BM/EN, theme, text size, QR and ⓘ
+   must not scroll away with the header). When the header's button group starts to leave the top of the screen, the
+   group itself moves to the right end of the progress row of the sticky tab bar, or, on a page without a tab bar, into
+   a small holder fixed at the top right; it goes back when the header returns. The buttons are the same elements, so
+   their handlers, titles and state go with them. A placeholder keeps the header's width, the holder is placed
+   absolutely and the progress bar only gets shorter, so nothing on the page moves. Same text in
+   SEAA4243-FEM/shared/course.js (the source of record), SEAA4333-RCD2/shared/course.js and the Lab S2 engine. */
+(function () {
+  var g = document.querySelector("#hdr .prefs"), home = g && g.parentNode;
+  if (!home || !window.requestAnimationFrame) return;
+  var nav = document.getElementById("navwrap"), row = nav && nav.querySelector(".prog"), dock = document.createElement("div"),
+    ph = document.createElement("span"), on = false, raf = 0, root = document.documentElement;
+  dock.className = "prefs-dock" + (row ? "" : " prefs-float");
+  ph.className = "prefs-ph"; ph.setAttribute("aria-hidden", "true");
+  (row || document.body).appendChild(dock);
+  function place(want) {
+    if (want === on) return;
+    var f = document.activeElement, keep = f && g.contains(f);
+    on = want;
+    if (want) {
+      ph.style.width = g.offsetWidth + "px"; ph.style.height = g.offsetHeight + "px";
+      home.insertBefore(ph, g); dock.appendChild(g);
+      if (row) row.style.paddingRight = (g.offsetWidth + 12) + "px";
+    } else {
+      home.insertBefore(g, ph); home.removeChild(ph);
+      if (row) row.style.paddingRight = "";
+    }
+    root.classList.toggle("prefs-docked", want);
+    if (keep && f.focus) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+  }
+  function check() {
+    raf = 0;
+    var r = (on ? ph : g).getBoundingClientRect();
+    place(r.height > 0 && r.top < 0);
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(check); }
+  addEventListener("scroll", soon, { passive: true });
+  addEventListener("resize", soon);
+  addEventListener("hashchange", soon);
+  check();
 })();
 </script>
 <script>

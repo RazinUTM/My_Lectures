@@ -11,6 +11,9 @@
                     deflection, its dofs                                                                               (the table and the rule of §3)
      an-wrong   §4  Poisson's ratio and the thickness entered -> plane strain ÷ plane stress against 1 − ν², the
                     factor of the thickness, the reaction that does not change                                         (wrong models (a) and (d) of §4)
+                    The tip deflections are a table of the course solver (code/fe_plane_stress.py, eight-node Q8, 32 × 16,
+                    plane stress and plane strain, ν = 0, 0.01 … 0.45, the steps of the slider), so the figure shows the
+                    notes' own 0.1915 m, 0.1722 m and 0.899 (since 12 Dec 2026; before, a four-node solve gave 0.898)
      an-gate    §5  d/W of the plate with a hole and the peak a coarse run shows -> Peterson's K_t, the hand
                     estimate of the peak, run ÷ estimate against the factor-of-2 gate                                  (step 8 and the worked result of §5)
      an-func    §7  the depth of water, the thickness and a level y -> the Function to type, the pressure there,
@@ -19,9 +22,9 @@
    text's plate (1 m square, k = 300, q_h = 600, top and left edges at 0 °C) and the text's cantilever (4 m × 2 m,
    t = 0.01 m, E = 200 × 10⁶ N/m², Q_y = −5000 N/m). an-plate assembles and solves the plate in the browser; an-study
    solves the four-node meshes here (band storage) and takes the eight-node deflections from the table of the notes;
-   an-wrong solves the 32 × 16 four-node mesh twice for each ν. src/tools/functest_mini.cjs checks the numbers against
+   an-wrong reads the eight-node table Q8W below. src/tools/functest_mini.cjs checks the numbers against
    the notes (−500 kPa, −10 000 N; 0.6214, 0.5968, 0.5898, +5.4%, +0.02%; 5.57%, 1.12%, 0.35%, 8 × 4 at 1%; 0.1306 …
-   0.1886; 0.891, a factor of 100; 2.35, 33.4 MPa, −0.4%; 49.05 kPa, 122.6 kN) and against formulas written out in
+   0.1886; 0.1915, 0.1722, 0.899, 0.891, a factor of 100; 2.35, 33.4 MPa, −0.4%; 49.05 kPa, 122.6 kN) and against formulas written out in
    the test. */
 (function () {
   "use strict";
@@ -221,18 +224,22 @@
   });
 
   /* ------------------------------------------------------------------ §4: two wrong models that keep the reaction */
+  /* |tip deflection| (m) of the text's cantilever, course solver code/fe_plane_stress.py, nen = 8, Nx = 32, Ny = 16,
+     edge load; row k is ν = k/100. Generated 12 Dec 2026 by solve_cantilever(Nx=32, Ny=16, nu=k/100, nen=8[, plane="strain"]). */
+  var Q8W = { stress: [0.18581,0.18603,0.18625,0.18646,0.18667,0.18688,0.18708,0.18728,0.18748,0.18767,0.18786,0.18805,0.18824,0.18842,0.18860,0.18878,0.18895,0.18912,0.18929,0.18946,0.18962,0.18978,0.18994,0.19010,0.19025,0.19040,0.19055,0.19069,0.19084,0.19098,0.19111,0.19125,0.19138,0.19151,0.19164,0.19177,0.19189,0.19201,0.19213,0.19224,0.19236,0.19247,0.19258,0.19268,0.19279,0.19289],
+              strain: [0.18581,0.18602,0.18618,0.18631,0.18641,0.18646,0.18648,0.18647,0.18641,0.18632,0.18619,0.18603,0.18582,0.18558,0.18530,0.18498,0.18462,0.18422,0.18378,0.18330,0.18278,0.18223,0.18163,0.18099,0.18031,0.17958,0.17882,0.17801,0.17716,0.17626,0.17533,0.17434,0.17332,0.17224,0.17112,0.16996,0.16874,0.16748,0.16617,0.16481,0.16339,0.16193,0.16041,0.15883,0.15719,0.15549] };
   var SEEN = {};
   RZMini.add("an-wrong", {
     title: ["Two mistakes the reaction cannot see", "Dua kesilapan yang tidak dikesan oleh reaction"],
-    lead: ["The cantilever on a linear 32 × 16 mesh, solved here as plane stress and as plane strain. Change Poisson’s ratio and the thickness that was entered.",
-           "Cantilever dengan mesh linear 32 × 16, diselesaikan di sini sebagai plane stress dan sebagai plane strain. Ubah Poisson’s ratio dan ketebalan yang dimasukkan."],
+    lead: ["The cantilever on the course’s quadratic 32 × 16 mesh, as plane stress and as plane strain. Change Poisson’s ratio and the thickness that was entered.",
+           "Cantilever dengan mesh quadratic 32 × 16 kursus, sebagai plane stress dan sebagai plane strain. Ubah Poisson’s ratio dan ketebalan yang dimasukkan."],
     state: { nu: 0.33, t: "0.01" },
     controls: [
       { k: "nu", type: "range", label: ["Poisson’s ratio ν", "Poisson’s ratio ν"], min: 0, max: 0.45, step: 0.01, d: 2 },
       { k: "t", type: "seg", label: ["Thickness entered", "Thickness yang dimasukkan"], opts: [["0.01", "0.01 m"], ["0.1", "0.1 m"], ["1", "1 m"]] }
     ],
     calc: function (s) {
-      var ps = -cant(32, 16, s.nu, false), pe = -cant(32, 16, s.nu, true), f = 0.01 / parseFloat(s.t);
+      var k = Math.max(0, Math.min(45, Math.round(s.nu * 100))), ps = Q8W.stress[k], pe = Q8W.strain[k], f = 0.01 / parseFloat(s.t);
       SEEN[Math.round(s.nu * 100)] = pe / ps;
       return { ps: ps, pe: pe, ratio: pe / ps, f: f };
     },
@@ -255,11 +262,11 @@
       g.poly(pts, "mut dash");
       for (k in SEEN) if (+k !== Math.round(s.nu * 100)) g.circle(X(k / 100), Y(SEEN[k]), 2.5, "ring");
       g.line(X(s.nu), yb, X(s.nu), Y(r.ratio), "thin"); g.circle(X(s.nu), Y(r.ratio), 5, "dotgold");
-      g.text(W / 2, H - 5, g.L(["ratio against ν · points: solved here · dashed: 1 − ν²", "nisbah lawan ν · titik: dikira di sini · putus: 1 − ν²"]), "mu sm", "m");
+      g.text(W / 2, H - 5, g.L(["ratio against ν · points: course solver · dashed: 1 − ν²", "nisbah lawan ν · titik: solver kursus · putus: 1 − ν²"]), "mu sm", "m");
     },
     note: function (s, r) {
-      return ["In plane strain the plate cannot change its thickness, so [E] is stiffer and the tip deflection falls to about 1 − ν² of the plane stress value: " + fx(r.ratio, 3) + " against " + fx(1 - s.nu * s.nu, 3) + " here. At ν = 0.33 the notes give 0.899 with the quadratic 32 × 16 mesh; with ν = 0 the two models are one. The thickness is a pure scale, v ∝ 1/t: a clean power of ten in the deflection. Neither mistake changes the reaction, so a right reaction with a wrong deflection points to the idealisation, not to the load.",
-              "Dalam plane strain, plat tidak boleh mengubah ketebalannya, jadi [E] lebih kaku dan tip deflection turun kepada kira-kira 1 − ν² daripada nilai plane stress: " + fx(r.ratio, 3) + " berbanding " + fx(1 - s.nu * s.nu, 3) + " di sini. Pada ν = 0.33, nota memberi 0.899 dengan mesh quadratic 32 × 16; dengan ν = 0 kedua-dua model adalah sama. Ketebalan ialah skala semata-mata, v ∝ 1/t: kuasa sepuluh yang tepat dalam deflection. Kedua-dua kesilapan tidak mengubah reaction, jadi reaction yang betul dengan deflection yang salah menunjuk kepada idealisation, bukan kepada load."];
+      return ["In plane strain the plate cannot change its thickness, so [E] is stiffer and the tip deflection falls to about 1 − ν² of the plane stress value: " + fx(r.ratio, 3) + " against " + fx(1 - s.nu * s.nu, 3) + " here. At ν = 0.33 this is the 0.899 of the table above (0.1915 → 0.1722 m); with ν = 0 the two models are one. The numbers come from the course solver, code/fe_plane_stress.py, with the same mesh. The thickness is a pure scale, v ∝ 1/t: a clean power of ten in the deflection. Neither mistake changes the reaction, so a right reaction with a wrong deflection points to the idealisation, not to the load.",
+              "Dalam plane strain, plat tidak boleh mengubah ketebalannya, jadi [E] lebih kaku dan tip deflection turun kepada kira-kira 1 − ν² daripada nilai plane stress: " + fx(r.ratio, 3) + " berbanding " + fx(1 - s.nu * s.nu, 3) + " di sini. Pada ν = 0.33, inilah 0.899 dalam jadual di atas (0.1915 → 0.1722 m); dengan ν = 0 kedua-dua model adalah sama. Nombor ini datang daripada solver kursus, code/fe_plane_stress.py, dengan mesh yang sama. Ketebalan ialah skala semata-mata, v ∝ 1/t: kuasa sepuluh yang tepat dalam deflection. Kedua-dua kesilapan tidak mengubah reaction, jadi reaction yang betul dengan deflection yang salah menunjuk kepada idealisation, bukan kepada load."];
     }
   });
 

@@ -100,7 +100,6 @@ head = f'''
     <div class="tools">
       {SEARCH}
       <div class="seg partsw" role="group" aria-label="{topic} parts">{switch}</div>
-      <button class="toolbtn" id="snbtn" type="button" aria-controls="drawer" aria-expanded="false">{B("Short notes", "Nota ringkas")}</button>
       {PREFS_BTNS.format(info=INFO_BTN)}
     </div>
   </div>
@@ -111,6 +110,7 @@ head = f'''
     <nav class="tabs" role="tablist" aria-label="Sections">
       {tab("start", "Start", "Mula", False)}{tab("notes", "Notes", "Nota")}{tab("slides", "Slides", "Slides")}{tab("examples", "Examples", "Contoh")}{tab("exercises", "Exercises", "Latihan")}{tab("lab", "Explorer", "Explorer")}{tab("glossary", "Glossary", "Glosari", False)}{tab("feedback", "Feedback", "Maklum balas", False)}
     </nav>
+    <button class="toolbtn snbtn" id="snbtn" type="button" aria-controls="drawer" aria-expanded="false">{B("Short notes", "Nota ringkas")}</button>
   </div>
   <div class="prog"><span class="pct">{B("Progress", "Kemajuan")}</span><div class="bar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress"><i></i></div><span class="pct" id="ppct">0 %</span></div>
 </div>

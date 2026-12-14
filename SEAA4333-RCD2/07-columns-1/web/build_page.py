@@ -9,14 +9,16 @@ img/ its width and height; builds window.COURSE (the manifest the engine counts,
 with) from the page itself and slides/deck.html; and writes one self-contained index.html in this topic
 folder: the preferences script that runs before first paint, the fonts, ../shared/course.css,
 the body, window.COURSE, ../shared/course.js and web/src/exercises.js, all inline.
+The worked examples of the Examples view are calc sheets (Ref | Calculations | Output): their steps are
+written in web/src/examples_calc.py, worked out and set out by ../shared/calcsheet.py, and put where the
+body has <div class="cs-slot" data-cs="x1">; ../shared/calcsheet.css follows course.css.
+The Notes and the Examples show one section at a time (sub-tabs): the body has an empty
+<nav class="subnav" data-sub="nsec"> in each of the two views, ../shared/subtabs.css follows the other
+styles and ../shared/subtabs.js runs as its own script after the engine (see its header).
 
-How to call it, from this topic folder (build.sh runs it, then web/add_tutor.py for Dr RJ):
-  python3 web/build_page.py
-Needs Pillow and beautifulsoup4 (Python) and Node with mathjax-full (npm ci --prefix web).
-
-Why it is like this: the page must work for years from GitHub Pages and in a lecture hall with poor
-Wi-Fi, so nothing is fetched at run time except the fonts (with system fallbacks), the slide deck and the
-Explorer; and a manifest typed by hand drifts from the page within a week, so it is generated.
+The Calculator tab (14 Dec 2026) is not in this Unit's sources: it is the same in every Unit that has it.
+../shared/calc_tab.py puts its tab button and its view where the sources have <!-- calc-tab --> and
+<!-- calc-view -->, and gives its styles and scripts (see that file).
 """
 from __future__ import annotations
 
@@ -60,7 +62,8 @@ REGIONS = [
     ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."],
     ["#snbtn", "Short notes", "Nota ringkas", "The formulas and rules of the Unit on one sheet, for revision.", "Formula dan peraturan Unit pada satu helaian, untuk ulang kaji."],
     [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), a QR code that opens this page on a phone, and this guide. The choice is kept for every Unit of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), kod QR untuk membuka halaman ini di telefon, dan panduan ini. Pilihan disimpan untuk setiap Unit kursus."],
-    [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer and Glossary. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer dan Glosari. Lencana menunjukkan selesai daripada jumlah."],
+    [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer, Calculator and Glossary. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer, Kalkulator dan Glosari. Lencana menunjukkan selesai daripada jumlah."],
+    [".view:not([hidden]) > .subnav", "Sections of this tab", "Seksyen tab ini", "One section of the notes, one example or one calculator at a time: tap a button to change, or Previous and Next under the section. An example opens with its steps hidden. All, in the Notes and the Examples, shows the whole tab, one section under the other. The same five calculators, with the values you typed, are in the Calculator tab of Units 7, 8 and 9.", "Satu seksyen nota, satu contoh atau satu kalkulator pada satu masa: tekan butang untuk bertukar, atau Sebelumnya dan Seterusnya di bawah seksyen. Setiap contoh dibuka dengan langkahnya tersembunyi. Semua, dalam Nota dan Contoh, memaparkan seluruh tab, satu seksyen di bawah yang lain. Lima kalkulator yang sama, dengan nilai yang anda taip, ada dalam tab Kalkulator Unit 7, 8 dan 9."],
     [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."],
     ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."],
     ["#rzguide", "Dr RJ, your guide", "Dr RJ, panduan anda", "Ask a question in your own words; Dr RJ points to the matching sections of this page. When the AI tutor is on, a notice in his panel says what is sent.", "Tanya soalan dengan perkataan anda sendiri; Dr RJ menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, notis dalam panelnya menyatakan apa yang dihantar."],
@@ -118,6 +121,18 @@ def size_images(soup: BeautifulSoup) -> int:
     return n
 
 
+def calc_sheets() -> tuple[dict, str, int]:
+    """The calc sheets of the Examples view: ({example id: html}, the hidden SVG that holds the glyphs of
+    their equations, the number of steps). The build stops if a line of a sheet does not give its result
+    as printed (see ../shared/calcsheet.py)."""
+    sys.path[:0] = [str(course / "shared"), str(here / "src")]
+    import calcsheet                      # noqa: E402  (../shared/calcsheet.py)
+    import examples_calc                  # noqa: E402  (web/src/examples_calc.py)
+    sheets = examples_calc.sheets()
+    pages, defs = calcsheet.render(sheets, here / "node_modules")
+    return pages, defs, sum(s.nsteps for s in sheets)
+
+
 def manifest(soup: BeautifulSoup) -> dict:
     deck = BeautifulSoup((topic / "slides" / "deck.html").read_text(encoding="utf-8"), "html.parser")
     titles = [d.get("data-title", "") for d in deck.select("div.sl")]
@@ -135,6 +150,10 @@ def manifest(soup: BeautifulSoup) -> dict:
 
 def main() -> int:
     body_src = "".join(p.read_text(encoding="utf-8") for p in sorted((here / "src").glob("p*.html")))
+    sys.dont_write_bytecode = True         # no __pycache__ beside the shared modules
+    sys.path.insert(0, str(course / "shared"))
+    import calc_tab                        # noqa: E402  (../shared/calc_tab.py: the Calculator tab, the same in every Unit)
+    body_src = calc_tab.place(body_src, course / "shared", start="cal1")
     soup = BeautifulSoup(body_src, "html.parser")
     eqs = render_equations(soup)
     n_img = size_images(soup)
@@ -146,7 +165,15 @@ def main() -> int:
     for token, svg in eqs.items():
         assert body.count(token) == 1, token
         body = body.replace(token, svg)
-    css = (course / "shared" / "course.css").read_text(encoding="utf-8")
+    sheets, glyphs, n_steps = calc_sheets()
+    for k, (xid, sheet) in enumerate(sheets.items()):     # the glyphs go in once, before the first sheet
+        slot = f'<div class="cs-slot" data-cs="{xid}"></div>'
+        assert body.count(slot) == 1, slot
+        body = body.replace(slot, (glyphs if k == 0 else "") + sheet)
+    css = (course / "shared" / "course.css").read_text(encoding="utf-8") + calc_tab.css(course / "shared")   # calcsheet.css and subtabs.css serve the Examples and Notes too
+    # subtabs.js (one section of a tab at a time; the Notes and Examples use it too), then the Calculator: the frame and
+    # the calculators, each its own script (KaTeX is fetched by the page, not inlined)
+    calc = calc_tab.scripts(course / "shared")
     js = (course / "shared" / "course.js").read_text(encoding="utf-8")
     annot = (course / "shared" / "annotate.js").read_text(encoding="utf-8")   # the annotation toolbar, its own script
     share = (course / "shared" / "rz-share.js").read_text(encoding="utf-8")   # the QR button (open this page on a phone), its own script
@@ -162,10 +189,11 @@ def main() -> int:
            '<meta name="claude:viewport-fit-sides" content="cover">\n'
            f'<meta name="description" content="{html.escape(DESCRIPTION, quote=True)}">\n'
            + PREFS + "\n" + FONTS + "\n<style>\n" + css + "</style>\n</head>\n<body>\n"
-           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n{mini}<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
+           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n{mini}{calc}<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
     (topic / "index.html").write_text(doc, encoding="utf-8")
     print(f"index.html: {len(doc):,} bytes; {len(eqs)} equations as SVG, {n_img} images sized, "
-          f"{len(meta['notes'])} notes sections, {deck_n} slides, {len(meta['examples'])} examples, "
+          f"{len(meta['notes'])} notes sections, {deck_n} slides, {len(meta['examples'])} examples "
+          f"({len(sheets)} calc sheets, {n_steps} steps), "
           f"{len(meta['lab']['milestones'])} Explorer tasks, {meta['cando']} can-do rows")
     return 0
 

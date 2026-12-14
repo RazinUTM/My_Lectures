@@ -1,0 +1,36 @@
+/* SEAA 4333 — sub-tabs (shared/subtabs.js): one section of the Notes, or one example, at a time.
+   Inlined after course.css by the build of a Unit whose page source has <nav class="subnav" data-sub="…">.
+   The row sits directly under the sticky tab bar and stays there; --nav-h and --sub-h are the measured
+   heights of the two bars (set by subtabs.js; the fallbacks are the usual sizes). */
+.subnav{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--nav-h,70px) - 1px);z-index:5;display:flex;gap:6px;align-items:center;
+  overflow-x:auto;scrollbar-width:none;margin:-12px 0 16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--font-ui)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav:empty{display:none}
+.subnav .sc{position:relative;flex:none;display:inline-flex;align-items:baseline;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+  background:var(--chip);color:var(--fg);font:600 calc(13px*var(--ts))/1.25 var(--font-ui);white-space:nowrap;cursor:pointer}
+.subnav .sc:hover{border-color:var(--accent)}
+.subnav .sc[aria-current="true"]{background:var(--chip-on);border-color:var(--chip-on);color:var(--chip-on-fg)}
+.subnav .sc .st{display:none;font-weight:500;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+.subnav[data-titles] .sc[aria-current="true"] .st{display:inline-block}
+.subnav .sc .st:empty{display:none!important}
+/* a section marked as read: a small tick on the corner of its button (it must not make the row wider) */
+.subnav .sc.isread::after{content:"✓";position:absolute;top:-6px;right:-3px;width:15px;height:15px;border-radius:50%;background:var(--good);color:var(--panel);
+  font:700 10px/15px var(--font-ui);text-align:center}
+.subnav .sc.all{margin-left:auto}
+.sub-off{display:none}
+/* Previous and Next under the section on screen: the look of the page's Unit navigation */
+.subpn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-family:var(--font-ui)}
+.subpn:empty{display:none}
+.subpn button{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  background:var(--panel);font:calc(14.5px*var(--ts))/1.35 var(--font-ui);cursor:pointer}
+.subpn button:hover{border-color:var(--accent)}
+.subpn button.pnext{text-align:right;align-items:flex-end}
+.subpn .pk{font:600 calc(12px*var(--ts)) var(--font-ui);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.subpn b{font-weight:600;overflow-wrap:anywhere}
+/* what sticks or lands under the tab bar now does so under the row as well */
+.view.has-sub{--rz-top:calc(var(--nav-h,70px) + var(--sub-h,52px) + 4px)}
+.view.has-sub [id],.view.has-sub h2,.view.has-sub h3,.view.has-sub tr{scroll-margin-top:calc(var(--nav-h,70px) + var(--sub-h,52px) + 14px)}
+@media (min-width:852px) and (max-width:900px),(min-width:1212px){.view.has-sub .toc{top:calc(var(--nav-h,70px) + var(--sub-h,52px) + 18px)}}
+/* a phone: every button of the row in sight at once, so the one on screen shows its number only (the title is the heading below) */
+@media (max-width:640px){.subnav{gap:5px}.subnav .sc{min-height:36px;padding:6px 10px}.subnav[data-titles]:not([data-titles="always"]) .sc[aria-current="true"] .st{display:none}}
+@media print{.subnav,.subpn{display:none!important}.sub-off{display:block!important}}

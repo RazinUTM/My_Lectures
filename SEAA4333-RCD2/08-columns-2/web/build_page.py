@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Ahmad Razin Zainal Abidin and Universiti Teknologi Malaysia
+
 """Build index.html, the Unit 8 page, from web/src and the course's shared engine.
 
 What: joins web/src/p*.html (the page body, in file-name order); renders every display equation
@@ -17,6 +18,10 @@ Needs Pillow and beautifulsoup4 (Python) and Node with mathjax-full (npm ci --pr
 Why it is like this: the page must work for years from GitHub Pages and in a lecture hall with poor
 Wi-Fi, so nothing is fetched at run time except the fonts (with system fallbacks), the slide deck and the
 Explorer; and a manifest typed by hand drifts from the page within a week, so it is generated.
+
+The Calculator tab (14 Dec 2026) is not in this Unit's sources: it is the same in every Unit that has it.
+../shared/calc_tab.py puts its tab button and its view where the sources have <!-- calc-tab --> and
+<!-- calc-view -->, and gives its styles and scripts (see that file).
 """
 from __future__ import annotations
 
@@ -53,6 +58,11 @@ PREFS = ('<script>(function(){try{var r=document.documentElement,p=JSON.parse(lo
 EX_PX = 9.0          # px per ex for the equation SVGs (about 20 px per em: a little larger than the reading text)
 
 # Screen guide (ⓘ): [selector, title EN, title MS, what it does EN, MS], in tour order.
+# the Calculator tab is the same in every Unit: its two lines of the screen guide come with it (../shared/calc_tab.py)
+sys.dont_write_bytecode = True                     # no __pycache__ beside the shared modules
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from calc_tab import TABS as CALC_TABS, REGION as CALC_REGION   # noqa: E402
+
 REGIONS = [
     [".crumbs", "Where you are", "Di mana anda berada", "The way back: For My Students, My Lectures, the SEAA 4333 course home, this Unit.", "Jalan kembali: For My Students, My Lectures, laman kursus SEAA 4333, Unit ini."],
     ["#hcontact", "Your lecturer", "Pensyarah anda", "Questions about the course go to this email.", "Soalan tentang kursus dihantar ke e-mel ini."],
@@ -60,7 +70,8 @@ REGIONS = [
     ["#hsearch", "Search", "Carian", "Finds sections, slides, examples, exercises, Explorer tasks and glossary terms on this page. Press / to jump here.", "Mencari seksyen, slide, contoh, latihan, tugasan Explorer dan istilah glosari dalam halaman ini. Tekan / untuk terus ke sini."],
     ["#snbtn", "Short notes", "Nota ringkas", "The formulas and rules of the Unit on one sheet, for revision.", "Formula dan peraturan Unit pada satu helaian, untuk ulang kaji."],
     [".prefs", "Settings", "Tetapan", "Language (BM/EN), light or dark theme, text size (AA), a QR code that opens this page on a phone, and this guide. The choice is kept for every Unit of the course.", "Bahasa (BM/EN), tema cerah atau gelap, saiz teks (AA), kod QR untuk membuka halaman ini di telefon, dan panduan ini. Pilihan disimpan untuk setiap Unit kursus."],
-    [".navrow", "Tabs", "Tab", "Start, Notes, Slides, Examples, Exercises, Explorer and Glossary. A badge shows done out of total.", "Mula, Nota, Slides, Contoh, Latihan, Explorer dan Glosari. Lencana menunjukkan selesai daripada jumlah."],
+    [".navrow", "Tabs", "Tab", *CALC_TABS],
+    CALC_REGION,
     [".prog", "Progress", "Kemajuan", "The mean over the tabs that count. It is your own record, kept in this browser, not a gradebook.", "Purata tab yang dikira. Ia rekod anda sendiri, disimpan dalam pelayar ini, bukan buku gred."],
     ["main", "Contents", "Kandungan", "The tab you chose. On Start, the plan shows what to do before, in and after class.", "Tab yang anda pilih. Di Mula, pelan menunjukkan apa perlu dibuat sebelum, semasa dan selepas kelas."],
     ["#rzguide", "Dr RJ, your guide", "Dr RJ, panduan anda", "Ask a question in your own words; Dr RJ points to the matching sections of this page. When the AI tutor is on, a notice in his panel says what is sent.", "Tanya soalan dengan perkataan anda sendiri; Dr RJ menunjukkan bahagian yang berkaitan dalam halaman ini. Apabila tutor AI dihidupkan, notis dalam panelnya menyatakan apa yang dihantar."],
@@ -135,6 +146,10 @@ def manifest(soup: BeautifulSoup) -> dict:
 
 def main() -> int:
     body_src = "".join(p.read_text(encoding="utf-8") for p in sorted((here / "src").glob("p*.html")))
+    sys.dont_write_bytecode = True         # no __pycache__ beside the shared modules
+    sys.path.insert(0, str(course / "shared"))
+    import calc_tab                        # noqa: E402  (../shared/calc_tab.py: the Calculator tab, the same in every Unit)
+    body_src = calc_tab.place(body_src, course / "shared", start="cal3")
     soup = BeautifulSoup(body_src, "html.parser")
     eqs = render_equations(soup)
     n_img = size_images(soup)
@@ -146,7 +161,8 @@ def main() -> int:
     for token, svg in eqs.items():
         assert body.count(token) == 1, token
         body = body.replace(token, svg)
-    css = (course / "shared" / "course.css").read_text(encoding="utf-8")
+    css = (course / "shared" / "course.css").read_text(encoding="utf-8") + calc_tab.css(course / "shared")
+    calc = calc_tab.scripts(course / "shared")     # subtabs.js, the frame and the calculators, each its own script
     js = (course / "shared" / "course.js").read_text(encoding="utf-8")
     annot = (course / "shared" / "annotate.js").read_text(encoding="utf-8")   # the annotation toolbar, its own script
     share = (course / "shared" / "rz-share.js").read_text(encoding="utf-8")   # the QR button (open this page on a phone), its own script
@@ -162,7 +178,7 @@ def main() -> int:
            '<meta name="claude:viewport-fit-sides" content="cover">\n'
            f'<meta name="description" content="{html.escape(DESCRIPTION, quote=True)}">\n'
            + PREFS + "\n" + FONTS + "\n<style>\n" + css + "</style>\n</head>\n<body>\n"
-           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n{mini}<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
+           + body + f"\n<script>window.COURSE = {conf};</script>\n<script>\n{js}</script>\n<script>\n{ex}</script>\n{mini}{calc}<script>\n{annot}</script>\n<script>\n{share}</script>\n</body>\n</html>\n")
     (topic / "index.html").write_text(doc, encoding="utf-8")
     print(f"index.html: {len(doc):,} bytes; {len(eqs)} equations as SVG, {n_img} images sized, "
           f"{len(meta['notes'])} notes sections, {deck_n} slides, {len(meta['examples'])} examples, "

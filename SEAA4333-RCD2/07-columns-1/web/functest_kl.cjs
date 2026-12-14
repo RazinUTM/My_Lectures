@@ -101,7 +101,8 @@ async function unitPage(browser, vp){
   const M = await page.evaluate(() => ({ms: COURSE.lab.milestones.map(m => m.id), box: document.getElementById('try-n4') && document.getElementById('try-n4').getAttribute('data-tasks')}));
   ok(M.ms.length === 10 && M.ms.slice(-2).join(' ') === 'kcount kaxis', 'ten tasks, 9 and 10 on tab 8: ' + M.ms.join(' '));
   ok(M.box === 'floor sway clear3d kcount kaxis', 'both tasks in the box of Notes §4: ' + M.box);
-  await page.evaluate(() => RZ.show('notes')); const btn = page.locator('#try-n4 button[data-try="kcount"]');
+  await page.evaluate(() => RZ.goTo('notes', 'try-n4')); await page.waitForTimeout(300);   /* the Notes show one section at a time (sub-tabs, 14 Dec 2026): go to the box, as a link does */
+  const btn = page.locator('#try-n4 button[data-try="kcount"]');
   ok(await btn.count() === 1, 'the box holds the button of kcount'); await page.evaluate(() => { document.querySelector('#try-n4 details').open = true; }); await btn.scrollIntoViewIfNeeded(); await btn.click();   /* the box is folded when it lists several tasks (9 Dec 2026) */
   await page.waitForFunction(() => { const f = document.getElementById('labframe'); try { return f.contentWindow.location.hash === '#kl'; } catch (e) { return false; } }, null, { timeout: 15000 });
   const fr = page.frameLocator('#labframe');

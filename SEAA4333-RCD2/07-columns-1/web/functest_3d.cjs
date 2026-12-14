@@ -279,7 +279,8 @@ async function inUnitPage(browser){
     ok(M.ms.join(' ') === 'we71 floor sway curv race s7 clear3d buckle3d kcount kaxis' && M.cards.join(' ') === M.ms.join(' '), 'ten tasks in the manifest and the Explorer (tasks 9 and 10 on tab 8, 8 Dec 2026): ' + M.ms.join(' '));
     const placed = M.boxes.flatMap(b => b[1].split(/\s+/)).sort().join(' '); ok(placed === [...M.ms].sort().join(' '), 'every task sits in exactly one box of the notes: ' + JSON.stringify(M.boxes));
     for (const [id, box] of [['buckle3d', 'try-n3'], ['clear3d', 'try-n4']]){
-      await page.evaluate(() => RZ.show('notes')); const btn = page.locator(`#${box} button[data-try="${id}"]`);
+      await page.evaluate(b => RZ.goTo('notes', b), box); await page.waitForTimeout(300);   /* the Notes show one section at a time (sub-tabs, 14 Dec 2026): go to the box, as a link does */
+      const btn = page.locator(`#${box} button[data-try="${id}"]`);
       ok(await btn.count() === 1, `${box} holds the button of ${id}`); await page.evaluate(b => { document.querySelector('#' + b + ' details').open = true; }, box); await btn.scrollIntoViewIfNeeded(); await btn.click();   /* a box that lists several tasks is folded (9 Dec 2026) */
       await page.waitForFunction(() => { const f = document.getElementById('labframe'); try { return f.contentWindow.location.hash === '#3d' && f.contentWindow.eval('v3State') === 'ready'; /* v3State is a let, not a property of the window */ } catch (e) { return false; } }, null, { timeout: 25000 });
       ok(await page.evaluate(() => RZ.current() === 'lab' || !document.getElementById('v-lab').hidden), id + ': the Explorer opens'); ok(await page.frameLocator('#labframe').locator('#panel-3d').isVisible(), id + ': on tab 7');

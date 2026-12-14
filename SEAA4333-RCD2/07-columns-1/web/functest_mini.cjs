@@ -42,7 +42,7 @@ const set = (page, id, k, v) => page.evaluate(([id, k, v]) => document.getElemen
   try {
     group('desktop: the four figures and their numbers');
     const { ctx, page, errs } = await open(browser, { prefs: { lang: 'en', theme: 'light' } });
-    await page.goto(PAGE + '#notes'); await page.waitForFunction(() => window.RZ && window.RZMini); await page.evaluate(() => RZ.show('notes')); await page.waitForTimeout(400);
+    await page.goto(PAGE + '#notes'); await page.waitForFunction(() => window.RZ && window.RZMini); await page.evaluate(() => { RZ.show('notes'); if (window.RZSubtabs) RZSubtabs.show('notes', 'all'); }); await page.waitForTimeout(400);   /* every section on screen: the Notes show one at a time (sub-tabs, 14 Dec 2026) */
     const where = await page.evaluate(() => ['mini-n3', 'mini-n4', 'mini-n5', 'mini-n6'].map(id => { const e = document.getElementById(id); return e && e.closest('section.nsec').id + ':' + e.getAttribute('data-mini') + ':' + e.querySelectorAll('svg *').length; }));
     ok(where.join(' ').replace(/:\d+/g, '') === 'n3:u7-ends n4:u7-kl0 n5:u7-lam n6:u7-lim' && where.every(w => +w.split(':')[2] > 5), 'four figures, one in each of §3 to §6, each drawn: ' + where.join(' '));
     // §3
@@ -90,7 +90,7 @@ const set = (page, id, k, v) => page.evaluate(([id, k, v]) => document.getElemen
     for (const prefs of [{ lang: 'en', theme: 'light' }, { lang: 'ms', theme: 'dark' }]) {
       group(`phone 390 px, ${prefs.lang}, ${prefs.theme}`);
       const P = await open(browser, { vp: { width: 390, height: 844 }, prefs }), pg = P.page;
-      await pg.goto(PAGE + '#notes'); await pg.waitForFunction(() => window.RZ && window.RZMini); await pg.waitForTimeout(500);
+      await pg.goto(PAGE + '#notes'); await pg.waitForFunction(() => window.RZ && window.RZMini); await pg.evaluate(() => { if (window.RZSubtabs) RZSubtabs.show('notes', 'all'); }); await pg.waitForTimeout(500);
       ok(await pg.evaluate(() => document.documentElement.classList.contains('subfold')), 'the page description starts folded on a phone');
       ok(await pg.evaluate(() => { const r = document.getElementById('snbtn').getBoundingClientRect(), n = document.querySelector('nav.tabs').getBoundingClientRect(); return r.right <= innerWidth + 1 && n.width > 210; }), 'tab bar: Short notes in view and at least 210 px of tabs');
       await pg.evaluate(() => RZ.show('notes')); await pg.waitForTimeout(300);

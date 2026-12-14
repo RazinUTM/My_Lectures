@@ -1,0 +1,82 @@
+/* SEAA 4333 — the Calculator view (shared/calc.js): a calc sheet whose given data are boxes and buttons.
+   Inlined after calcsheet.css, whose classes set out the sheet itself (Ref | Calculations | Output); this file
+   adds only what a calculator has and an example does not: the boxes of part 0, the row of starting values,
+   the messages, and the equations typeset by KaTeX in place of the build's SVG.
+   Colours and fonts are the page's own variables, so both themes and the AA text sizes follow. */
+.csec{margin-bottom:34px}
+.csec .xhead h2 .cn{color:var(--accent);font-family:var(--font-num);margin-right:6px}
+.calc-top{margin:0 0 10px}
+.calc-pre{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px}
+.calc-pl{font:600 calc(11px*var(--ts))/1 var(--font-num);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.calc-pre .btn{min-height:34px;padding:6px 12px;font-size:calc(13px*var(--ts));border:1px solid var(--line)}
+.calc-note{margin:0;font-size:calc(13px*var(--ts));line-height:1.45;color:var(--muted)}
+.cs.calc-cs{margin-top:10px}
+
+/* part 0: a value is a box; a choice is a row of buttons under its question; a heading groups the rows of one plane */
+/* phone: what the value is on a line of its own, then symbol, box with unit, and the range allowed */
+.cs .cs-g.calc-g{align-items:center;grid-template-columns:minmax(3.2em,auto) auto minmax(0,1fr);grid-template-areas:"d d d" "s v r";gap:5px 10px;padding:8px 0}
+.calc-g .cs-gd{grid-area:d}
+.calc-g .cs-gs{grid-area:s}
+.calc-g .cs-gv{grid-area:v}
+.cs .calc-g .cs-gr{grid-area:r;grid-column:auto;text-align:right}
+.cs .cs-g.calc-gh{display:block;padding:11px 0 3px;border-top:1px solid var(--line);font:700 calc(12px*var(--ts))/1.35 var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.cs .cs-g.calc-gh:first-child{border-top:0;padding-top:4px}
+.cs .cs-g.calc-gh + .cs-g{border-top:0}
+.calc-g input{width:6.4em;max-width:100%;font:calc(15px*var(--ts))/1.3 var(--font-num);text-align:right;padding:6px 8px;border:1px solid var(--muted);border-radius:6px;
+  background:var(--bg);color:var(--fg);-moz-appearance:textfield;appearance:textfield}
+.calc-g input::-webkit-outer-spin-button,.calc-g input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.calc-g input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.calc-g .cs-gv small{display:inline-block;min-width:3.4em;text-align:left}
+.calc-g.bad input{border-color:var(--bad);background:var(--bad-bg)}
+.calc-g.bad .cs-gr{color:var(--bad);font-weight:600}
+.cs .cs-g.calc-gseg{grid-template-columns:minmax(0,1fr);grid-template-areas:"d" "v"}
+.calc-gseg .cs-gs{display:none}
+.calc-gseg .calc-seg{grid-area:v;display:flex;justify-self:stretch;margin:1px 0 2px}
+.calc-seg button{flex:1 1 auto;height:auto;min-height:36px;line-height:1.25;text-align:left}
+.cs .calc-msg{margin:8px 12px 12px;border:1px solid var(--note-line);background:var(--note-bg);border-radius:6px;padding:7px 10px;font-size:calc(13.5px*var(--ts));line-height:1.45}
+.cs .calc-msg.bad{margin:6px 0 4px;border-color:var(--bad);background:var(--bad-bg)}
+.cs .calc-msg[hidden]{display:none}
+
+/* a result that fails; a table inside a step (the rounds of an iteration, the forces in a section) */
+.cs .cs-box.bad{border-color:var(--bad);background:var(--bad-bg)}
+.cs-verdict.bad{color:var(--bad)}
+.cs-verdict.warn{color:var(--warm)}
+.cs-grid{margin:8px 0 2px;border:1px solid var(--line);font-size:calc(13px*var(--ts))}
+.cs-grid th,.cs-grid td{padding:4px 8px;border:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:baseline}
+.cs-grid th{background:var(--panel2);font:600 calc(12px*var(--ts))/1.35 var(--font-ui);text-align:center;white-space:normal}
+.cs-grid td{font-family:var(--font-num)}
+.cs-grid td:first-child,.cs-grid th:first-child{text-align:left}
+.cs-grid td:first-child{font-family:var(--font-ui);white-space:normal}
+.cs-grid tr.tot td{font-weight:700;border-top:2px solid var(--fg)}
+.cs-grid tr.on td{background:var(--tint)}
+
+/* the result, above the working */
+.cs .cs-given.calc-res h4{border-top:1px solid var(--fg)}
+.cs .calc-res .cs-gl{padding-bottom:12px}
+
+/* the working: KaTeX, left-aligned, at the size of the sheet's text; a line too long for the phone scrolls sideways */
+.cs-sec > .bd{padding:0}
+.cs .eqwrap.cs-kx{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:3px 0}
+.cs-kx .katex-display{margin:0;text-align:left}
+.cs-kx .katex-display > .katex{text-align:left;white-space:nowrap}
+.cs-kx .katex{font-size:1.09em}
+.cs-out .eqwrap.cs-kx{zoom:1;padding:0}
+.cs-kx.raw{font:calc(12px*var(--ts))/1.5 var(--font-num);color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* a calculator that is not built yet says what it will take and give */
+.calc-plan{border:1px dashed var(--muted);border-radius:10px;padding:12px 16px;background:var(--panel)}
+.calc-plan p{margin:0 0 8px;font-size:calc(14px*var(--ts))}
+.calc-plan dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.calc-plan dt{font:600 calc(11px*var(--ts))/1.4 var(--font-num);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:8px}
+.calc-plan dd{margin:0;font-size:calc(14px*var(--ts));line-height:1.5}
+
+@container (min-width:660px){
+  .cs .cs-g.calc-g{grid-template-columns:4.6em minmax(0,1.6fr) minmax(10.5em,auto) minmax(7.5em,.45fr);grid-template-areas:none;gap:1px 10px;padding:6px 0}
+  .calc-g .cs-gd,.calc-g .cs-gs,.calc-g .cs-gv,.cs .calc-g .cs-gr{grid-area:auto}
+  .cs .calc-g .cs-gr{text-align:left}
+  .cs .cs-g.calc-gseg{grid-template-columns:minmax(0,1fr);grid-template-areas:"d" "v"}
+  .calc-gseg .cs-gd{grid-area:d}
+  .calc-gseg .calc-seg{grid-area:v;display:inline-flex;justify-self:start}
+  .calc-seg button{flex:0 1 auto}
+}
+@media print{.calc-pre,.calc-note{display:none}.calc-g input{border:0;background:none;padding:0;width:auto}}

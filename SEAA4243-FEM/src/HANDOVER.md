@@ -1,4 +1,4 @@
-# SEAA 4243 — handover note (4 Dec 2026, updated after the core Explorers became bilingual)
+# SEAA 4243 — handover note (4 Dec 2026, updated after the core Explorers became bilingual; Dr RJ row 21 Dec 2026)
 
 Read this first in a new session. It records where the work stands, what is still open, and how to build and test.
 
@@ -16,7 +16,7 @@ Read this first in a new session. It records where the work stands, what is stil
 
 | Item | Owner | Note |
 |---|---|---|
-| Dr RJ AI tutor on the 1D pages | lecturer | `apps.json` in the separate repo `rz-tutor-worker` has no entries for p11–p17, so the tutor does not answer there. Attach that repo to a session to add them. |
+| Dr RJ AI tutor on the 1D pages | lecturer | Switched on 21 Dec 2026: `apps.json` in the separate repo `rz-tutor-worker` now lists p11–p17 (merge `fd6fbd6` on its `main`; the Cloudflare build of the Worker succeeded), with 28 golden questions for them (54–81 in `examples/seaa4243/golden.jsonl`). Still to do: run the golden set on the live Worker (GitHub → Actions → Golden set, app `seaa4243`) and read the 28 answers. |
 | Decisions of the review pass | lecturer | (1) one reading-time rule (Weeks 3–7 now 65–92 min of notes; Beam Notes §1 = 20 min, Vibration Notes §6 = 21 min, the alternative is to shorten them); (2) “worked example” in place of “contoh bekerja” (one line in `build_part.py` if “contoh penyelesaian” is preferred); (3) wide figures scroll sideways on a phone (all parts); (4) the Malay written by the AI. |
 | “contoh bekerja” on 2D pages | — | Still in `content_p1.py` (6), `content_p2.py` (4), `content_p4.py` (2); the 1D pages and the Start-tab label no longer use it. |
 | Beam Explorer QR button | — | Only `beam.src.html` hides the floating QR button while scrolling on a phone (lines ~71 and ~801); `lab.css` now leaves room for it in every lab, so this local rule is redundant. Remove it or apply it to all labs. |

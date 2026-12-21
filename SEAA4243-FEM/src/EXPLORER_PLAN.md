@@ -293,4 +293,21 @@ so a task in the page can read “EA u′” where the Explorer reads “EA du/d
 AI's and waits for the lecturer; a few words differ from the part pages on purpose of the rule “technical terms in
 English” (“nilai exact” in the Explorers, “nilai tepat” in the pages; “slope” against “cerun”) and need one decision.
 
+## The 2D Explorers in two languages; the notes follow the notation (21 Dec 2026)
+
+The lecturer: “teruskan kerja-kerja open item” and “saya setuju guna tepat” (21 Dec 2026).
+
+The four 2D Explorers (`shape`, `heat`, `cant`, `stress`) now follow the course language and theme and carry the BM/EN
+button, by the mechanism of the six 1D core Explorers (`UI.i18n(render)`, `UI.t`, `data-bm`): about 220 English–Malay pairs (`shape` 31, `heat` 65, `cant` 75, `stress` 49); where a page task quotes a label of its Explorer, the Malay task quotes the Malay label. Stay English, as in
+the 1D ones: the Explorer's name, the “Worked Example”, “Text example” and “Reset” buttons, option names the pages quote in
+English (“Fixed: u = v = 0”, “Vertical only: v = 0”, ANSYS's “Averaged”), symbols and units. `tools/functest_core.cjs`
+now walks all ten core Explorers; on `main` the four 2D ones failed their 32 language checks (16 for each pair), and now pass.
+
+Malay terms made one with the pages: the core Explorers and `bar-exact` say “tepat” for exact (163 places, with `bar-weights`, `buck-kg` and the kit's `pct()`; the rule of
+4 Dec had kept “exact”), and `buck-imperf` and `buck-kg` say “slope” for slope where they said “cerun” (5 times).
+
+The notes now write derivatives as the Explorers do (text, equations, figures, mini-Explorers and slides of Weeks 1–7; see
+`DECISIONS.md`, 21 Dec 2026), so a task on a page and its Explorer read the same: the gap named in the section above is
+closed. A prime means only a local axis or local quantity of the text, on the pages as in the Explorers.
+
 Open decisions for the lecturer are listed in `HANDOVER.md`.

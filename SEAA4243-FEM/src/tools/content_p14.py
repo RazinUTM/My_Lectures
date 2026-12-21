@@ -500,7 +500,7 @@ LAB_TASKS = [
               ("detected in Tab 2 when the last step (reactions) is reached for the Worked Example 4.1 truss with the text’s E, A, load and roller",
                "dikesan dalam Tab 2 apabila langkah terakhir (reaction) dicapai bagi truss Worked Example 4.1 dengan E, A, load dan roller seperti dalam teks")),
     ("we41", ("Tab 3: Press Worked Example 4.1. Read U<sub>3</sub>, U<sub>4</sub>, U<sub>6</sub>, the reactions and the member forces. Then switch the input data to exact: what changes, and why?",
-              "Tab 3: Tekan Worked Example 4.1. Baca U<sub>3</sub>, U<sub>4</sub>, U<sub>6</sub>, reaction dan member force. Kemudian tukar input data kepada exact: apakah yang berubah, dan mengapa?"),
+              "Tab 3: Tekan Worked Example 4.1. Baca U<sub>3</sub>, U<sub>4</sub>, U<sub>6</sub>, reaction dan member force. Kemudian tukar input data kepada tepat: apakah yang berubah, dan mengapa?"),
              ("detected when the Worked Example 4.1 button is pressed", "dikesan apabila butang Worked Example 4.1 ditekan")),
     ("joints", ("Tab 4: Worked Example 4.1: choose joint 2. Write ΣF<sub>x</sub> = 0 and ΣF<sub>y</sub> = 0 with the member forces. Does the force polygon close? Compare the method of joints with the FE forces.",
                 "Tab 4: Worked Example 4.1: pilih joint 2. Tulis ΣF<sub>x</sub> = 0 dan ΣF<sub>y</sub> = 0 dengan member force. Adakah force polygon tertutup? Bandingkan method of joints dengan force FE."),

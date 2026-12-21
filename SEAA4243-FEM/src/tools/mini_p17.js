@@ -124,7 +124,7 @@
     },
     note: function (s, r) {
       return ["The fixed end does not move and the free end carries no force, so its slope is zero: the mode is an odd number of quarter waves, and the frequencies go as 1, 3, 5 …, not 1, 4, 9 as the buckling loads did" + (s.L === 4 ? ". With L = 4 m these are the 637.04, 1911.13 and 3185.21 rad/s of the notes" : "") + ". A longer bar vibrates more slowly, in proportion to 1/L.",
-              "Hujung fixed tidak bergerak dan hujung bebas tidak membawa force, jadi kecerunannya sifar: mode ialah bilangan ganjil suku gelombang, dan frequency berkadaran 1, 3, 5 …, bukan 1, 4, 9 seperti buckling load" + (s.L === 4 ? ". Dengan L = 4 m, inilah 637.04, 1911.13 dan 3185.21 rad/s dalam nota" : "") + ". Bar yang lebih panjang bergetar lebih perlahan, berkadaran dengan 1/L."];
+              "Hujung fixed tidak bergerak dan hujung bebas tidak membawa force, jadi slope-nya sifar: mode ialah bilangan ganjil suku gelombang, dan frequency berkadaran 1, 3, 5 …, bukan 1, 4, 9 seperti buckling load" + (s.L === 4 ? ". Dengan L = 4 m, inilah 637.04, 1911.13 dan 3185.21 rad/s dalam nota" : "") + ". Bar yang lebih panjang bergetar lebih perlahan, berkadaran dengan 1/L."];
     }
   });
 

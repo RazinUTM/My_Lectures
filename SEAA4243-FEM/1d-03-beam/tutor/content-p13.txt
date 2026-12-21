@@ -5,7 +5,7 @@ The Euler–Bernoulli beam element: the beam ODE from equilibrium, Hermite shape
 1. Derive the beam ODE EI d⁴w/dx⁴ = q from the equilibrium of a slice and the moment–curvature relation, and classify the four boundary conditions of a beam as essential (w, θ) or natural (V, M).
 2. Derive the Hermite shape functions of the two-node beam element from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity.
 3. Apply Galerkin with two integrations by parts to obtain k_{ij} d_j = q_i + b_i , and evaluate [k] and the consistent loads of uniform and point loads.
-4. Assemble beam elements, impose the supports, solve, and recover the reactions, the end forces, M and V; explain why M = EI w″ of the field is poor at the element ends while {b} is exact.
+4. Assemble beam elements, impose the supports, solve, and recover the reactions, the end forces, M and V; explain why M = EI d²w/dx² of the field is poor at the element ends while {b} is exact.
 
 [notes-n1] Notes 1. The beam equation from equilibrium, and its boundary conditions
 A beam resists load across its length by bending and shearing. Take a straight beam along x with flexural stiffness EI (Young’s modulus E times the second moment of area I), carrying a transverse distributed load q(x), a force per unit length. The unknown is the deflection w(x) of its axis.
@@ -45,7 +45,7 @@ EQUATION : [equation e_we_wex: source not available in the page]
 [Figure: The exact solution (3.52): deflection, bending moment and shear of the cantilever.]
 Checks you can always make Statics: the wall carries the whole load, B_1 = 5 + 2(4) = 13 kN, and its moment, B_2 = 5(4) + 2(4)²/2 = 36 kN m. Ends: M(4) = 0 and V(4) = 5 kN, the tip load. Sense: the tip moves 6.4 mm down, 1/625 of the span.
 Key points:
-- dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q, (3.10).
+- dV/dx = q, dM/dx = V, M = EI d²w/dx² → EI d⁴w/dx⁴ = q, (3.10).
 - Four conditions, two per end: w or V, and θ or M. w, θ essential; V, M natural.
 - Worked example: w(4) = −6.402 × 10^{−3} m, M = −36 + 13x − x², V = 13 − 2x; B_1 = 13 kN, B_2 = 36 kN m.
 Quick check (not graded): A propped cantilever is fixed at x = 0 and rests on a roller at x = L. Which four conditions apply?
@@ -99,15 +99,15 @@ Weight it with each shape function in turn (Bubnov–Galerkin) and integrate ove
 EQUATION (3.22)–(3.24): [equation e_weight: source not available in the page]
 Integration by parts is used for the bar’s two reasons: to lower the derivatives on w, which relaxes the continuity the guess needs, and to bring the natural boundary conditions out as boundary terms.
 ## First integration by parts: the end shears
-Moving one derivative from w⁗ onto N_i, with the dofs d_j taken out of the integral as constants:
+Moving one derivative from d⁴w/dx⁴ onto N_i, with the dofs d_j taken out of the integral as constants:
 EQUATION (3.25): [equation e_ibp1: source not available in the page]
-The boundary term holds EI w‴ at the two ends, which (3.11a, b) give as EI w‴(0) = V_0 and EI w‴(L) = −V_L:
+The boundary term holds EI d³w/dx³ at the two ends, which (3.11a, b) give as EI d³w/dx³|_{x=0} = V_0 and EI d³w/dx³|_{x=L} = −V_L:
 EQUATION (3.26): [equation e_ibp1b: source not available in the page]
 ## Second integration by parts: the end moments
-The derivatives are still unbalanced, first order on N_i and third order on N_j. A second integration by parts balances them at second order each, the least a cubic can carry, and brings out EI w″ at the ends, the end moments of (3.11c, d): EI w″(0) = M_0 and EI w″(L) = −M_L.
+The derivatives are still unbalanced, first order on N_i and third order on N_j. A second integration by parts balances them at second order each, the least a cubic can carry, and brings out EI d²w/dx² at the ends, the end moments of (3.11c, d): EI d²w/dx²|_{x=0} = M_0 and EI d²w/dx²|_{x=L} = −M_L.
 EQUATION (3.27), corrected: [equation e_ibp2: source not available in the page]
 EQUATION (3.28), corrected: [equation e_weak: source not available in the page]
-Two sign slips in the text, corrected here With (3.11) the boundary terms must read +N_i|_LV_L + N_i|_0V_0 − N_i′|_LM_L − N_i′|_0M_0. (3.26) is right. (3.27) drops the inner minus sign and prints −(N_i|_LV_L − N_i|_0V_0), so its V_L term has the wrong sign. (3.28) keeps that slip and also prints +N_i′|_LM_L where −N_i′|_LM_L is right; its −N_i′|_0M_0 is right. (3.31) has both moment terms right, and for i = 4 the V_L slip does no harm because N_4|_L = 0, so (3.32), (3.33) and the worked example are right. Check: in Worked Example 3.1, b_3 of element 2 is −5 kN, which is V_L of (3.51a). Also, after (3.30) the text says “the right side of Eq. (3.30)”: it means (3.28).
+Two sign slips in the text, corrected here With (3.11) the boundary terms must read +N_i|_LV_L + N_i|_0V_0 − dN_i/dx|_{x=L}M_L − dN_i/dx|_{x=0}M_0. (3.26) is right. (3.27) drops the inner minus sign and prints −(N_i|_LV_L − N_i|_0V_0), so its V_L term has the wrong sign. (3.28) keeps that slip and also prints +dN_i/dx|_{x=L}M_L where −dN_i/dx|_{x=L}M_L is right; its −dN_i/dx|_{x=0}M_0 is right. (3.31) has both moment terms right, and for i = 4 the V_L slip does no harm because N_4|_L = 0, so (3.32), (3.33) and the worked example are right. Check: in Worked Example 3.1, b_3 of element 2 is −5 kN, which is V_L of (3.51a). Also, after (3.30) the text says “the right side of Eq. (3.30)”: it means (3.28).
 ## The nodal values pick the boundary terms
 Now let the table (3.29)–(3.30) decide what survives. For i = 4 only dN_4/dx at x = L is not zero:
 EQUATION (3.31)–(3.33): [equation e_i4: source not available in the page]
@@ -118,10 +118,10 @@ What b_i means b_1 and b_3 are the forces applied to the element at its ends (up
 Key points:
 - Galerkin: weight the residual with N_i, integrate, integrate by parts twice.
 - First IBP brings out the end shears, the second the end moments; both derivatives become second order.
-- Weak form (3.34): ∫ N_i″ EI N_j″ dx d_j = ∫ qN_i dx + b_i; b_1 = V_0, b_2 = −M_0, b_3 = V_L, b_4 = −M_L (signs of (3.27)–(3.28) corrected).
+- Weak form (3.34): ∫ (d²N_i/dx²) EI (d²N_j/dx²) dx d_j = ∫ qN_i dx + b_i; b_1 = V_0, b_2 = −M_0, b_3 = V_L, b_4 = −M_L (signs of (3.27)–(3.28) corrected).
 Quick check (not graded): In (3.34), which end quantity reaches the equation i = 2?
 Options: −M_0, the couple at x = 0 | V_0, the shear at x = 0 | −M_L, the couple at x = L
-Explanation shown after answering: N_2 is zero at both nodes and its slope is 1 at x = 0 and 0 at x = L, so of the four boundary terms only −N_2′|_0M_0 = −M_0 survives: b_2 = −M_0.
+Explanation shown after answering: N_2 is zero at both nodes and its slope is 1 at x = 0 and 0 at x = L, so of the four boundary terms only −dN_2/dx|_{x=0}M_0 = −M_0 survives: b_2 = −M_0.
 Quick check (not graded): How many integrations by parts does the beam need, and what do their boundary terms give?
 Options: One: the end shears | Two: the end shears and the end moments | Two: the end deflections and the end rotations
 Explanation shown after answering: The fourth derivative is lowered twice. The first integration by parts leaves the shear at the ends and the second leaves the moment: the four natural quantities b_1 … b_4. Deflection and rotation are the essential quantities, imposed after assembly.
@@ -135,7 +135,7 @@ EQUATION : [equation e_d2N: source not available in the page]
 Two entries by hand, as the text does:
 EQUATION (3.41): [equation e_k12: source not available in the page]
 EQUATION (3.42): [equation e_k34: source not available in the page]
-A misprint in (3.41) and (3.42) The text prints d²N_2/dx² as 6x/L² + 4/L and d²N_4/dx² as 6x/L² + 2/L; both constants are negative, as above. The results 6EI/L² and −6EI/L² are still right, because ∫ N_1″ dx = ∫ N_3″ dx = 0 makes the constant part vanish. The text also calls (3.36) the equation of “one particular bar element”: read beam element. All sixteen entries, integrated the same way:
+A misprint in (3.41) and (3.42) The text prints d²N_2/dx² as 6x/L² + 4/L and d²N_4/dx² as 6x/L² + 2/L; both constants are negative, as above. The results 6EI/L² and −6EI/L² are still right, because ∫ (d²N_1/dx²) dx = ∫ (d²N_3/dx²) dx = 0 makes the constant part vanish. The text also calls (3.36) the equation of “one particular bar element”: read beam element. All sixteen entries, integrated the same way:
 EQUATION (3.43): [equation e_k: source not available in the page]
 Checks on [k] [k] is symmetric, as Bubnov–Galerkin always gives. And a rigid-body motion needs no force: lifting the whole element (d = 1, 0, 1, 0) or turning it about node 1 (d = 0, 1, L, 1) must give zero nodal forces. You have met the entries in structural analysis: 4EI/L and 2EI/L are the near-end and far-end moments of the slope-deflection method for a unit rotation (hence the carry-over factor 1/2), 12EI/L³ and 6EI/L² the sway terms.
 EQUATION : [equation e_rigid: source not available in the page]
@@ -201,8 +201,8 @@ EQUATION : [equation e_endf: source not available in the page]
 EQUATION : [equation e_we_b: source not available in the page]
 Read them with the meaning of b_i from §3: forces and couples on the element’s ends. In sagging M and V = dM/dx they are the bending moment and the shear at x = 0, 2 and 4 m:
 EQUATION : [equation e_we_bMV: source not available in the page]
-[Figure: Worked Example 3.1, two elements: EI w″ and EI w‴ of the FE field against the end forces {b} and the exact diagrams.]
-## Why not M = EI w″ of the field?
+[Figure: Worked Example 3.1, two elements: EI d²w/dx² and EI d³w/dx³ of the FE field against the end forces {b} and the exact diagrams.]
+## Why not M = EI d²w/dx² of the field?
 The FE field also gives a moment and a shear, from the second and third derivatives of the cubic:
 EQUATION : [equation e_feMV: source not available in the page]
 EQUATION : [equation e_we_feMV: source not available in the page]
@@ -211,34 +211,34 @@ EQUATION : [equation e_Merr: source not available in the page]
 The end forces are exact because they come from the equilibrium of each element with its consistent loads, not from differentiating w. Between the nodes, the statics of the element from its node 1 gives the exact M and V everywhere:
 EQUATION : [equation e_recover: source not available in the page]
 ## Refining the mesh
-EI w_h″ converges as the square of the element size, EI w_h‴ only as the size, while −b_2 needs no refinement at all:
+EI d²w_h/dx² converges as the square of the element size, EI d³w_h/dx³ only as the size, while −b_2 needs no refinement at all:
 EQUATION : [equation e_mesh: source not available in the page]
 [Figure: Error at the wall against the number of elements: slopes 2 and 1 on a log–log plot.]
-Report M and V from the end forces Take reactions, member-end moments and shears from {b} = [k]{d} − {q} (3.65), and moments inside an element from statics with {b}; use EI w″ only to see the shape, or on a fine mesh. Week 2 found the same for the bar: EA du/dx was the element average, {b} was exact. Frame programs (Week 5) report member-end forces exactly this way.
+Report M and V from the end forces Take reactions, member-end moments and shears from {b} = [k]{d} − {q} (3.65), and moments inside an element from statics with {b}; use EI d²w/dx² only to see the shape, or on a fine mesh. Week 2 found the same for the bar: EA du/dx was the element average, {b} was exact. Frame programs (Week 5) report member-end forces exactly this way.
 ## Next week
 Next week (Week 4): the bar element turned to any angle, the plane truss. Before class, read text §4.1–§4.2 (pp. 101–120). Assignment 2 is released in Week 4.
 Key points:
 - {b}^e = [k]^e{d}^e − {q}^e: b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L), exact.
-- EI w″ is linear and EI w‴ constant in an element: −35.33 and 11 at the wall against −36 kN m and 13 kN.
-- The error of EI w″ at an element end is the fixed-end moment qL_e²/12 in size; it falls as L_e².
-Quick check (not graded): With two elements, EI w″ of element 1 at the wall of the worked example is −35.33 kN m. Which moment do you report there?
+- EI d²w/dx² is linear and EI d³w/dx³ constant in an element: −35.33 and 11 at the wall against −36 kN m and 13 kN.
+- The error of EI d²w/dx² at an element end is the fixed-end moment qL_e²/12 in size; it falls as L_e².
+Quick check (not graded): With two elements, EI d²w/dx² of element 1 at the wall of the worked example is −35.33 kN m. Which moment do you report there?
 Options: −36 kN m, from −b^1_2 | −35.33 kN m | Their average, −35.67 kN m
-Explanation shown after answering: The end force b^1_2 = 36 kN m comes from the equilibrium of element 1 and is exact on any mesh; EI w″ is 0.67 kN m = |q|L_e²/12 off.
-Quick check (not graded): The worked example is solved again with four elements instead of two. What happens to the error of EI w″ at the wall?
+Explanation shown after answering: The end force b^1_2 = 36 kN m comes from the equilibrium of element 1 and is exact on any mesh; EI d²w/dx² is 0.67 kN m = |q|L_e²/12 off.
+Quick check (not graded): The worked example is solved again with four elements instead of two. What happens to the error of EI d²w/dx² at the wall?
 Options: It is halved, to 0.33 kN m | It falls to a quarter, 0.17 kN m | It stays 0.67 kN m
-Explanation shown after answering: The error is |q|L_e²/12: with L_e = 1 m it is 2 × 1/12 = 0.17 kN m, so EI w″ = −35.83 kN m. It falls as the square of the element size. It is the shear from EI w‴ that is only halved.
+Explanation shown after answering: The error is |q|L_e²/12: with L_e = 1 m it is 2 × 1/12 = 0.17 kN m, so EI d²w/dx² = −35.83 kN m. It falls as the square of the element size. It is the shear from EI d³w/dx³ that is only halved.
 
 [slides-1] Slide 1: 1D Beam Element
 SEAA 4243 Finite Element Method · Week 3 · 2L + 1T 1D Beam Element The Euler–Bernoulli beam: the ODE from equilibrium, Hermite shape functions, two integrations by parts, [k] and {q}, assembly and the worked example Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics
 
 [slides-2] Slide 2: The bar element in one slide, and what changes today
-Recap · Bar Weeks 1–2 The bar element in one slide, and what changes today Bar (Weeks 1–2) Beam (today) Domain equation EA u″ = −q · second order EI w⁗ = q · fourth order Conditions per end one: u or F two: w or V, and θ or M Dofs per node one: u two: w and θ = dw/dx Shape functions linear, C^0 Hermite cubics, C^1 Integration by parts once; [k] is 2 × 2 twice; [k] is 4 × 4 Why Same pipeline: guess with shape function
+Recap · Bar Weeks 1–2 The bar element in one slide, and what changes today Bar (Weeks 1–2) Beam (today) Domain equation EA d²u/dx² = −q · second order EI d⁴w/dx⁴ = q · fourth order Conditions per end one: u or F two: w or V, and θ or M Dofs per node one: u two: w and θ = dw/dx Shape functions linear, C^0 Hermite cubics, C^1 Integration by parts once; [k] is 2 × 2 twice; [k] is 4 × 4 Why Same pipeline: guess with shap
 
 [slides-3] Slide 3: Week 3 closes CLO1: the last element formulated from its ODE
 Course map · the first half Week 3 closes CLO1: the last element formulated from its ODE 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software. T
 
 [slides-4] Slide 4: By the end of this session you should be able to
-Learning outcomes · today By the end of this session you should be able to 1 Derive EI w⁗ = q from the equilibrium of a slice and M = EI w″, and classify the four boundary conditions as essential (w, θ) or natural (V, M). 2 Derive the Hermite shape functions from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity. 3 Apply Galerkin with two integrations by parts to obtain [k]{d} =
+Learning outcomes · today By the end of this session you should be able to 1 Derive EI d⁴w/dx⁴ = q from the equilibrium of a slice and M = EI d²w/dx², and classify the four boundary conditions as essential (w, θ) or natural (V, M). 2 Derive the Hermite shape functions from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity. 3 Apply Galerkin with two integrations by parts to obtai
 
 [slides-5] Slide 5: Five blocks, five short activities, one break
 Session map · 180 minutes Five blocks, five short activities, one break 0:00 The beam ODE 30 min A1 · 6 min 0:30 Hermite shape functions 30 min A2 · 6 min 1:00 Two integrations by parts 25 min no activity 1:25 Break 10 min no activity 1:35 [k] and {q} 25 min A3 · 6 min 2:00 Assembly · Example 3.1 · software 40 min A4 · 8 min 2:40 Recovery of M, V 20 min QR + exit How the activities work Amber slide = your turn. Pairs
@@ -247,7 +247,7 @@ Session map · 180 minutes Five blocks, five short activities, one break 0:00 Th
 1 Block 1 · 0:00 – 0:30 The beam equation from equilibrium A slice dx, two equilibrium equations and the moment–curvature law: a fourth-order ODE with two conditions at each end. SEAA 4243 · 1D Beam Element — Week 3 6
 
 [slides-7] Slide 7: Force and moment equilibrium of a slice dx
-Block 1 · the differential element Force and moment equilibrium of a slice dx (3.4), (3.6) (3.5), (3.7) (3.9) (3.10) Watch out Here w, q up and M sagging. The text takes w, q down: −q in (3.4), (3.6), (3.8), EI w″ = −M in (3.9), the same (3.10). SEAA 4243 · 1D Beam Element — Week 3 7
+Block 1 · the differential element Force and moment equilibrium of a slice dx (3.4), (3.6) (3.5), (3.7) (3.9) (3.10) Watch out Here w, q up and M sagging. The text takes w, q down: −q in (3.4), (3.6), (3.8), EI d²w/dx² = −M in (3.9), the same (3.10). SEAA 4243 · 1D Beam Element — Week 3 7
 
 [slides-8] Slide 8: Two conditions at each end, one from each pair
 Block 1 · four boundary quantities Two conditions at each end, one from each pair natural (3.11) essential (3.12) (3.51) SEAA 4243 · 1D Beam Element — Week 3 8
@@ -277,13 +277,13 @@ Block 2 · why C¹ Both w and θ continuous between elements Check Shared node, 
 3 Block 3 · 1:00 – 1:25 Galerkin and two integrations by parts Weight the residual with each N_i; integrate by parts twice. The end shears come out first, then the end moments. SEAA 4243 · 1D Beam Element — Week 3 16
 
 [slides-17] Slide 17: One equation per dof; the first integration brings out the shears
-Block 3 · weight the residual One equation per dof; the first integration brings out the shears (3.20) (3.22) (3.25) Why integrate by parts w⁗ would need C³ shape functions. Each integration moves one derivative from w onto N_i, until both carry two. What comes out A boundary term [N_i EI d³w/dx³] at the two ends: EI d³w/dx³ is the shear force, a natural quantity of (3.11). SEAA 4243 · 1D Beam Element — Week 3 17
+Block 3 · weight the residual One equation per dof; the first integration brings out the shears (3.20) (3.22) (3.25) Why integrate by parts d⁴w/dx⁴ would need C³ shape functions. Each integration moves one derivative from w onto N_i, until both carry two. What comes out A boundary term [N_i EI d³w/dx³] at the two ends: EI d³w/dx³ is the shear force, a natural quantity of (3.11). SEAA 4243 · 1D Beam Element — Week 3 1
 
 [slides-18] Slide 18: The end moments come out; correct two sign slips of the text
-Block 3 · the second integration by parts The end moments come out; correct two sign slips of the text (3.26) (3.27) corrected Watch out The text’s (3.27) drops the inner minus of (3.26), so its V_L term has the wrong sign, and (3.28) prints +N_i′|_LM_L. The lines here are the corrected ones; the text’s final (3.32)–(3.34) and Worked Example 3.1 are right. SEAA 4243 · 1D Beam Element — Week 3 18
+Block 3 · the second integration by parts The end moments come out; correct two sign slips of the text (3.26) (3.27) corrected Watch out The text’s (3.27) drops the inner minus of (3.26), so its V_L term has the wrong sign, and (3.28) prints +dN_i/dx|_{x=L}M_L. The lines here are the corrected ones; the text’s final (3.32)–(3.34) and Worked Example 3.1 are right. SEAA 4243 · 1D Beam Element — Week 3 18
 
 [slides-19] Slide 19: Stiffness, loads and boundary terms
-Block 3 · the weak form Stiffness, loads and boundary terms (3.28) corrected (3.34) Check Put N_i(0), N_i(L), N_i′(0), N_i′(L) from the table: each b_i is one end force or couple. For i = 4 only −M_L survives, (3.31). SEAA 4243 · 1D Beam Element — Week 3 19
+Block 3 · the weak form Stiffness, loads and boundary terms (3.28) corrected (3.34) Check Put N_i(0), N_i(L), dN_i/dx|_{x=0}, dN_i/dx|_{x=L} from the table: each b_i is one end force or couple. For i = 4 only −M_L survives, (3.31). SEAA 4243 · 1D Beam Element — Week 3 19
 
 [slides-20] Slide 20: 
 Break 10 minutes · back at 1:35
@@ -292,7 +292,7 @@ Break 10 minutes · back at 1:35
 4 Block 4 · 1:35 – 2:00 The element matrix and the consistent loads Second derivatives of the Hermite functions give [k]; the shape functions share the load to forces and couples. SEAA 4243 · 1D Beam Element — Week 3 21
 
 [slides-22] Slide 22: Second derivatives are linear: each k ij is a polynomial integral
-Block 4 · the stiffness matrix Second derivatives are linear: each k_{ij} is a polynomial integral (3.43) (3.41) Watch out The text prints +4/L and +2/L in N_2″ and N_4″ in (3.41)–(3.42): read −4/L and −2/L. Its [k] is right. SEAA 4243 · 1D Beam Element — Week 3 22
+Block 4 · the stiffness matrix Second derivatives are linear: each k_{ij} is a polynomial integral (3.43) (3.41) Watch out The text prints +4/L and +2/L in d²N_2/dx² and d²N_4/dx² in (3.41)–(3.42): read −4/L and −2/L. Its [k] is right. SEAA 4243 · 1D Beam Element — Week 3 22
 
 [slides-23] Slide 23: Forces and couples that bend the element as the load does
 Block 4 · consistent nodal loads Forces and couples that bend the element as the load does (3.45) Point load P at x = a: q_i = P N_i(a) At a = L/2: P/2, PL/8, P/2, −PL/8. SEAA 4243 · 1D Beam Element — Week 3 23
@@ -319,25 +319,25 @@ Block 5 · Worked Example 3.1 · assemble, strike, solve Strike rows and columns
 Activity 4 · answer Reactions from the struck rows; exact end forces from {b} (3.61)–(3.62) (3.65)–(3.66) Check B_1 = 13 kN = 2(4) + 5 and B_2 = 36 kN m = 2(4)(2) + 5(4): statics of the whole cantilever agrees. SEAA 4243 · 1D Beam Element — Week 3 30
 
 [slides-31] Slide 31: Worked Example 3.1 in fe_beam.py, then refine
-Block 5 · software application Worked Example 3.1 in fe_beam.py, then refine 1 · Run the script “Worked Example 3.1” (ne = 2) D_3 … D_6 = −2.101, −1.825, −6.402, −2.301 × 10^{−3} (m, rad): the same as (3.60). B_1 = 13 kN, B_2 = 36 kN m: the same as (3.61)–(3.62). [K] and {R} are the matrices of your hand solution. 2 · Refine: 2, 4 and 8 elements Elements EI w″ at the wall From {b} 2 −35.33 kN m −36 kN m 4 −35.83 kN m
+Block 5 · software application Worked Example 3.1 in fe_beam.py, then refine 1 · Run the script “Worked Example 3.1” (ne = 2) D_3 … D_6 = −2.101, −1.825, −6.402, −2.301 × 10^{−3} (m, rad): the same as (3.60). B_1 = 13 kN, B_2 = 36 kN m: the same as (3.61)–(3.62). [K] and {R} are the matrices of your hand solution. 2 · Refine: 2, 4 and 8 elements Elements EI d²w/dx² at the wall From {b} 2 −35.33 kN m −36 kN m 4 −35.83
 
-[slides-32] Slide 32: EI w″ is poor at the element ends; {b} is exact on every mesh
-Block 5 · recovery of M and V EI w″ is poor at the element ends; {b} is exact on every mesh Why Report reactions and member-end forces from {b} = [k]{d} − {q}; inside an element, by statics from {b} and the load. EI w″ converges, slowly. SEAA 4243 · 1D Beam Element — Week 3 32
+[slides-32] Slide 32: EI d²w/dx² is poor at the element ends; {b} is exact on every mesh
+Block 5 · recovery of M and V EI d²w/dx² is poor at the element ends; {b} is exact on every mesh Why Report reactions and member-end forces from {b} = [k]{d} − {q}; inside an element, by statics from {b} and the load. EI d²w/dx² converges, slowly. SEAA 4243 · 1D Beam Element — Week 3 32
 
 [slides-33] Slide 33: Beam Explorer: what Hermite elements get right
-8 MIN QR Explorer · pairs, one phone Beam Explorer: what Hermite elements get right Scan, then do 1 Tab 1: 2 elements, switch between Linear and Hermite. What happens to the slope at node 2? How large is the error in w between the nodes? 2 Tab 2: press Worked Example 3.1. Read D_3 … D_6, B_1, B_2 and {b} of both elements; check them against your Activity 4. 3 Tab 2: plot M(x). Compare EI w″ at the wall with −36 kN m
+8 MIN QR Explorer · pairs, one phone Beam Explorer: what Hermite elements get right Scan, then do 1 Tab 1: 2 elements, switch between Linear and Hermite. What happens to the slope at node 2? How large is the error in w between the nodes? 2 Tab 2: press Worked Example 3.1. Read D_3 … D_6, B_1, B_2 and {b} of both elements; check them against your Activity 4. 3 Tab 2: plot M(x). Compare EI d²w/dx² at the wall with −36
 
 [slides-34] Slide 34: A simply supported beam, one element
 5 MIN Activity 5 · individual · exit ticket A simply supported beam, one element L = 6 m, EI = 26 660 kN m², uniform q = −10 kN m^{−1}; pin at node 1, roller at node 2 (a) Which dofs are struck? Write the 2 × 2 system left. (b) Solve for θ_1 and θ_2. (c) Find w at midspan from the Hermite functions and compare with the exact 5qL⁴/384EI. Exact or not? Why? Reminder [k] (3.43) and {q} (3.45) of one element; strike rows
 
 [slides-35] Slide 35: Next week: the plane truss
-Wrap-up · what to take away and what to prepare Next week: the plane truss Today in five lines dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q; two conditions per end: w or V, θ or M. Hermite cubics: w and θ at each node, C¹ between elements; nodal values exact. Two integrations by parts: k_{ij} = ∫ EI N_i″N_j″ dx; b_i are the end forces and couples. Uniform q → qL/2, ±qL²/12; point load → P N_i(a). Assemble, strike, sol
+Wrap-up · what to take away and what to prepare Next week: the plane truss Today in five lines dV/dx = q, dM/dx = V, M = EI d²w/dx² → EI d⁴w/dx⁴ = q; two conditions per end: w or V, θ or M. Hermite cubics: w and θ at each node, C¹ between elements; nodal values exact. Two integrations by parts: k_{ij} = ∫ EI (d²N_i/dx²)(d²N_j/dx²) dx; b_i are the end forces and couples. Uniform q → qL/2, ±qL²/12; point load → P N_i(a
 
 [examples-y1] Example 1 · A point load inside one element: consistent loads, solution and recovery
 Exam type N_i(a), {q} = P{N(a)}, one element, reactions, w and M under the load Units kN, m Source text §3.3–§3.7, new data 20 marks Question A simply supported beam 6 m long (EI = 26 660 kN m²) carries a point load of 20 kN downward at 2 m from the left support. It is modelled with one beam element. (a) Evaluate the shape functions at the load and the consistent load vector, and check it. (b) Assemble, impose the supports and solve for the end rotations. (c) Find the reactions. (d) Find the deflection and the bending moment under the load, from the FE field and from the end forces, and compare with the exact values.
 [Figure: The beam of Example 1.]
 Physical picture. The load sits at L/3, so the left support takes two thirds of it, 13.33 kN, and the right one 6.67 kN; the moment under the load is Pab/L = 26.67 kN m. With only end rotations as unknowns, the cubic of one element cannot reproduce the kink of the deflected shape under a point load: expect exact end rotations but a poor deflection under the load, unless it is recovered by statics.
-Plan. N_i(a) → {q} = P{N(a)} with checks → [k] → strike w_1, w_2 → θ_1, θ_2 → struck rows for B_1, B_3 → w_h(a), EI w_h″(a) against statics from {b}.
+Plan. N_i(a) → {q} = P{N(a)} with checks → [k] → strike w_1, w_2 → θ_1, θ_2 → struck rows for B_1, B_3 → w_h(a), EI d²w_h/dx²|_{x=a} against statics from {b}.
 ## Step 1 (a) Shape functions at the load [4]
 EQUATION : [equation y1_data: source not available in the page]
 EQUATION (3.19): [equation e_N: source not available in the page]
@@ -358,7 +358,7 @@ EQUATION : [equation y1_w: source not available in the page]
 EQUATION : [equation y1_exact: source not available in the page]
 EQUATION : [equation y1_M: source not available in the page]
 [Figure: Example 1: the FE field of one element against the exact deflection recovered from the end forces.]
-Answer. θ_1 = −1.667 × 10^{−3} rad, θ_2 = 1.334 × 10^{−3} rad (exact); B_1 = 13.33 kN, B_3 = 6.67 kN; under the load w = −2.667 mm and M = 26.67 kN m by statics from {b}; the FE field gives −2.075 mm (22% low) and 14.81 kN m. Interpretation The nodal values are exact even with a load inside the element, because the consistent loads P N_i(a) do the same work as the point load in any Hermite motion of the element. Between the nodes the element has only a cubic, which cannot bend sharply under the load; that is why w_h and EI w_h″ are poor there. Two remedies: put a node under every point load (then two elements give the exact answer at the load), or keep the nodal values and recover w and M by statics from {b}, as fe_beam.recover does. Marking scheme (suggested) · 20 What earns the marks Marks
+Answer. θ_1 = −1.667 × 10^{−3} rad, θ_2 = 1.334 × 10^{−3} rad (exact); B_1 = 13.33 kN, B_3 = 6.67 kN; under the load w = −2.667 mm and M = 26.67 kN m by statics from {b}; the FE field gives −2.075 mm (22% low) and 14.81 kN m. Interpretation The nodal values are exact even with a load inside the element, because the consistent loads P N_i(a) do the same work as the point load in any Hermite motion of the element. Between the nodes the element has only a cubic, which cannot bend sharply under the load; that is why w_h and EI d²w_h/dx² are poor there. Two remedies: put a node under every point load (then two elements give the exact answer at the load), or keep the nodal values and recover w and M by statics from {b}, as fe_beam.recover does. Marking scheme (suggested) · 20 What earns the marks Marks
 N_i(a) with both checks 4
 {q} = P{N(a)} and the total-load check 4
 [k], condensation and θ_1, θ_2 5
@@ -389,8 +389,8 @@ EQUATION : [equation y2_check: source not available in the page]
 ## Step 5 (d) End forces and the moment diagram [3]
 EQUATION : [equation y2_b: source not available in the page]
 EQUATION : [equation y2_M: source not available in the page]
-[Figure: Example 2: bending moment by statics from {b}, against EI w″ of the FE field.]
-Answer. θ_2 = 1.5625 × 10^{−4} rad, w_3 = −0.354 mm, θ_3 = −3.4375 × 10^{−4} rad; B_1 = 31.5 kN, B_2 = 27.5 kN m (anticlockwise), B_3 = 38.5 kN; M = −27.5 kN m at the wall, −20 kN m over the roller, 13.84 kN m sagging at 2.625 m. Interpretation θ_2 is positive: the span load turns the roller section anticlockwise (+7.81 × 10^{−4} rad on its own); the overhang load turns it back clockwise (−6.25 × 10^{−4} rad on its own), but less. One element per span gives exact nodal values and exact end forces, but its own field is poor inside the loaded span: EI w″ is the straight line from −2.5 to 5.0 kN m, nowhere near the parabola, and w_h at mid-span is −0.098 mm against the exact −0.586 mm. In the unloaded overhang the field is exact, because there the exact w is itself a cubic. Report the moment diagram from {b}; check it by statics: the overhang alone gives −20 kN m at the roller. Marking scheme (suggested) · 20 What earns the marks Marks
+[Figure: Example 2: bending moment by statics from {b}, against EI d²w/dx² of the FE field.]
+Answer. θ_2 = 1.5625 × 10^{−4} rad, w_3 = −0.354 mm, θ_3 = −3.4375 × 10^{−4} rad; B_1 = 31.5 kN, B_2 = 27.5 kN m (anticlockwise), B_3 = 38.5 kN; M = −27.5 kN m at the wall, −20 kN m over the roller, 13.84 kN m sagging at 2.625 m. Interpretation θ_2 is positive: the span load turns the roller section anticlockwise (+7.81 × 10^{−4} rad on its own); the overhang load turns it back clockwise (−6.25 × 10^{−4} rad on its own), but less. One element per span gives exact nodal values and exact end forces, but its own field is poor inside the loaded span: EI d²w/dx² is the straight line from −2.5 to 5.0 kN m, nowhere near the parabola, and w_h at mid-span is −0.098 mm against the exact −0.586 mm. In the unloaded overhang the field is exact, because there the exact w is itself a cubic. Report the moment diagram from {b}; check it by statics: the overhang alone gives −20 kN m at the roller. Marking scheme (suggested) · 20 What earns the marks Marks
 [k]^1, [k]^2 and {q}^1 4
 [K] with the node-2 block, {R} with P at R_5 5
 Condensation and D_4, D_5, D_6 with a check 4
@@ -399,7 +399,7 @@ B_1, B_2, B_3 with the equilibrium checks 4
 Total 20
 
 [examples-y3] Example 3 · The text’s Worked Example 3.1: a cantilever with two elements, checked
-Exam type element matrices, assembly, supports, D, reactions, end forces, comparison with the exact solution Units kN, m Source text §3.8 20 marks Question The cantilever of the figure (E = 200 × 10^6 kN m^{−2}, I = 1.333 × 10^{−4} m⁴, L = 4 m) carries 2 kN m^{−1} along its length and 5 kN at its free end, both downward. It is modelled with two equal beam elements. (a) Form [k] and {r} of each element. (b) Assemble, impose the support and solve. (c) Find the reactions and the end forces of both elements, and state the bending moment and shear at x = 0, 2 and 4 m. (d) Compare with the exact solution (3.52) and comment on M = EI w″.
+Exam type element matrices, assembly, supports, D, reactions, end forces, comparison with the exact solution Units kN, m Source text §3.8 20 marks Question The cantilever of the figure (E = 200 × 10^6 kN m^{−2}, I = 1.333 × 10^{−4} m⁴, L = 4 m) carries 2 kN m^{−1} along its length and 5 kN at its free end, both downward. It is modelled with two equal beam elements. (a) Form [k] and {r} of each element. (b) Assemble, impose the support and solve. (c) Find the reactions and the end forces of both elements, and state the bending moment and shear at x = 0, 2 and 4 m. (d) Compare with the exact solution (3.52) and comment on M = EI d²w/dx².
 [Figure: The cantilever of Example 3 (text Fig. 3.7).]
 Physical picture. The wall carries the whole load, 5 + 2(4) = 13 kN, and its moment, 5(4) + 8(2) = 36 kN m; the beam hogs throughout, from −36 kN m at the wall to 0 at the tip. The exact tip deflection is −6.402 mm. Expect the two elements to reproduce the nodal values exactly; the question is what they give between the nodes and for M.
 Plan. [k], {q} with the b’s → [K], {R} with P in R_5 → strike D_1, D_2 → D → B_1, B_2 from rows 1, 2 → {b} = [k]{d} − {q} → M, V → compare.
@@ -423,13 +423,13 @@ EQUATION : [equation e_we_wex: source not available in the page]
 EQUATION : [equation e_we_MV: source not available in the page]
 EQUATION : [equation e_we_feMV: source not available in the page]
 [Figure: Example 3: M and V from the FE field and from {b} against the exact diagrams.]
-D, the reactions and the end forces equal the exact values. EI w″ of the field is −35.33 kN m at the wall, 0.67 kN m = |q|L_e²/12 off; EI w‴ is 11 and 7 kN, constant in each element.
-Interpretation The two elements are not a poor model, although the text, which shows the FE values only at the nodes (Fig. 3.8), calls them so: the nodal values are exact and the cubic field is within 3.13 μm of the exact deflection. What is poor is the derivative: EI w″ is a straight line in each element where the exact moment is a parabola, and EI w‴ a constant where the shear varies. The end forces {b} carry the element’s equilibrium with its consistent loads and are exact on any mesh. Report the wall moment as 36 kN m (hogging), from b^1_2, not as 35.33 kN m. Marking scheme (suggested) · 20 What earns the marks Marks
+D, the reactions and the end forces equal the exact values. EI d²w/dx² of the field is −35.33 kN m at the wall, 0.67 kN m = |q|L_e²/12 off; EI d³w/dx³ is 11 and 7 kN, constant in each element.
+Interpretation The two elements are not a poor model, although the text, which shows the FE values only at the nodes (Fig. 3.8), calls them so: the nodal values are exact and the cubic field is within 3.13 μm of the exact deflection. What is poor is the derivative: EI d²w/dx² is a straight line in each element where the exact moment is a parabola, and EI d³w/dx³ a constant where the shear varies. The end forces {b} carry the element’s equilibrium with its consistent loads and are exact on any mesh. Report the wall moment as 36 kN m (hogging), from b^1_2, not as 35.33 kN m. Marking scheme (suggested) · 20 What earns the marks Marks
 [k] and {r} of both elements, with P and the b’s 4
 [K] and {R} 4
 Condensation and D with a check 4
 B_1, B_2, {b} of both elements, M and V at the nodes 4
-Comparison with (3.52) and the comment on EI w″ 4
+Comparison with (3.52) and the comment on EI d²w/dx² 4
 Total 20
 
 [exercises-b1] Exercise B1 · Consistent loads of a point load
@@ -454,7 +454,7 @@ Hints and the solution are in the app; the tutor gives the next hint only.
 - Entry k_{22} of the beam element stiffness matrix is
 - A point load P acts at mid-length of an element of length L. The consistent couple q_2 at node 1 is
 - How do the two-element nodal deflections of Worked Example 3.1 compare with the exact solution (3.52)?
-- With two elements, EI w″ at the wall of the worked example is −35.33 kN m against the exact −36 kN m. Which statement is right?
+- With two elements, EI d²w/dx² at the wall of the worked example is −35.33 kN m against the exact −36 kN m. Which statement is right?
 - A student models a cantilever (fixed at x = 0, L = 4 m, EI = 26 660 kN m², uniform q = −2 kN m^{−1} , no tip load) with one beam element. One line contains the slip. Which one?
 
 [lab-c1] Explorer task 1 · Tab 1: Take 2 elements and switch between Linear (w only) and Hermite (w and θ). What happens to the slope at node 2, and how large is the error in w between the nodes?
@@ -465,8 +465,8 @@ Ticks itself: detected when the worked example’s cantilever has been interpola
 Ticks itself: detected when the Worked Example 3.1 button is pressed · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
-[lab-recover] Explorer task 3 · Tab 2: Stay on the worked example and plot M(x). Compare EI w″ at the wall with the exact −36 kN m and with the end moment from {b}. Then refine: how many elements until EI w″ at the wall is within 1%?
-Ticks itself: detected when M(x) is plotted for the worked example and EI w″ at the wall is within 1% of the exact moment · not ticked? mark done
+[lab-recover] Explorer task 3 · Tab 2: Stay on the worked example and plot M(x). Compare EI d²w/dx² at the wall with the exact −36 kN m and with the end moment from {b}. Then refine: how many elements until EI d²w/dx² at the wall is within 1%?
+Ticks itself: detected when M(x) is plotted for the worked example and EI d²w/dx² at the wall is within 1% of the exact moment · not ticked? mark done
 (The task's answer fields are checked in the app; they are not included here.)
 
 [lab-assem] Explorer task 4 · Tab 3: Two elements, the worked example: press Next until the solve step. Which cells does element 2 add to? What are K_{33} , K_{34} , K_{44} , and what do the struck rows 1 and 2 give?
@@ -487,7 +487,7 @@ reactions from the struck rows, element end forces {b} = [k]{d} - {q}, and the d
 slope,
 
 [lab-run] Lab · Run the code in your browser
-Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 3.1 M from EI w″ or from {b} Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
+Run the code in your browser trial Edit a short script and run it here, with no installation. Python runs on your own device; nothing is sent anywhere. The first run downloads Python, about 9 MB (about 20 MB once a script plots), and takes 10–30 s; later runs take a second or two. Worked Example 3.1 M from EI d²w/dx² or from {b} Course example ▶ Run ■ Stop Reset script Ctrl+Enter (⌘+Enter) runs. Your edits are kept in this browser; Reset script brings back the original. For an assignment or a project, download the code above and run it on your computer.
 
 [feedback-tab] Feedback tab
 The Feedback tab, the last tab of the page: rate this part from 1 to 5 and say what helped, write the muddiest point (what is still unclear), report a mistake in a section (a typo, a wrong sign, a broken button), like the page, and read What's new. It is anonymous and goes only to the lecturer, to improve the page; it is not used for marks.
@@ -523,16 +523,16 @@ natural boundary condition: A prescribed V or M at an end; it enters through the
 Hermite shape functions: The cubics N_1 … N_4 (3.19) interpolating the nodal deflections and slopes of a beam element.
 
 [glossary-c-continuity] Glossary: C¹ continuity
-C¹ continuity: Deflection and slope both continuous between elements, as a beam needs because its weak form contains w″.
+C¹ continuity: Deflection and slope both continuous between elements, as a beam needs because its weak form contains d²w/dx².
 
 [glossary-integration-by-parts-twice] Glossary: integration by parts (twice)
-integration by parts (twice): Moves derivatives from w⁗ to N_i until both carry second derivatives; brings out the end shears, then the end moments.
+integration by parts (twice): Moves derivatives from d⁴w/dx⁴ to N_i until both carry second derivatives; brings out the end shears, then the end moments.
 
 [glossary-boundary-terms-b-i] Glossary: boundary terms b_i
 boundary terms b_i: The end forces (b_1 , b_3 ) and couples (b_2 , b_4 ) on an element: loads, reactions, or internal forces that cancel on assembly.
 
 [glossary-beam-stiffness-matrix-k] Glossary: beam stiffness matrix [k]
-beam stiffness matrix [k]: k_{ij} = ∫ EI N_i ″N_j ″ dx, (EI/L³)[12 6L −12 6L; …], (3.43).
+beam stiffness matrix [k]: k_{ij} = ∫ EI (d²N_i /dx²)(d²N_j /dx²) dx, (EI/L³)[12 6L −12 6L; …], (3.43).
 
 [glossary-consistent-equivalent-nodal-loads] Glossary: consistent (equivalent) nodal loads
 consistent (equivalent) nodal loads: q_i = ∫ qN_i dx: forces and couples at the nodes that bend the element as the load does; uniform q gives qL/2 and ±qL²/12.
@@ -550,7 +550,7 @@ reactions B: Force at a held deflection, couple at a held rotation, from the str
 element end forces {b}: {b} = [k]{d} − {q} (3.65): b_1 = V(0), b_2 = −M(0), b_3 = −V(L), b_4 = M(L); exact.
 
 [glossary-recovery-of-m-and-v] Glossary: recovery of M and V
-recovery of M and V: Moment and shear inside an element by statics from its {b}; exact, unlike EI w″ and EI w‴ of the field.
+recovery of M and V: Moment and shear inside an element by statics from its {b}; exact, unlike EI d²w/dx² and EI d³w/dx³ of the field.
 
 [glossary-nodal-exactness] Glossary: nodal exactness
 nodal exactness: For constant EI, Hermite elements with consistent loads give exact nodal deflections and rotations for any load.

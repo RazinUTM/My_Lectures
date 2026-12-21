@@ -63,7 +63,7 @@ D.divider("d1", "1", "What Galerkin changes", "Shape functions and dofs, integra
 D.content("three", "Block 1 · three changes", "The Galerkin weighted residual method",
           D.eqpanel("g_compare", maxw=1500)
           + row(D.card(D.h3("1 · Shape functions and dofs") + D.p("The unknowns u<sub>i</sub> are nodal displacements: numbers an engineer can check.", 28), extra="flex:1"),
-                D.card(D.h3("2 · Integration by parts") + D.p("Lowers u″ to u′ and produces the force (natural) boundary terms by itself.", 28), extra="flex:1"),
+                D.card(D.h3("2 · Integration by parts") + D.p("Lowers d²u/dx² to du/dx and produces the force (natural) boundary terms by itself.", 28), extra="flex:1"),
                 D.card(D.h3("3 · Essential conditions last") + D.p("A known displacement is a known dof: imposed after assembly, before solving.", 28), extra="flex:1"), align="stretch")
           + D.eqpanel("d_strong_weak", maxw=1500, bg=WHITE),
           notes="Bubnov–Galerkin: weights = shape functions (symmetric [k]). Petrov–Galerkin: other weights.")

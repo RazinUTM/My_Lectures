@@ -238,7 +238,7 @@ D.content("we-c", "Activity 3 · answer", "Four unknowns, then five reactions fr
 
 # ---- block 4 -------------------------------------------------------------------------------
 D.divider("d4", "4", "Back to the members, and two checks", "From {D} to each member’s {b′}, then N, V, M with the structural signs, the moment diagram, and a propped cantilever and a portal frame by hand.",
-          "Block 4 · 2:05 – 3:00", section="Block 4: {b'} in local axes, N, V, M, the moment diagram of Worked Example 4.2, statics against EI v'', classical checks; QR Explorer; exit ticket and summary",
+          "Block 4 · 2:05 – 3:00", section="Block 4: {b'} in local axes, N, V, M, the moment diagram of Worked Example 4.2, statics against EI d^2v/dx^2, classical checks; QR Explorer; exit ticket and summary",
           notes="Fifty-five minutes: back-substitution, N V M, Activity 4, the diagrams, the classical checks, the QR Explorer and the exit ticket.")
 D.content("back", "Block 4 · back-substitution", "Pick, rotate, multiply: the element equation gives the end forces",
           D.eqpanel("f_back", maxh=140, bg=WHITE, pad=TIGHT)
@@ -271,12 +271,12 @@ D.content("we-nvm", "Activity 4 · answer, and the diagrams", "Both members in c
                 callout("Rigid knee: b′<sup>1</sup><sub>6</sub> + b′<sup>2</sup><sub>3</sub> = −2.47 + 2.47 = 0, so both members carry M = −2.47 kN m there. Column: N = −8.42 kN, M from 0 at the pin.", "ok", 24), gap=24, align="center"),
           notes="The moment diagram is drawn on the tension side. The column carries the 8.42 kN the beam hands to it; the beam is pushed by the 10 kN plus the 0.49 kN from the pin. "
                 "The knee moment is small because the pinned column is flexible in bending compared with the clamped beam. M(4) = -8.79 kN m equals the reaction B9.")
-D.content("statics", "Block 4 · why M comes from statics, not from EI v″", "Nodal values are exact; the element’s curvature is a straight line",
+D.content("statics", "Block 4 · why M comes from statics, not from EI <span style=\"text-transform:none\">d²v/dx²</span>", "Nodal values are exact; the element’s curvature is a straight line",
           figbox(D.fig("fig_beamM", width=1120))
           + row(D.eqpanel("f_mesh", maxw=900, pad=TIGHT),
                 callout("Tables 4.4–4.6, “Software” column: the reactions 0.50, −10.50, 11.58, −8.78 match a run with the caption’s I = 1 × 10<sup>−4</sup>. Table 4.6’s −4.43 should read −8.43.", "warn", 24), gap=24, align="center"),
-          notes="EI v'' from the Hermite cubic is linear in each element, so one element cannot follow the parabola of M under a uniform load. "
-                "M from {b'} by statics is exact on any mesh, because Euler-Bernoulli elements with consistent loads give exact nodal values. More elements improve EI v'' between the nodes (error falls as h^2); the nodal values do not change.")
+          notes="EI d^2v/dx^2 from the Hermite cubic is linear in each element, so one element cannot follow the parabola of M under a uniform load. "
+                "M from {b'} by statics is exact on any mesh, because Euler-Bernoulli elements with consistent loads give exact nodal values. More elements improve EI d^2v/dx^2 between the nodes (error falls as h^2); the nodal values do not change.")
 D.content("checks", "Block 4 · two classical checks", "A propped cantilever and a portal frame, by hand and by FE",
           row(figbox(D.fig("fig_checks", width=740)),
               col(D.eqpanel("f_prop", maxw=760, pad=TIGHT),

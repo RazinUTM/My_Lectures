@@ -132,6 +132,33 @@ const ok = (c, msg) => { if (c) passes++; else { fails++; console.log('FAIL ' + 
   // ---------- without storage ----------
   const q = await mk(1280, 800); await q.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
   const e1 = errs.length; await q.goto(url + '#' + (ex ? ex.id : 'home')); await q.waitForTimeout(300); ok(errs.length === e1 && (await q.locator('#view').textContent()).length > 200, 'the page fails when storage is blocked: ' + errs.slice(e1).join(' | '));
+  // ---- calculations set downwards: a chain's continuation lines start with "=" under the "=" of its first line, and no text is lost
+  const bk = { ex: await p.evaluate(() => { const o = []; for (const c of window.BOOK.chapters) for (const e of c.examples) o.push({ id: e.id, rows: e.rows.map((r) => r.html).join('') }); return o; }) };
+  for (const [w, h] of [[1440, 900], [390, 800]]) {
+    const s2 = await mk(w, h); let lines = 0, chains = 0, off = 0, lost = 0;
+    for (const e of bk.ex) {
+      await go(s2, e.id);
+      const r = await s2.evaluate(([html]) => {
+        const strip = (x) => x.replace(/\s+/g, '');
+        const src = document.createElement('div'); src.innerHTML = html;
+        const plain = (root) => { const c = root.cloneNode(true); c.querySelectorAll('.katex-mathml, .ans, aside, table, d-m, i-m, figure').forEach((x) => x.remove()); return strip(c.textContent); };
+        const a = plain(src), b = [...document.querySelectorAll('#sheet .calc .body')].map((x) => plain(x)).join('');
+        let off = 0, chains = 0;
+        document.querySelectorAll('#sheet .cl.cont').forEach((c) => {
+          const h = c._head, x = h && h.querySelector('.mrel:not(.mtight)'), y = c.querySelector('.mrel:not(.mtight)'); if (!x || !y) return; chains++;
+          const d = Math.abs(x.getBoundingClientRect().left - y.getBoundingClientRect().left), wide = x.getBoundingClientRect().left - c.getBoundingClientRect().left > c.parentNode.getBoundingClientRect().width * 0.45;
+          if (d > 2 && !wide) off++;
+        });
+        return { lines: document.querySelectorAll('#sheet .cl').length, chains, off, lost: a === b ? 0 : 1 };
+      }, [e.rows]);
+      lines += r.lines; chains += r.chains; off += r.off; lost += r.lost;
+      ok(r.lost === 0, `${e.id} (${w} px): the words of the steps changed when the calculations were set downwards`);
+      ok(r.off === 0, `${e.id} (${w} px): ${r.off} continuation line(s) do not start under the "=" of their chain`);
+    }
+    ok(lines > 500 && chains > 100, `calculations set downwards (${w} px): only ${lines} lines and ${chains} chains`);
+    console.log(`calculations set downwards at ${w} px: ${lines} lines, ${chains} continuation lines, ${off} out of line, ${lost} example(s) with changed words`);
+    await s2.close();
+  }
   await b.close();
   console.log(`${passes} checks passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);

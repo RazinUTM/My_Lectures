@@ -71,6 +71,9 @@
     'types.h': ['Index of question types', 'Indeks jenis soalan'], 'types.lead': ['Appendix B of the book: every worked example and practice problem under the type of question it answers. Name the type first, then follow its steps.', 'Appendix B buku: setiap worked example dan practice problem di bawah jenis soalan yang dijawabnya. Kenal pasti jenis soalan dahulu, kemudian ikut langkahnya.'],
     'types.type': ['Question type', 'Jenis soalan'], 'types.ex': ['Worked examples', 'Worked examples'], 'types.pp': ['Practice problems', 'Practice problems'],
     'f.h': ['Formula sheet', 'Formula sheet'], 'f.open': ['Open as a page', 'Buka sebagai halaman'], 'close': ['Close', 'Tutup'], 'fig': ['Figure', 'Figure'], 'fig.zoom': ['Enlarge {n}', 'Besarkan {n}'], 'fig.sketch': ['Drawing in the book', 'Lukisan dalam buku'],
+    'tip.calc.k': ['Calculator', 'Calculator'], 'tip.calc.h': ['solve it in matrix mode.', 'selesaikan dalam matrix mode.'],
+    'tip.calc.b': ['The lecturer\u2019s advice: enter the coefficient matrix as MatA and the right-hand side as MatB, then compute MatA\u207b\u00b9 \u00d7 MatB. For two to four unknowns the simultaneous-equation mode gives the same. Write the system and the answers on your paper; the lines of this step are the route by hand, which shows what the calculator does.',
+      'Nasihat pensyarah: masukkan coefficient matrix sebagai MatA dan right-hand side sebagai MatB, kemudian kira MatA\u207b\u00b9 \u00d7 MatB. Untuk dua hingga empat unknown, mode simultaneous equation memberi jawapan yang sama. Tulis sistem dan jawapannya di atas kertas; baris-baris dalam langkah ini ialah cara by hand, yang menunjukkan apa yang calculator buat.'],
     'about.h': ['How to use this page and the book', 'Cara guna halaman ini dan buku'], 'about.app': ['This page', 'Halaman ini'],
     'guide.h': ['About this screen', 'Tentang skrin ini'],
     'g.tabs': ['Chapter tabs', 'Tab bab'], 'g.tabs.d': ['Overview lists everything and lets you search and filter. Each chapter tab opens that chapter; the count beside it is the number of items you have finished.', 'Gambaran menyenaraikan semuanya dan membolehkan carian serta tapisan. Setiap tab bab membuka bab itu; kiraan di sebelahnya ialah bilangan item yang anda sudah selesaikan.'],
@@ -156,6 +159,138 @@
   function isSketch(num) { return /^S/.test(num); }   // a drawing of the book without a figure number
   function figName(num) { return isSketch(num) ? t('fig.sketch') : t('fig') + ' ' + num; }
   function figCap(num) { var f = B.figs[num]; return (isSketch(num) ? '' : '<b>' + t('fig') + ' ' + num + '</b>&ensp;') + (f ? f.caption : ''); }
+
+  /* ---------- calculations set downwards ----------
+     The book runs a calculation on inside the line of a paragraph. On the sheet every sentence of a calculation takes a line of its own,
+     a chain a = b = c goes down with its equals signs under one another, and a display with several equalities is set the same way.
+     Only line breaks are added: no word and no symbol changes. */
+  var CHAIN = { '=': 1, '\\approx': 1, '\\simeq': 1, '\\equiv': 1 }, ARROW = { '\\Rightarrow': 1, '\\Longrightarrow': 1, '\\implies': 1, '\\Leftrightarrow': 1 }, QUAD = { '\\quad': 1, '\\qquad': 1 };
+  function scanTex(tex) {   // the relations, arrows and wide spaces at the top level of a formula; null if it is set in rows already or its brackets do not balance
+    var out = [], d = 0, i = 0, m, c;
+    while (i < tex.length) {
+      c = tex.charAt(i);
+      if (c === '\\') {
+        m = /^\\(?:[a-zA-Z]+|[\s\S])?/.exec(tex.slice(i))[0];
+        if (m === '\\begin' || m === '\\{') d++; else if (m === '\\end' || m === '\\}') d--;
+        else if (d === 0) { if (m === '\\\\' || m === '\\tag') return null; if (CHAIN[m] || ARROW[m] || QUAD[m]) out.push({ i: i, n: m.length, k: CHAIN[m] ? 'rel' : ARROW[m] ? 'arrow' : 'quad' }); }
+        if (d < 0) return null; i += m.length; continue;
+      }
+      if (c === '{' || c === '(' || c === '[') d++; else if (c === '}' || c === ')' || c === ']') d--;
+      else if (d === 0) { if (c === '=') out.push({ i: i, n: 1, k: 'rel' }); else if (c === '&') return null; }
+      if (d < 0) return null; i++;
+    }
+    return d === 0 ? out : null;
+  }
+  function texSegs(tex) {   // the formula cut at its arrows and wide spaces: [{pre, body, rels: [offsets in body]}]
+    var marks = scanTex(tex); if (!marks) return null;
+    var segs = [], a = 0, pre = '';
+    function push(e) { var body = tex.slice(a, e), rels = []; marks.forEach(function (k) { if (k.k === 'rel' && k.i >= a && k.i < e) rels.push(k.i - a); }); if (body.trim() || pre) segs.push({ pre: pre, body: body, rels: rels }); }
+    marks.forEach(function (k) { if (k.k === 'rel') return; push(k.i); a = k.i + k.n; pre = k.k === 'arrow' ? tex.substr(k.i, k.n) + '\\ ' : ''; });
+    push(tex.length);
+    return segs;
+  }
+  function isEq(tex) { var m = scanTex(tex); return !!m && m.some(function (k) { return k.k === 'rel'; }); }
+  function texOk(tex, display) { try { window.katex.renderToString(tex, { displayMode: !!display, throwOnError: true, strict: 'ignore', macros: MACROS, trust: false }); return true; } catch (e) { return false; } }
+  function texRows(tex) {   // a formula in a line of text as rows [{tex, cont}], or null when it stays whole
+    if (tex.length < 30) return null;
+    var segs = texSegs(tex), rows = []; if (!segs) return null;
+    segs.forEach(function (g) {
+      if (g.rels.length < 2 || g.body.length < 26) { rows.push({ tex: g.pre + g.body, cont: false }); return; }
+      rows.push({ tex: g.pre + g.body.slice(0, g.rels[1]), cont: false });
+      for (var j = 1; j < g.rels.length; j++) rows.push({ tex: '{}' + g.body.slice(g.rels[j], j + 1 < g.rels.length ? g.rels[j + 1] : g.body.length), cont: true });
+    });
+    if (rows.length < 2) return null;
+    for (var i = 0; i < rows.length; i++) { rows[i].tex = rows[i].tex.trim(); if (!texOk(rows[i].tex)) return null; }
+    return rows;
+  }
+  function texAligned(tex) {   // a display with a chain or with several formulas, as one aligned block; null when it stays as it is
+    if (tex.length < 40) return null;
+    var segs = texSegs(tex), lines = [], n = 0; if (!segs) return null;
+    for (var i = 0; i < segs.length; i++) {
+      var g = segs[i]; if (!g.rels.length) return null;
+      var chain = g.rels.length > 1 && g.body.length >= 26, end = chain ? g.rels[1] : g.body.length;
+      lines.push(g.pre + g.body.slice(0, g.rels[0]) + '&' + g.body.slice(g.rels[0], end));
+      if (chain) for (var j = 1; j < g.rels.length; j++) lines.push('&' + g.body.slice(g.rels[j], j + 1 < g.rels.length ? g.rels[j + 1] : g.body.length));
+      n++;
+    }
+    if (lines.length < 2) return null;
+    var out = '\\begin{aligned} ' + lines.map(function (x) { return x.trim(); }).join(' \\\\[2pt] ') + ' \\end{aligned}';
+    return texOk(out, true) ? out : null;
+  }
+  var ABBR = /(?:\b(?:Eqs?|Figs?|No|vs|cf|Sec|approx|e\.g|i\.e)|\([A-Za-z0-9])$/;
+  function sentences(text) {   // a text cut after the full stops (and check marks) that end a sentence: ['…. ', '…']
+    var out = [], a = 0, re = /([.!?]|\u2713)\s+/g, m;
+    while ((m = re.exec(text))) {
+      var e = m.index + m[0].length, nx = text.charAt(e);
+      if (m[1] !== '\u2713') { if (nx && !/[A-Z(\[\u201c"]/.test(nx)) continue; if (ABBR.test(text.slice(a, m.index))) continue; }
+      out.push(text.slice(a, e)); a = e;
+    }
+    if (a < text.length) out.push(text.slice(a));
+    return out;
+  }
+  var JOIN = /^([\s\S]*?)(\s*)\b((?:and|so|then|hence|or|thus|giving|while|where|but|with|i\.e\.)\s*)$/;
+  function stackPara(P) {
+    var kids = [].slice.call(P.childNodes), i, sents = [[]], last = sents[0];
+    for (i = 0; i < kids.length; i++) if (kids[i].nodeType === 1 && !/^(I-M|B|I|EM|STRONG|A|SPAN|SUB|SUP|CODE|BR)$/.test(kids[i].tagName)) return;
+    function eos() { if (last.length) { last = []; sents.push(last); } }
+    kids.forEach(function (n) {
+      if (n.nodeType === 3) { var ps = sentences(n.nodeValue); ps.forEach(function (x, j) { last.push({ t: x }); if (j < ps.length - 1 || /(?:[.!?]|\u2713)\s+$/.test(x) && !ABBR.test(x.replace(/[.!?]\s+$/, ''))) eos(); }); }
+      else if (n.tagName === 'I-M') last.push({ m: n, tex: n.textContent });
+      else if (n.tagName === 'BR') eos();
+      else last.push({ el: n });
+    });
+    if (!last.length) sents.pop();
+    var any = false;
+    sents.forEach(function (sn) {
+      var math = 0, text = 0, big = 0, split = false, lead = false;
+      sn.forEach(function (k, j) {
+        if (k.t) text += k.t.length; else if (k.el) text += k.el.textContent.length;
+        else { math += k.tex.length; k.eq = isEq(k.tex); k.rows = k.eq ? texRows(k.tex) : null; k.lead = /^\s*(?:\{\}\s*)?(?:=|\\approx|\\simeq)/.test(k.tex); if (k.eq && k.tex.length >= 16) big++; if (k.rows) split = true; if (k.lead && j) lead = true; }
+      });
+      sn.calc = split || lead || big >= 2 || (big === 1 && math >= 0.6 * text);
+      if (sn.calc) any = true;
+    });
+    if (!any) return;
+    var rows = [], cur = null, head = null;
+    function row(cls) { cur = D.createElement('span'); cur.className = 'cl ' + cls; rows.push(cur); return cur; }
+    sents.forEach(function (sn) {
+      if (!sn.calc) { if (!cur || cur.className !== 'cl prose') row('prose'); sn.forEach(function (k) { cur.appendChild(k.t ? D.createTextNode(k.t) : k.m || k.el); }); return; }
+      row('eqn'); var prev = null, gap = null, gaps = 0;
+      sn.forEach(function (k) {
+        if (k.t) { gap = D.createTextNode(k.t); gaps++; cur.appendChild(gap); return; }
+        if (k.el) { gaps += 2; cur.appendChild(k.el); return; }
+        if (k.lead && cur.childNodes.length) { row('eqn cont'); cur._head = head; }
+        else if (k.eq && prev && gaps === 1 && gap.nodeValue.length <= 22 && (prev.tex.length >= 16 || k.tex.length >= 16)) {
+          var g = gap.nodeValue, c = Math.max(g.lastIndexOf(','), g.lastIndexOf(';'), g.lastIndexOf(':')), m = c < 0 ? JOIN.exec(g) : null, a = c >= 0 ? g.slice(0, c + 1) : m ? m[1] : null, b = c >= 0 ? g.slice(c + 1).replace(/^\s+/, '') : m ? m[3] : '';
+          if (a !== null) { gap.nodeValue = a; row('eqn'); if (b) cur.appendChild(D.createTextNode(b)); }
+        }
+        if (k.rows) k.rows.forEach(function (r, j) {
+          if (j) { row('eqn' + (r.cont ? ' cont' : '')); cur._head = head; }
+          var el = D.createElement('i-m'); el.textContent = r.tex; cur.appendChild(el); if (!r.cont) head = el;
+        });
+        else { cur.appendChild(k.m); if (k.eq && !k.lead) head = k.m; }
+        if (k.eq) { prev = k; gaps = 0; gap = null; } else gaps += 2;
+      });
+    });
+    while (P.firstChild) P.removeChild(P.firstChild);   // what is left are the pieces that were set again in the rows
+    if (rows.length < 2) { rows.forEach(function (r) { while (r.firstChild) P.appendChild(r.firstChild); }); return; }
+    rows.forEach(function (r) { P.appendChild(r); }); P.classList.add('stk');
+  }
+  function stackAll(root) {
+    $$('#sheet .calc .body, .ppans', root).forEach(function (box) {
+      $$('p, li', box).forEach(function (P) { if (!P.closest('.ans, .note, table, .row-plan') && !P.classList.contains('stk')) stackPara(P); });
+      $$('d-m:not([data-k])', box).forEach(function (el) { if (el.closest('.note, table')) return; var t2 = texAligned(el.textContent); if (t2) el.textContent = t2; });
+    });
+  }
+  function alignChains(root) {   // the "=" of a continuation line under the "=" of the line that starts the chain
+    $$('.cl.cont', root || view).forEach(function (r) {
+      var h = r._head, a = h && h.querySelector('.mrel:not(.mtight)'), b = r.querySelector('.mrel:not(.mtight)');
+      if (!a || !b || !r.offsetParent) return;
+      r.style.paddingLeft = '0'; var x0 = b.getBoundingClientRect().left;
+      r.style.paddingLeft = '10em'; var em = (b.getBoundingClientRect().left - x0) / 10, dx = a.getBoundingClientRect().left - x0;
+      r.style.paddingLeft = em > 0 && dx > 3 && dx < r.parentNode.getBoundingClientRect().width * 0.45 ? (dx / em).toFixed(2) + 'em' : '';
+    });
+  }
   function typeset(root) {
     $$('i-m:not([data-k]),d-m:not([data-k])', root).forEach(function (el) {
       var tex = el.textContent; el.setAttribute('data-k', '1');
@@ -169,7 +304,7 @@
       typeset(fg);
     });
   }
-  function markWide(root) { $$('d-m', root || view).forEach(function (el) { if (!el.clientWidth) return; var w = el.scrollWidth > el.clientWidth + 2; el.classList.toggle('wide', w); if (w) el.tabIndex = 0; else el.removeAttribute('tabindex'); }); }
+  function markWide(root) { alignChains(root); $$('d-m', root || view).forEach(function (el) { if (!el.clientWidth) return; var w = el.scrollWidth > el.clientWidth + 2; el.classList.toggle('wide', w); if (w) el.tabIndex = 0; else el.removeAttribute('tabindex'); }); }
   function zoom(num) {
     var f = B.figs[num]; if (!f) return; var d = $('#lightbox');
     $('#lb-title').textContent = figName(num);
@@ -264,7 +399,7 @@
 
   /* ---------- views ---------- */
   var view = $('#view'), CUR = { name: '', ex: null };
-  function page(html) { view.innerHTML = html; typeset(view); }
+  function page(html) { view.innerHTML = html; stackAll(view); typeset(view); }
   function article(c, sec) {
     var i = SECS.indexOf(sec);
     return '<div class="print-head">SEAA 4243 · FEM by Hand · ' + esc(t('ch')) + ' ' + c.n + '</div><section class="page"><h2><span class="n">' + c.n + '.' + (i + 1) + '</span>' + esc(t('sec.' + sec)) + '</h2><div class="article txt">' + c[sec] + '</div></section>';
@@ -338,6 +473,12 @@
 
   // ----- a worked example on the calculation sheet -----
   function lockable(r) { return r.type === 'step' || r.type === 'interp' || r.type === 'other'; }
+  /* the lecturer's own advice beside every step that solves a system of equations: not a note of the book, so it is marked as his */
+  function calcTip(r) {
+    var ttl = strip(r.title || '');
+    if (r.type !== 'step' || !/\b(solve|solution)\b/i.test(ttl) || /\b(exact|corrected)\b/i.test(ttl)) return '';
+    return '<aside class="note n-calc"><span class="nt">' + esc(t('tip.calc.k')) + '</span><b class="nh">' + esc(t('tip.calc.h')) + '</b> ' + esc(t('tip.calc.b')) + '</aside>';
+  }
   function viewExample(id) {
     var e = byId[id]; if (!e) return viewHome();
     var c = chOf(e.ch), st = exS(id), i = EX.indexOf(e);
@@ -354,7 +495,7 @@
       var sid = r.type === 'step' ? t('row.step') + ' ' + r.n : t('sid.' + r.type), ttl = r.type === 'step' || r.type === 'other' ? r.title : esc(t('row.' + r.type));
       var lk = lockable(r), try_ = '';
       if (lk) try_ = '<div class="trybox' + (r.asks.length ? '' : ' noask') + '"><div class="tl">' + esc(t(r.asks.length ? 'try.lead' : 'try.lead0')) + '</div>' + (r.asks.length ? '<div class="asks">' + r.asks.map(function (a, j) { return askHtml(a, k + '-' + j, st.ask); }).join('') + '</div>' : '') + '<div class="tacts">' + (r.asks.length ? '<button type="button" class="btn pen ck">' + esc(t('try.check')) + '</button>' : '') + '<button type="button" class="btn ghost rv">' + esc(t('try.reveal')) + '</button></div></div>';
-      h += '<div class="row row-' + r.type + '" id="r' + k + '" data-i="' + k + '"' + (lk ? ' data-lk="1"' : '') + '><div class="ref"><span class="sid">' + esc(sid) + '</span>' + r.refs.join('') + '</div><div class="calc txt"><h3>' + ttl + '</h3>' + try_ + '<div class="body">' + r.html + '</div></div><div class="out">' + (r.out.length ? '<div class="res">' + r.out.map(function (o) { return '<div>' + o + '</div>'; }).join('') + '</div>' : '') + r.notes.join('') + '</div></div>';
+      h += '<div class="row row-' + r.type + '" id="r' + k + '" data-i="' + k + '"' + (lk ? ' data-lk="1"' : '') + '><div class="ref"><span class="sid">' + esc(sid) + '</span>' + r.refs.join('') + '</div><div class="calc txt"><h3>' + ttl + '</h3>' + try_ + '<div class="body">' + r.html + '</div></div><div class="out">' + (r.out.length ? '<div class="res">' + r.out.map(function (o) { return '<div>' + o + '</div>'; }).join('') + '</div>' : '') + calcTip(r) + r.notes.join('') + '</div></div>';
     });
     h += '</section>';
     h += '<div class="stepbar" id="stepbar"><span id="sb-txt"></span><button type="button" class="btn pen" id="sb-next">' + esc(t('try.next')) + '</button><button type="button" class="btn quiet" id="sb-all">' + esc(t('try.all')) + '</button><button type="button" class="btn quiet" id="sb-reset">' + esc(t('try.reset')) + '</button></div>';
@@ -506,7 +647,7 @@
     if ((b = el.closest('#sq-all'))) { var on2 = b.getAttribute('data-on') !== '1'; b.setAttribute('data-on', on2 ? '1' : '0'); b.textContent = t(on2 ? 'sq.hideall' : 'sq.showall'); $$('.qcard[data-sq]').forEach(function (c3) { $('.model', c3).hidden = !on2; $('.rate', c3).hidden = !on2; $('.sq-show', c3).textContent = t(on2 ? 'sq.hide' : 'sq.show'); }); return; }
     // practice problems
     if ((b = el.closest('.pp-check'))) { ppCheck(b.closest('.qcard')); return; }
-    if ((b = el.closest('.pp-show'))) { var c4 = b.closest('.qcard'), an = $('.ppans', c4), o2 = an.hidden; an.hidden = !o2; b.textContent = t(o2 ? 'pp.hide' : 'pp.show'); return; }
+    if ((b = el.closest('.pp-show'))) { var c4 = b.closest('.qcard'), an = $('.ppans', c4), o2 = an.hidden; an.hidden = !o2; b.textContent = t(o2 ? 'pp.hide' : 'pp.show'); markWide(an); return; }
     if ((b = el.closest('.pp-done'))) { var c5 = b.closest('.qcard'), s5 = ppS(c5.getAttribute('data-pp')); s5.done = !s5.done; savePR(); ppMark(c5, s5); return; }
     // overview
     if ((b = el.closest('[data-kind]'))) { F.kind = b.getAttribute('data-kind'); $$('[data-kind]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawList(); return; }
@@ -549,6 +690,8 @@
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs); } catch (e) {} }
   window.addEventListener('hashchange', route);
   var rzT = 0; window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { markWide(view); }, 200); });
+  /* the formulas change width when their fonts arrive: set the lines of the chains again */
+  if (D.fonts) { if (D.fonts.ready) D.fonts.ready.then(function () { markWide(view); }); if (D.fonts.addEventListener) D.fonts.addEventListener('loadingdone', function () { clearTimeout(rzT); rzT = setTimeout(function () { markWide(view); }, 60); }); }
   window.addEventListener('beforeprint', function () { $$('.model[hidden], .ppans[hidden]').forEach(function (x) { x.setAttribute('data-ph', '1'); }); });
 
   /* ---------- start ---------- */

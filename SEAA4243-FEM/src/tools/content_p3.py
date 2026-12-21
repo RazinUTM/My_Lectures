@@ -500,10 +500,10 @@ LAB_TASKS = [
                "Tukar support pada tepi kiri kepada “Vertical only: v = 0”. Apa yang dilaporkan oleh Explorer, dan rigid motion manakah yang dibiarkan bebas?"),
      ("detected when the vertical-only support leaves the model unsolvable", "dikesan apabila support vertical-only menjadikan model tidak boleh diselesaikan")),
     ("thick", ("Open “Model data” and change the thickness t (for example to 0.02 m). How does the tip deflection change, and where does t enter the equations?",
-               "Buka “Model data” dan tukar ketebalan t (contohnya kepada 0.02 m). Bagaimana tip deflection berubah, dan di mana t masuk ke dalam persamaan?"),
+               "Buka “Data model” dan tukar ketebalan t (contohnya kepada 0.02 m). Bagaimana tip deflection berubah, dan di mana t masuk ke dalam persamaan?"),
      ("detected when t differs from 0.01 m with the text’s data otherwise", "dikesan apabila t berbeza daripada 0.01 m dengan data teks yang lain")),
     ("nu0", ("Set ν = 0 in “Model data” and compare plane stress with plane strain on the same mesh. Why are they now identical?",
-             "Tetapkan ν = 0 dalam “Model data” dan bandingkan plane stress dengan plane strain pada mesh yang sama. Mengapa kedua-duanya kini sama?"),
+             "Tetapkan ν = 0 dalam “Data model” dan bandingkan plane stress dengan plane strain pada mesh yang sama. Mengapa kedua-duanya kini sama?"),
      ("detected when ν = 0 has been solved in both idealisations on the same mesh", "dikesan apabila ν = 0 telah diselesaikan dalam kedua-dua idealisation pada mesh yang sama")),
 ]
 

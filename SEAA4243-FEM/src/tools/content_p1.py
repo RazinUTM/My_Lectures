@@ -500,9 +500,9 @@ CALC = [
 ]
 
 LAB_TASKS = [
-    ("node3", ("Drag P onto node 3 (or press “P on node 3”). Read N<sub>1</sub>…N<sub>4</sub>: the Kronecker property.", "Seret P ke node 3 (atau tekan “P on node 3”). Baca N<sub>1</sub>…N<sub>4</sub>: sifat Kronecker."),
+    ("node3", ("Drag P onto node 3 (or press “P on node 3”). Read N<sub>1</sub>…N<sub>4</sub>: the Kronecker property.", "Seret P ke node 3 (atau tekan “P pada node 3”). Baca N<sub>1</sub>…N<sub>4</sub>: sifat Kronecker."),
               ("detected when P reaches node 3 on the 4-node element", "dikesan apabila P sampai ke node 3 pada 4-node element")),
-    ("act4", ("Press “Activity 4 point”: P = (1.5, 0.3). Compare with your hand answers from Activity 4 and 5.", "Tekan “Activity 4 point”: P = (1.5, 0.3). Bandingkan dengan jawapan tangan anda daripada Aktiviti 4 dan 5."),
+    ("act4", ("Press “Activity 4 point”: P = (1.5, 0.3). Compare with your hand answers from Activity 4 and 5.", "Tekan “Titik Aktiviti 4”: P = (1.5, 0.3). Bandingkan dengan jawapan tangan anda daripada Aktiviti 4 dan 5."),
              ("detected when P = (1.5, 0.3) in the 2 × 1 element", "dikesan apabila P = (1.5, 0.3) dalam element 2 × 1")),
     ("diag", ("Find three points where N<sub>1</sub> = N<sub>3</sub>. What line joins them?", "Cari tiga titik di mana N<sub>1</sub> = N<sub>3</sub>. Garis apakah yang menghubungkannya?"),
              ("detected after three distinct points with |N<sub>1</sub> − N<sub>3</sub>| &lt; 0.01", "dikesan selepas tiga titik berbeza dengan |N<sub>1</sub> − N<sub>3</sub>| &lt; 0.01")),

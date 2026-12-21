@@ -191,7 +191,7 @@ def notes(A):
         + QC("q3b", "On the 2 × 2 mesh the two elements that meet at (2.0, 1.3) give σ<sub>xx</sub> = 857 and 185 kN m<sup>−2</sup> there. Why two values?", "Dengan mesh 2 × 2, dua element yang bertemu di (2.0, 1.3) memberi σ<sub>xx</sub> = 857 dan 185 kN m<sup>−2</sup> di situ. Mengapa ada dua nilai?",
              [("a", "Stresses come from derivatives of the displacements, which are not continuous across an element side", "Stress datang daripada derivative bagi displacement, yang tidak selanjar merentasi sisi element"), ("b", "One of the two elements was assembled wrongly", "Salah satu daripada dua element itu di-assemble dengan salah"), ("c", "The mesh is not in equilibrium", "Mesh itu tidak berada dalam equilibrium")],
              "a", "The elements share their nodes, so u and v are continuous; their slopes are not, and the strains and stresses jump at the side. The size of the jump measures the mesh error: on the converged mesh both sides give 900. Read stresses at centroids, not on element sides.",
-             "Element berkongsi node, jadi u dan v selanjar; kecerunannya tidak, dan strain serta stress melompat pada sisi itu. Saiz lompatan mengukur ralat mesh: pada mesh yang converge, kedua-dua belah memberi 900. Baca stress pada centroid, bukan pada sisi element.")
+             "Element berkongsi node, jadi u dan v selanjar; slope-nya tidak, dan strain serta stress melompat pada sisi itu. Saiz lompatan mengukur ralat mesh: pada mesh yang converge, kedua-dua belah memberi 900. Baca stress pada centroid, bukan pada sisi element.")
     )
     S.append(("n3", "How far can a computed stress be trusted?", "Sejauh mana stress yang dikira boleh dipercayai?", body))
 
@@ -515,13 +515,13 @@ CALC = [
 
 LAB_TASKS = [
     ("p13", ("4-node, 2 × 2 mesh: press “lecture point (3.5, 1.3)” and read σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>xy</sub>, σ<sub>1</sub>, σ<sub>2</sub> and von Mises. Compare with your Activity 1 hand calculation.",
-             "4-node, mesh 2 × 2: tekan “lecture point (3.5, 1.3)” dan baca σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>xy</sub>, σ<sub>1</sub>, σ<sub>2</sub> dan von Mises. Bandingkan dengan pengiraan tangan Aktiviti 1 anda."),
+             "4-node, mesh 2 × 2: tekan “titik kuliah (3.5, 1.3)” dan baca σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>xy</sub>, σ<sub>1</sub>, σ<sub>2</sub> dan von Mises. Bandingkan dengan pengiraan tangan Aktiviti 1 anda."),
             ("detected when the 4-node 2 × 2 mesh shows the probe at (3.5, 1.3) after you have acted", "dikesan apabila mesh 4-node 2 × 2 memaparkan probe pada (3.5, 1.3) selepas anda bertindak")),
     ("refine", ("Keep the point and refine: 8-node 16 × 8, then 32 × 16. Does σ<sub>xx</sub> approach beam theory’s 225 kN m<sup>−2</sup>? Then probe mid-span, (2.0, 1.3).",
                 "Kekalkan titik itu dan refine: 8-node 16 × 8, kemudian 32 × 16. Adakah σ<sub>xx</sub> menghampiri 225 kN m<sup>−2</sup> beam theory? Kemudian probe tengah rentang, (2.0, 1.3)."),
                ("detected when 8-node 16 × 8 and 32 × 16 have both been shown with the probe at (3.5, 1.3)", "dikesan apabila 8-node 16 × 8 dan 32 × 16 kedua-duanya dipaparkan dengan probe pada (3.5, 1.3)")),
-    ("corner", ("Run the corner study. Does the peak σ<sub>xx</sub> next to the fixed corner converge?", "Jalankan corner study. Adakah puncak σ<sub>xx</sub> bersebelahan bucu tetap converge?"),
-               ("detected when the corner study runs", "dikesan apabila corner study dijalankan")),
+    ("corner", ("Run the corner study. Does the peak σ<sub>xx</sub> next to the fixed corner converge?", "Jalankan kajian bucu. Adakah puncak σ<sub>xx</sub> bersebelahan bucu tetap converge?"),
+               ("detected when the corner study runs", "dikesan apabila kajian bucu dijalankan")),
     ("disp3", ("On the 4-node 4 × 2 mesh compare Elemental mean, Unaveraged and Averaged. Where do neighbouring elements disagree most?", "Pada mesh 4-node 4 × 2, bandingkan Elemental mean, Unaveraged dan Averaged. Di mana element berjiran paling tidak sepakat?"),
               ("detected when the 4-node 4 × 2 mesh has been shown with all three display options", "dikesan apabila mesh 4-node 4 × 2 dipaparkan dengan ketiga-tiga pilihan paparan")),
 ]

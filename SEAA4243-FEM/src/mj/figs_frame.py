@@ -465,7 +465,7 @@ def fig_signs():
 rep.append(fig_signs())
 
 
-# ---- §5 along the beam of Worked Example 4.2: M from statics against EI v_h'' -------------------------
+# ---- §5 along the beam of Worked Example 4.2: M from statics against EI d^2v_h/dx^2 -------------------------
 def fig_beamM():
     fig, axs = plt.subplots(1, 2, figsize=(10.4, 3.6))
     x = np.linspace(0, 4, 401); M = ff.member_actions(R, 2, x)[2]; V = ff.member_actions(R, 2, x)[1]
@@ -479,7 +479,7 @@ def fig_beamM():
             Le = rr["L"][e - 1]; xe = np.linspace(0, Le, 21)
             x0 = rr["nodes"][rr["members"][e - 1][0] - 1][0]
             Mh = ff.member_displacement(rr, e, xe, exact=False)[2]
-            ax.plot(x0 + xe, Mh, "--", color=cols[nel], lw=1.8, label=(r"$EI\,v_h''$, %d el." % nel) if k == 0 else None)
+            ax.plot(x0 + xe, Mh, "--", color=cols[nel], lw=1.8, label=(r"$EI\,d^2v_h/dx^2$, %d el." % nel) if k == 0 else None)
     ax.plot([xm2], [Mm2], "o", color=NAVY, ms=7)
     ax.annotate(r"$%s$ at $x=%s$" % (mn(Mm2), f"{xm2:.3f}"), (xm2, Mm2), (xm2 + 0.75, Mm2 + 2.7), fontsize=11, color=NAVY,
                 arrowprops=dict(arrowstyle="-", color=NAVY, lw=0.8))
@@ -490,7 +490,7 @@ def fig_beamM():
     ax.tick_params(colors=INK, labelsize=12); ax.grid(color="#D6DEE8", lw=0.8)
     ax.set_xlabel(r"$x$ from node 2 [m]", fontsize=13, color=INK); ax.set_ylabel(r"$M$ [kN m]", fontsize=13, color=INK)
     ax.set_xlim(0, 4); ax.set_ylim(-12, 8.5)
-    ax.legend(frameon=False, fontsize=10, loc="lower center", ncol=2)
+    ax.legend(frameon=False, fontsize=10, loc="lower left", ncol=2, columnspacing=1.0, handlelength=1.6)
     ax = axs[1]
     ax.plot(x, V, color=TEAL, lw=2.6)
     ax.axhline(0, color=INK, lw=0.8)
@@ -504,7 +504,7 @@ def fig_beamM():
     ax.set_xlabel(r"$x$ from node 2 [m]", fontsize=13, color=INK); ax.set_ylabel(r"$V$ [kN]", fontsize=13, color=INK)
     ax.set_xlim(0, 4)
     fig.tight_layout(w_pad=2)
-    return save_svg(fig, OUT / "fig_beamM.svg", "fig_beamM", "Along the beam of Worked Example 4.2: M(x) from the end forces is a parabola from -2.47 to -8.79 kN m with 4.62 kN m at 1.684 m, where V = 0; EI v_h'' of one element is a straight line and approaches M(x) as the member is split into 2 and 4 elements")
+    return save_svg(fig, OUT / "fig_beamM.svg", "fig_beamM", "Along the beam of Worked Example 4.2: M(x) from the end forces is a parabola from -2.47 to -8.79 kN m with 4.62 kN m at 1.684 m, where V = 0; EI d^2v_h/dx^2 of one element is a straight line and approaches M(x) as the member is split into 2 and 4 elements")
 
 
 rep.append(fig_beamM())

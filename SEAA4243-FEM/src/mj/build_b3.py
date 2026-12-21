@@ -33,7 +33,7 @@ D.add("cover",
       bg=DARK, color=LIGHT_ON_DARK, transition="push", section="Opening: last two weeks in one slide, the course map, today’s outcomes and the plan")
 
 compare = table(["", "Bar (Weeks 1–2)", "Beam (today)"],
-                [["Domain equation", "EA u″ = −q · second order", "EI w⁗ = q · fourth order"],
+                [["Domain equation", "EA d²u/dx² = −q · second order", "EI d⁴w/dx⁴ = q · fourth order"],
                  ["Conditions per end", "one: u or F", "two: w or V, and θ or M"],
                  ["Dofs per node", "one: u", "two: w and θ = dw/dx"],
                  ["Shape functions", "linear, C<sup>0</sup>", "Hermite cubics, C<sup>1</sup>"],
@@ -61,10 +61,10 @@ D.content("map", "Course map · the first half", "Week 3 closes CLO1: the last e
           notes="One minute. Week 3 is the last week of CLO1: after today students can formulate any 1D element from its ODE. "
                 "Week 4 rotates the bar into a truss member; Week 5 joins today’s beam and the bar into the frame element; Week 6 adds the geometric stiffness for buckling.")
 
-outs = ["Derive EI w⁗ = q from the equilibrium of a slice and M = EI w″, and classify the four boundary conditions as essential (w, θ) or natural (V, M).",
+outs = ["Derive EI d⁴w/dx⁴ = q from the equilibrium of a slice and M = EI d²w/dx², and classify the four boundary conditions as essential (w, θ) or natural (V, M).",
         "Derive the Hermite shape functions from a cubic and its nodal deflections and slopes, and explain why a beam needs C¹ continuity.",
         "Apply Galerkin with two integrations by parts to obtain [k]{d} = {q} + {b}; evaluate [k] and the consistent loads.",
-        "Assemble, impose supports, solve, and recover reactions, end forces, M and V; explain why EI w″ is poor at element ends."]
+        "Assemble, impose supports, solve, and recover reactions, end forces, M and V; explain why EI d²w/dx² is poor at element ends."]
 D.content("outcomes", "Learning outcomes · today", "By the end of this session you should be able to",
           col(*[D.step(i + 1, o, 32) for i, o in enumerate(outs)], gap=22)
           + callout("All four are in the text, Chapter 3 (pp. 65–100). Outcome 4 is the pattern of the beam questions in the Test (Week 7).", "why"),
@@ -80,15 +80,15 @@ D.content("session", "Session map · 180 minutes", "Five blocks, five short acti
 
 # ---- block 1: the beam ODE ---------------------------------------------------------------------
 D.divider("d1", "1", "The beam equation from equilibrium", "A slice dx, two equilibrium equations and the moment–curvature law: a fourth-order ODE with two conditions at each end.",
-          "Block 1 · 0:00 – 0:30", section="Block 1: the slice, equilibrium, M = EI w″, the beam ODE, the four boundary quantities and the exact cantilever solution",
+          "Block 1 · 0:00 – 0:30", section="Block 1: the slice, equilibrium, M = EI d²w/dx², the beam ODE, the four boundary quantities and the exact cantilever solution",
           notes="Same four steps as the bar in Week 1: slice, equilibrium, constitutive law, ODE. The beam needs two equilibrium equations instead of one.")
 D.content("slice", "Block 1 · the differential element", "Force and moment equilibrium of a slice dx",
           D.eqpanel("e_equil", "(3.4), (3.6)", maxw=1400, maxh=96, pad="10px 36px") + D.eqpanel("e_mom", "(3.5), (3.7)", maxw=1400, maxh=104, pad="10px 36px")
           + row(figbox(D.fig("fig_slice_s", width=580)), col(D.eqpanel("e_M2", maxh=96, pad="10px 30px"), D.eqpanel("e_curv", "(3.9)", maxh=96, pad="10px 30px"), gap=12),
                 D.panel(D.eq("e_ode"), "(3.10)", bg=AMBER_PALE, border=AMBER, pad=TIGHT), gap=24, extra="justify-content:center;align-items:center")
-          + callout("Here w, q up and M sagging. The text takes w, q down: −q in (3.4), (3.6), (3.8), EI w″ = −M in (3.9), the same (3.10).", "warn", 24),
+          + callout("Here w, q up and M sagging. The text takes w, q down: −q in (3.4), (3.6), (3.8), EI d²w/dx² = −M in (3.9), the same (3.10).", "warn", 24),
           notes="Write ΣFy = 0 and ΣM = 0 on the board, with the slice. The q dx²/2 term is second order and drops. Differentiate (3.7) and substitute (3.6): d²M/dx² = q. "
-                "Plane sections stay plane and normal to the axis (Euler–Bernoulli): curvature = d²w/dx², and M = EI d²w/dx². Substitute: EI w⁗ = q. "
+                "Plane sections stay plane and normal to the axis (Euler–Bernoulli): curvature = d²w/dx², and M = EI d²w/dx². Substitute: EI d⁴w/dx⁴ = q. "
                 "Spend a minute on the sign convention: the text draws w and q down; we keep w, q, forces up and rotations anticlockwise, as fe_beam.py and the Explorer do.")
 D.content("bcs", "Block 1 · four boundary quantities", "Two conditions at each end, one from each pair",
           D.eqpanel("e_chain", maxw=1500, pad=TIGHT)
@@ -99,7 +99,7 @@ D.content("bcs", "Block 1 · four boundary quantities", "Two conditions at each 
                 "w and θ are essential (geometry, imposed by striking rows and columns); V and M are natural (forces, they enter through the boundary terms after integration by parts). "
                 "V0, M0, VL, ML in (3.11) are the text’s end actions; their signs follow its Fig. 3.6. For the cantilever of Worked Example 3.1: w = θ = 0 at the wall, V and M known at the tip.")
 D.content("exact", "Block 1 · the exact cantilever solution", "Integrate four times; the four conditions fix the four constants",
-          D.eqpanel("e_integrate", maxw=1500, maxh=240, pad=TIGHT)
+          D.eqpanel("e_integrate", maxw=1500, maxh=330, pad=TIGHT)
           + D.panel(D.eq("e_cant_exact", maxw=1300), "(3.52)", bg=AMBER_PALE, border=AMBER, pad=TIGHT)
           + row(D.eqpanel("e_we_wex", maxw=860, bg=WHITE, pad=TIGHT),
                 callout("The yardstick: the FE nodal values of Worked Example 3.1 must reproduce these numbers.", "ok", 26), gap=28),
@@ -123,7 +123,7 @@ D.activity("act1", 1, 6, "pairs · classify the ends", "Which conditions are kno
 # ---- block 2: Hermite shape functions -----------------------------------------------------------
 D.divider("d2", "2", "Degrees of freedom and Hermite shape functions", "Four constants in a cubic, four nodal dofs: a deflection and a slope at each end.",
           "Block 2 · 0:30 – 1:00", section="Block 2: the beam dofs, the cubic and its constants, the Hermite shape functions, C¹ continuity and why linear elements fail",
-          notes="The bar needed u at each node. The beam needs w and θ at each node, because the weak form will contain w″.")
+          notes="The bar needed u at each node. The beam needs w and θ at each node, because the weak form will contain d²w/dx².")
 D.content("dofs", "Block 2 · four dofs, a cubic", "Evaluate w and dw/dx at both nodes, solve for the constants",
           two_col(figbox(D.fig("fig_dofs", width=520))
                   + D.eqpanel("e_poly", "(3.13)", colw=660, pad=TIGHT)
@@ -133,7 +133,7 @@ D.content("dofs", "Block 2 · four dofs, a cubic", "Evaluate w and dw/dx at both
           notes="Four dofs need four constants: the cubic is the lowest polynomial that can take an independent deflection and slope at each end. "
                 "Do the four nodal evaluations on the board; solving gives a1 and a2 at once, then a3 and a4 from the last two rows.")
 D.content("hermite", "Block 2 · the Hermite shape functions", "Collect the coefficient of each dof",
-          row(D.eqpanel("e_N", "(3.19)", maxh=200, pad=TIGHT), D.eqpanel("e_Nnodes", maxh=200, bg=WHITE, pad=TIGHT), gap=24, extra="justify-content:center")
+          row(D.eqpanel("e_N", "(3.19)", maxh=200, pad=TIGHT), D.eqpanel("e_Nnodes", maxh=220, bg=WHITE, pad=TIGHT), gap=24, extra="justify-content:center")
           + row(figbox(D.fig("fig_hermite_s", width=900)),
                 callout("N<sub>2</sub> and N<sub>4</sub> carry a length (m): they multiply rotations. Their value is zero at both nodes; their slope is 1 at their own node.", "why", 26), gap=28)
           + D.eqpanel("e_wN", "(3.18)", maxw=1300, pad=TIGHT),
@@ -166,24 +166,24 @@ D.divider("d3", "3", "Galerkin and two integrations by parts", "Weight the resid
 D.content("weight", "Block 3 · weight the residual", "One equation per dof; the first integration brings out the shears",
           row(D.eqpanel("e_resid", "(3.20)", maxh=80, pad=TIGHT), D.eqpanel("e_weight", "(3.22)", maxw=720, pad=TIGHT), gap=24, extra="justify-content:center")
           + D.eqpanel("e_ibp1", "(3.25)", maxw=1400, pad=TIGHT)
-          + row(D.card(D.h3("Why integrate by parts") + D.p("w⁗ would need C³ shape functions. Each integration moves one derivative from w onto N<sub>i</sub>, until both carry two.", 28), extra="flex:1"),
+          + row(D.card(D.h3("Why integrate by parts") + D.p("d⁴w/dx⁴ would need C³ shape functions. Each integration moves one derivative from w onto N<sub>i</sub>, until both carry two.", 28), extra="flex:1"),
                 D.card(D.h3("What comes out") + D.p("A boundary term [N<sub>i</sub> EI d³w/dx³] at the two ends: EI d³w/dx³ is the shear force, a natural quantity of (3.11).", 28), extra="flex:1"), align="stretch"),
           notes="Galerkin: the weights are the shape functions themselves, i = 1 to 4, giving four equations. The dofs d_j are constants and come out of the integral. "
-                "Integration by parts: ∫ u v′ dx = [u v] − ∫ u′ v dx, with u = N_i and v = EI w‴.")
+                "Integration by parts: ∫ u (dv/dx) dx = [u v] − ∫ (du/dx) v dx, with u = N_i and v = EI d³w/dx³.")
 D.content("ibp", "Block 3 · the second integration by parts", "The end moments come out; correct two sign slips of the text",
           D.eqpanel("e_ibp1b", "(3.26)", maxw=1400, pad=TIGHT)
           + D.eqpanel("e_ibp2", "(3.27) corrected", maxw=1300, pad=TIGHT)
-          + callout("The text’s (3.27) drops the inner minus of (3.26), so its V<sub>L</sub> term has the wrong sign, and (3.28) prints +N<sub>i</sub>′|<sub>L</sub>M<sub>L</sub>. "
+          + callout("The text’s (3.27) drops the inner minus of (3.26), so its V<sub>L</sub> term has the wrong sign, and (3.28) prints +dN<sub>i</sub>/dx|<sub>x=L</sub>M<sub>L</sub>. "
                     "The lines here are the corrected ones; the text’s final (3.32)–(3.34) and Worked Example 3.1 are right.", "warn", 26),
-          notes="Substitute the end shears with the text’s (3.11): EI w‴ at 0 is V0, at L is −VL. Then integrate the remaining integral by parts again, with u = dN_i/dx and v = EI w″. "
-                "The new boundary term [N_i′ EI w″] holds the end moments. The sign slips are harmless in the text’s final result because N4 = 0 at x = L, but students who copy (3.27)–(3.28) get the wrong boundary terms.")
+          notes="Substitute the end shears with the text’s (3.11): EI d³w/dx³ at 0 is V0, at L is −VL. Then integrate the remaining integral by parts again, with u = dN_i/dx and v = EI d²w/dx². "
+                "The new boundary term [(dN_i/dx) EI d²w/dx²] holds the end moments. The sign slips are harmless in the text’s final result because N4 = 0 at x = L, but students who copy (3.27)–(3.28) get the wrong boundary terms.")
 D.content("weak", "Block 3 · the weak form", "Stiffness, loads and boundary terms",
           D.panel(D.eq("e_weak", maxw=1300), "(3.28) corrected", bg=AMBER_PALE, border=AMBER, pad=TIGHT)
           + D.eqpanel("e_bvec", maxw=1400, bg=WHITE, pad=TIGHT)
           + row(D.eqpanel("e_weak34", "(3.34)", maxw=820, pad=TIGHT),
-                callout("Put N<sub>i</sub>(0), N<sub>i</sub>(L), N<sub>i</sub>′(0), N<sub>i</sub>′(L) from the table: each b<sub>i</sub> is one end force or couple. For i = 4 only −M<sub>L</sub> survives, (3.31).", "ok", 26),
+                callout("Put N<sub>i</sub>(0), N<sub>i</sub>(L), dN<sub>i</sub>/dx|<sub>x=0</sub>, dN<sub>i</sub>/dx|<sub>x=L</sub> from the table: each b<sub>i</sub> is one end force or couple. For i = 4 only −M<sub>L</sub> survives, (3.31).", "ok", 26),
                 gap=28),
-          notes="Only one of the four boundary values of N_i or N_i′ is non-zero for each i, so each equation picks up exactly one end action: b1 = V0, b2 = −M0, b3 = VL, b4 = −ML in the text’s quantities. "
+          notes="Only one of the four boundary values of N_i or dN_i/dx is non-zero for each i, so each equation picks up exactly one end action: b1 = V0, b2 = −M0, b3 = VL, b4 = −ML in the text’s quantities. "
                 "In terms of the internal shear and sagging moment: b1 = V(0), b2 = −M(0), b3 = −V(L), b4 = M(L). These are the forces and couples on the element ends, up and anticlockwise positive.")
 
 D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
@@ -199,7 +199,7 @@ D.content("kmat", "Block 4 · the stiffness matrix", "Second derivatives are lin
           D.eqpanel("e_kq", maxh=120, pad=TIGHT)
           + row(D.eqpanel("e_d2N", maxh=170, pad=TIGHT), D.panel(D.eq("e_k", maxh=200), "(3.43)", bg=AMBER_PALE, border=AMBER, pad=TIGHT), gap=24, extra="justify-content:center")
           + row(D.eqpanel("e_k12", "(3.41)", maxw=860, pad=TIGHT),
-                callout("The text prints +4/L and +2/L in N<sub>2</sub>″ and N<sub>4</sub>″ in (3.41)–(3.42): read −4/L and −2/L. Its [k] is right.", "warn", 26), gap=28),
+                callout("The text prints +4/L and +2/L in d²N<sub>2</sub>/dx² and d²N<sub>4</sub>/dx² in (3.41)–(3.42): read −4/L and −2/L. Its [k] is right.", "warn", 26), gap=28),
           notes="Do k12 on the board, the rest by the same pattern; k34 = −6EI/L². This is the beam stiffness matrix of structural analysis: 12EI/L³, 6EI/L², 4EI/L, 2EI/L. "
                 "Check: [k] times a rigid translation {1, 0, 1, 0} or a rigid rotation {0, 1, L, 1} gives zero.")
 D.content("loads", "Block 4 · consistent nodal loads", "Forces and couples that bend the element as the load does",
@@ -273,28 +273,28 @@ D.content("software", "Block 5 · software application", "Worked Example 3.1 in 
                              "B<sub>1</sub> = 13 kN, B<sub>2</sub> = 36 kN m: the same as (3.61)–(3.62).",
                              "[K] and {R} are the matrices of your hand solution."], 27, gap=12), extra="flex:1"),
               D.card(D.h3("2 · Refine: 2, 4 and 8 elements")
-                     + table(["Elements", "EI w″ at the wall", "From {b}"],
-                             [["2", "−35.33 kN m", "−36 kN m"], ["4", "−35.83 kN m", "−36 kN m"], ["8", "−35.96 kN m", "−36 kN m"]], [30, 38, 32], size=26)
-                     + D.p("Set ne = 4, then 8, or run the script “M from EI w″ or from {b}”: it prints 1 to 16 elements.", 24, MUTED), extra="flex:1"), gap=28, align="stretch")
-          + callout("The code does the same steps as your hand solution, for any mesh: use it to check every matrix, and read M from {b}, not from EI w″.", "ok", 26),
+                     + table(["Elements", "EI d²w/dx² at the wall", "From {b}"],
+                             [["2", "−35.33 kN m", "−36 kN m"], ["4", "−35.83 kN m", "−36 kN m"], ["8", "−35.96 kN m", "−36 kN m"]], [26, 44, 30], size=26)
+                     + D.p("Set ne = 4, then 8, or run the script “M from EI d²w/dx² or from {b}”: it prints 1 to 16 elements.", 24, MUTED), extra="flex:1"), gap=28, align="stretch")
+          + callout("The code does the same steps as your hand solution, for any mesh: use it to check every matrix, and read M from {b}, not from EI d²w/dx².", "ok", 26),
           notes="5 minutes, on screen. This is the CI's software application; the QR Explorer at 2:40 repeats it in the students' hands. "
                 "Open this week's page, Explorer tab, the panel “Run the code in your browser” at the bottom: run “Worked Example 3.1” as it is and compare D and the reactions with the board. "
-                "Then set ne = 4 and 8 (or run the second script): EI w″ at the wall creeps towards −36 kN m (−35.33, −35.83, −35.96), while the end force of element 1 is −36 kN m on every mesh. "
+                "Then set ne = 4 and 8 (or run the second script): EI d²w/dx² at the wall creeps towards −36 kN m (−35.33, −35.83, −35.96), while the end force of element 1 is −36 kN m on every mesh. "
                 "This leads straight into the recovery slide.")
-D.content("recover", "Block 5 · recovery of M and V", "EI w″ is poor at the element ends; {b} is exact on every mesh",
-          row(figbox(D.fig("fig_we_MV_s", width=820)),
-              col(D.eqpanel("e_we_feMV", maxw=640, pad=TIGHT), D.eqpanel("e_Merr", maxw=640, pad=TIGHT), gap=20, extra="flex:1"), gap=28)
-          + D.eqpanel("e_mesh", maxw=1500, bg=WHITE, pad=TIGHT)
-          + callout("Report reactions and member-end forces from {b} = [k]{d} − {q}; inside an element, by statics from {b} and the load. EI w″ converges, slowly.", "why", 26),
-          notes="EI w_h″ is linear in each element, the exact M is a parabola: the error at the element ends is qLe²/12, 0.67 kN m here. EI w_h‴ is constant per element, 11 and 7 kN against 13 to 5. "
+D.content("recover", "Block 5 · recovery of M and V", "EI d²w/dx² is poor at the element ends; {b} is exact on every mesh",
+          row(figbox(D.fig("fig_we_MV_s", width=760)),
+              col(D.eqpanel("e_we_feMV", maxw=700, pad=TIGHT), D.eqpanel("e_Merr", maxw=700, pad=TIGHT), gap=20, extra="flex:1"), gap=28)
+          + D.eqpanel("e_mesh", maxw=1500, maxh=135, bg=WHITE, pad=TIGHT)
+          + callout("Report reactions and member-end forces from {b} = [k]{d} − {q}; inside an element, by statics from {b} and the load. EI d²w/dx² converges, slowly.", "why", 26),
+          notes="EI d²w_h/dx² is linear in each element, the exact M is a parabola: the error at the element ends is qLe²/12, 0.67 kN m here. EI d³w_h/dx³ is constant per element, 11 and 7 kN against 13 to 5. "
                 "Refining helps M at rate 2 and V at rate 1; {b} is exact on every mesh. The same lesson as the bar: forces from the element equations, not from derivatives of the field.")
 qr_lab(D, "qr", 8, "Beam Explorer: what Hermite elements get right",
        ["Tab 1: 2 elements, switch between Linear and Hermite. What happens to the slope at node 2? How large is the error in w between the nodes?",
         "Tab 2: press Worked Example 3.1. Read D<sub>3</sub> … D<sub>6</sub>, B<sub>1</sub>, B<sub>2</sub> and {b} of both elements; check them against your Activity 4.",
-        "Tab 2: plot M(x). Compare EI w″ at the wall with −36 kN m and with {b}. How many elements until EI w″ is within 1%?"],
+        "Tab 2: plot M(x). Compare EI d²w/dx² at the wall with −36 kN m and with {b}. How many elements until EI d²w/dx² is within 1%?"],
        [LABS["beam"]], "Pairs, one phone. The Explorer ticks the tasks on your Explorer tab too.",
        notes="Expected: linear interpolation puts a kink at node 2, slope jumps from about −1.05 to −2.15 × 10⁻³, error up to 0.456 mm against 3.13 micrometres for Hermite. "
-             "Worked example: D, B and {b} as in Activity 4. EI w″ at the wall reaches 1% (−35.64 or better) at 3 elements: −35.70. Tab 3 (assembly step by step) is for home.")
+             "Worked example: D, B and {b} as in Activity 4. EI d²w/dx² at the wall reaches 1% (−35.64 or better) at 3 elements: −35.70. Tab 3 (assembly step by step) is for home.")
 D.activity("exit", 5, 5, "individual · exit ticket", "A simply supported beam, one element",
            D.card(D.h3("L = 6 m, EI = 26 660 kN m², uniform q = −10 kN m<sup>−1</sup>; pin at node 1, roller at node 2") + D.ul([
                "(a) Which dofs are struck? Write the 2 × 2 system left.",
@@ -306,13 +306,13 @@ D.activity("exit", 5, 5, "individual · exit ticket", "A simply supported beam, 
            notes="(a) D1 = D3 = 0 struck: (EI/L)[4 2; 2 4]{θ1, θ2} = {qL²/12, −qL²/12} = {−30, 30}. "
                  "(b) θ1 = −3.376 × 10⁻³ rad, θ2 = +3.376 × 10⁻³ rad, equal to the exact qL³/24EI: nodal values are exact. "
                  "(c) w_h(3) = (L/8)(θ1 − θ2) = −5.06 × 10⁻³ m against the exact −6.33 × 10⁻³ m: not exact between the nodes, because the exact w is a quartic and one cubic cannot hold it. "
-                 "Bonus: EI w_h″ at midspan is 30 kN m; statics from {b} gives the exact 45 kN m.")
+                 "Bonus: EI d²w_h/dx² at midspan is 30 kN m; statics from {b} gives the exact 45 kN m.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the plane truss",
-          two_col(D.card(D.h3("Today in five lines") + D.ul(["dV/dx = q, dM/dx = V, M = EI w″ → EI w⁗ = q; two conditions per end: w or V, θ or M.",
+          two_col(D.card(D.h3("Today in five lines") + D.ul(["dV/dx = q, dM/dx = V, M = EI d²w/dx² → EI d⁴w/dx⁴ = q; two conditions per end: w or V, θ or M.",
                                                               "Hermite cubics: w and θ at each node, C¹ between elements; nodal values exact.",
-                                                              "Two integrations by parts: k<sub>ij</sub> = ∫ EI N<sub>i</sub>″N<sub>j</sub>″ dx; b<sub>i</sub> are the end forces and couples.",
+                                                              "Two integrations by parts: k<sub>ij</sub> = ∫ EI (d²N<sub>i</sub>/dx²)(d²N<sub>j</sub>/dx²) dx; b<sub>i</sub> are the end forces and couples.",
                                                               "Uniform q → qL/2, ±qL²/12; point load → P N<sub>i</sub>(a).",
-                                                              "Assemble, strike, solve; M and V from {b} = [k]{d} − {q}, not from EI w″."], 27, gap=10)),
+                                                              "Assemble, strike, solve; M and V from {b} = [k]{d} − {q}, not from EI d²w/dx²."], 27, gap=10)),
                   col(D.card(D.h3("Before Week 4") + D.ul(["Exercises on this week’s page (new numbers each attempt).", "Beam Explorer: all four tasks, Tab 3 step by step.",
                                                          "Read text §4.1–§4.2 (pp. 101–120, the plane truss): the bar rotated into the plane.", "Assignment 2 is released in Week 4."], 27, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),

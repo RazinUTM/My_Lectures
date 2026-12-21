@@ -92,7 +92,7 @@ D.content("harmonic", "Block 1 · natural frequency and mode shape", "One shape 
           + row(D.eqpanel("v_sdof", maxh=140, pad=TIGHT),
                 callout("The amplitude û cancels: any size is allowed, but only at ω = √(k/m). Stiffer → faster; heavier → slower.", "why", 26), gap=24, align="stretch"),
           notes="Pull a ruler clamped to the desk and let go: it swings at its own rate whatever the pull. The left figure is the cantilever of Worked Example 5.1 in its first mode: one shape, only its size changes; the tip traces a sine of period T = 2 pi / omega. "
-                "One spring and one mass hold the whole idea: m u'' + k u = 0; try u = u-hat sin(omega t) and the amplitude cancels, leaving omega squared = k/m. "
+                "One spring and one mass hold the whole idea: m u-double-dot + k u = 0; try u = u-hat sin(omega t) and the amplitude cancels, leaving omega squared = k/m. "
                 "With many dofs k becomes [K] and m becomes [M]. Footbridges, floors with machines, towers in wind: the designer keeps the natural frequencies away from the frequency of the loading.")
 D.content("eigen", "Block 1 · the statement", "Inertia replaces the load; Table 5.1 puts both eigenproblems side by side",
           D.eqpanel("v_static", maxh=110, pad=TIGHT)
@@ -130,11 +130,11 @@ D.activity("act2", 2, 8, "pairs · derive", "Newton on a slice, written as equil
                gap=16, extra="width:1010px"),
            figbox(D.fig("fig_slices_s", width=590)),
            "Eight minutes. Units: kN, t and m.",
-           notes="Answer on the next slide. (a) -F + (F + dF) + q dx - rho A u'' dx = 0, so dF/dx - rho A u_tt = -q (5.5)-(5.7). "
-                 "(b) EA u_xx - rho A u_tt = -q (5.10); free vibration: EA u_xx - rho A u_tt = 0 (5.11). "
-                 "(c) V + q dx - rho A w_tt dx - (V + dV) = 0 gives dV/dx = q - rho A w_tt; moments give dM/dx = V; with M = EI w'': EI w'''' + rho A w_tt = q (5.36), and = 0 for free vibration (5.37). "
+           notes="Answer on the next slide. (a) -F + (F + dF) + q dx - rho A d^2u/dt^2 dx = 0, so dF/dx - rho A d^2u/dt^2 = -q (5.5)-(5.7). "
+                 "(b) EA d^2u/dx^2 - rho A d^2u/dt^2 = -q (5.10); free vibration: EA d^2u/dx^2 - rho A d^2u/dt^2 = 0 (5.11). "
+                 "(c) V + q dx - rho A d^2w/dt^2 dx - (V + dV) = 0 gives dV/dx = q - rho A d^2w/dt^2; moments give dM/dx = V; with M = EI d^2w/dx^2: EI d^4w/dx^4 + rho A d^2w/dt^2 = q (5.36), and = 0 for free vibration (5.37). "
                  "Common slips: putting the inertia force along the acceleration (it opposes it), and forgetting that rho A, not rho, is the mass per unit length.")
-D.content("eom", "Activity 2 · answer", "EA u″ − ρA ü = −q and EI w⁗ + ρA ẅ = q",
+D.content("eom", "Activity 2 · answer", "EA ∂²u/∂x² − ρA ∂²u/∂t² = −q and EI ∂⁴w/∂x⁴ + ρA ∂²w/∂t² = q",
           row(D.card(D.h3("Bar · (5.5)–(5.10)") + D.eq("v_bar_eq", maxw=720)
                      + D.panel(D.eq("v_bar_pde", maxw=560), "(5.10)", bg=AMBER_PALE, border=AMBER, pad=TIGHT), extra="flex:1", gap=18),
               D.card(D.h3("Beam · (5.30)–(5.36)") + D.eq("v_beam_v", maxw=640) + D.eq("v_beam_m", maxw=700)
@@ -170,7 +170,7 @@ D.content("galerkin", "Block 3 · the bar, step by step", "Weight, integrate by 
                 "The text calls it 'equivalent' because it comes from the shape functions, like the equivalent nodal loads of Week 2. Its entries add up to rho A L, the mass of the element.")
 D.content("mbeam", "Block 3 · the beam", "The Hermite cubics again: twice by parts for [k], not at all for [m]",
           row(D.eqpanel("v_beam_gal", "(5.42)–(5.45)", maxh=150, pad=TIGHT),
-              callout("EI w⁗ twice by parts, as in Week 3: [k] (3.43). The inertia term not at all.", "why", 26), gap=24, align="stretch")
+              callout("EI ∂⁴w/∂x⁴ twice by parts, as in Week 3: [k] (3.43). The inertia term not at all.", "why", 26), gap=24, align="stretch")
           + row(col(D.eqpanel("v_m13", maxw=720, pad=TIGHT),
                     callout("(5.46)–(5.48): with ξ = x/L every entry is a polynomial integral from 0 to 1. Read entries as areas: N<sub>2</sub>N<sub>4</sub> ≤ 0 all along, so m<sub>24</sub> &lt; 0.", "ok", 26), gap=20),
                 figbox(D.fig("fig_m24_s", width=800)), gap=24, align="start"),
@@ -303,12 +303,12 @@ D.content("we53", "Block 5 · Worked Example 5.3 · results", "Twelve free dofs;
                 "Table 5.4: modes 1 and 2 are converged with four elements; modes 4 and 5 drop by about 12% with eight per member. The 14% gap in mode 4 of the text's table is the coarse mesh, not a different formulation.")
 
 review = table(["Week", "Element and equation", "Element matrices", "System and results"],
-               [["1–2", "Bar: EA u″ = −q (2.8); WRM, Galerkin", "[k] = (EA/L)[1 −1; −1 1]; consistent {r}", "[K]{U} = {R}; reactions; σ = EΔu/L"],
-                ["3", "Beam: EI w⁗ = q; Hermite, 4 dofs", "[k] (3.43); consistent loads of q", "[K]{D} = {R}; M = EI w″, V = dM/dx"],
+               [["1–2", "Bar: EA d²u/dx² = −q (2.8); WRM, Galerkin", "[k] = (EA/L)[1 −1; −1 1]; consistent {r}", "[K]{U} = {R}; reactions; σ = EΔu/L"],
+                ["3", "Beam: EI d⁴w/dx⁴ = q; Hermite, 4 dofs", "[k] (3.43); consistent loads of q", "[K]{D} = {R}; M = EI d²w/dx², V = dM/dx"],
                 ["4", "Truss: the bar at an angle β", "[k] = [T]<sup>T</sup>[k′][T], 4 × 4", "member force N = b′<sub>2</sub> from the local {u′}"],
                 ["5", "Frame: beam-column, 6 dofs", "[k′] (4.43), [T] (4.51)", "N, V, M of each element"],
-                ["6", "Buckling: EI w⁗ + P w″ = 0", "[k], [" + kG + "] (5.82)", "([K] − P[" + KG + "]){D} = 0; P<sub>cr</sub> = π²EI/(KL)²"],
-                ["7", "Vibration: EI w⁗ + ρA ẅ = 0, EA u″ − ρA ü = 0", "[k], [m] (5.23), (5.49), (5.90)", "([K] − ω²[M]){D} = 0; ω = √λ, f = ω/2π"]],
+                ["6", "Buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0", "[k], [" + kG + "] (5.82)", "([K] − P[" + KG + "]){D} = 0; P<sub>cr</sub> = π²EI/(KL)²"],
+                ["7", "Vibration: <span style=\"white-space:nowrap\">EI ∂⁴w/∂x⁴ + ρA ∂²w/∂t² = 0</span>, <span style=\"white-space:nowrap\">EA ∂²u/∂x² − ρA ∂²u/∂t² = 0</span>", "[k], [m] (5.23), (5.49), (5.90)", "([K] − ω²[M]){D} = 0; ω = √λ, f = ω/2π"]],
                [8, 32, 28, 32], size=24)
 D.content("review", "Block 5 · Weeks 1–7 on one page", "One pipeline for the whole first half — and for the Test",
           D.eqpanel("d_pipeline", maxw=1440, pad=TIGHT, bg=WHITE)
@@ -330,7 +330,7 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Weeks 1–7 in four quest
                  "(c) the 6 x 6 [T] of Week 5 (4.51): [m] = [T]^T[m'][T], as for [k]. "
                  "(d) Above, both: an assumed shape is stiffer than the real one; with the consistent mass the frequencies converge from above, with error proportional to h^4 for Hermite elements.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "After the break: two-dimensional heat transfer",
-          two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = 0, inertia instead: ([K] − ω²[M]){D} = 0, λ = ω², f = ω/2π.", "EA u″ − ρA ü = −q (5.10); EI w⁗ + ρA ẅ = q (5.36).",
+          two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = 0, inertia instead: ([K] − ω²[M]){D} = 0, λ = ω², f = ω/2π.", "<span style=\"white-space:nowrap\">EA ∂²u/∂x² − ρA ∂²u/∂t² = −q (5.10)</span>; <span style=\"white-space:nowrap\">EI ∂⁴w/∂x⁴ + ρA ∂²w/∂t² = q (5.36).</span>",
                                                               "m<sub>ij</sub> = ρA∫N<sub>i</sub>N<sub>j</sub> dx; beam m<sub>24</sub> = −3L²ρAL/420, not −13L² (5.49).", "Worked Example 5.1: ω = 20.59, 130.08 rad/s against 20.58, 128.98; error ÷16 per halving."], 28, gap=10)),
                   col(D.card(D.h3("Before the Test, and Week 9") + D.ul(["Revise Weeks 1–7 with the one-page table (§6 of this part).", "Exercises on this part’s page (new numbers each attempt).", "Vibration Explorer tasks 1–4.", "Week 9: read the 2D heat transfer page (Part 1)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),

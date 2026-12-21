@@ -385,7 +385,7 @@ def fig_we_w():
 rep.append(fig_we_w())
 
 
-# ---- 11 · Worked Example 3.1: M and V, EI w'' against the end forces {b} ----------------------------------------
+# ---- 11 · Worked Example 3.1: M and V, EI d^2w/dx^2 against the end forces {b} ---------------------------------
 def fig_we_MV(f=1.0):
     """f < 1 draws a slide variant <name>_s: the same drawing on a smaller canvas, so the text is larger relative to it"""
     sfx = "" if f == 1.0 else "_s"
@@ -396,8 +396,8 @@ def fig_we_MV(f=1.0):
     axs[1].plot(xs, ex["V"], color=NAVY, lw=2.6, label="exact")
     for e in range(2):
         x0, x1 = R2["x"][e], R2["x"][e + 1]; xe = np.linspace(x0 + 1e-9, x1 - 1e-9, 41); fe = fb.fe_field(R2, xe); b = R2["b"][e]
-        axs[0].plot(xe, fe["M"], "--", color=MAROON, lw=2.2, label=(r"FE field: $EI\,w_h''$, $EI\,w_h'''$" if slide else r"$EI\,w_h''$") if e == 0 else None)
-        axs[1].plot(xe, fe["V"], "--", color=MAROON, lw=2.2, label=r"$EI\,w_h'''$" if e == 0 else None)
+        axs[0].plot(xe, fe["M"], "--", color=MAROON, lw=2.2, label=(r"FE field: $EI\,d^2w_h/dx^2$, $EI\,d^3w_h/dx^3$" if slide else r"$EI\,d^2w_h/dx^2$") if e == 0 else None)
+        axs[1].plot(xe, fe["V"], "--", color=MAROON, lw=2.2, label=r"$EI\,d^3w_h/dx^3$" if e == 0 else None)
         axs[0].plot([x0, x1], [-b[1], b[3]], "s", ms=9, color=TEAL, label=r"from $\{b\}$" if e == 0 else None)
         axs[1].plot([x0, x1], [b[0], -b[2]], "s", ms=9, color=TEAL, label=r"from $\{b\}$" if e == 0 else None)
     curve_axes(axs[0], ylabel=r"$M\ [\mathrm{kN\,m}]$"); curve_axes(axs[1], ylabel=r"$V\ [\mathrm{kN}]$")
@@ -410,13 +410,13 @@ def fig_we_MV(f=1.0):
     else:
         axs[0].legend(frameon=False, fontsize=12, loc="lower right"); axs[1].legend(frameon=False, fontsize=12, loc="upper right")
         fig.tight_layout(w_pad=2)
-    return save_svg(fig, OUT / f"fig_we_MV{sfx}.svg", f"fig_we_MV{sfx}", "Worked Example 3.1, two elements: EI w'' is linear in each element and gives -35.33 instead of -36 kNm at the wall; EI w''' is constant, 11 and 7 kN; the end forces from {b} lie exactly on the exact moment and shear diagrams")
+    return save_svg(fig, OUT / f"fig_we_MV{sfx}.svg", f"fig_we_MV{sfx}", "Worked Example 3.1, two elements: EI d^2w/dx^2 is linear in each element and gives -35.33 instead of -36 kNm at the wall; EI d^3w/dx^3 is constant, 11 and 7 kN; the end forces from {b} lie exactly on the exact moment and shear diagrams")
 
 
 rep.append(fig_we_MV())
 
 
-# ---- 12 · mesh study at the wall: EI w'' and EI w''' converge, {b} exact -----------------------------------------
+# ---- 12 · mesh study at the wall: EI d^2w/dx^2 and EI d^3w/dx^3 converge, {b} exact -----------------------------
 def fig_conv():
     ns = [1, 2, 4, 8, 16]; ex0 = fb.cantilever_exact([0.0], L, EI, Q, PT)
     eM, eV = [], []
@@ -424,13 +424,13 @@ def fig_conv():
         r = fb.beam_fem(np.linspace(0, L, n + 1), EI, {1: "fixed"}, udl=Q, point_loads=[(L, PT)])
         f = fb.fe_field(r, [0.0]); eM.append(abs(f["M"][0] - ex0["M"][0])); eV.append(abs(f["V"][0] - ex0["V"][0]))
     fig, ax = plt.subplots(figsize=(6.4, 3.5))
-    ax.loglog(ns, eM, "-o", color=MAROON, lw=2, ms=8, label=r"$|EI\,w_h''(0)-M(0)|$ kNm")
-    ax.loglog(ns, eV, "-s", color=TEAL, lw=2, ms=8, label=r"$|EI\,w_h'''(0)-V(0)|$ kN")
+    ax.loglog(ns, eM, "-o", color=MAROON, lw=2, ms=8, label=r"$|EI\,d^2w_h/dx^2-M|$ at $x=0$, kNm")
+    ax.loglog(ns, eV, "-s", color=TEAL, lw=2, ms=8, label=r"$|EI\,d^3w_h/dx^3-V|$ at $x=0$, kN")
     ax.set_xticks(ns); ax.set_xticklabels([str(n) for n in ns]); ax.minorticks_off()
     curve_axes(ax, xlabel="number of elements", ylabel="error at the wall")
     ax.text(3.2, eM[2] * 0.55, "slope 2", fontsize=12, color=MAROON); ax.text(3.2, eV[2] * 1.35, "slope 1", fontsize=12, color=TEAL)
     ax.legend(frameon=False, fontsize=12, loc="lower left")
-    return save_svg(fig, OUT / "fig_conv.svg", "fig_conv", "Cantilever of Worked Example 3.1: the error of EI w'' at the wall falls as the square of the element size and that of EI w''' as the element size; the end forces from {b} are exact on every mesh")
+    return save_svg(fig, OUT / "fig_conv.svg", "fig_conv", "Cantilever of Worked Example 3.1: the error of EI d^2w/dx^2 at the wall falls as the square of the element size and that of EI d^3w/dx^3 as the element size; the end forces from {b} are exact on every mesh")
 
 
 rep.append(fig_conv())
@@ -495,7 +495,7 @@ def fig_y2_M():
     ax.plot(xs, rc["M"], color=NAVY, lw=2.6, label=r"exact, by statics from $\{b\}$")
     for e in range(2):
         xe = np.linspace(RY["x"][e] + 1e-9, RY["x"][e + 1] - 1e-9, 41)
-        ax.plot(xe, fb.fe_field(RY, xe)["M"], "--", color=MAROON, lw=2.2, label=r"$EI\,w_h''$" if e == 0 else None)
+        ax.plot(xe, fb.fe_field(RY, xe)["M"], "--", color=MAROON, lw=2.2, label=r"$EI\,d^2w_h/dx^2$" if e == 0 else None)
     i = np.argmax(rc["M"][:1001])
     ax.annotate(f"{rc['M'][i]:.2f} kNm at x = {xs[i]:.3f} m", (xs[i], rc["M"][i]), (0.15, 16.2), fontsize=12, color=NAVY, arrowprops=dict(arrowstyle="-", color=NAVY, lw=1))
     m0, m5 = fb.recover(RY, [0.0, 5.0])["M"]
@@ -503,7 +503,7 @@ def fig_y2_M():
     ax.annotate(f"{m5:.1f}", (5, m5), (5.2, -22.0), fontsize=12, color=NAVY)
     curve_axes(ax, ylabel=r"$M\ [\mathrm{kN\,m}]$ (sagging $+$)"); ax.set_xlim(0, 7); ax.set_ylim(-31, 20)
     ax.legend(frameon=False, fontsize=12, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
-    return save_svg(fig, OUT / "fig_y2_M.svg", "fig_y2_M", "Example 2: bending moment diagram, hogging -27.5 kNm at the wall and -20 kNm over the roller, largest sagging 13.84 kNm at 2.625 m; EI w'' of one element in the span is a straight line far from it, in the overhang it is exact")
+    return save_svg(fig, OUT / "fig_y2_M.svg", "fig_y2_M", "Example 2: bending moment diagram, hogging -27.5 kNm at the wall and -20 kNm over the roller, largest sagging 13.84 kNm at 2.625 m; EI d^2w/dx^2 of one element in the span is a straight line far from it, in the overhang it is exact")
 
 
 rep.append(fig_y2()); rep.append(fig_y2_M())

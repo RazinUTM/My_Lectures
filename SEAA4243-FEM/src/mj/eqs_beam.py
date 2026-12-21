@@ -21,7 +21,7 @@ EQS = [
  ("e_natural", r"\begin{aligned}EI\,\frac{d^3w}{dx^3}\bigg|_{x=0}&=V_0, & EI\,\frac{d^3w}{dx^3}\bigg|_{x=L}&=-V_L\\[4pt] EI\,\frac{d^2w}{dx^2}\bigg|_{x=0}&=M_0, & EI\,\frac{d^2w}{dx^2}\bigg|_{x=L}&=-M_L\end{aligned}"),
  ("e_essential", r"\begin{aligned}\frac{dw}{dx}\bigg|_{x=0}&=\theta_0, &\qquad \frac{dw}{dx}\bigg|_{x=L}&=\theta_L\\[4pt] w\big|_{x=0}&=w_0, &\qquad w\big|_{x=L}&=w_L\end{aligned}"),
  ("e_cant_bcs", r"\begin{aligned}EI\,\frac{d^3w}{dx^3}\bigg|_{x=4}&=-V_L=5\ \mathrm{kN}, &\qquad EI\,\frac{d^2w}{dx^2}\bigg|_{x=4}&=-M_L=0\\[4pt] \frac{dw}{dx}\bigg|_{x=0}&=\theta_0=0, &\qquad w\big|_{x=0}&=w_0=0\end{aligned}"),
- ("e_integrate", r"\begin{aligned}EI\,w'''&=qx+C_1, & EI\,w'''(L)&=-P\ \Rightarrow\ C_1=-P-qL\\[3pt]EI\,w''&=\tfrac12qx^2+C_1x+C_2, & EI\,w''(L)&=0\ \Rightarrow\ C_2=-\tfrac12qL^2-C_1L\\[3pt]EI\,w'&=\tfrac16qx^3+\tfrac12C_1x^2+C_2x+C_3, & w'(0)&=0\ \Rightarrow\ C_3=0\\[3pt]EI\,w&=\tfrac1{24}qx^4+\tfrac16C_1x^3+\tfrac12C_2x^2+C_4, & w(0)&=0\ \Rightarrow\ C_4=0\end{aligned}"),
+ ("e_integrate", r"\begin{aligned}EI\,\frac{d^3w}{dx^3}&=qx+C_1, & EI\,\frac{d^3w}{dx^3}\bigg|_{x=L}&=-P\ \Rightarrow\ C_1=-P-qL\\[3pt]EI\,\frac{d^2w}{dx^2}&=\tfrac12qx^2+C_1x+C_2, & EI\,\frac{d^2w}{dx^2}\bigg|_{x=L}&=0\ \Rightarrow\ C_2=-\tfrac12qL^2-C_1L\\[3pt]EI\,\frac{dw}{dx}&=\tfrac16qx^3+\tfrac12C_1x^2+C_2x+C_3, & \frac{dw}{dx}\bigg|_{x=0}&=0\ \Rightarrow\ C_3=0\\[3pt]EI\,w&=\tfrac1{24}qx^4+\tfrac16C_1x^3+\tfrac12C_2x^2+C_4, & w(0)&=0\ \Rightarrow\ C_4=0\end{aligned}"),
  ("e_cant_exact", r"w_{exact}=\frac{qx^4}{24EI}+\frac{(-P-qL)\,x^3}{6EI}-\frac{qL^2x^2}{4EI}-\frac{(-P-qL)\,Lx^2}{2EI}"),
  ("e_we_data", r"\begin{aligned}&E=200\times10^{6}\ \mathrm{kN\,m^{-2}},\quad I=1.333\times10^{-4}\ \mathrm{m^4}\\ &EI=26\,660\ \mathrm{kN\,m^2},\quad L=4\ \mathrm{m},\quad q=-2\ \mathrm{kN\,m^{-1}},\quad P=-5\ \mathrm{kN}\end{aligned}"),
  ("e_we_MV", r"\begin{aligned}&M(x)=-36+13x-x^2\ \ \mathrm{kN\,m},\qquad V(x)=13-2x\ \ \mathrm{kN}\\ &B_1=V(0)=13\ \mathrm{kN},\qquad B_2=-M(0)=36\ \mathrm{kN\,m}\end{aligned}"),
@@ -33,7 +33,7 @@ EQS = [
  ("e_nodal", r"\begin{aligned}w\big|_{x=0}&=a_1=d_1\\ \tfrac{dw}{dx}\big|_{x=0}&=a_2=d_2\\ w\big|_{x=L}&=a_1+a_2L+a_3L^2+a_4L^3=d_3\\ \tfrac{dw}{dx}\big|_{x=L}&=a_2+2a_3L+3a_4L^2=d_4\end{aligned}"),
  ("e_coef", r"\begin{aligned}&a_1=d_1,\qquad a_2=d_2\\ &a_3=-\frac{3d_1+2Ld_2-3d_3+Ld_4}{L^2},\qquad a_4=\frac{2d_1+Ld_2-2d_3+Ld_4}{L^3}\end{aligned}"),
  ("e_N", r"\begin{aligned}N_1&=1-\frac{3x^2}{L^2}+\frac{2x^3}{L^3}, &\qquad N_2&=x-\frac{2x^2}{L}+\frac{x^3}{L^2}\\[4pt] N_3&=\frac{3x^2}{L^2}-\frac{2x^3}{L^3}, &\qquad N_4&=-\frac{x^2}{L}+\frac{x^3}{L^2}\end{aligned}"),
- ("e_Nnodes", r"\begin{array}{c|cccc}&N_1&N_2&N_3&N_4\\\hline N_i(0)&1&0&0&0\\ N_i'(0)&0&1&0&0\\ N_i(L)&0&0&1&0\\ N_i'(L)&0&0&0&1\end{array}"),
+ ("e_Nnodes", r"\begin{array}{c|cccc}&N_1&N_2&N_3&N_4\\\hline N_i(0)&1&0&0&0\\ \frac{dN_i}{dx}\big|_{x=0}&0&1&0&0\\ N_i(L)&0&0&1&0\\ \frac{dN_i}{dx}\big|_{x=L}&0&0&0&1\end{array}"),
  ("e_C1", r"\begin{aligned}&w^{1}(L_1)=w^{2}(0)=D_3,\qquad \frac{dw^{1}}{dx}(L_1)=\frac{dw^{2}}{dx}(0)=D_4\\ &\Rightarrow\quad w\ \text{and}\ \theta\ \text{continuous across the node}\ (C^1)\end{aligned}"),
  ("e_linfail", r"w=\frac{L-x}{L}\,w_1+\frac{x}{L}\,w_2\quad\Rightarrow\quad \frac{d^2w}{dx^2}=0\ \text{inside}\quad\Rightarrow\quad \int_0^L EI\Big(\frac{d^2w}{dx^2}\Big)^2dx=0"),
  ("e_interp_err", r"\begin{aligned}\text{Hermite:}&\quad \max|w_h-w|=\frac{|q|\,L_e^4}{384\,EI}=3.13\times10^{-6}\ \mathrm{m}\\ \text{linear:}&\quad \max|w_h-w|=4.56\times10^{-4}\ \mathrm{m}\end{aligned}"),
@@ -75,10 +75,10 @@ EQS = [
  ("e_we_b", r"\{b\}^1=\begin{Bmatrix}13\\36\\-9\\-14\end{Bmatrix},\qquad \{b\}^2=\begin{Bmatrix}9\\14\\-5\\0\end{Bmatrix}\qquad(\mathrm{kN},\ \mathrm{kN\,m})"),
  ("e_we_bMV", r"\begin{aligned}M(0)&=-b^1_2=-36, & M(2)&=b^1_4=-b^2_2=-14, & M(4)&=b^2_4=0\ \ \mathrm{kN\,m}\\ V(0)&=b^1_1=13, & V(2)&=-b^1_3=b^2_1=9, & V(4)&=-b^2_3=5\ \ \mathrm{kN}\end{aligned}"),
  ("e_feMV", r"\begin{aligned}M_h&=EI\,\frac{d^2N_i}{dx^2}\,d_i & &\text{(linear in each element)}\\ V_h&=EI\,\frac{d^3N_i}{dx^3}\,d_i & &\text{(constant in each element)}\end{aligned}"),
- ("e_we_feMV", r"\begin{aligned}x=0:&\quad EI\,w_h''=-35.33\ \text{ against }\ M=-36\ \mathrm{kN\,m}\\ &\quad EI\,w_h'''=11\ \text{ against }\ V=13\ \mathrm{kN}\end{aligned}"),
- ("e_Merr", r"EI\,w_h''(0)-M(0)=-\frac{qL_e^2}{12}=-\frac{(-2)(2)^2}{12}=0.67\ \mathrm{kN\,m}"),
+ ("e_we_feMV", r"\begin{aligned}x=0:&\quad EI\,\frac{d^2w_h}{dx^2}=-35.33\ \text{ against }\ M=-36\ \mathrm{kN\,m}\\ &\quad EI\,\frac{d^3w_h}{dx^3}=11\ \text{ against }\ V=13\ \mathrm{kN}\end{aligned}"),
+ ("e_Merr", r"EI\,\frac{d^2w_h}{dx^2}\bigg|_{x=0}-M(0)=-\frac{qL_e^2}{12}=-\frac{(-2)(2)^2}{12}=0.67\ \mathrm{kN\,m}"),
  ("e_recover", r"\begin{aligned}&V(t)=b_1+\int_0^t q\,ds,\qquad M(t)=-b_2+b_1t+\int_0^t q\,(t-s)\,ds\\ &\text{element 1:}\quad M=-36+13t-t^2,\qquad V=13-2t\end{aligned}"),
- ("e_mesh", r"\begin{aligned}EI\,w_h''(0)&=-33.33,\ {-}35.33,\ {-}35.70,\ {-}35.83,\ {-}35.96\ \ \text{for 1, 2, 3, 4, 8 elements}\\ -b^1_2&=-36.00\ \ \text{on every mesh}\end{aligned}"),
+ ("e_mesh", r"\begin{aligned}EI\,\frac{d^2w_h}{dx^2}\bigg|_{x=0}&=-33.33,\ {-}35.33,\ {-}35.70,\ {-}35.83,\ {-}35.96\ \ \text{for 1, 2, 3, 4, 8 elements}\\ -b^1_2&=-36.00\ \ \text{on every mesh}\end{aligned}"),
 
  # ---------------- Example 1: a point load inside one element ---------------------------------------------
  ("y1_data", r"\begin{aligned}&EI=26\,660\ \mathrm{kN\,m^2},\quad L=6\ \mathrm{m},\quad P=-20\ \mathrm{kN}\ \text{at}\ a=2\ \mathrm{m}\ (b=4\ \mathrm{m})\\ &w_1=w_2=0\ \text{(pin and roller)}\end{aligned}"),
@@ -89,7 +89,7 @@ EQS = [
  ("y1_B", r"\begin{aligned}B_1&=k_{12}\theta_1+k_{14}\theta_2-q_1=4443.3(-1.667+1.334)\times10^{-3}+14.815=13.33\ \mathrm{kN}\\ B_3&=k_{32}\theta_1+k_{34}\theta_2-q_3=-4443.3(-1.667+1.334)\times10^{-3}+5.185=6.67\ \mathrm{kN}\end{aligned}"),
  ("y1_w", r"\begin{aligned}w_h(a)&=N_2(a)\,\theta_1+N_4(a)\,\theta_2=0.889(-1.667\times10^{-3})-0.444(1.334\times10^{-3})\\&=-2.075\times10^{-3}\ \mathrm{m}\end{aligned}"),
  ("y1_exact", r"\begin{aligned}&w(a)=\frac{P\,a^2b^2}{3EIL}=\frac{-20(2)^2(4)^2}{3(26\,660)(6)}=-2.667\times10^{-3}\ \mathrm{m}\\ &\theta_1=\frac{P\,ab\,(L+b)}{6EIL}=-1.667\times10^{-3}\ \mathrm{rad}\ \checkmark\end{aligned}"),
- ("y1_M", r"\begin{aligned}&\{b\}=\{13.33,\ 0,\ 6.67,\ 0\}:\quad M(a)=b_1\,a=13.33(2)=26.67\ \mathrm{kN\,m}\ \Big(=\frac{|P|ab}{L}\Big)\\ &\text{FE field:}\quad EI\,w_h''(a)=14.81\ \mathrm{kN\,m}\end{aligned}"),
+ ("y1_M", r"\begin{aligned}&\{b\}=\{13.33,\ 0,\ 6.67,\ 0\}:\quad M(a)=b_1\,a=13.33(2)=26.67\ \mathrm{kN\,m}\ \Big(=\frac{|P|ab}{L}\Big)\\ &\text{FE field:}\quad EI\,\frac{d^2w_h}{dx^2}\bigg|_{x=a}=14.81\ \mathrm{kN\,m}\end{aligned}"),
 
  # ---------------- Example 2: fixed, roller, overhang ------------------------------------------------------
  ("y2_data", r"\begin{aligned}&EI=200\times10^{6}\,(2\times10^{-4})=40\,000\ \mathrm{kN\,m^2}\\ &L_1=5\ \mathrm{m},\ q=-12\ \mathrm{kN\,m^{-1}};\qquad L_2=2\ \mathrm{m},\ P=-10\ \mathrm{kN}\ \text{at node 3}\end{aligned}"),
@@ -105,7 +105,7 @@ EQS = [
 
  # ---------------- slides only ----------------------------------------------------------------------------
  ("d_bar_recap", r"u=N_i\,u_i,\qquad k_{ij}=\int_0^L EA\,\frac{dN_i}{dx}\frac{dN_j}{dx}\,dx,\qquad [k]=\frac{EA}{L}\begin{bmatrix}1&-1\\-1&1\end{bmatrix},\qquad \{b\}=[k]\{u\}-\{q\}"),
- ("d_pipeline", r"EI\,w''''=q\ \xrightarrow{\ w=N_id_i\ }\ \int N_i\,R\,dx=0\ \xrightarrow{\ \text{IBP}\times2\ }\ [k]\{d\}=\{q\}+\{b\}\ \xrightarrow{\ \text{assemble}\ }\ [K]\{D\}=\{R\}"),
+ ("d_pipeline", r"EI\,\frac{d^4w}{dx^4}=q\ \xrightarrow{\ w=N_id_i\ }\ \int N_i\,R\,dx=0\ \xrightarrow{\ \text{IBP}\times2\ }\ [k]\{d\}=\{q\}+\{b\}\ \xrightarrow{\ \text{assemble}\ }\ [K]\{D\}=\{R\}"),
 ]
 
 
@@ -129,10 +129,10 @@ def check_numbers():
     near(r2["K"][3, 3] / 1e4, 10.66, 0.005, "K44"); near(r2["k"][0][1, 1] / 1e4, 5.33, 3e-3, "k22")
     K, D, R = r2["K"], r2["D"], r2["R"]
     near(K[0, 2] * D[2], 84.00, 0.01, "K13 D3"); near(K[0, 3] * D[3], -73.00, 0.01, "K14 D4"); near(K[1, 3] * D[3], -48.67, 0.01, "K24 D4")
-    f = fb.fe_field(r2, [0.0]); near(f["M"][0], -35.33, 0.005, "EI w''(0)"); near(f["V"][0], 11, 1e-6, "EI w'''(0)")
+    f = fb.fe_field(r2, [0.0]); near(f["M"][0], -35.33, 0.005, "EI d^2w/dx^2 at x = 0"); near(f["V"][0], 11, 1e-6, "EI d^3w/dx^3 at x = 0")
     for ne, t in ((1, -33.33), (2, -35.33), (3, -35.70), (4, -35.83), (8, -35.96)):
         r = fb.beam_fem(np.linspace(0, 4, ne + 1), EI, {1: "fixed"}, udl=-2.0, point_loads=[(4.0, -5.0)])
-        near(fb.fe_field(r, [0.0])["M"][0], t, 0.005, f"EI w''(0), {ne} elements")
+        near(fb.fe_field(r, [0.0])["M"][0], t, 0.005, f"EI d^2w/dx^2 at x = 0, {ne} elements")
     ex = fb.cantilever_exact([2.0, 4.0], 4.0, EI, -2.0, -5.0)
     near(ex["w"][0], -2.101e-3, 6e-7, "w(2)"); near(ex["theta"][1], -2.301e-3, 6e-7, "theta(4)")
     xs = np.linspace(0, 4, 401); fe = fb.fe_field(r2, xs); exs = fb.cantilever_exact(xs, 4.0, EI, -2.0, -5.0)
@@ -145,7 +145,7 @@ def check_numbers():
     near(rp["D"][1], -1.667e-3, 6e-7, "theta1"); near(rp["D"][3], 1.334e-3, 6e-7, "theta2")
     near(rp["reactions"][1], 13.33, 0.005, "B1"); near(rp["reactions"][3], 6.67, 0.005, "B3")
     near(fb.fe_field(rp, [2.0])["w"][0], -2.075e-3, 6e-7, "w_h(a)"); near(fb.recover(rp, [2.0])["w"][0], -2.667e-3, 6e-7, "w(a)")
-    near(fb.recover(rp, [2.0])["M"][0], 26.67, 0.005, "M(a)"); near(fb.fe_field(rp, [2.0])["M"][0], 14.81, 0.005, "EI w_h''(a)")
+    near(fb.recover(rp, [2.0])["M"][0], 26.67, 0.005, "M(a)"); near(fb.fe_field(rp, [2.0])["M"][0], 14.81, 0.005, "EI d^2w_h/dx^2 at x = a")
     near(rp["k"][0][1, 1], 17773.3, 0.05, "k22"); near(rp["k"][0][0, 1], 4443.3, 0.05, "k12")
     # Example 2
     ry = fb.beam_fem([0, 5, 7], 40000.0, {1: "fixed", 2: "roller"}, udl=[-12.0, 0.0], point_loads=[(7.0, -10.0)])

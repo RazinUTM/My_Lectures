@@ -39,7 +39,7 @@ export function checkTex(obj, name) {
 }
 export function figRefs(obj) {
   const h = allHtml(obj), out = new Set(); let m;
-  const re = /data-fig(?:ref)?="(\d+\.\d+)"/g; while ((m = re.exec(h))) out.add(m[1]);
+  const re = /data-fig(?:ref)?="(\d+\.\d+|S\d+[a-z]?)"/g; while ((m = re.exec(h))) out.add(m[1]);
   return [...out];
 }
 export function linkRefs(obj) {

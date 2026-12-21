@@ -39,7 +39,7 @@
     },
     out: function (s, r) {
       return [
-        { sym: "T<sub>max</sub>", v: r.Tm, d: 1, unit: "K", sub: r.inside ? ["at x = " + fx(r.xm, 2) + " m, where the slope is zero", "pada x = " + fx(r.xm, 2) + " m, di mana kecerunan sifar"] : ["at the hotter face", "pada muka yang lebih panas"] },
+        { sym: "T<sub>max</sub>", v: r.Tm, d: 1, unit: "K", sub: r.inside ? ["at x = " + fx(r.xm, 2) + " m, where the slope is zero", "pada x = " + fx(r.xm, 2) + " m, di mana slope sifar"] : ["at the hotter face", "pada muka yang lebih panas"] },
         { sym: ["q<sub>x</sub>, left face", "q<sub>x</sub>, muka kiri"], v: sg(r.q0, 0), unit: "W/m²", sub: r.q0 < 0 ? ["heat leaves to the left", "haba keluar ke kiri"] : r.q0 > 0 ? ["heat enters from the left", "haba masuk dari kiri"] : ["no flow", "tiada aliran"] },
         { sym: ["q<sub>x</sub>, right face", "q<sub>x</sub>, muka kanan"], v: sg(r.qL, 0), unit: "W/m²", sub: r.qL > 0 ? ["heat leaves to the right", "haba keluar ke kanan"] : r.qL < 0 ? ["heat enters from the right", "haba masuk dari kanan"] : ["no flow", "tiada aliran"] },
         { sym: ["Out − in = generated", "Keluar − masuk = dijana"], v: sg(r.qL, 0) + " − (" + sg(r.q0, 0) + ") = " + fx(r.gen, 0), unit: "W/m²", sub: ["q<sub>x</sub>(L) − q<sub>x</sub>(0) = q<sub>h</sub>L: the energy balance (2.6)", "q<sub>x</sub>(L) − q<sub>x</sub>(0) = q<sub>h</sub>L: energy balance (2.6)"] }
@@ -103,9 +103,9 @@
     note: function (s, r) {
       return s.qb === 0
         ? ["q<sub>b</sub> = 0: the right edge is insulated, the slope there is zero and, with no source, the wall sits at T̄ = " + fx(s.Tb, 0) + " K throughout. The essential condition fixed the level; the natural one fixed the slope, and here it asks for nothing.",
-           "q<sub>b</sub> = 0: tepi kanan insulated, kecerunan di situ sifar dan, tanpa source, seluruh dinding berada pada T̄ = " + fx(s.Tb, 0) + " K. Essential condition menetapkan paras; natural condition menetapkan kecerunan, dan di sini ia tidak meminta apa-apa."]
+           "q<sub>b</sub> = 0: tepi kanan insulated, slope di situ sifar dan, tanpa source, seluruh dinding berada pada T̄ = " + fx(s.Tb, 0) + " K. Essential condition menetapkan paras; natural condition menetapkan slope, dan di sini ia tidak meminta apa-apa."]
         : ["The essential condition fixes the value on the left edge; the natural one fixes the slope on the right edge: ∂T/∂x = q<sub>b</sub>/k = " + sg(r.slope, 1) + " K/m, so the temperature there comes out as " + fx(r.TR, 1) + " K. " + (s.qb > 0 ? "Heat enters through the right edge (q<sub>b</sub> positive inward), so T rises towards it" : "Heat leaves through the right edge (q<sub>b</sub> negative), so T falls towards it") + ", and the flux-vector component there is q<sub>x</sub> = −q<sub>b</sub> = " + sg(r.qx, 0) + " W/m², as in Activity 3.",
-           "Essential condition menetapkan nilai pada tepi kiri; natural condition menetapkan kecerunan pada tepi kanan: ∂T/∂x = q<sub>b</sub>/k = " + sg(r.slope, 1) + " K/m, jadi temperature di situ terhasil sebagai " + fx(r.TR, 1) + " K. " + (s.qb > 0 ? "Haba masuk melalui tepi kanan (q<sub>b</sub> positif ke dalam), jadi T meningkat ke arahnya" : "Haba keluar melalui tepi kanan (q<sub>b</sub> negatif), jadi T menurun ke arahnya") + ", dan komponen flux vector di situ ialah q<sub>x</sub> = −q<sub>b</sub> = " + sg(r.qx, 0) + " W/m², seperti dalam Aktiviti 3."];
+           "Essential condition menetapkan nilai pada tepi kiri; natural condition menetapkan slope pada tepi kanan: ∂T/∂x = q<sub>b</sub>/k = " + sg(r.slope, 1) + " K/m, jadi temperature di situ terhasil sebagai " + fx(r.TR, 1) + " K. " + (s.qb > 0 ? "Haba masuk melalui tepi kanan (q<sub>b</sub> positif ke dalam), jadi T meningkat ke arahnya" : "Haba keluar melalui tepi kanan (q<sub>b</sub> negatif), jadi T menurun ke arahnya") + ", dan komponen flux vector di situ ialah q<sub>x</sub> = −q<sub>b</sub> = " + sg(r.qx, 0) + " W/m², seperti dalam Aktiviti 3."];
     }
   });
 

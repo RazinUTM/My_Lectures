@@ -355,7 +355,7 @@ RECALL = [
     QC("r1", "Recall · the text’s shear strain ε<sub>xy</sub> is", "Ingat semula · shear strain ε<sub>xy</sub> dalam teks ialah",
        [("a", "∂u/∂y + ∂v/∂x, the engineering shear strain", "∂u/∂y + ∂v/∂x, engineering shear strain"), ("b", "½(∂u/∂y + ∂v/∂x), the tensor shear strain", "½(∂u/∂y + ∂v/∂x), tensor shear strain"), ("c", "∂u/∂x + ∂v/∂y", "∂u/∂x + ∂v/∂y")],
        "a", "The text’s ε<sub>xy</sub> is the engineering shear strain γ<sub>xy</sub>, the sum of the two slopes; the (1 − ν)/2 entry of [E] is built for it. Row 3 of [B] comes straight from this definition.",
-       "ε<sub>xy</sub> dalam teks ialah engineering shear strain γ<sub>xy</sub>, iaitu jumlah dua kecerunan; entri (1 − ν)/2 dalam [E] dibina untuknya. Baris 3 [B] terhasil terus daripada definisi ini."),
+       "ε<sub>xy</sub> dalam teks ialah engineering shear strain γ<sub>xy</sub>, iaitu jumlah dua slope; entri (1 − ν)/2 dalam [E] dibina untuknya. Baris 3 [B] terhasil terus daripada definisi ini."),
     QC("r2", "Recall · in the 2 × 2 cantilever mesh, global node 5 carries the dofs", "Ingat semula · dalam mesh cantilever 2 × 2, node global 5 membawa dof",
        [("a", "U<sub>5</sub> and U<sub>6</sub>", "U<sub>5</sub> dan U<sub>6</sub>"), ("b", "U<sub>9</sub> and U<sub>10</sub>", "U<sub>9</sub> dan U<sub>10</sub>"), ("c", "U<sub>10</sub> and U<sub>11</sub>", "U<sub>10</sub> dan U<sub>11</sub>")],
        "b", "Node n owns U<sub>2n−1</sub> (x) and U<sub>2n</sub> (y): node 5 → U<sub>9</sub>, U<sub>10</sub>. Taking the node number for the dof number is the commonest assembly slip.",

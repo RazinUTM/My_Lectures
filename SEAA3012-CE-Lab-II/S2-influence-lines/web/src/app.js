@@ -28,6 +28,8 @@ window.addEventListener("pagehide",saveNow);
    Course-wide, one key for all SEAA 3012 pages: {lang, theme, font, fold, guided}. The inline script in
    <head> applies them before first paint; older pages kept lang/theme in s2-il-v3, read once here. */
 var PKEY="seaa3012-prefs",PR=ld(PKEY,null);if(!PR||typeof PR!=="object")PR={};
+/* the page description is folded on a phone until the reader chooses otherwise: the contents start higher (10 Dec 2026) */
+if(PR.fold==null)PR.fold=!!(window.matchMedia&&window.matchMedia("(max-width:600px)").matches);
 if(PR.lang!=="ms"&&PR.lang!=="en")PR.lang=ST.lang==="ms"?"ms":"en";
 if(PR.theme!=="light"&&PR.theme!=="dark")PR.theme=(ST.theme==="light"||ST.theme==="dark")?ST.theme:"";
 PR.font=+PR.font||1;ST.lang=PR.lang;ST.theme=PR.theme||"auto";
@@ -310,7 +312,7 @@ function buildTables(){
    Views, progress and badges
    ===================================================================== */
 var VIEWS=["start","notes","slides","explorer","exercises","lab","glossary","feedback"],current="start",typesetDone={};
-var NSECS=["n1","n2","n3","n4","n5","n6","n7","n8"],QCS=["qc1","qc6","qc2","qc7","qc3","qc4","qc5"];
+var NSECS=["n1","n2","n3","n4","n5","n6","n7","n8"],QCS=["qc1","qc8","qc6","qc9","qc7","qc2","qc3","qc10","qc4","qc11","qc12","qc13","qc5","qc14","qc15","qc16"];
 function cnt(o){return Object.keys(o).filter(function(k){return o[k]}).length}
 function parts(){var lab=0;for(var i=1;i<=5;i++)if(ST.lab.ck["ck"+i])lab++;if(ST.lab.done1)lab++;if(ST.lab.done2)lab++;
   return {notes:[NSECS.filter(function(s){return ST.read[s]}).length,8],slides:[Math.min(cnt(ST.seen),slides.length),slides.length],
@@ -354,6 +356,9 @@ document.querySelectorAll("input[data-read]").forEach(function(cb){cb.addEventLi
 function paintQC(box){var id=box.getAttribute("data-qc"),st=ST.qc[id],ans=box.getAttribute("data-ans");
   box.querySelectorAll(".opt").forEach(function(o){var v=o.getAttribute("data-v");o.dataset.state=st?(v===ans?"right":(v===st.v?"wrong":"")):""});
   box.querySelector(".fb").hidden=!st}
+/* The options of every quick check come in a new order on each visit (the lecturer's request, 10 Dec 2026), so that an
+   answer is read and not remembered by its place. The stored answer is the option's data-v, so it survives the new order. */
+document.querySelectorAll(".qc .opts").forEach(function(o){var b=[].slice.call(o.children),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t}b.forEach(function(x){o.appendChild(x)})});
 document.querySelectorAll(".qc").forEach(function(box){var id=box.getAttribute("data-qc");
   box.querySelectorAll(".opt").forEach(function(o){o.addEventListener("click",function(){if(ST.qc[id])return;ST.qc[id]={v:o.getAttribute("data-v"),ok:o.getAttribute("data-v")===box.getAttribute("data-ans")};save();paintQC(box);syncRead()})});paintQC(box)});
 document.querySelectorAll('.toc a').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})})});
@@ -896,4 +901,46 @@ var start=(location.hash||"").replace("#",""),startA=null,hm=start.match(/^([a-z
 show(start,true);updateProgress();
 if(startA)setTimeout(function(){deepLink(start,startA)},250);
 var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(rerenderFigs,150)});
+})();
+
+/* Settings buttons that stay in reach (the lecturer, 12 Dec 2026: while teaching, BM/EN, theme, text size, QR and ⓘ
+   must not scroll away with the header). When the header's button group starts to leave the top of the screen, the
+   group itself moves to the right end of the progress row of the sticky tab bar, or, on a page without a tab bar, into
+   a small holder fixed at the top right; it goes back when the header returns. The buttons are the same elements, so
+   their handlers, titles and state go with them. A placeholder keeps the header's width, the holder is placed
+   absolutely and the progress bar only gets shorter, so nothing on the page moves. Same text in
+   SEAA4243-FEM/shared/course.js (the source of record), SEAA4333-RCD2/shared/course.js and the Lab S2 engine. */
+(function () {
+  var g = document.querySelector("#hdr .prefs"), home = g && g.parentNode;
+  if (!home || !window.requestAnimationFrame) return;
+  var nav = document.getElementById("navwrap"), row = nav && nav.querySelector(".prog"), dock = document.createElement("div"),
+    ph = document.createElement("span"), on = false, raf = 0, root = document.documentElement;
+  dock.className = "prefs-dock" + (row ? "" : " prefs-float");
+  ph.className = "prefs-ph"; ph.setAttribute("aria-hidden", "true");
+  (row || document.body).appendChild(dock);
+  function place(want) {
+    if (want === on) return;
+    var f = document.activeElement, keep = f && g.contains(f);
+    on = want;
+    if (want) {
+      ph.style.width = g.offsetWidth + "px"; ph.style.height = g.offsetHeight + "px";
+      home.insertBefore(ph, g); dock.appendChild(g);
+      if (row) row.style.paddingRight = (g.offsetWidth + 12) + "px";
+    } else {
+      home.insertBefore(g, ph); home.removeChild(ph);
+      if (row) row.style.paddingRight = "";
+    }
+    root.classList.toggle("prefs-docked", want);
+    if (keep && f.focus) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+  }
+  function check() {
+    raf = 0;
+    var r = (on ? ph : g).getBoundingClientRect();
+    place(r.height > 0 && r.top < 0);
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(check); }
+  addEventListener("scroll", soon, { passive: true });
+  addEventListener("resize", soon);
+  addEventListener("hashchange", soon);
+  check();
 })();

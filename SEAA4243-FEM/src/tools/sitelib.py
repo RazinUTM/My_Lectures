@@ -116,7 +116,7 @@ REGIONS = [
 PREPAINT = ('<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem("seaa4243-prefs")||"null")||{};'
             'if(p.lang==="ms"){r.setAttribute("data-lang","ms");r.lang="ms"}if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);'
             'var f=+p.font||+p.ts||1;r.style.setProperty("--font-scale",String(f));r.style.setProperty("--ts",String(f));'
-            'if(p.fold)r.classList.add("subfold")}catch(e){}})();</script>')
+            'if(p.fold||(p.fold==null&&window.matchMedia&&matchMedia("(max-width:600px)").matches))r.classList.add("subfold")}catch(e){}})();</script>')
 
 
 # the footer line on the Dr RJ guide panel (added with the panel on 23 Nov 2026)
@@ -163,8 +163,21 @@ def TRY(ids):
     Every task of a part is placed in exactly one box (build_part.py checks this)."""
     return f'<aside class="try" data-tasks="{ids}"></aside>'
 
+def MORE(ids):
+    """Marker for an "Explore further" box, placed after the section's TRY() and before its KP(): the ids of the
+    optional, layered Explorers (PART["more_labs"]: 1 Foundation, 2 Derivation, 3 Beyond the text) that fit the
+    section, separated by spaces. Empty on purpose, as TRY(): shared/course.js fills it from the Explorer shelf."""
+    return f'<aside class="xtry" data-labs="{ids}"></aside>'
+
+def MINI(mid):
+    """Marker for a mini-Explorer inside the notes (shared/mini.js): a small figure with two to five controls, next to
+    the equation it belongs to. The figure is defined in src/tools/mini_<content module>.js under the same id."""
+    return f'<div class="mini" data-mini="{mid}"></div>'
+
 def QC(qid, q_en, q_ms, options, ans, fb_en, fb_ms):
-    """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\")."""
+    """Ungraded one-try question inside the notes (\"Quick check\") or on the Start tab (ids r1, r2: \"Recall\").
+    shared/course.js shows the options in a new order on every visit and letters them by place: write a feedback so that
+    "(a)" always means option a (it is re-lettered with the options), and no option as "both of the above"."""
     opts = "".join(f'<button class="opt" type="button" data-k="{k}">{B(e, m)}</button>' for k, e, m in options)
     if qid.startswith("r"):
         label = B(f"Recall {qid[1:]}", f"Ingat semula {qid[1:]}")
@@ -394,6 +407,9 @@ def page(cfg, body, head_extra="", script_extra=""):
     share = (SHARED / "rz-share.js").read_text()        # the QR button (open this page on a phone): its own script
     # My slide ink (prototype): only on the pages whose course config carries "slideink", as its own script, last
     slideink = (f'<script>\n{(SHARED / "slideink.js").read_text()}</script>\n' if cfg["course"].get("slideink") else "")
+    # mini-Explorers inside the notes (10 Dec 2026, as in SEAA 4333): the shared framework, then this part's figures
+    # (src/tools/mini_<content module>.js), only on the parts that have any; their own scripts, after the engine
+    mini = (f'<script>\n{(SHARED / "mini.js").read_text()}</script>\n<script>\n{cfg["mini"]}</script>\n' if cfg.get("mini") else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -417,7 +433,7 @@ def page(cfg, body, head_extra="", script_extra=""):
 {js}
 </script>
 {script_extra}
-<script>
+{mini}<script>
 {annot}</script>
 <script>
 {share}</script>

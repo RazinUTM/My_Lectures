@@ -5,7 +5,7 @@ and Dynamics of Plane Structures (with Matlab), MSNM 2018, Chapter 1 and Section
 English is the primary text; Malay carries the explanation with technical terms left in English.
 Every number is printed by code/fe_bar.py.
 """
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MORE, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 
 TEXT1D = ("Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018",
@@ -21,6 +21,18 @@ PART = {
             "kemudian ditukar kepada matrix system [k]{u} = {r} melalui collocation dan weighted residual method."),
     "pdf": "pdf/bar-1-slides.pdf",
     "lab": {"id": "bar", "file": "../labs/bar.html", "name": "Bar Explorer", "inclass": "para"},
+    # optional, layered Explorers around the core one (src/EXPLORER_PLAN.md): untracked, placed in the notes with MORE()
+    "more_labs": [
+        {"id": "bar-slice", "level": 1, "name": "Slice Explorer", "min": 10, "secs": "§2–§3",
+         "blurb": ("Drag a slice along the bar: its free body gives dF/dx = −q, and adding the stretch of the slices gives u(x).",
+                   "Seret satu hirisan di sepanjang bar: free body-nya memberi dF/dx = −q, dan hasil tambah regangan semua hirisan memberi u(x).")},
+        {"id": "bar-knob", "level": 2, "name": "Residual Explorer", "min": 15, "secs": "§4–§5",
+         "blurb": ("One free constant a<sub>3</sub>: move it and watch R(x). Collocation, the weighted residual, least squares and Galerkin are four ways of choosing it.",
+                   "Satu pemalar bebas a<sub>3</sub>: gerakkan dan perhatikan R(x). Collocation, weighted residual, least squares dan Galerkin ialah empat cara memilihnya.")},
+        {"id": "bar-weights", "level": 3, "name": "Weights Explorer", "min": 15, "secs": "§5–§6",
+         "blurb": ("Five ways to force the residual to zero on the same guess. Which give the exact support force or tip displacement, and why?",
+                   "Lima cara memaksa residual menjadi sifar pada guess yang sama. Yang mana memberi force pada support atau tip displacement yang tepat, dan kenapa?")},
+    ],
     "minutes": {"n1": 8, "n2": 11, "n3": 7, "n4": 9, "n5": 10, "n6": 6},
     "target_min": 35,
     "code": "bar",
@@ -102,6 +114,10 @@ def notes(A):
              [("a", "Its answers are only approximate solutions of an ODE or PDE", "Jawapannya hanyalah approximate solution bagi ODE atau PDE"), ("b", "It cannot model real structures", "Ia tidak boleh memodelkan struktur sebenar"), ("c", "It needs no boundary conditions", "Ia tidak memerlukan boundary condition")],
              "a", "FEM is a numerical method for differential equations: whatever it gives, displacement, force or stress, is an approximate solution of the governing ODE or PDE. That is why each topic begins with the equation.",
              "FEM ialah numerical method untuk differential equation: apa sahaja yang diberinya, displacement, force atau stress, ialah approximate solution bagi governing ODE atau PDE. Sebab itu setiap topik bermula dengan persamaan.")
+        + QC("q1b", "What do FEM, FDM, BEM and the meshfree methods all make out of the differential equation?", "Apakah yang dihasilkan oleh FEM, FDM, BEM dan meshfree method daripada differential equation?",
+             [("a", "A closed-form solution", "Satu closed-form solution"), ("b", "Simultaneous algebraic equations, [k]{u} = {r}", "Simultaneous algebraic equation, [k]{u} = {r}"), ("c", "A new law of mechanics", "Satu hukum mekanik yang baharu")],
+             "b", "They differ in how, but each one converts the continuous equation into an equivalent set of algebraic equations in matrix form, (1.14), which a computer solves.",
+             "Caranya berbeza, tetapi setiap satu menukar persamaan yang selanjar kepada satu set algebraic equation yang setara dalam bentuk matrix, (1.14), yang diselesaikan oleh komputer.")
     )
     S.append(("n1", "What the finite element method is, and what all numerical methods share", "Apa itu finite element method, dan apa yang dikongsi semua numerical method", body))
 
@@ -142,6 +158,7 @@ def notes(A):
              "With force conditions at both ends the bar could slide as a rigid body: at least one condition must be essential.",
              "Dalam Part 2, force condition muncul dengan sendiri, secara “natural”, dalam boundary term integration by parts; displacement condition pula mesti dikenakan, ia “essential” untuk penyelesaian unik. "
              "Dengan force condition pada kedua-dua hujung, bar boleh tergelincir sebagai rigid body: sekurang-kurangnya satu condition mesti essential.")
+        + MORE("bar-slice")
         + KP([("dF/dx = −q (equilibrium) and F = EA du/dx (Hooke) give EA u″ = −q, (2.8).", "dF/dx = −q (equilibrium) dan F = EA du/dx (Hooke) memberi EA u″ = −q, (2.8)."),
               ("Natural (force) condition: EA du/dx given; essential (displacement) condition: u given.", "Natural (force) condition: EA du/dx diberi; essential (displacement) condition: u diberi."),
               ("Two conditions for a second-order ODE, at least one essential.", "Dua condition untuk ODE peringkat kedua, sekurang-kurangnya satu essential.")])
@@ -149,6 +166,10 @@ def notes(A):
              [("a", "Nothing: two conditions are enough", "Tiada apa: dua condition sudah cukup"), ("b", "The bar can move as a rigid body, so u is not unique", "Bar boleh bergerak sebagai rigid body, jadi u tidak unik"), ("c", "The ODE becomes first order", "ODE menjadi peringkat pertama")],
              "b", "Adding any constant to u leaves EA u″ and EA u′ unchanged, so every force condition is still satisfied: the solution is unique only up to a rigid-body shift. At least one essential condition is needed.",
              "Menambah sebarang pemalar kepada u tidak mengubah EA u″ dan EA u′, jadi setiap force condition masih dipenuhi: penyelesaian itu tidak unik, kerana dua penyelesaian boleh berbeza dengan satu anjakan rigid body. Sekurang-kurangnya satu essential condition diperlukan.")
+        + QC("q2b", "At the free end x = L of the cantilever bar, loaded by P, which condition holds, and of which kind is it?", "Pada hujung bebas x = L bagi cantilever bar, yang dibebani P, condition manakah yang dipenuhi, dan apakah jenisnya?",
+             [("a", "u = 0, an essential condition", "u = 0, satu essential condition"), ("b", "EA du/dx = P, a natural condition", "EA du/dx = P, satu natural condition"), ("c", "EA du/dx = P, an essential condition", "EA du/dx = P, satu essential condition")],
+             "b", "At the free end the force is known, F = EA du/dx = P: a force condition, and force conditions are the natural ones. The essential condition, u = 0, is at the support x = 0.",
+             "Pada hujung bebas, force diketahui, F = EA du/dx = P: satu force condition, dan force condition ialah natural condition. Essential condition, u = 0, berada di support x = 0.")
     )
     S.append(("n2", "The bar equation from equilibrium, and its boundary conditions", "Persamaan bar daripada equilibrium, dan boundary condition-nya", body))
 
@@ -168,6 +189,7 @@ def notes(A):
         + OK("Checks you can always make", "Semakan yang sentiasa boleh dibuat",
              "Units: (kN + kN m<sup>−1</sup> × m)/kN × m = m. Equilibrium: F(0) = 20 kN = P + qL, the whole load. Sense: the tip moves 9.4 μm, small for a 5 m steel bar of 40 000 mm² under 20 kN, as it should be.",
              "Unit: (kN + kN m<sup>−1</sup> × m)/kN × m = m. Equilibrium: F(0) = 20 kN = P + qL, iaitu keseluruhan load. Logik: hujung bergerak 9.4 μm, kecil bagi bar keluli 5 m dengan luas 40 000 mm² di bawah 20 kN, seperti sepatutnya.")
+        + MINI("b1-exact")
         + SB(P("Why bother with a numerical method when (1.4) exists? Because (1.4) exists only for simple data. Make EA vary, add supports or join members at angles, and the closed form is gone; "
                "a method that works on the simple bar, and can be checked against (1.4), will then still work.",
                "Mengapa perlu numerical method jika (1.4) sudah ada? Kerana (1.4) wujud hanya untuk data yang mudah. Jadikan EA berubah, tambah support atau sambungkan member pada sudut, dan closed form itu hilang; "
@@ -179,6 +201,10 @@ def notes(A):
              [("a", "10 kN", "10 kN"), ("b", "15 kN", "15 kN"), ("c", "20 kN", "20 kN")],
              "b", "F = P + q(L − x) = 10 + 2(2.5) = 15 kN: the end load plus the 5 kN of distributed load to the right of the section.",
              "F = P + q(L − x) = 10 + 2(2.5) = 15 kN: end load ditambah 5 kN distributed load di sebelah kanan keratan itu.")
+        + QC("q3b", "In the worked example the end load is doubled to P = 20 kN and q stays 2 kN m<sup>−1</sup>. What is the tip displacement?", "Dalam worked example ini end load digandakan kepada P = 20 kN dan q kekal 2 kN m<sup>−1</sup>. Berapakah tip displacement?",
+             [("a", "12.5 × 10<sup>−6</sup> m", "12.5 × 10<sup>−6</sup> m"), ("b", "15.625 × 10<sup>−6</sup> m", "15.625 × 10<sup>−6</sup> m"), ("c", "18.75 × 10<sup>−6</sup> m", "18.75 × 10<sup>−6</sup> m")],
+             "b", "u(L) = PL/EA + qL²/2EA = 12.5 + 3.125 = 15.625 × 10<sup>−6</sup> m. Only the part caused by P doubles; 18.75 would need both loads doubled, and 12.5 leaves q out. Set P = 20 in the figure above to see it.",
+             "u(L) = PL/EA + qL²/2EA = 12.5 + 3.125 = 15.625 × 10<sup>−6</sup> m. Hanya bahagian yang disebabkan oleh P menjadi dua kali ganda; 18.75 memerlukan kedua-dua load digandakan, dan 12.5 tidak mengambil kira q. Tetapkan P = 20 dalam rajah di atas untuk melihatnya.")
     )
     S.append(("n3", "The exact solution, the yardstick", "Penyelesaian tepat, kayu ukur", body))
 
@@ -204,6 +230,7 @@ def notes(A):
                "In general the guess cannot contain the exact solution, and the answer improves only as the order of the guess (later, the number of elements) is raised.",
                "Penyelesaian berangka sama dengan (1.4) kerana penyelesaian tepat ialah kuadratik dan guess kuartik mengandungi setiap kuadratik: residual boleh dijadikan sifar di mana-mana, bukan hanya pada tiga titik. "
                "Secara umum guess tidak dapat mengandungi penyelesaian tepat, dan jawapan bertambah baik hanya apabila peringkat guess (kemudian, bilangan element) dinaikkan.")
+        + MINI("b1-colloc")
         + TRY("we11")
         + KP([("Guess → satisfy the boundary conditions → force the residual to zero → [k]{u} = {r}.", "Guess → penuhi boundary condition → paksa residual menjadi sifar → [k]{u} = {r}."),
               ("Collocation: R(x<sub>k</sub>) = 0 at as many points as unknowns remain.", "Collocation: R(x<sub>k</sub>) = 0 pada bilangan titik yang sama dengan unknown yang tinggal."),
@@ -212,6 +239,10 @@ def notes(A):
              [("a", "two", "dua"), ("b", "three", "tiga"), ("c", "four", "empat")],
              "a", "Four unknowns; the two boundary conditions give two equations, so two collocation points supply the rest.",
              "Empat unknown; dua boundary condition memberi dua persamaan, jadi dua titik collocation membekalkan bakinya.")
+        + QC("q4b", "In Worked Example 1.1 the solution has a<sub>4</sub> = a<sub>5</sub> = 0. Why?", "Dalam Worked Example 1.1 penyelesaiannya mempunyai a<sub>4</sub> = a<sub>5</sub> = 0. Mengapa?",
+             [("a", "The exact solution is a quadratic, so the cubic and quartic terms have nothing to add", "Penyelesaian tepat ialah kuadratik, jadi term kubik dan kuartik tidak menyumbang apa-apa"), ("b", "The collocation points were too close together", "Titik collocation terlalu rapat"), ("c", "The boundary conditions remove them", "Boundary condition menghapuskannya")],
+             "a", "For uniform q the exact u is a quadratic, and a quartic guess contains every quadratic: the residual can be made zero everywhere, which needs a<sub>4</sub> = a<sub>5</sub> = 0. With a load the guess cannot hold, the answer would depend on the points chosen, as the figure above shows.",
+             "Bagi q seragam, u tepat ialah kuadratik, dan guess kuartik mengandungi setiap kuadratik: residual boleh dijadikan sifar di mana-mana, yang memerlukan a<sub>4</sub> = a<sub>5</sub> = 0. Dengan load yang tidak dapat dimuatkan oleh guess, jawapan akan bergantung pada titik yang dipilih, seperti yang ditunjukkan oleh rajah di atas.")
     )
     S.append(("n4", "Collocation: guess, satisfy, force the residual to zero", "Collocation: teka, penuhi, paksa residual menjadi sifar", body))
 
@@ -246,7 +277,9 @@ def notes(A):
                "that is why the finite element method is built on it.",
                "Kedua-duanya approximate: tip displacement 10.0% lebih rendah melalui collocation dan 6.7% lebih rendah melalui weighted residual. Tetapi weighted residual menyebarkan ralat ke seluruh bar dan mengekalkan bar dalam equilibrium; "
                "sebab itulah finite element method dibina di atasnya."))
+        + MINI("b1-weight")
         + TRY("para resid")
+        + MORE("bar-knob")
         + KP([("WRM: ∫ w<sub>i</sub> R dx = 0 for independent weights w<sub>i</sub>; one equation per weight.", "WRM: ∫ w<sub>i</sub> R dx = 0 bagi weight w<sub>i</sub> yang tidak bersandar; satu persamaan setiap weight."),
               ("Weight 1 = overall equilibrium: the support force is exact for any guess.", "Weight 1 = equilibrium keseluruhan: force pada support tepat bagi sebarang guess."),
               ("Parabolic load, quadratic guess: tip −10.0% (collocation), −6.7% (WRM); reaction 12.50 against 13.33 kN.", "Parabolic load, guess kuadratik: hujung −10.0% (collocation), −6.7% (WRM); reaction 12.50 berbanding 13.33 kN.")])
@@ -254,6 +287,10 @@ def notes(A):
              [("a", "w = 1", "w = 1"), ("b", "w = x", "w = x"), ("c", "w = x²", "w = x²")],
              "a", "∫ 1 · R dx = EA u′(L) − EA u′(0) + ∫ q dx = 0 with EA u′(L) = P gives EA u′(0) = P + ∫ q dx: equilibrium of the whole bar.",
              "∫ 1 · R dx = EA u′(L) − EA u′(0) + ∫ q dx = 0 dengan EA u′(L) = P memberi EA u′(0) = P + ∫ q dx: equilibrium seluruh bar.")
+        + QC("q5b", "Parabolic load, quadratic guess, and the single weight w = 1. Which result is exact?", "Parabolic load, guess kuadratik, dan satu weight sahaja, w = 1. Keputusan manakah yang tepat?",
+             [("a", "The force at the support", "Force di support"), ("b", "The tip displacement", "Tip displacement"), ("c", "Neither of them", "Tiada satu pun")],
+             "a", "Weight 1 is the equilibrium of the whole bar, so the force at the support is 13.33 kN, exact. The tip displacement is 6.7% low; it is the weight x that would make the tip exact.",
+             "Weight 1 ialah equilibrium seluruh bar, jadi force di support ialah 13.33 kN, tepat. Tip displacement 6.7% lebih rendah; weight x yang akan menjadikan tip displacement tepat.")
     )
     S.append(("n5", "The weighted residual method", "Weighted residual method", body))
 
@@ -279,9 +316,18 @@ def notes(A):
                "Teks menutup setiap bab dengan kod MATLAB (§1.5). Kursus ini menyediakan langkah yang sama dalam Python, <code>fe_bar.py</code> (tab Explorer), dan Bar Explorer, yang menjalankan collocation, weighted residual dan element secara langsung. "
                "Gunakannya untuk menyemak pengiraan tangan, dan untuk melihat apa yang berlaku apabila guess tidak dapat memuatkan jawapan: sine load di bawah ialah satu kes sebegitu."))
         + TRY("sine")
+        + MORE("bar-weights")
         + KP([("ODE + BCs → guess → R ≠ 0 → force R to zero → [k]{u} = {r} → solve.", "ODE + BC → guess → R ≠ 0 → paksa R menjadi sifar → [k]{u} = {r} → selesaikan."),
               ("FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).", "FEM = weighted residual dengan piecewise shape function sebagai guess dan weight sekali gus (Galerkin)."),
               ("Next: shape functions, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.", "Seterusnya: shape function, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.")])
+        + QC("q6", "In the Galerkin method of Part 2, what are the weight functions?", "Dalam Galerkin method dalam Part 2, apakah weight function-nya?",
+             [("a", "1, x and x², as in Worked Example 1.2", "1, x dan x², seperti dalam Worked Example 1.2"), ("b", "The shape functions themselves", "Shape function itu sendiri"), ("c", "The residual R(x)", "Residual R(x)")],
+             "b", "Galerkin uses the same functions twice: the guess is u = ΣN<sub>i</sub>u<sub>i</sub> and the weights are w<sub>i</sub> = N<sub>i</sub>. One weight for each unknown nodal displacement gives a square system.",
+             "Galerkin menggunakan fungsi yang sama dua kali: guess-nya ialah u = ΣN<sub>i</sub>u<sub>i</sub> dan weight-nya ialah w<sub>i</sub> = N<sub>i</sub>. Satu weight bagi setiap nodal displacement yang tidak diketahui memberi sistem segi empat sama.")
+        + QC("q6b", "Which of the three gaps do shape functions close?", "Antara tiga kekurangan itu, yang manakah ditutup oleh shape function?",
+             [("a", "The unknowns become nodal displacements, numbers an engineer can read", "Unknown menjadi nodal displacement, iaitu nombor yang boleh dibaca oleh jurutera"), ("b", "The differential equation is no longer needed", "Differential equation tidak lagi diperlukan"), ("c", "The bar no longer needs a support", "Bar tidak lagi memerlukan support")],
+             "a", "With u = ΣN<sub>i</sub>u<sub>i</sub> each unknown is the displacement of a node, not a constant such as a<sub>3</sub>. The equation is still the starting point, and at least one essential condition is still needed.",
+             "Dengan u = ΣN<sub>i</sub>u<sub>i</sub>, setiap unknown ialah displacement satu node, bukan pemalar seperti a<sub>3</sub>. Persamaan itu masih titik permulaan, dan sekurang-kurangnya satu essential condition masih diperlukan.")
     )
     S.append(("n6", "From weighted residuals to finite elements", "Daripada weighted residual kepada finite element", body))
     return S

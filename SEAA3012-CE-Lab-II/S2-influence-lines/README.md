@@ -126,6 +126,11 @@ widget and tools of rz-tutor-worker (MIT; see its `VERSION`).
 and `activity/influence-line-explorer.html` (the form published as a claude.ai artifact).
 `shared/s2_numbers.py` computes every number used in the notes, slides and keys.
 
+The mini-Explorers inside the Notes are in `web/src/mini_s2.js`, on `web/src/mini.js` and `web/src/mini.css` (copies of
+`SEAA4243-FEM/shared/mini.js` and of its rules in `course.css`: change them there, then copy). A figure is placed with
+`<div class="mini" data-mini="id"></div>` in the notes; the build stops if a marker and a figure do not match. Check with
+`NODE_PATH=$(npm root -g) node web/functest_mini.cjs http://localhost:8765` (a local server at the repository root).
+
 The annotation toolbar is `web/src/annotate.js`, a copy of `SEAA4243-FEM/shared/annotate.js` (the source of record:
 change it there, then copy it); `web/build_web.py` adds it to the page as its own script.
 

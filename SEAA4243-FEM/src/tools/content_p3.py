@@ -1,7 +1,7 @@
 """Content of Plane Stress Part 1 (site part 3): equilibrium, Hooke's law, strain-displacement, boundary
 conditions and the shape-function matrix [N]. Numbers are those of deck W11 and the text (Mohd Yassin et al.,
 MSNM 2020, Ch. 3); every value in the examples and exercises was recomputed in Python before it was written."""
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, MINI, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 from content_p1 import MCQ
 
 PART = {
@@ -108,6 +108,10 @@ def notes(A):
              [("a", "Plane stress; σ<sub>zz</sub> = 0", "Plane stress; σ<sub>zz</sub> = 0"), ("b", "Plane strain; ε<sub>zz</sub> = 0", "Plane strain; ε<sub>zz</sub> = 0"), ("c", "Neither: it is a plate in bending", "Bukan kedua-duanya: ia plate yang melentur")],
              "b", "The dam is long and every section is loaded alike, so each slice is held by its neighbours and cannot strain along the axis: ε<sub>zz</sub> = 0. A stress σ<sub>zz</sub> develops instead.",
              "Empangan itu panjang dan setiap keratan dibebankan sama, jadi setiap kepingan ditahan oleh jirannya dan tidak boleh ber-strain di sepanjang paksinya: ε<sub>zz</sub> = 0. Sebaliknya stress σ<sub>zz</sub> terbentuk.")
+        + QC("q1b", "A thin steel plate is loaded only in its own plane and its two faces are free. Which idealisation fits, and which quantity is zero?", "Satu plat keluli nipis dibebani hanya dalam satahnya sendiri dan dua mukanya bebas. Idealisation manakah yang sesuai, dan kuantiti manakah yang sifar?",
+             [("a", "Plane stress; σ<sub>zz</sub> = 0", "Plane stress; σ<sub>zz</sub> = 0"), ("b", "Plane strain; ε<sub>zz</sub> = 0", "Plane strain; ε<sub>zz</sub> = 0"), ("c", "Plane stress; ε<sub>zz</sub> = 0", "Plane stress; ε<sub>zz</sub> = 0")],
+             "a", "Nothing pushes on the free faces and the plate is thin, so no stress can build up through the thickness: σ<sub>zz</sub> = 0. The plate is still free to get thinner or thicker, so ε<sub>zz</sub> is not zero. Plane strain is the long body, such as the dam, whose length holds ε<sub>zz</sub> = 0.",
+             "Tiada apa yang menekan muka bebas dan plat itu nipis, jadi stress tidak dapat terbentuk merentasi ketebalan: σ<sub>zz</sub> = 0. Plat masih bebas menjadi lebih nipis atau lebih tebal, jadi ε<sub>zz</sub> bukan sifar. Plane strain ialah jasad yang panjang, seperti empangan, yang panjangnya menahan ε<sub>zz</sub> = 0.")
     )
     S.append(("n1", "Why plane stress: two unknowns at every point", "Mengapa plane stress: dua unknown pada setiap titik", body))
 
@@ -158,6 +162,10 @@ def notes(A):
              [("a", "2 × 3: two equations, three stress components", "2 × 3: dua persamaan, tiga komponen stress"), ("b", "3 × 2: three stresses, two displacements", "3 × 2: tiga stress, dua displacement"), ("c", "1 × 2, as in heat transfer", "1 × 2, seperti dalam heat transfer")],
              "a", "Two equilibrium equations (x and y) act on the three stress components σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>xy</sub>. Its transpose, 3 × 2, appears in the strain–displacement relation (§4).",
              "Dua equilibrium equation (x dan y) bertindak ke atas tiga komponen stress σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>xy</sub>. Transpose-nya, 3 × 2, muncul dalam hubungan strain–displacement (§4).")
+        + QC("q2b", "The two equilibrium equations of plane stress contain how many unknown stress components?", "Dua persamaan equilibrium bagi plane stress mengandungi berapa komponen stress yang tidak diketahui?",
+             [("a", "Two: one for each equation", "Dua: satu bagi setiap persamaan"), ("b", "Three: σ<sub>xx</sub>, σ<sub>yy</sub> and σ<sub>xy</sub>", "Tiga: σ<sub>xx</sub>, σ<sub>yy</sub> dan σ<sub>xy</sub>"), ("c", "Four: σ<sub>xy</sub> and σ<sub>yx</sub> are different", "Empat: σ<sub>xy</sub> dan σ<sub>yx</sub> adalah berbeza")],
+             "b", "Moment equilibrium of the element gives σ<sub>xy</sub> = σ<sub>yx</sub>, so three components remain, in two equations: equilibrium alone cannot be solved. Hooke’s law and the strain–displacement relations turn the three stresses into the two unknowns u and v.",
+             "Moment equilibrium bagi element memberi σ<sub>xy</sub> = σ<sub>yx</sub>, jadi tinggal tiga komponen, dalam dua persamaan: equilibrium sahaja tidak dapat diselesaikan. Hooke’s law dan hubungan strain–displacement menukar tiga stress itu kepada dua unknown, u dan v.")
     )
     S.append(("n2", "Equilibrium of a differential element", "Equilibrium bagi differential element", body))
 
@@ -189,6 +197,7 @@ def notes(A):
                "Apabila ν menghampiri 0.5 (getah, undrained clay), pemalar plane strain membesar tanpa had: bahan itu menjadi incompressible, topik untuk kursus kemudian."))
         + NOTE("In this course", "Dalam kursus ini", "We formulate and calculate by hand in plane stress (text Chapter 3). Plane strain is the same [k] with the other [E]: one line in the code, one option in ANSYS.",
                "Kita memformulasi dan mengira dengan tangan dalam plane stress (teks Bab 3). Plane strain ialah [k] yang sama dengan [E] yang lain: satu baris dalam kod, satu pilihan dalam ANSYS.")
+        + MINI("ps1-E")
         + TRY("pstrain nu0")
         + KP([("{σ}ᵀ = [E]{ε}ᵀ; plane stress [E] = E/(1 − ν²)·[1 ν 0; ν 1 0; 0 0 (1 − ν)/2].", "{σ}ᵀ = [E]{ε}ᵀ; plane stress [E] = E/(1 − ν²)·[1 ν 0; ν 1 0; 0 0 (1 − ν)/2]."),
               ("ε<sub>xy</sub> is the engineering shear strain; the (3,3) entry equals G.", "ε<sub>xy</sub> ialah engineering shear strain; entri (3,3) sama dengan G."),
@@ -197,6 +206,10 @@ def notes(A):
              [("a", "150.4 × 10⁶ N m<sup>−2</sup>", "150.4 × 10⁶ N m<sup>−2</sup>"), ("b", "75.19 × 10⁶ N m<sup>−2</sup>", "75.19 × 10⁶ N m<sup>−2</sup>"), ("c", "74.07 × 10⁶ N m<sup>−2</sup>", "74.07 × 10⁶ N m<sup>−2</sup>")],
              "b", "(1 − ν)/2 × E/(1 − ν²) = 0.335 × 224.44 × 10⁶ = 75.19 × 10⁶ = G. Option (a) forgets the half; (c) is the (1,2) entry, ν E/(1 − ν²).",
              "(1 − ν)/2 × E/(1 − ν²) = 0.335 × 224.44 × 10⁶ = 75.19 × 10⁶ = G. Pilihan (a) terlupa separuh; (c) ialah entri (1,2), ν E/(1 − ν²).")
+        + QC("q3b", "The same E and ν are used first in plane stress and then in plane strain. Which entry of [E] does not change?", "E dan ν yang sama digunakan dahulu dalam plane stress dan kemudian dalam plane strain. Entri [E] manakah yang tidak berubah?",
+             [("a", "E<sub>11</sub>", "E<sub>11</sub>"), ("b", "E<sub>12</sub>", "E<sub>12</sub>"), ("c", "E<sub>33</sub>", "E<sub>33</sub>")],
+             "c", "E<sub>33</sub> is the shear modulus G = E/2(1 + ν) in both: shear in the plane does not involve the thickness direction. E<sub>11</sub> and E<sub>12</sub> are larger in plane strain, because the held thickness stiffens the plane. Switch the idealisation in the figure above to see it.",
+             "E<sub>33</sub> ialah shear modulus G = E/2(1 + ν) dalam kedua-duanya: shear dalam satah tidak melibatkan arah ketebalan. E<sub>11</sub> dan E<sub>12</sub> lebih besar dalam plane strain, kerana ketebalan yang ditahan menjadikan satah lebih kaku. Tukar idealisation dalam rajah di atas untuk melihatnya.")
     )
     S.append(("n3", "Hooke’s law: plane stress and plane strain", "Hooke’s law: plane stress dan plane strain", body))
 
@@ -223,6 +236,7 @@ def notes(A):
         + OK("Same pattern, bigger matrices", "Pola yang sama, matrix lebih besar",
              "Part 2 does with (3.17) exactly what Heat Transfer Part 2 did with (2.13): substitute {u}ᵀ = [N]{û}ᵀ, weight with [N]ᵀ (Galerkin), integrate by parts. The boundary term that appears is the traction of §5.",
              "Part 2 membuat dengan (3.17) tepat apa yang Heat Transfer Part 2 buat dengan (2.13): gantikan {u}ᵀ = [N]{û}ᵀ, beri weight dengan [N]ᵀ (Galerkin), integrate by parts. Boundary term yang muncul ialah traction dalam §5.")
+        + MINI("ps1-strain")
         + KP([("{ε}ᵀ = [∂]ᵀ{u}ᵀ: ε<sub>xx</sub> = ∂u/∂x, ε<sub>yy</sub> = ∂v/∂y, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x.", "{ε}ᵀ = [∂]ᵀ{u}ᵀ: ε<sub>xx</sub> = ∂u/∂x, ε<sub>yy</sub> = ∂v/∂y, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x."),
               ("The strain operator is the transpose of the equilibrium operator.", "Strain operator ialah transpose bagi equilibrium operator."),
               ("[∂][E][∂]ᵀ{u}ᵀ = −{f}: two PDEs in u and v, the analogue of {∂}[E]{∂}ᵀT = −q<sub>h</sub>.", "[∂][E][∂]ᵀ{u}ᵀ = −{f}: dua PDE dalam u dan v, analog bagi {∂}[E]{∂}ᵀT = −q<sub>h</sub>.")])
@@ -230,6 +244,10 @@ def notes(A):
              [("a", "ε<sub>xx</sub> = 0.002, the others zero", "ε<sub>xx</sub> = 0.002, yang lain sifar"), ("b", "ε<sub>xy</sub> = 0.002, the others zero", "ε<sub>xy</sub> = 0.002, yang lain sifar"), ("c", "ε<sub>xy</sub> = 0.001, the others zero", "ε<sub>xy</sub> = 0.001, yang lain sifar")],
              "b", "ε<sub>xx</sub> = ∂u/∂x = 0, ε<sub>yy</sub> = ∂v/∂y = 0, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x = 0.002 + 0. This is simple shear; 0.001 would be the tensor strain, which the text’s [E] does not use.",
              "ε<sub>xx</sub> = ∂u/∂x = 0, ε<sub>yy</sub> = ∂v/∂y = 0, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x = 0.002 + 0. Ini simple shear; 0.001 ialah tensor strain, yang tidak digunakan oleh [E] dalam teks.")
+        + QC("q4b", "A plate moves as u = −θy, v = θx with a small θ. Which strains does it have?", "Satu plat bergerak sebagai u = −θy, v = θx dengan θ yang kecil. Strain manakah yang ada padanya?",
+             [("a", "None: all three are zero", "Tiada: ketiga-tiganya sifar"), ("b", "ε<sub>xy</sub> = 2θ only", "ε<sub>xy</sub> = 2θ sahaja"), ("c", "ε<sub>xx</sub> = ε<sub>yy</sub> = θ", "ε<sub>xx</sub> = ε<sub>yy</sub> = θ")],
+             "a", "ε<sub>xx</sub> = ∂u/∂x = 0, ε<sub>yy</sub> = ∂v/∂y = 0 and ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x = −θ + θ = 0: the plate only turns as a rigid body. 2θ would come from adding the two terms with the same sign, which is a shear, not a rotation.",
+             "ε<sub>xx</sub> = ∂u/∂x = 0, ε<sub>yy</sub> = ∂v/∂y = 0 dan ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x = −θ + θ = 0: plat hanya berputar sebagai rigid body. 2θ terhasil jika dua term itu dijumlahkan dengan tanda yang sama, iaitu shear, bukan putaran.")
     )
     S.append(("n4", "Strain–displacement, and the PDE in u and v", "Strain–displacement, dan PDE dalam u dan v", body))
 
@@ -273,6 +291,7 @@ def notes(A):
                "Plat boleh translate dalam arah x, translate dalam arah y dan berputar dalam satahnya tanpa sebarang strain: untuk putaran kecil θ, u = −θy dan v = θx memberi ε<sub>xx</sub> = ε<sub>yy</sub> = 0 dan ε<sub>xy</sub> = −θ + θ = 0. "
                "Pergerakan sebegini tidak memerlukan daya, jadi [K] singular sehingga support menghapuskan ketiga-tiganya. Menahan v sahaja di sepanjang tepi kiri menghalang translation y tetapi tidak menghalang translation x, mahupun putaran terhadap satu titik pada tepi itu (titik-titiknya bergerak dalam arah x, bukan y); "
                "support “vertical only” dalam Explorer menunjukkan solver menolak. Menahan u sahaja di sepanjang tepi itu menghalang translation x dan putaran tetapi membiarkan plat bebas menggelongsor dalam arah y."))
+        + MINI("ps1-trac")
         + TRY("vonly thick")
         + KP([("Traction known → natural → load (or nothing on a free edge). Displacement known → essential → imposed.", "Traction diketahui → natural → beban (atau tiada pada tepi bebas). Displacement diketahui → essential → dikenakan."),
               ("One condition per direction at every boundary point.", "Satu condition setiap arah pada setiap titik sempadan."),
@@ -281,6 +300,10 @@ def notes(A):
              [("a", "Fix v = 0, because nothing acts", "Tetapkan v = 0, kerana tiada yang bertindak"), ("b", "Nothing: b<sub>x</sub> = b<sub>y</sub> = 0 is a natural condition", "Tiada: b<sub>x</sub> = b<sub>y</sub> = 0 ialah natural condition"), ("c", "Add a small spring to keep it stable", "Tambah spring kecil supaya stabil")],
              "b", "A free edge is a natural condition with zero traction; its boundary term is zero, so it needs no action, exactly like an insulated edge. Fixing v there would add a support the structure does not have.",
              "Tepi bebas ialah natural condition dengan traction sifar; boundary term-nya sifar, jadi ia tidak memerlukan tindakan, sama seperti tepi insulated. Menetapkan v di situ menambah support yang tiada pada struktur itu.")
+        + QC("q5b", "The right edge of the cantilever, n = (1, 0), carries a downward traction. Which stress component at that edge equals b<sub>y</sub>?", "Tepi kanan cantilever, n = (1, 0), menanggung traction ke bawah. Komponen stress manakah pada tepi itu yang sama dengan b<sub>y</sub>?",
+             [("a", "σ<sub>xx</sub>", "σ<sub>xx</sub>"), ("b", "σ<sub>xy</sub>", "σ<sub>xy</sub>"), ("c", "σ<sub>yy</sub>", "σ<sub>yy</sub>")],
+             "b", "With n = (1, 0), b<sub>y</sub> = σ<sub>xy</sub>n<sub>x</sub> + σ<sub>yy</sub>n<sub>y</sub> = σ<sub>xy</sub>: a load along the edge is a shear stress there. σ<sub>xx</sub> would be b<sub>x</sub>, which is zero on this edge, and σ<sub>yy</sub> acts on horizontal edges only.",
+             "Dengan n = (1, 0), b<sub>y</sub> = σ<sub>xy</sub>n<sub>x</sub> + σ<sub>yy</sub>n<sub>y</sub> = σ<sub>xy</sub>: load di sepanjang tepi ialah shear stress di situ. σ<sub>xx</sub> ialah b<sub>x</sub>, yang sifar pada tepi ini, dan σ<sub>yy</sub> hanya bertindak pada tepi mengufuk.")
     )
     S.append(("n5", "Boundary conditions: traction and displacement", "Boundary condition: traction dan displacement", body))
 
@@ -320,6 +343,7 @@ def notes(A):
              + '<tr><td>' + B("element matrix", "matrix element") + '</td><td>[k]: 4 × 4</td><td>[k] = t∫[B]ᵀ[E][B] dA: 8 × 8</td></tr>'
              + '<tr><td>' + B("natural BC", "natural BC") + '</td><td>' + B("flux → {b}", "flux → {b}") + '</td><td>' + B("traction → {b}", "traction → {b}") + '</td></tr>'
              + '<tr><td>' + B("essential BC", "essential BC") + '</td><td>T̄</td><td>ū, v̄</td></tr></table></div>')
+        + MINI("ps1-N")
         + KP([("Same N<sub>i</sub> as heat transfer, for u and for v: {u}ᵀ = [N]{û}ᵀ with [N] 2 × 8.", "N<sub>i</sub> yang sama seperti heat transfer, untuk u dan v: {u}ᵀ = [N]{û}ᵀ dengan [N] 2 × 8."),
               ("Dofs node by node, u before v; node n owns U<sub>2n−1</sub>, U<sub>2n</sub>.", "Dof node demi node, u sebelum v; node n memiliki U<sub>2n−1</sub>, U<sub>2n</sub>."),
               ("At (3.5, 1.3) in element 4: u = 0.0118 m, v = −0.1087 m.", "Pada (3.5, 1.3) dalam element 4: u = 0.0118 m, v = −0.1087 m.")])
@@ -327,6 +351,10 @@ def notes(A):
              [("a", "U<sub>5</sub> and U<sub>6</sub>", "U<sub>5</sub> dan U<sub>6</sub>"), ("b", "U<sub>9</sub> and U<sub>10</sub>", "U<sub>9</sub> dan U<sub>10</sub>"), ("c", "U<sub>10</sub> and U<sub>11</sub>", "U<sub>10</sub> dan U<sub>11</sub>")],
              "b", "Node n owns U<sub>2n−1</sub> (x) and U<sub>2n</sub> (y): for n = 5, U<sub>9</sub> and U<sub>10</sub>. Option (a) takes the node number for a dof number, the commonest numbering slip.",
              "Node n memiliki U<sub>2n−1</sub> (x) dan U<sub>2n</sub> (y): untuk n = 5, U<sub>9</sub> dan U<sub>10</sub>. Pilihan (a) mengambil nombor node sebagai nombor dof, kesilapan penomboran yang paling kerap.")
+        + QC("q6b", "At the centroid of a bilinear element, the displacement u is", "Pada centroid satu element bilinear, displacement u ialah",
+             [("a", "the average of the four nodal values", "purata empat nilai nodal"), ("b", "the largest of the four nodal values", "yang terbesar antara empat nilai nodal"), ("c", "the value at local node 1", "nilai pada node local 1")],
+             "a", "Every N<sub>i</sub> is 1/4 at (a/2, b/2), so u = ¼(u<sub>1</sub> + u<sub>2</sub> + u<sub>3</sub> + u<sub>4</sub>), and v likewise. The interpolated value always lies between the smallest and the largest nodal value.",
+             "Setiap N<sub>i</sub> ialah 1/4 pada (a/2, b/2), jadi u = ¼(u<sub>1</sub> + u<sub>2</sub> + u<sub>3</sub> + u<sub>4</sub>), dan begitu juga v. Nilai yang di-interpolate sentiasa berada di antara nilai nodal terkecil dan terbesar.")
     )
     S.append(("n6", "Degrees of freedom and the shape-function matrix [N]", "Degree of freedom dan shape-function matrix [N]", body))
     return S

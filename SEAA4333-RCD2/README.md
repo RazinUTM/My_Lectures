@@ -63,12 +63,12 @@ SEAA4333-RCD2/
 ├── labs/staircase.html       the Staircase Lab (Explorer of Units 1 and 2, seven tabs: geometry, load on plan, span and moment, detailing, spot the error with S1 and S2, landings, plan reader)
 ├── labs/frame.html           the Frame Lab (Explorer of Units 3 and 4, five tabs: load-pattern cards with Load Sets 1 and 2, moment distribution row by row with the envelope and the column sub-frame, spot the error with Frame S3 and S4, the one-level and two-free-joint sub-frames row by row, the three methods compared)
 ├── labs/wind.html            the Wind Lab (Explorer of Units 5 and 6, six tabs: which face, pressures level by level, what matters most, spot the error with Wind S5 and Frame S6, portal or cantilever storey by storey, wind plus gravity at one level)
-├── labs/column.html          the Column Lab (Explorer of Units 7 to 9, seven tabs; QR codes on the first slides); tab 7 is the 3D model of a column in its storey
+├── labs/column.html          the Column Lab (Explorer of Units 7 to 9, eight tabs; QR codes on the first slides); tab 7 is the 3D model of a column in its storey; tab 8, “k and l<sub>0</sub>”, sets the beams of each axis with sliders (number, width, depth, span) and shows k and l<sub>0</sub> about both axes change at once
 ├── labs/column3d.js          the viewer of that 3D model (loaded when tab 7 is first opened)
 ├── labs/vendor/              three.js 0.185.1 (MIT), self-hosted for the 3D model, with its licence
 ├── labs/foundation.html      the Foundation Lab (Explorer of Units 10 to 12: bearing pressure, critical sections, spot the error, strap footing, pile group, pile cap)
 ├── labs/retaining-wall.html  the Retaining Wall Lab (Explorer of Units 13 and 14: earth pressure, stability with a design challenge, spot the error, members, key and water)
-├── shared/                   course.css, course.js, annotate.js (the annotation toolbar), the avatar poses, the course home source
+├── shared/                   course.css, course.js, annotate.js (the annotation toolbar), the avatar poses, the course home source; calcsheet.py, calcsheet_tex.js and calcsheet.css (worked examples as calc sheets; Unit 7 so far); subtabs.js and subtabs.css (one section of a tab at a time; Unit 7 so far); calc_tab.py, calc_view.html, calc.js, calc_column.js, calc_loads.js, calc_design.js, calc_biaxial.js and calc.css (the Calculator tab, the same in Units 7, 8 and 9); vendor/ (KaTeX, fetched by the Calculator tab)
 ├── survey/                   the perception survey of Weeks 7 and 15: questions for a UTM eLearning Feedback activity, the paper slip, and make_survey.py, which writes both from one list of items
 └── tutor/course.json         every Unit's sections, for the tutor (generated)
 ```
@@ -79,7 +79,49 @@ From a Unit folder: `./build.sh` (needs Python 3 with Pillow, beautifulsoup4 and
 script installs MathJax into `web/node_modules/` on first run). The course home: `python3 shared/build_home.py`.
 Open the pages through a local server (`python3 -m http.server` in `My_Lectures/`) so that the slides, the
 Explorer and Dr RJ's manifest load. The 3D model has its own test, run against that server:
-`node 07-columns-1/web/functest_3d.cjs http://localhost:8000` (Node with Playwright).
+`node 07-columns-1/web/functest_3d.cjs http://localhost:8000` (Node with Playwright); tab 8 likewise:
+`node 07-columns-1/web/functest_kl.cjs http://localhost:8000`.
+
+Mini-Explorers inside the Notes (9 Dec 2026): `shared/mini.js` is the framework (its header says what a figure's definition
+holds); a Unit adds `web/src/mini.js` and a marker `<div class="mini" data-mini="id"></div>` in its notes, and its
+`build_page.py` puts both scripts in the page. All 14 Units have them (four to eight a Unit), with the worked calculations
+of the notes folded as LaTeX steps (`details.calc`) and two or three quick checks in every section; test each Unit with
+`node <unit>/web/functest_mini.cjs http://localhost:8000` (numbers against the notes and the Lab, both languages, phone width;
+Unit 7's also checks the folded description, the full-screen Explorer and its way back). The options of every quick check,
+recall question and multiple-choice exercise come in a new order on each visit (`shared/course.js`); test all 14 Units with
+`NODE_PATH=$(npm root -g) node shared/functest_shuffle.cjs http://localhost:8000`.
+
+Examples as calc sheets (13 Dec 2026, a trial on Unit 7): a worked example is written as a list of steps in the Unit's
+`web/src/examples_calc.py`; `shared/calcsheet.py` works out the numbers from the given data, writes every line as LaTeX and
+sets the sheet out as Ref | Calculations | Output (its header says how a step is written); `shared/calcsheet_tex.js` draws
+the equations as SVG with one set of glyph outlines for the page; `shared/calcsheet.css` is the layout, one column on a
+phone. The Unit's `build_page.py` puts each sheet where the Examples source has `<div class="cs-slot" data-cs="x1"></div>`.
+The build stops if a printed line does not give its boxed result. Test with
+`node 07-columns-1/web/functest_calcsheet.cjs http://localhost:8000` (every result against the Column Lab, both languages,
+phone width, print); `python3 shared/calcsheet.py` checks the number formats on their own.
+
+Sub-tabs (14 Dec 2026, a trial on Unit 7): the Notes show one section and the Examples one example at a time, chosen from a
+row of buttons that stays under the tab bar. The page source holds an empty `<nav class="subnav" data-sub="nsec">` as the
+first child of the view (`data-sub`: the class of the sections; `data-prefix="§"` and `data-titles` for the Notes); the
+Unit's `build_page.py` adds `shared/subtabs.css` to the styles and `shared/subtabs.js` as its own script after the engine.
+The header of `subtabs.js` says how it meets the engine and the annotation toolbar without changing them. Test with
+`node 07-columns-1/web/functest_subtabs.cjs http://localhost:8000`, and the annotation toolbar with
+`python3 ../SEAA4243-FEM/src/tools/functest_annotate.py --site . 07-columns-1/index.html`.
+
+Calculator (14 Dec 2026; Units 7, 8 and 9): one tab, the same in every Unit that has it, whose sections are calculators, calc sheets in the form of the
+Examples whose given data are boxes, worked out again in the browser when a value is typed. `shared/calc.js` is the
+frame (its header says how a calculator is written: `S.part`, `S.calc`, `S.limit`, `S.compare`, `S.text`, `S.summary`,
+the step words of `calcsheet.py`, and `S.grid` for a table inside a step); the calculators are `shared/calc_column.js`
+(1 Slenderness), `calc_loads.js` (2 Load on column), `calc_design.js` (3 Short and 4 Slender column design, and the
+section under N and M that 5 shares) and `calc_biaxial.js` (5 Biaxial design); `shared/calc.css` is the boxes. The tab is not in a Unit's sources:
+`shared/calc_view.html` is its view (`<section class="csec" data-calc="cal1">` with an empty `<div class="calc-mount">`
+for each calculator; `data-katex` names the folder KaTeX is fetched from when the tab is first opened, `data-calc-store`
+the key under which the typed values are kept for the whole course), and `shared/calc_tab.py` gives a Unit's
+`build_page.py` the tab button, the view, the styles and the scripts. To give a Unit the tab: put `<!-- calc-tab -->`
+after the Explorer in the tab bar of `p0_head.html` and `<!-- calc-view -->` before the Glossary in `p5`, and add the
+three lines that the header of `calc_tab.py` shows, with `start=` the calculator that Unit's readers meet first. Test with
+`node 07-columns-1/web/functest_calc.cjs http://localhost:8000 "" 08-columns-2` (the Unit folder last; Unit 7 without it) (every result against the Column Lab's own functions,
+the values printed in Units 7 to 9 and the lecture slides of Example 2; the boxes, both languages, phone width).
 
 ## Privacy
 

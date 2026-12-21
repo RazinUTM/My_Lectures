@@ -21,6 +21,9 @@ Why half the stiffness of the beams beyond? A beam fixed at its far end is stiff
 Quick check (not graded): Which sub-frame gives the moments of all the beams of a floor and of its columns in one moment distribution per load case?
 Options: The two-free-joint sub-frame | The continuous beam | The one-level sub-frame | The one-free-joint sub-frame
 Explanation shown after answering: The one-level sub-frame keeps the whole floor with its columns. The two-free-joint sub-frame solves one beam at a time; the continuous beam gives no column moments, and the one-free-joint sub-frame gives one joint’s columns only.
+Quick check (not graded): In a sub-frame, why is a beam beyond the cut taken at half its stiffness?
+Options: Because it carries half of the load | Because its far joint can turn in the real frame, so a beam fixed at its far end would be too stiff | Because the code halves every stiffness for safety | Because half of the beam lies outside the sub-frame
+Explanation shown after answering: The cut fixes the far end of the beam, but in the frame that joint turns. ½K allows for that flexibility (RDF §11.0). The columns keep their full stiffness: their far ends are held by floors that are loaded too.
 Key points:
 - Every sub-frame is a cut of the same frame; the cut replaces the rest by fixed ends, pins or ½K members.
 - One-level: the floor with its columns, full K. Two-free-joint: one beam, its columns, its neighbours at ½K.
@@ -30,7 +33,14 @@ Key points:
 The members. The beams of the floor, each at its full stiffness K = I/L; the columns just above and just below the floor, each with K_c = I_c/h for its own storey height, their far ends fixed. Every joint of the floor is free to turn, the end joints included. The ¾K of the continuous beam does not apply: A and D are no longer pins but joints held by their columns.
 Distribution factors. At each joint, every member that meets there takes its share of an out-of-balance moment, the columns included:
 EQUATION (4.1): F = \frac{K}{\Sigma K},\qquad \Sigma K = K_{b,L} + K_{b,R} + K_{c,u} + K_{c,l}\qquad (K_b = I_b/L,\ \ K_c = I_c/h)
-The course notes’ frame (Example 2): K_b = 10 × 4.5/6 = 7.50 for every beam; K_{c,u} = 10 × 1.6/3.5 = 4.57 (the storey above) and K_{c,l} = 10 × 1.6/4.0 = 4.00 (the storey below). At the end joint A, ΣK = 7.50 + 4.57 + 4.00 = 16.07: F_{AB} = 0.467, F_{c,u} = 0.284, F_{c,l} = 0.249. At B, ΣK = 23.57: F_{BA} = F_{BC} = 0.318, F_{c,u} = 0.194, F_{c,l} = 0.170. The factors at each joint add up to 1, columns included. The notes round K_{c,u} to 4.6 and print 0.47, 0.28 and 0.25 at A.
+The course notes’ frame (Example 2): K_b = 7.50 for every beam; K_{c,u} = 4.57 (the storey above) and K_{c,l} = 4.00 (the storey below). At the end joint A, ΣK = 16.07: F_{AB} = 0.467, F_{c,u} = 0.284, F_{c,l} = 0.249. At B, ΣK = 23.57: F_{BA} = F_{BC} = 0.318, F_{c,u} = 0.194, F_{c,l} = 0.170. The factors at each joint add up to 1, columns included. The notes round K_{c,u} to 4.6 and print 0.47, 0.28 and 0.25 at A.
+Worked calculation Example 2: stiffnesses and distribution factors at A and B Given Beams 250 × 600 (I = 4.5 × 10⁹ mm⁴) on 6 m spans; columns 300 × 400 (I = 1.6 × 10⁹ mm⁴), 3.5 m above and 4.0 m below. K in 10⁵ mm³.
+- Every beam, at its full stiffness
+- The columns above and below
+- End joint A: one beam and two columns
+- Factors at A
+- Interior joint B: two beams and two columns
+- Factors at B Check: 0.467 + 0.284 + 0.249 = 1.000 at A, and 2 × 0.318 + 0.194 + 0.170 = 1.000 at B.
 [Figure: The one-level sub-frame: every beam at its full stiffness, every joint with a column above and below whose far ends are fixed. A column takes a share of every balance at its joint, and keeps it.]
 Balance and carry over. At each joint add the beam end moments there (the out-of-balance moment U) and give every member −F × U: the beam ends get their share, and so do the columns. Then carry half of each beam’s balancing moment to the far end of that beam, at A and D too, since they are free joints now. Nothing is carried from a column back into the floor: the half that reaches its fixed far end stays there.
 Column moments. Each balance at a joint gives the two columns shares in the ratio K_{c,u} : K_{c,l}, and nothing else enters the columns, so the column moments keep that ratio. With the joint in equilibrium they follow from the final beam moments alone, and the far end of each column takes half, with the same sign:
@@ -71,8 +81,15 @@ Dist. 3 1.31 −0.78 0.38 −1.04 1.15 −0.68 0.33 −0.91
 Dist. 4 0.18 −0.27 0.29 −0.09 0.16 −0.24 0.25 −0.08
 Σ 51.00 −8.46 −8.71 −24.07 44.63 −7.40 −7.62 −21.06
 Check the joints. At B the beam moments add up to 200.39 − 184.52 = 15.87 kN m and the columns hold −8.46 + (−7.40) = −15.86: the joint is in equilibrium, to rounding. (4.2) gives M_{c,u} = −15.87 × 4.57/8.57 = −8.46 kN m. At A the beam carries 95.63 kN m of hogging and the columns 51.00 + 44.63 = 95.63: an end support is no longer a pin.
-Shears and span moments follow from the end moments as in Unit 3 (3.6), now with hogging at both ends of every span. AB: V_{AB} = 57.53 × 3 + (95.63 − 200.39)/6 = 155.12 kN, x₀ = 2.70 m, M = 155.12²/(2 × 57.53) − 95.63 = 113.51 kN m. BC: 170.31 kN and 81.96 kN m; CD: 105.45 kN and 55.41 kN m. The far ends of the columns at A take half by (4.3): 25.50 at the top of the upper column and 22.31 at the foot of the lower one.
+Shears and span moments follow from the end moments as in Unit 3 (3.6), now with hogging at both ends of every span. AB: V_{AB} = 155.12 kN, x₀ = 2.70 m, M = 113.51 kN m. BC: 170.31 kN and 81.96 kN m; CD: 105.45 kN and 55.41 kN m. The far ends of the columns at A take half by (4.3): 25.50 at the top of the upper column and 22.31 at the foot of the lower one.
 EQUATION (4.4): V_L = \frac{wL}{2} + \frac{M_L - M_R}{L},\quad V_R = wL - V_L,\quad x_0 = \frac{V_L}{w},\quad M_{span} = \frac{V_L^{2}}{2w} - M_L\qquad (M_L,\ M_R \text{ hogging magnitudes})
+Worked calculation Case 1: the joint check, the shears and the span moment of AB Given From the two tables: M_{AB} = −95.63, M_{BA} = 200.39, M_{BC} = −184.52 kN m; columns at A 51.00 and 44.63 kN m; w = 57.53 kN/m on AB, L = 6 m.
+- Joint B: the beam moments leave
+- Upper column at B by (4.2): as in the table
+- Span AB: reaction at A, hogging at both ends
+- Where the shear is zero
+- Span moment of AB
+- Far ends of the columns at A by (4.3) Spans BC and CD the same way: 170.31 kN and 81.96 kN m; 105.45 kN and 55.41 kN m.
 The envelope. The four cases of Load Set 1 are run the same way; case 2 is the mirror of case 1. The envelope keeps, for each section, the worst of the four:
 Effect (kN m) Four cycles Case Converged
 Hogging at A (beam AB) 104.84 3 105.29
@@ -88,6 +105,9 @@ Four cycles against convergence: 104.84 against 105.29 at A, 200.39 against 200.
 Quick check (not graded): In the one-level sub-frame of the notes’ frame, which case gives the largest hogging at the end support A?
 Options: Case 1: AB and BC loaded | Case 3: AB and CD loaded | Case 4: BC loaded | All spans loaded
 Explanation shown after answering: Case 3 (104.84 kN m, against 95.63 in case 1). With BC light, joint B turns towards BC; the balancing moment at BA is larger, and half of it, carried to A, adds to the hogging there.
+Quick check (not graded): In case 1 the upper column at A takes 51.00 kN m at the joint. What is the moment at its far end, one storey up?
+Options: 51.00 kN m | 25.50 kN m | 0 | 102.00 kN m
+Explanation shown after answering: The far end is fixed, so it takes half of the moment at the joint, with the same sign: ½ × 51.00 = 25.50 kN m by (4.3). Zero would be a pinned far end.
 Key points:
 - FEMs as before; every joint, A and D included, is balanced in every row; the columns take shares and keep them.
 - Check: ΣM = 0 at every joint, beams and columns together.
@@ -99,7 +119,12 @@ The one-level sub-frame balances every joint of the floor in every row. RDF §11
 The members. The beam considered at its full K; at each of its two end joints the columns above and below, their far ends fixed; the beam on either side, if there is one, at ½K with its far end fixed. An end beam has one neighbour and an interior beam two. Each beam of the floor gets its own sub-frame.
 EQUATION (4.5): F_{BA} = \frac{K_{AB}}{K_{AB} + \tfrac12 K_{BC} + K_{c,u} + K_{c,l}}\qquad \text{(at B, in the sub-frame of beam AB)}
 [Figure: The sub-frames of beams AB and BC. The beam of interest at full K; its neighbours at ½K, fixed at their far ends; its two end joints free with their columns.]
-Beam AB of the notes’ frame (Example 3). At A, ΣK = 7.50 + 4.57 + 4.00 = 16.07 and F_{AB} = 0.467, as in the one-level sub-frame. At B, ΣK = 7.50 + 3.75 + 4.57 + 4.00 = 19.82: F_{BA} = 0.378, F_{BC} = 0.189, F_{c,u} = 0.231, F_{c,l} = 0.202. C is fixed: it is not balanced, and nothing is carried to it, because its moment is not wanted. Only A and B are balanced in each row.
+Beam AB of the notes’ frame (Example 3). At A, ΣK = 16.07 and F_{AB} = 0.467, as in the one-level sub-frame. At B, the neighbour BC counts at half and ΣK = 19.82: F_{BA} = 0.378, F_{BC} = 0.189, F_{c,u} = 0.231, F_{c,l} = 0.202. C is fixed: it is not balanced, and nothing is carried to it, because its moment is not wanted. Only A and B are balanced in each row.
+Worked calculation Example 3: the factors in the sub-frame of beam AB Given K_{AB} = K_{BC} = 7.50, K_{c,u} = 4.57, K_{c,l} = 4.00; A and B free, C fixed.
+- Joint A: as in the one-level sub-frame
+- Joint B: the neighbour BC at half its stiffness
+- Beam factors at B
+- Column factors at B Check: 0.378 + 0.189 + 0.231 + 0.202 = 1.000.
 The load cases. Only the spans inside the sub-frame matter. For beam AB the notes run two: AB and BC both loaded, for the hogging at B; AB loaded and BC light, for the sagging in AB and the column moments. The third distinct loading, AB light and BC loaded, gives the least span moment of AB, and the app and the Frame Lab run it too. For the interior beam BC, the four Load Set 1 cases are all distinct on AB, BC and CD.
 What is kept. From each sub-frame keep only its own beam: its end moments, its shears and its span moment, and the moments of the columns at its ends. In the notes’ frame, beam AB with AB and BC loaded gives M_{AB} = −97.09, M_{BA} = 195.45 kN m; with BC light, −105.09 and 168.80 kN m and a span moment of 122.91 kN m. Beam BC with AB and BC loaded gives M_{BC} = −175.27 kN m; with BC alone, 146.56 kN m of hogging at each end and 98.33 kN m in the span. A column belongs to two sub-frames (B to those of AB and BC): design it for the larger, 30.23 kN m above B from the sub-frame of AB, against 24.22 from that of BC.
 Each beam is solved with its own guess for the rest of the frame, so the two sides of a joint need not agree: at B, the sub-frame of AB gives 195.45 kN m and that of BC 175.27. That is not a mistake. Each beam is designed with its own value; the difference is the moment the columns at B take.
@@ -135,6 +160,9 @@ Which is right? None is exact: each is a cut of a frame whose other floors and f
 Quick check (not graded): Against the one-level sub-frame, the continuous beam with one-free-joint columns
 Options: overestimates the sagging in an end span and the moment of an end column, and underestimates the moment of an interior column | underestimates every moment | is exact when the spans are equal | overestimates every column moment
 Explanation shown after answering: In the notes’ frame: sagging in AB +52 %, column above A +15 %, column above B −19 %. Equal spans do not make it exact: the notes’ spans are all 6 m.
+Quick check (not graded): The continuous beam gives 186.58 kN m of sagging in AB; the one-level sub-frame gives 123.04. Why is the continuous beam higher?
+Options: It carries more load | Its knife edge at A lets the end turn freely: no hogging at A, so more sagging in the span | It runs five cycles instead of four | The columns add their moments to the span
+Explanation shown after answering: The load is the same. In the frame the columns at A hold the beam end (104.84 kN m of hogging), which lifts the whole diagram of AB; on a knife edge that moment is zero and the span sags more. One more cycle changes the result by less than 1 kN m.
 Key points:
 - Continuous beam: zero at an end support, high sagging in the end spans, one moment at each interior support.
 - One-free-joint columns: high at an end column, low at an interior one.
@@ -155,6 +183,9 @@ Whatever the model, M_{span} = V_L²/2w − M_L whenever the left end hogs, and 
 Quick check (not graded): You analysed the notes’ floor with the one-level sub-frame. For what hogging moment do you design the top bars of AB at the end support A?
 Options: 0: the end support is simple | 0.15 × 123.04 = 18.46 kN m | 104.84 kN m | 120.06 kN m
 Explanation shown after answering: The envelope value of the model you used: 104.84 kN m. 120.06 belongs to the continuous-beam method (M_{c,u} + M_{c,l} of the one-free-joint sub-frame); 0.15M_{span} is only the minimum for a support assumed simple.
+Quick check (not graded): Above B, the one-free-joint sub-frame gives 24.25 kN m and the one-level sub-frame 30.29 kN m. For which does the course design the column?
+Options: 24.25 kN m, the simpler method | Their mean, 27.27 kN m | 30.29 kN m, the larger | Their sum, 54.54 kN m
+Explanation shown after answering: Where both values are known, the course designs for the larger. At an interior joint the one-free-joint sub-frame does not see the carry-over from the spans beyond, so it is the low one there.
 Key points:
 - Beams: the envelope of the method used, both faces of every interior support.
 - End support: the sub-frame’s envelope value; with the continuous beam, M_{c,u} + M_{c,l}; never less than 0.15M_{span}.

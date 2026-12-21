@@ -26,6 +26,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Apa yang finite element method tambah kepada fizik heat conduction?
 Pilihan: Fourier’s law | Tiada apa-apa — ia hanya discretise PDE | Satu term heat generation
 Penjelasan yang dipaparkan selepas menjawab: Tiada apa-apa. Fiziknya ialah energy balance dan Fourier’s law; FEM ialah kaedah berangka yang menukar PDE itu kepada algebraic equation.
+Semakan pantas (tidak dimarkah): Temperature ialah scalar field: satu unknown pada setiap node. Berapakah unknown yang dibawa oleh setiap node dalam plane stress, kemudian dalam kursus ini?
+Pilihan: Satu: stress | Dua: displacement u dan v | Tiga: u, v dan temperature
+Penjelasan yang dipaparkan selepas menjawab: Plane stress ialah vector field problem: setiap node membawa dua komponen displacement, u_i dan v_i. Idea dalam bahagian ini kekal sama; hanya matrix-nya yang membesar.
 
 [notes-n2] Nota 2. Daripada energy balance kepada PDE
 Ambil satu segi empat kecil dx × dy di dalam plat, dengan ketebalan unit. Dependent variable ialah heat flux q_x dan q_y (W m^{−2}): tenaga per unit masa per unit luas yang melintasi satu muka. Haba masuk melalui muka dekat dan keluar melalui muka jauh.
@@ -68,6 +71,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Apakah unit bagi term heat generation q_h dalam (2.11)?
 Pilihan: W m^{−2} | W m^{−3} | W m^{−1} K^{−1}
 Penjelasan yang dipaparkan selepas menjawab: q_h ialah haba dijana per unit isi padu, W m^{−3}, sama dengan k ∂²T/∂x². Flux (W m^{−2}) ialah per unit luas; conductivity ialah W m^{−1} K^{−1}.
+Semakan pantas (tidak dimarkah): Sebuah plat mempunyai k yang constant dan isotropic, tanpa heat generation. Persamaan manakah yang menentukan steady temperature-nya?
+Pilihan: Poisson’s equation, k∇²T = −q_h | Laplace’s equation, ∂²T/∂x² + ∂²T/∂y² = 0 | Fourier’s law sahaja
+Penjelasan yang dipaparkan selepas menjawab: Dengan q_h = 0, sebelah kanan (2.11) menjadi sifar dan k yang constant terbatal: Laplace’s equation. Fourier’s law sahaja hanya mengaitkan flux dengan gradient; ia memerlukan energy balance untuk menjadi persamaan bagi T.
 
 [notes-n3] Nota 3. Boundary condition: essential dan natural
 PDE sahaja bukan satu masalah. Pada setiap bahagian sempadan kita mesti tetapkan sama ada temperature atau flux. Hanya ada dua jenis condition, dan keseluruhan rawatan finite element bergantung pada kebolehan membezakannya.
@@ -101,6 +107,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Satu tepi plat adalah insulated. Dalam model finite element, apa yang anda perlu buat?
 Pilihan: Kenakan ∂T/∂y = 0 pada node tepi itu | Tiada apa-apa: boundary integral-nya sifar | Tetapkan T = 0 pada node itu
 Penjelasan yang dipaparkan selepas menjawab: Tepi insulated ialah natural condition dengan q_b = 0, jadi boundary term {b} yang bakal dihasilkannya ialah sifar. Tiada tindakan diperlukan.
+Semakan pantas (tidak dimarkah): Tepi kanan sebuah plat, n = (1, 0), menerima q_b = +500 W m^{−2} (ke dalam), dan k_x = 2 W m^{−1} K^{−1}. Berapakah ∂T/∂x pada tepi itu?
+Pilihan: +250 K m^{−1} | −250 K m^{−1} | 0
+Penjelasan yang dipaparkan selepas menjawab: Pada tepi ini (2.15) menjadi k_x ∂T/∂x = q_b, jadi ∂T/∂x = 500/2 = +250 K m^{−1}: temperature meningkat ke arah tepi yang dipanaskan. Sifar ialah bagi tepi insulated.
 
 [notes-n4] Nota 4. Four-node element dan shape function-nya
 Four-node rectangular element mempunyai satu degree of freedom pada setiap bucu, iaitu temperature T̂_i, dinomborkan lawan jam dari bucu kiri bawah. Kita perlukan satu peraturan bagi T pada mana-mana titik di dalam element dalam sebutan empat nombor ini. Peraturannya ialah satu polynomial dengan empat coefficient.
@@ -145,6 +154,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Pada pusat element (a/2, b/2), apakah nilai setiap shape function?
 Pilihan: 1 | 1/2 | 1/4
 Penjelasan yang dipaparkan selepas menjawab: N_i(a/2, b/2) = (a/2)(b/2)/(ab) = 1/4 bagi setiap i, dan empat nilai itu berjumlah 1.
+Semakan pantas (tidak dimarkah): Titik bergerak ke tepi bawah element, y = 0. Shape function manakah yang sifar di situ?
+Pilihan: N_1 dan N_2 | N_3 dan N_4 | Tiada
+Penjelasan yang dipaparkan selepas menjawab: N_3 = xy/ab dan N_4 = y(a − x)/ab kedua-duanya mengandungi faktor y, jadi ia sifar pada y = 0. Hanya node 1 dan 2 yang dikira di situ, dan T berubah secara linear di antaranya.
 
 [notes-n5] Nota 5. Gradient dan flux di dalam element
 Bezakan approximation T = {N}{T̂}ᵀ dan derivative itu jatuh pada shape function, kerana nilai node ialah pemalar. Gradient pada mana-mana titik ialah matrix 2 × 4 bagi derivative shape function didarab dengan nodal vector:
@@ -174,6 +186,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Pada satu titik, temperature meningkat dalam arah +x. Komponen flux q_x di situ ialah
 Pilihan: positif | negatif | sifar
 Penjelasan yang dipaparkan selepas menjawab: q_x = −k ∂T/∂x. Gradient positif memberi flux negatif: haba mengalir dari panas ke sejuk, ke arah −x.
+Semakan pantas (tidak dimarkah): Di dalam satu four-node element, bagaimanakah ∂T/∂x berubah dari titik ke titik?
+Pilihan: Ia sama di mana-mana dalam element | Ia berubah dengan y sahaja | Ia berubah dengan x sahaja
+Penjelasan yang dipaparkan selepas menjawab: Setiap ∂N_i/∂x ialah ±(b − y)/ab atau ±y/ab: fungsi y sahaja. Jadi ∂T/∂x adalah linear dalam y dan tidak berubah di sepanjang x; ∂T/∂y adalah sebaliknya.
 
 [notes-n6] Nota 6. Pipeline: tujuh langkah daripada PDE kepada jawapan
 Kaedah ini ialah satu pipeline tujuh langkah. Bahagian ini merangkumi dua langkah pertama; Part 2 membuat lima lagi pada contoh bekerja dalam teks dan menjalankan skrip MATLAB.
@@ -216,6 +231,9 @@ Isi penting:
 Semakan pantas (tidak dimarkah): Bagi plat §2.3 (tepi atas dan kiri sejuk, tepi kanan dan bawah insulated, heat generation seragam), di manakah titik paling panas?
 Pilihan: Pusat plat | Bucu kanan bawah | Bucu kiri atas
 Penjelasan yang dipaparkan selepas menjawab: Haba hanya boleh keluar melalui dua tepi sejuk. Titik yang paling jauh daripada kedua-duanya, tempat dua tepi insulated bertemu, ialah bucu kanan bawah.
+Semakan pantas (tidak dimarkah): Dua langkah manakah dalam pipeline tujuh langkah yang dirangkumi oleh bahagian ini?
+Pilihan: PDE bersama boundary condition-nya, dan element bersama shape function-nya | Galerkin dan integration by parts | Assembly dan penyelesaian
+Penjelasan yang dipaparkan selepas menjawab: Langkah 1 dan 2. Part 2 mengambil lima yang lain: Galerkin, integration by parts, matrix element, assembly bersama essential condition, dan penyelesaian.
 
 [slides-1] Slide 1: 2D Heat Transfer Part 1 of 2
 SEAA 4243 Finite Element Method · 2L + 1T 2D Heat Transfer Part 1 of 2 From the energy balance to the shape functions of the four-node scalar element Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab) , MSNM 2020 — Chapter 2

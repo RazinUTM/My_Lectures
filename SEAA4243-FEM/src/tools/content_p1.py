@@ -3,7 +3,7 @@
 English is the primary text; Malay carries the explanation with technical terms left in English.
 Numbers quoted in the notes are those of the deck (verified against fe_core and the text).
 """
-from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
+from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, MINI, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME
 
 PART = {
     "n": 1, "slug": "01-heat-transfer-1", "deck": "deck_w9", "eqs": ["eqs_w9", "eqs_ex"], "figs": ["figs_w9", "figs_ex"],
@@ -93,6 +93,10 @@ def notes(A):
              [("a", "Fourier’s law", "Fourier’s law"), ("b", "Nothing — it only discretises the PDE", "Tiada apa-apa — ia hanya discretise PDE"), ("c", "A heat-generation term", "Satu term heat generation")],
              "b", "Nothing. The physics is the energy balance and Fourier’s law; FEM is a numerical method that turns the resulting PDE into algebraic equations.",
              "Tiada apa-apa. Fiziknya ialah energy balance dan Fourier’s law; FEM ialah kaedah berangka yang menukar PDE itu kepada algebraic equation.")
+        + QC("q1b", "Temperature is a scalar field: one unknown at each node. How many unknowns will each node carry in plane stress, later in the course?", "Temperature ialah scalar field: satu unknown pada setiap node. Berapakah unknown yang dibawa oleh setiap node dalam plane stress, kemudian dalam kursus ini?",
+             [("a", "One: the stress", "Satu: stress"), ("b", "Two: the displacements u and v", "Dua: displacement u dan v"), ("c", "Three: u, v and the temperature", "Tiga: u, v dan temperature")],
+             "b", "Plane stress is a vector field problem: each node carries the two displacement components u<sub>i</sub> and v<sub>i</sub>. The ideas of this part stay the same; only the matrices grow.",
+             "Plane stress ialah vector field problem: setiap node membawa dua komponen displacement, u<sub>i</sub> dan v<sub>i</sub>. Idea dalam bahagian ini kekal sama; hanya matrix-nya yang membesar.")
     )
     S.append(("n1", "Why a 2D field problem, and what FEM delivers", "Mengapa 2D field problem, dan apa yang FEM beri", body))
 
@@ -135,6 +139,7 @@ def notes(A):
         + SB(P("Two special cases you have met before: with constant isotropic k it is Poisson’s equation, and with no source it is Laplace’s equation — the same equation as potential flow in fluid mechanics and seepage in soil mechanics.",
                "Dua kes khas yang anda pernah temui: dengan k yang constant dan isotropic ia menjadi Poisson’s equation, dan tanpa source ia menjadi Laplace’s equation — persamaan yang sama dengan potential flow dalam mekanik bendalir dan seepage dalam mekanik tanah."))
         + A.eq("e_poisson")
+        + MINI("ht1-source")
         + OK("Unit check", "Semakan unit", "Each term of (2.11) is W m<sup>−3</sup>: (W m<sup>−1</sup> K<sup>−1</sup>)(K m<sup>−2</sup>). The source q<sub>h</sub> sits on the right with a minus sign because we moved it across; a positive source makes the field concave, a hill.",
              "Setiap term dalam (2.11) ialah W m<sup>−3</sup>: (W m<sup>−1</sup> K<sup>−1</sup>)(K m<sup>−2</sup>). Source q<sub>h</sub> berada di kanan dengan tanda negatif kerana kita pindahkannya; source positif menjadikan field itu concave, seperti bukit.")
         + H3("The matrix form we will reuse", "Bentuk matrix yang akan kita guna semula")
@@ -155,6 +160,10 @@ def notes(A):
              [("a", "W m<sup>−2</sup>", "W m<sup>−2</sup>"), ("b", "W m<sup>−3</sup>", "W m<sup>−3</sup>"), ("c", "W m<sup>−1</sup> K<sup>−1</sup>", "W m<sup>−1</sup> K<sup>−1</sup>")],
              "b", "q<sub>h</sub> is heat generated per unit volume, W m<sup>−3</sup>, the same as k ∂²T/∂x². A flux (W m<sup>−2</sup>) is per unit area; conductivity is W m<sup>−1</sup> K<sup>−1</sup>.",
              "q<sub>h</sub> ialah haba dijana per unit isi padu, W m<sup>−3</sup>, sama dengan k ∂²T/∂x². Flux (W m<sup>−2</sup>) ialah per unit luas; conductivity ialah W m<sup>−1</sup> K<sup>−1</sup>.")
+        + QC("q2b", "A plate has constant, isotropic k and no heat generation. Which equation governs its steady temperature?", "Sebuah plat mempunyai k yang constant dan isotropic, tanpa heat generation. Persamaan manakah yang menentukan steady temperature-nya?",
+             [("a", "Poisson’s equation, k∇²T = −q<sub>h</sub>", "Poisson’s equation, k∇²T = −q<sub>h</sub>"), ("b", "Laplace’s equation, ∂²T/∂x² + ∂²T/∂y² = 0", "Laplace’s equation, ∂²T/∂x² + ∂²T/∂y² = 0"), ("c", "Fourier’s law alone", "Fourier’s law sahaja")],
+             "b", "With q<sub>h</sub> = 0 the right side of (2.11) vanishes and the constant k divides out: Laplace’s equation. Fourier’s law alone only links the flux to the gradient; it needs the energy balance to become an equation for T.",
+             "Dengan q<sub>h</sub> = 0, sebelah kanan (2.11) menjadi sifar dan k yang constant terbatal: Laplace’s equation. Fourier’s law sahaja hanya mengaitkan flux dengan gradient; ia memerlukan energy balance untuk menjadi persamaan bagi T.")
     )
     S.append(("n2", "From the energy balance to the PDE", "Daripada energy balance kepada PDE", body))
 
@@ -173,6 +182,7 @@ def notes(A):
         + H3("Rectangular domains", "Rectangular domain")
         + SB(P("On a rectangle the normal is one of (±1, 0) or (0, ±1), so (2.15) loses one term on every edge:", "Pada segi empat tepat, normal ialah salah satu daripada (±1, 0) atau (0, ±1), jadi (2.15) kehilangan satu term pada setiap tepi:"))
         + A.eq("e_rect_v") + A.eq("e_rect_h") + A.eq("e_insul")
+        + MINI("ht1-bc")
         + H3("What FEM does with each kind", "Apa yang FEM buat dengan setiap jenis")
         + '<div class="tbl"><table><tr><th>' + B("Condition", "Condition") + '</th><th>' + B("What is known", "Apa yang diketahui") + '</th><th>' + B("Where it enters the FEM", "Di mana ia masuk dalam FEM") + '</th><th>' + B("Action in Part 2", "Tindakan dalam Part 2") + '</th></tr>'
         + '<tr><td>Dirichlet · essential</td><td>T̄ ' + B("on the edge", "pada tepi") + '</td><td>' + B("imposed on the assembled system by modifying rows and columns of [K]", "dikenakan pada assembled system dengan mengubah baris dan lajur [K]") + '</td><td>' + B("row–column elimination", "row–column elimination") + '</td></tr>'
@@ -197,6 +207,10 @@ def notes(A):
              [("a", "Impose ∂T/∂y = 0 on the nodes of that edge", "Kenakan ∂T/∂y = 0 pada node tepi itu"), ("b", "Nothing: its boundary integral is zero", "Tiada apa-apa: boundary integral-nya sifar"), ("c", "Set T = 0 on those nodes", "Tetapkan T = 0 pada node itu")],
              "b", "An insulated edge is a natural condition with q<sub>b</sub> = 0, so the boundary term {b} it would produce is zero. No action is needed.",
              "Tepi insulated ialah natural condition dengan q<sub>b</sub> = 0, jadi boundary term {b} yang bakal dihasilkannya ialah sifar. Tiada tindakan diperlukan.")
+        + QC("q3b", "The right edge of a plate, n = (1, 0), receives q<sub>b</sub> = +500 W m<sup>−2</sup> (inward), and k<sub>x</sub> = 2 W m<sup>−1</sup> K<sup>−1</sup>. What is ∂T/∂x on that edge?", "Tepi kanan sebuah plat, n = (1, 0), menerima q<sub>b</sub> = +500 W m<sup>−2</sup> (ke dalam), dan k<sub>x</sub> = 2 W m<sup>−1</sup> K<sup>−1</sup>. Berapakah ∂T/∂x pada tepi itu?",
+             [("a", "+250 K m<sup>−1</sup>", "+250 K m<sup>−1</sup>"), ("b", "−250 K m<sup>−1</sup>", "−250 K m<sup>−1</sup>"), ("c", "0", "0")],
+             "a", "On this edge (2.15) reads k<sub>x</sub> ∂T/∂x = q<sub>b</sub>, so ∂T/∂x = 500/2 = +250 K m<sup>−1</sup>: the temperature rises towards the edge that is heated. Zero would be an insulated edge.",
+             "Pada tepi ini (2.15) menjadi k<sub>x</sub> ∂T/∂x = q<sub>b</sub>, jadi ∂T/∂x = 500/2 = +250 K m<sup>−1</sup>: temperature meningkat ke arah tepi yang dipanaskan. Sifar ialah bagi tepi insulated.")
     )
     S.append(("n3", "Boundary conditions: essential and natural", "Boundary condition: essential dan natural", body))
 
@@ -245,6 +259,7 @@ def notes(A):
                + A.eq("e_act4_N") + A.eq("e_act4_sum") + A.eq("e_act4_T")
                + P("Node 2 carries half the weight because the point is nearest to it. The sum of the four weights is 1, as it must be.",
                    "Node 2 membawa separuh daripada weight kerana titik itu paling hampir dengannya. Hasil tambah empat weight ialah 1, sebagaimana sepatutnya."))
+        + MINI("ht1-shape")
         + TRY("node3 diag")
         + KP([("T = {N}{T̂}ᵀ with the bilinear N<sub>i</sub> of (2.21).", "T = {N}{T̂}ᵀ dengan N<sub>i</sub> bilinear daripada (2.21)."),
               ("Kronecker delta, partition of unity, linear edges: three checks that catch most errors.", "Kronecker delta, partition of unity, tepi linear: tiga semakan yang menangkap kebanyakan kesilapan."),
@@ -253,6 +268,10 @@ def notes(A):
              [("a", "1", "1"), ("b", "1/2", "1/2"), ("c", "1/4", "1/4")],
              "c", "N<sub>i</sub>(a/2, b/2) = (a/2)(b/2)/(ab) = 1/4 for every i, and the four values sum to 1.",
              "N<sub>i</sub>(a/2, b/2) = (a/2)(b/2)/(ab) = 1/4 bagi setiap i, dan empat nilai itu berjumlah 1.")
+        + QC("q4b", "The point moves onto the bottom edge of the element, y = 0. Which shape functions are zero there?", "Titik bergerak ke tepi bawah element, y = 0. Shape function manakah yang sifar di situ?",
+             [("a", "N<sub>1</sub> and N<sub>2</sub>", "N<sub>1</sub> dan N<sub>2</sub>"), ("b", "N<sub>3</sub> and N<sub>4</sub>", "N<sub>3</sub> dan N<sub>4</sub>"), ("c", "None of them", "Tiada")],
+             "b", "N<sub>3</sub> = xy/ab and N<sub>4</sub> = y(a − x)/ab both carry the factor y, so they vanish on y = 0. Only nodes 1 and 2 count there, and T varies linearly between them.",
+             "N<sub>3</sub> = xy/ab dan N<sub>4</sub> = y(a − x)/ab kedua-duanya mengandungi faktor y, jadi ia sifar pada y = 0. Hanya node 1 dan 2 yang dikira di situ, dan T berubah secara linear di antaranya.")
     )
     S.append(("n4", "The four-node element and its shape functions", "Four-node element dan shape function-nya", body))
 
@@ -273,6 +292,7 @@ def notes(A):
                + A.eq("e_act5_dN") + A.eq("e_act5_grad") + A.eq("e_act5_q") + A.eq("e_act5_qy")
                + P("Both components of the flux are negative: heat flows towards decreasing x and y, away from the hottest node 3 at (a, b).",
                    "Kedua-dua komponen flux negatif: haba mengalir ke arah x dan y yang menyusut, menjauhi node 3 yang paling panas di (a, b)."))
+        + MINI("ht1-flux")
         + H3("The eight-node element in one paragraph", "Eight-node element dalam satu perenggan")
         + A.fig("fig_q8", "Four corner nodes and four mid-side nodes (text Fig. 2.3).", "Empat node bucu dan empat node tengah sisi (teks Rajah 2.3).", 400)
         + SB(P("Add a node at the middle of each edge and the polynomial gains four terms, (2.31). The shape functions are quadratic along each edge, so they follow a curved temperature profile with fewer elements. "
@@ -288,6 +308,10 @@ def notes(A):
              [("a", "positive", "positif"), ("b", "negative", "negatif"), ("c", "zero", "sifar")],
              "b", "q<sub>x</sub> = −k ∂T/∂x. A positive gradient gives a negative flux: heat flows from hot to cold, towards −x.",
              "q<sub>x</sub> = −k ∂T/∂x. Gradient positif memberi flux negatif: haba mengalir dari panas ke sejuk, ke arah −x.")
+        + QC("q5b", "Inside one four-node element, how does ∂T/∂x vary from point to point?", "Di dalam satu four-node element, bagaimanakah ∂T/∂x berubah dari titik ke titik?",
+             [("a", "It is the same everywhere in the element", "Ia sama di mana-mana dalam element"), ("b", "It changes with y only", "Ia berubah dengan y sahaja"), ("c", "It changes with x only", "Ia berubah dengan x sahaja")],
+             "b", "Each ∂N<sub>i</sub>/∂x is ±(b − y)/ab or ±y/ab: a function of y only. So ∂T/∂x is linear in y and does not change along x; ∂T/∂y is the other way round.",
+             "Setiap ∂N<sub>i</sub>/∂x ialah ±(b − y)/ab atau ±y/ab: fungsi y sahaja. Jadi ∂T/∂x adalah linear dalam y dan tidak berubah di sepanjang x; ∂T/∂y adalah sebaliknya.")
     )
     S.append(("n5", "Gradient and flux inside an element", "Gradient dan flux di dalam element", body))
 
@@ -329,6 +353,10 @@ def notes(A):
              [("a", "The centre of the plate", "Pusat plat"), ("b", "The bottom-right corner", "Bucu kanan bawah"), ("c", "The top-left corner", "Bucu kiri atas")],
              "b", "Heat can only leave through the two cold edges. The point farthest from both, where the two insulated edges meet, is the bottom-right corner.",
              "Haba hanya boleh keluar melalui dua tepi sejuk. Titik yang paling jauh daripada kedua-duanya, tempat dua tepi insulated bertemu, ialah bucu kanan bawah.")
+        + QC("q6b", "Which two steps of the seven-step pipeline did this part cover?", "Dua langkah manakah dalam pipeline tujuh langkah yang dirangkumi oleh bahagian ini?",
+             [("a", "The PDE with its boundary conditions, and the element with its shape functions", "PDE bersama boundary condition-nya, dan element bersama shape function-nya"), ("b", "Galerkin and integration by parts", "Galerkin dan integration by parts"), ("c", "Assembly and solving", "Assembly dan penyelesaian")],
+             "a", "Steps 1 and 2. Part 2 takes the other five: Galerkin, integration by parts, the element matrices, assembly with the essential conditions, and solving.",
+             "Langkah 1 dan 2. Part 2 mengambil lima yang lain: Galerkin, integration by parts, matrix element, assembly bersama essential condition, dan penyelesaian.")
     )
     S.append(("n6", "The pipeline: seven steps from PDE to answer", "Pipeline: tujuh langkah daripada PDE kepada jawapan", body))
     return S

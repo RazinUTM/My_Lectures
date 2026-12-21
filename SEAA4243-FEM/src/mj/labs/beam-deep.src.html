@@ -1,0 +1,277 @@
+<title>Deep Beam Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/*{{CSS}}*/
+/*{{KITCSS}}*/
+.eqn.wrap-ok { white-space: normal; }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">SEAA 4243 · <span data-bm="1D Beam Element, Minggu 3">1D Beam Element, Week 3</span> · Explorer</p>
+    <h1>Deep Beam Explorer</h1>
+    <span class="lvl l3">3 · Beyond the text</span>
+    <p class="lede" data-bm="Tiga soalan yang tidak ditanya oleh teks. Di antara node, di manakah EI d²w/dx² paling baik? Bilakah shear deformation, yang diabaikan oleh Euler–Bernoulli beam, mula penting? Dan kenapa element paling mudah yang mengambil kira shear menjadi terlalu kaku (locking), dan bagaimana satu Gauss point membetulkannya? Jawapannya dicari dengan mencuba.">Three questions the text does not ask. Between the nodes, where is EI d²w/dx² best? When does shear deformation, which the Euler–Bernoulli beam leaves out, begin to matter? And why does the simplest element that includes shear become far too stiff (locking), and how does one Gauss point cure it? The answers are found by experiment.</p>
+    <p class="fits"><span><span data-bm="Menyokong">Supports</span> <a href="../1d-03-beam/index.html#notes-n6" target="_top" data-bm="Nota §6">Notes §6</a></span><span><span data-bm="Sebelum ini">Before this</span>: <a href="beam-hermite.html">Hermite Explorer</a></span><span><span data-bm="Explorer utama">Core Explorer</span>: <a href="beam.html#beam">Beam Explorer</a></span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Explorer sections">
+    <button class="tab" role="tab" id="tab-recover" data-tab="recover" type="button"><span class="n">1</span><span data-bm="Di mana EI d²w/dx² terbaik?">Where is EI d²w/dx² best?</span></button>
+    <button class="tab" role="tab" id="tab-shear" data-tab="shear" type="button"><span class="n">2</span><span data-bm="Bila shear penting?">When does shear matter?</span></button>
+    <button class="tab" role="tab" id="tab-lock" data-tab="lock" type="button"><span class="n">3</span><span data-bm="Kenapa element locking?">Why does an element lock?</span></button>
+  </nav>
+  <main class="lab">
+    <section class="tasks" aria-labelledby="tasks-h">
+      <h2 id="tasks-h" data-bm="Tugasan anda">Your tasks</h2>
+      <ol>
+        <li data-ms="gauss"><span data-bm="Tab 1, load Worked Example, <b>2</b> element. Letakkan probe di dinding dan baca ralat EI d²w/dx². Kemudian tekan <b>Gauss point terdekat</b>. Berapakah ralat di situ? Bagaimana dengan EI d³w/dx³ di <b>mid-point</b>?">Tab 1, Worked Example load, <b>2</b> elements. Put the probe at the wall and read the error of EI d²w/dx². Then press <b>Nearest Gauss point</b>. What is the error there? And EI d³w/dx³ at the <b>mid-point</b>?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Di dinding: EI d²w/dx² = −35.33 berbanding −36 kN m, ralat 0.667 = |q|Lₑ²/12 (dengan satu element −33.33, ralat 2.667). Di dua Gauss point setiap element, x = (Lₑ/2)(1 ± 1/√3), ralatnya sifar; dan EI d³w/dx³ tepat di mid-point setiap element. Sebabnya: dalam setiap element, garis lurus EI d²w/dx² ialah least-squares fit kepada M yang tepat. Bagi load seragam M ialah parabola, dan parabola tolak garis lurus terbaiknya ialah gandaan Legendre polynomial P₂, yang sifar tepat di dua Gauss point. Jadi jika anda mesti mengambil moment daripada field, ambil di Gauss point, bukan di node; end force {b} pula tepat di node, −b₂ = −36 kN m.">At the wall: EI d²w/dx² = −35.33 against −36 kN m, an error of 0.667 = |q|Lₑ²/12 (with one element −33.33, an error of 2.667). At the two Gauss points of each element, x = (Lₑ/2)(1 ± 1/√3), the error is zero; and EI d³w/dx³ is exact at the mid-point of each element. The reason: in each element the straight line EI d²w/dx² is the least-squares fit to the exact M. For a uniform load M is a parabola, and a parabola minus its best straight line is a multiple of the Legendre polynomial P₂, which is zero exactly at the two Gauss points. So if you must take a moment from the field, take it at the Gauss points, not at the nodes; the end forces {b} are exact at the nodes, −b₂ = −36 kN m.</p></details></li>
+        <li data-ms="order"><span data-bm="Tab 1, load <b>triangular</b>. Naikkan bilangan element 2 → 4 → 8 dan baca jadual. Berapa kalikah setiap ralat berkurang apabila bilangan element digandakan?">Tab 1, <b>triangular</b> load. Raise the number of elements 2 → 4 → 8 and read the table. By what factor does each error fall when the number of elements is doubled?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Sekarang M ialah cubic, jadi ralat di Gauss point tidak lagi sifar, tetapi ia kecil dan cepat menumpu. EI d²w/dx² di hujung element: 0.533, 0.150, 0.0396 kN m, hampir 4 kali setiap penggandaan (order 2). Di Gauss point: 0.0128, 0.00160, 0.00020 kN m, tepat 8 kali (order 3), dan sudah 40 kali lebih kecil daripada di hujung dengan 2 element. EI d³w/dx³ di hujung: 1.70, 0.925, 0.481 kN, hampir 2 kali (order 1); di mid-point: 0.050, 0.0125, 0.0031 kN, 4 kali (order 2). Titik sebegini dipanggil superconvergent point: satu order lebih baik daripada tempat lain. Program FE komersial mengira stress di Gauss point atas sebab yang sama.">Now M is a cubic, so the error at the Gauss points is no longer zero, but it is small and converges fast. EI d²w/dx² at the element ends: 0.533, 0.150, 0.0396 kN m, nearly 4 times per doubling (order 2). At the Gauss points: 0.0128, 0.00160, 0.00020 kN m, exactly 8 times (order 3), and already 40 times smaller than at the ends with 2 elements. EI d³w/dx³ at the ends: 1.70, 0.925, 0.481 kN, nearly 2 times (order 1); at the mid-points: 0.050, 0.0125, 0.0031 kN, 4 times (order 2). Such points are called superconvergent points: one order better than anywhere else. Commercial FE programs evaluate stresses at Gauss points for the same reason.</p></details></li>
+        <li data-ms="shear"><span data-bm="Tab 2: bermula di L/h = 20 (beam dalam teks), kurangkan L/h sehingga shear menambah <b>10%</b> kepada tip deflection. Pada L/h berapa? Ulang dengan load seragam.">Tab 2: starting at L/h = 20 (the text’s beam), lower L/h until shear adds <b>10%</b> to the tip deflection. At which L/h? Repeat with the uniform load.</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Tip load: 10% pada L/h ≈ 2.8; load seragam: L/h ≈ 3.2. Pada L/h = 20 shear hanya menambah 0.20% (0.26% bagi load seragam), dan pada L/h = 10 masih di bawah 1.1%. Bahagian shear berbanding bending ialah 3EI/(kₛGA L²) = 0.78 (h/L)² bagi tip load dan 1.04 (h/L)² bagi load seragam: ia berkurang mengikut kuasa dua L/h. Jadi Euler–Bernoulli beam dalam teks sesuai untuk beam biasa (L/h > 10); untuk beam pendek dan dalam (corbel, pile cap, transfer girder), sandwich panel, atau bahan dengan G rendah, shear deformation mesti diambil kira: Timoshenko beam.">Tip load: 10% at L/h ≈ 2.8; uniform load: L/h ≈ 3.2. At L/h = 20 shear adds only 0.20% (0.26% for the uniform load), and at L/h = 10 still under 1.1%. The shear part over the bending part is 3EI/(kₛGA L²) = 0.78 (h/L)² for the tip load and 1.04 (h/L)² for the uniform load: it falls as the square of L/h. So the text’s Euler–Bernoulli beam suits ordinary beams (L/h > 10); for short deep beams (corbels, pile caps, transfer girders), sandwich panels, or materials with a low G, shear deformation must be included: the Timoshenko beam.</p></details></li>
+        <li data-ms="lock"><span data-bm="Tab 3, L/h = 20, <b>2</b> element, <b>full</b> integration: berapa peratus tip deflection yang tepat diperoleh? Tukar kepada <b>reduced</b> (1 point). Kemudian kembali ke full: berapa element diperlukan untuk mencapai 90%?">Tab 3, L/h = 20, <b>2</b> elements, <b>full</b> integration: what percentage of the exact tip deflection do you get? Switch to <b>reduced</b> (1 point). Then go back to full: how many elements does it need to reach 90%?</span><span class="ok" aria-label="done">✓</span>
+          <details><summary data-bm="Semak jawapan">Check answer</summary><p data-bm="Full: 3.0%; reduced: 93.8%. Dengan full integration, 16 element pun hanya memberi 66.6% dan 32 memberi 88.9%; 64 element diperlukan untuk melepasi 90% (97.0%). Element ini menggunakan w linear dan θ linear. Shear strain dw/dx − θ ialah pemalar tolak fungsi linear, jadi ia hanya boleh sifar di sepanjang element jika θ malar, iaitu tanpa curvature: element itu tidak boleh melentur tanpa shear. Untuk beam langsing, shear stiffness kₛGA jauh lebih besar daripada EI/Lₑ², maka shear palsu itu “mengunci” element: bending stiffness-nya menjadi EI + kₛGA Lₑ²/12, iaitu 33 kali EI di sini. Dengan satu Gauss point, shear hanya disemak di mid-point, di mana ia boleh sifar, dan locking hilang. Hermite element dalam teks tidak locking kerana ia memang tiada shear strain.">Full: 3.0%; reduced: 93.8%. With full integration even 16 elements give only 66.6% and 32 give 88.9%; 64 elements are needed to pass 90% (97.0%). This element uses a linear w and a linear θ. The shear strain dw/dx − θ is a constant minus a linear function, so it can vanish all along the element only if θ is constant, that is with no curvature: the element cannot bend without shearing. For a slender beam the shear stiffness kₛGA is far larger than EI/Lₑ², so that false shear “locks” the element: its bending stiffness becomes EI + kₛGA Lₑ²/12, which is 33 times EI here. With one Gauss point the shear is checked only at the mid-point, where it can be zero, and the locking goes. The text’s Hermite element does not lock because it has no shear strain at all.</p></details></li>
+      </ol>
+    </section>
+
+    <section class="viewer card" aria-label="Explorer view">
+      <div class="panel" data-for="recover">
+        <div class="ptitle"><h2 data-bm="M daripada field, EI d²w/dx², berbanding M yang tepat">M from the field, EI d²w/dx², against the exact M</h2><p data-bm="Cantilever Worked Example 3.1, L = 4 m, P = 5 kN ke bawah di hujung bebas. Gerakkan probe di sepanjang beam.">The cantilever of Worked Example 3.1, L = 4 m, P = 5 kN down at the free end. Move the probe along the beam.</p></div>
+        <div class="canvas-wrap"><canvas id="plotM" aria-label="Bending moment along the cantilever: exact, and the straight line EI d²w/dx² of each element, with the Gauss points and the probe"></canvas></div>
+        <div class="canvas-wrap"><canvas id="plotV" aria-label="Shear force along the cantilever: exact, and the constant EI d³w/dx³ of each element, with the mid-points and the probe"></canvas></div>
+        <p class="cv-note" id="noteR"></p>
+        <div class="readouts" id="roR"></div>
+        <div class="blk"><p class="sub" data-bm="Ralat terbesar, mengikut tempat dan bilangan element">Largest error, by place and by number of elements</p><div id="tabR"></div></div>
+      </div>
+      <div class="panel" data-for="shear">
+        <div class="ptitle"><h2 data-bm="Tip deflection = bahagian bending + bahagian shear">Tip deflection = bending part + shear part</h2><p data-bm="Keratan yang sama, 0.2 m × 0.2 m, dengan cantilever yang semakin pendek. Dilukis mengikut skala.">The same section, 0.2 m × 0.2 m, on a shorter and shorter cantilever. Drawn to scale.</p></div>
+        <div class="canvas-wrap"><canvas id="plotB" aria-label="The cantilever drawn to scale, with its load"></canvas></div>
+        <div class="canvas-wrap"><canvas id="plotS" aria-label="Deflection along the cantilever, Euler–Bernoulli and Timoshenko, as a fraction of the Euler–Bernoulli tip deflection"></canvas></div>
+        <p class="cv-note" id="noteS"></p>
+        <p class="eqn wrap-ok" id="eqnS" aria-live="polite"></p>
+        <div class="readouts" id="roS"></div>
+        <div class="blk"><p class="sub" data-bm="Bahagian shear ÷ bahagian bending">Shear part ÷ bending part</p><div id="tabS"></div></div>
+      </div>
+      <div class="panel" data-for="lock">
+        <div class="ptitle"><h2 data-bm="Element shear-flexible paling mudah: w linear, θ linear">The simplest shear-flexible element: linear w, linear θ</h2><p data-bm="Cantilever, keratan 0.2 m × 0.2 m, tip load P = 5 kN ke bawah. Garis gelap: Timoshenko yang tepat; merah: element.">Cantilever, section 0.2 m × 0.2 m, tip load P = 5 kN down. Dark line: exact Timoshenko; red: the elements.</p></div>
+        <div class="canvas-wrap"><canvas id="plotL" aria-label="Deflection along the cantilever: exact Timoshenko solution and the linear shear-flexible elements"></canvas></div>
+        <p class="say" id="sayL"></p>
+        <div class="readouts" id="roL"></div>
+        <div class="blk"><p class="sub" data-bm="Tip deflection ÷ nilai tepat">Tip deflection ÷ exact</p><div id="tabL"></div></div>
+      </div>
+    </section>
+
+    <section class="controls card" aria-label="Controls">
+      <div class="group" data-for="recover"><h3>Load</h3><div id="c-load"></div></div>
+      <div class="group" data-for="recover"><h3 data-bm="Bilangan Hermite element">Number of Hermite elements</h3><div id="c-ne1"></div></div>
+      <div class="group" data-for="recover"><h3>Probe</h3><div id="s-xp"></div>
+        <div class="btnrow"><button id="b-wall" type="button" data-bm="Dinding">Wall</button><button id="b-gp" type="button" data-bm="Gauss point terdekat">Nearest Gauss point</button><button id="b-mid" type="button" data-bm="Mid-point terdekat">Nearest mid-point</button></div></div>
+      <div class="group" data-for="shear"><h3 data-bm="Kelangsingan L/h">Slenderness L/h</h3><div id="s-r"></div></div>
+      <div class="group" data-for="shear"><h3>Load</h3><div id="c-sl"></div></div>
+      <div class="group" data-for="lock"><h3 data-bm="Kelangsingan L/h">Slenderness L/h</h3><div id="c-r3"></div></div>
+      <div class="group" data-for="lock"><h3 data-bm="Bilangan element">Number of elements</h3><div id="c-ne3"></div></div>
+      <div class="group" data-for="lock"><h3 data-bm="Integration bagi shear term">Integration of the shear term</h3><div id="c-integ"></div></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p data-bm="Keratan 0.2 m × 0.2 m, E = 200 × 10⁶ kN/m², I = 0.2⁴/12 (teks membundarkannya kepada 1.333 × 10⁻⁴ m⁴), ν = 0.3 jadi G = E/2.6, shear factor kₛ = 5/6 bagi keratan segi empat tepat (andaian Explorer ini; teks tidak menggunakan Timoshenko beam). Tab 1: Hermite element (3.19), (3.43) dengan consistent load (3.35); load triangular q = q₀x/L, q₀ = −2 kN/m, sifar di dinding; M dan V tepat daripada statik. Tab 2: Timoshenko cantilever, tip deflection PL³/3EI + PL/(kₛGA) bagi tip load dan qL⁴/8EI + qL²/(2kₛGA) bagi load seragam. Tab 3: element dua node dengan w dan θ linear, strain energy ½∫EI (dθ/dx)² dx + ½∫kₛGA (dw/dx − θ)² dx; shear term di-integrate dengan 2 Gauss point (full) atau 1 (reduced). Konvensyen kursus: w dan load positif ke atas, M sagging positif.">Section 0.2 m × 0.2 m, E = 200 × 10⁶ kN/m², I = 0.2⁴/12 (the text rounds it to 1.333 × 10⁻⁴ m⁴), ν = 0.3 so G = E/2.6, shear factor kₛ = 5/6 for a rectangular section (assumptions of this Explorer; the text does not use the Timoshenko beam). Tab 1: Hermite elements (3.19), (3.43) with consistent loads (3.35); triangular load q = q₀x/L, q₀ = −2 kN/m, zero at the wall; exact M and V from statics. Tab 2: Timoshenko cantilever, tip deflection PL³/3EI + PL/(kₛGA) for the tip load and qL⁴/8EI + qL²/(2kₛGA) for the uniform load. Tab 3: two-node element with linear w and θ, strain energy ½∫EI (dθ/dx)² dx + ½∫kₛGA (dw/dx − θ)² dx; the shear term integrated with 2 Gauss points (full) or 1 (reduced). Course convention: w and loads positive up, M sagging positive.</p>
+    <p>Text: Mohd Yassin et al., <i>Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab)</i>, MSNM 2018, Chapter 3. SEAA 4243, Faculty of Civil Engineering, UTM.</p>
+  </footer>
+</div>
+<script>/*{{CORE}}*/</script>
+<script>/*{{UI}}*/</script>
+<script>/*{{KIT}}*/</script>
+<script>
+(function () {
+  "use strict";
+  var t = K.t, E = 200e6, NU = 0.3, KS = 5 / 6, BW = 0.2, H = 0.2, G = E / (2 * (1 + NU)), EI = E * BW * H * H * H / 12, GA = KS * G * BW * H;
+  var L0 = 4, Q = -2, P = -5, G2 = 1 / Math.sqrt(3), TABS = ["recover", "shear", "lock"], NES = [1, 2, 4, 8], RS = [20, 10, 5, 3, 2], R3 = [20, 10, 5, 2], NE3 = [1, 2, 4, 8, 16, 32, 64];
+  var S = { load: "we", ne1: 2, xp: 0, r: 20, sl: "P", r3: 20, ne3: 2, integ: "full" }, seen = {}, tabs, slX, slR;
+
+  /* ---- 1. the cantilever with Hermite elements, and the exact M and V ---- */
+  function qf(load) { return load === "we" ? function () { return Q; } : function (x) { return Q * x / L0; }; }
+  function exactMV(load, x) {
+    if (load === "we") return [P * (L0 - x) + Q * (L0 - x) * (L0 - x) / 2, -P - Q * (L0 - x)];
+    return [P * (L0 - x) + Q / (2 * L0) * (L0 * L0 * (L0 - x) - (L0 * L0 * L0 - x * x * x) / 3), -P - Q * (L0 * L0 - x * x) / (2 * L0)];
+  }
+  function fem(load, ne) {
+    var Le = L0 / ne, n = 2 * (ne + 1), Km = K.zeros(n), R = new Array(n).fill(0), ke = K.kBeam(EI, Le), q = qf(load), qs = [], e, i, j;
+    for (e = 0; e < ne; e++) {
+      var qe = [0, 1, 2, 3].map(function (i) { return K.gauss(function (s) { return q(e * Le + s) * K.hermite(Le, s)[i]; }, 0, Le); }); qs.push(qe);
+      for (i = 0; i < 4; i++) { R[2 * e + i] += qe[i]; for (j = 0; j < 4; j++) Km[2 * e + i][2 * e + j] += ke[i][j]; }
+    }
+    R[n - 2] += P;
+    var free = []; for (i = 2; i < n; i++) free.push(i);
+    var D = [0, 0].concat(K.solve(K.sub2(Km, free), free.map(function (i) { return R[i]; })));
+    var d = [], b = [];
+    for (e = 0; e < ne; e++) { var de = D.slice(2 * e, 2 * e + 4), kd = K.mvec(ke, de); d.push(de); b.push(kd.map(function (v, i) { return v - qs[e][i]; })); }
+    return { ne: ne, Le: Le, d: d, b: b, load: load };
+  }
+  function fld(m, e, s) { return [EI * K.dot(K.hermite(m.Le, s, 2), m.d[e]), EI * K.dot(K.hermite(m.Le, s, 3), m.d[e])]; }   /* EI d²w/dx², EI d³w/dx³ in element e at local s */
+  function at(m, x) { var e = Math.min(m.ne - 1, Math.max(0, Math.floor(x / m.Le + 1e-12))); return fld(m, e, x - e * m.Le); }
+  function errs(m) {
+    var o = { eM_end: 0, eM_gauss: 0, eV_end: 0, eV_mid: 0 }, Le = m.Le;
+    for (var e = 0; e < m.ne; e++) {
+      [[0, "end"], [Le, "end"], [Le * (1 - G2) / 2, "gauss"], [Le * (1 + G2) / 2, "gauss"], [Le / 2, "mid"]].forEach(function (p) {
+        var f = fld(m, e, p[0]), x = exactMV(m.load, e * Le + p[0]);
+        if (p[1] !== "mid") o["eM_" + p[1]] = Math.max(o["eM_" + p[1]], Math.abs(f[0] - x[0]));
+        if (p[1] !== "gauss") o["eV_" + p[1]] = Math.max(o["eV_" + p[1]], Math.abs(f[1] - x[1]));
+      });
+    }
+    return o;
+  }
+  function gaussPts(ne) { var Le = L0 / ne, a = []; for (var e = 0; e < ne; e++) a.push(e * Le + Le * (1 - G2) / 2, e * Le + Le * (1 + G2) / 2); return a; }
+  function midPts(ne) { var Le = L0 / ne, a = []; for (var e = 0; e < ne; e++) a.push((e + 0.5) * Le); return a; }
+  function nearest(a, x) { return a.reduce(function (p, c) { return Math.abs(c - x) < Math.abs(p - x) ? c : p; }); }
+
+  /* ---- 2. Timoshenko cantilever, the section fixed, L = r h ---- */
+  function timo(r, load) { var L = r * H; return load === "P" ? [P * L * L * L / (3 * EI), P * L / GA] : [Q * L * L * L * L / (8 * EI), Q * L * L / (2 * GA)]; }
+  function wBend(load, L, x) { return load === "P" ? P * x * x * (3 * L - x) / (6 * EI) : Q * x * x * (6 * L * L - 4 * L * x + x * x) / (24 * EI); }
+  function wShear(load, L, x) { return load === "P" ? P * x / GA : Q * (L * x - x * x / 2) / GA; }
+  function r10(load) { return Math.sqrt((load === "P" ? 3 : 4) * EI / (GA * H * H) / 0.10); }
+
+  /* ---- 3. the linear shear-flexible element ---- */
+  function kLin(Le, reduced) {
+    var a = reduced ? Le / 4 : Le / 3, b = reduced ? Le / 4 : Le / 6, c = EI / Le;
+    return [[GA / Le, GA / 2, -GA / Le, GA / 2], [GA / 2, GA * a + c, -GA / 2, GA * b - c], [-GA / Le, -GA / 2, GA / Le, -GA / 2], [GA / 2, GA * b - c, -GA / 2, GA * a + c]];
+  }
+  function lin(r, ne, reduced) {
+    var L = r * H, Le = L / ne, n = 2 * (ne + 1), Km = K.zeros(n), R = new Array(n).fill(0), ke = kLin(Le, reduced), e, i, j;
+    for (e = 0; e < ne; e++) for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) Km[2 * e + i][2 * e + j] += ke[i][j];
+    R[n - 2] = P;
+    var free = []; for (i = 2; i < n; i++) free.push(i);
+    return [0, 0].concat(K.solve(K.sub2(Km, free), free.map(function (i) { return R[i]; })));
+  }
+
+  function seg(host, name, opts, val, on) { UI.seg(UI.$(host), name, opts, val, on); }
+  function check(host, v) { UI.$$(host + " input").forEach(function (i) { i.checked = String(i.value) === String(v); }); }
+  function sm(v, d) { return K.fix(K.zero(v, 1), d == null ? 2 : d); }
+  function small(v) { return Math.abs(v) < 5e-10 ? "0" : Math.abs(v) < 0.001 ? K.num(v, 3) : K.fix(v, Math.abs(v) < 0.1 ? 4 : 3); }
+
+  /* ---- tab 1 ---- */
+  function renderR() {
+    var m = fem(S.load, S.ne1), Le = m.Le, xp = S.xp, acc = UI.css("--accent"), ink = UI.css("--ink"), teal = UI.css("--teal"), good = UI.css("--good"), muted = UI.css("--muted"), e;
+    var gp = gaussPts(S.ne1), mp = midPts(S.ne1), linesM = [{ f: function (x) { return exactMV(S.load, x)[0]; }, color: ink, lw: 2.6 }], linesV = [{ f: function (x) { return exactMV(S.load, x)[1]; }, color: ink, lw: 2.6 }], nodes = [];
+    for (e = 0; e < S.ne1; e++) {
+      linesM.push({ pts: [[e * Le, fld(m, e, 0)[0]], [(e + 1) * Le, fld(m, e, Le)[0]]], color: acc, lw: 2.2 });
+      linesV.push({ pts: [[e * Le, fld(m, e, 0)[1]], [(e + 1) * Le, fld(m, e, Le)[1]]], color: teal, lw: 2.2 });
+      if (e) nodes.push({ x: e * Le, color: muted, dash: [2, 4], lw: 1 });
+    }
+    var fp = at(m, xp), xx = exactMV(S.load, xp), dotsM = S.ne1 <= 4 ? gp.map(function (x) { return { x: x, y: at(m, x)[0], color: good, kind: "ring", r: 5 }; }) : [];
+    var dotsV = S.ne1 <= 4 ? mp.map(function (x) { return { x: x, y: at(m, x)[1], color: good, kind: "ring", r: 5 }; }) : [];
+    K.chart(UI.$("#plotM"), { x: [0, L0], xlabel: "x (m)", ylabel: "M", unit: "kN m", h: 230, mr: 24, lines: linesM, vlines: nodes.concat([{ x: xp, color: ink, label: "x = " + K.fix(xp, 3) + " m" }]),
+      dots: dotsM.concat([{ x: xp, y: xx[0], color: ink, r: 4.5 }, { x: xp, y: fp[0], color: acc, r: 4.5 }]) });
+    K.chart(UI.$("#plotV"), { x: [0, L0], xlabel: "x (m)", ylabel: "V", unit: "kN", h: 190, mr: 24, lines: linesV, vlines: nodes.concat([{ x: xp, color: ink }]),
+      dots: dotsV.concat([{ x: xp, y: xx[1], color: ink, r: 4.5 }, { x: xp, y: fp[1], color: teal, r: 4.5 }]) });
+    UI.$("#noteR").textContent = t("dark: exact M and V · red: EI d²w/dx², a straight line in each element · blue: EI d³w/dx³, a constant in each element · green rings: the two Gauss points of each element (top) and its mid-point (bottom) · dotted: the nodes",
+      "gelap: M dan V tepat · merah: EI d²w/dx², garis lurus dalam setiap element · biru: EI d³w/dx³, malar dalam setiap element · bulatan hijau: dua Gauss point setiap element (atas) dan mid-point-nya (bawah) · titik-titik: node");
+    var ro = UI.$("#roR"); ro.innerHTML = ""; var eM = fp[0] - xx[0], eV = fp[1] - xx[1];
+    K.ro(ro, t("Exact M at the probe", "M tepat di probe"), sm(xx[0], 3) + " <small>kN m</small>", "x = " + K.fix(xp, 3) + " m");
+    K.ro(ro, "EI d²w/dx²", sm(fp[0], 3) + " <small>kN m</small>", t("error ", "ralat ") + small(eM) + " kN m", Math.abs(eM) < 5e-4 ? "good" : "hot");
+    K.ro(ro, t("Exact V at the probe", "V tepat di probe"), sm(xx[1], 3) + " <small>kN</small>", "V = dM/dx");
+    K.ro(ro, "EI d³w/dx³", sm(fp[1], 3) + " <small>kN</small>", t("error ", "ralat ") + small(eV) + " kN", Math.abs(eV) < 5e-4 ? "good" : "hot");
+    K.ro(ro, t("From the end forces", "Daripada end force"), sm(-m.b[0][1], 2) + " <small>kN m</small>", t("−b₂ of element 1 at the wall: exact, ", "−b₂ element 1 di dinding: tepat, ") + sm(exactMV(S.load, 0)[0], 2), "good");
+    K.table(UI.$("#tabR"), [t("Elements", "Element"), t("EI d²w/dx² at ends (kN m)", "EI d²w/dx² di hujung (kN m)"), t("EI d²w/dx² at Gauss points", "EI d²w/dx² di Gauss point"), t("EI d³w/dx³ at ends (kN)", "EI d³w/dx³ di hujung (kN)"), t("EI d³w/dx³ at mid-points", "EI d³w/dx³ di mid-point")],
+      NES.map(function (ne) { var o = errs(fem(S.load, ne)); return { cls: ne === S.ne1 ? "sel" : "", cells: [String(ne), small(o.eM_end), small(o.eM_gauss), small(o.eV_end), small(o.eV_mid)] }; }));
+    slX.set(+xp.toFixed(3));
+    seen[S.load + S.ne1] = 1;
+    if (S.load === "we" && gp.some(function (x) { return Math.abs(x - xp) < 0.004; })) K.done("gauss");
+    if (S.load === "tri" && [2, 4, 8].filter(function (n) { return seen["tri" + n]; }).length >= 2) K.done("order");
+  }
+  /* ---- tab 2 ---- */
+  function renderS() {
+    var r = S.r, L = r * H, w = timo(r, S.sl), share = w[1] / w[0], acc = UI.css("--accent"), ink = UI.css("--ink"), teal = UI.css("--teal");
+    var g = K.scene(UI.$("#plotB"), [-0.15 * L, -0.36 * L, 1.36 * L, 0.36 * L], { aspect: 1.8, maxh: 300, pad: 8 }), ctx = g.ctx;
+    ctx.fillStyle = UI.css("--panel"); ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.fillRect(g.X(0), g.Y(H / 2), g.X(L) - g.X(0), g.Y(-H / 2) - g.Y(H / 2)); ctx.strokeRect(g.X(0), g.Y(H / 2), g.X(L) - g.X(0), g.Y(-H / 2) - g.Y(H / 2));
+    K.wall(ctx, g.X(0), g.Y(0), Math.max(26, (g.Y(-H / 2) - g.Y(H / 2)) / 2 + 12), -1, ink);
+    var ytop = g.Y(H / 2);
+    if (S.sl === "P") { K.arrow(ctx, g.X(L), ytop - 40, g.X(L), ytop - 3, acc, 2.6); g.lab.put("P = 5 kN", g.X(L) - 8, ytop - 30, acc, "right", 12.5, true); }
+    else { for (var k = 0; k <= 10; k++) K.arrow(ctx, g.X(L * k / 10), ytop - 26, g.X(L * k / 10), ytop - 3, teal, 1.5, 6); g.lab.put("q = 2 kN/m", g.X(L / 2), ytop - 38, teal, "center", 12.5, true); }
+    g.lab.put("L = " + K.fix(L, 2) + " m", g.X(L / 2), g.Y(-H / 2) + 18, ink, "center", 12.5, true);
+    g.lab.put("h = 0.2 m", g.X(L) + 6, g.Y(0), ink, "left", 12.5, true);
+    var wb = Math.abs(w[0]);
+    K.chart(UI.$("#plotS"), { x: [0, 1], xlabel: "x / L", ylabel: t("w ÷ |Euler–Bernoulli tip|", "w ÷ |tip Euler–Bernoulli|"), h: 250, mr: 24, yrange: [-1.32, 0.08],
+      lines: [{ f: function (s) { return wBend(S.sl, L, s * L) / wb; }, color: ink, lw: 2.4, dash: [7, 5] }, { f: function (s) { return (wBend(S.sl, L, s * L) + wShear(S.sl, L, s * L)) / wb; }, color: acc, lw: 2.6 }],
+      dots: [{ x: 1, y: -1, color: ink, r: 4 }, { x: 1, y: Math.max(-1.3, -(1 + share)), color: acc, r: 4.5 }] });
+    UI.$("#noteS").textContent = t("dashed: Euler–Bernoulli (bending only) · red: Timoshenko (bending + shear)", "putus-putus: Euler–Bernoulli (bending sahaja) · merah: Timoshenko (bending + shear)");
+    var c = (S.sl === "P" ? 3 : 4) * EI / (GA * H * H);
+    UI.$("#eqnS").innerHTML = (S.sl === "P" ? "w = PL³/3EI + PL/(kₛGA)" : "w = qL⁴/8EI + qL²/(2kₛGA)") + " &nbsp;→&nbsp; shear ÷ bending = " + (S.sl === "P" ? "3" : "4") + "EI/(kₛGA L²) = " + K.fix(c, 2) + " (h/L)² = " + K.fix(c, 2) + " / " + K.fix(r, 1) + "² = <span class='hl'>" + K.fix(100 * share, share < 0.01 ? 3 : 2) + "%</span>";
+    var ro = UI.$("#roS"); ro.innerHTML = "";
+    K.ro(ro, "L/h", K.fix(r, 1), "L = " + K.fix(L, 2) + " m, h = 0.2 m");
+    K.ro(ro, t("Bending part", "Bahagian bending"), K.num(w[0] * 1e3, 4) + " <small>mm</small>", S.sl === "P" ? "PL³/3EI" : "qL⁴/8EI");
+    K.ro(ro, t("Shear part", "Bahagian shear"), K.num(w[1] * 1e3, 4) + " <small>mm</small>", S.sl === "P" ? "PL/(kₛGA)" : "qL²/(2kₛGA)");
+    K.ro(ro, t("Shear adds", "Shear menambah"), K.fix(100 * share, share < 0.01 ? 3 : 2) + "<small>%</small>", t("to the Euler–Bernoulli tip deflection", "kepada tip deflection Euler–Bernoulli"), share >= 0.10 ? "hot" : "good");
+    K.table(UI.$("#tabS"), ["L/h", "L (m)", t("tip load P", "tip load P"), t("uniform load q", "load seragam q")], RS.map(function (rr) {
+      var a = timo(rr, "P"), b = timo(rr, "q"); return { cls: Math.abs(rr - r) < 0.25 ? "sel" : "", cells: [String(rr), K.fix(rr * H, 1), K.fix(100 * a[1] / a[0], 2) + "%", K.fix(100 * b[1] / b[0], 2) + "%"] }; }));
+    slR.set(r);
+    if (share >= 0.10) K.done("shear");
+  }
+  /* ---- tab 3 ---- */
+  function renderL() {
+    var r = S.r3, L = r * H, ne = S.ne3, red = S.integ === "red", D = lin(r, ne, red), Le = L / ne, w = timo(r, "P"), ex = w[0] + w[1], ratio = D[2 * ne] / ex;
+    var acc = UI.css("--accent"), ink = UI.css("--ink"), pts = [];
+    for (var i = 0; i <= ne; i++) pts.push([i * Le, D[2 * i] * 1e3]);
+    K.chart(UI.$("#plotL"), { x: [0, L], xlabel: "x (m)", ylabel: "w", unit: "mm", aspect: 2, maxh: 320, mr: 24,
+      lines: [{ f: function (x) { return (wBend("P", L, x) + wShear("P", L, x)) * 1e3; }, color: ink, lw: 2.6 }, { pts: pts, color: acc, lw: 2.4 }],
+      dots: pts.map(function (p) { return { x: p[0], y: p[1], color: acc, r: 4 }; }) });
+    var fac = 1 + GA * Le * Le / (12 * EI);
+    UI.$("#sayL").innerHTML = red
+      ? t("<b>Reduced, 1 point.</b> The shear strain dw/dx − θ is checked only at the mid-point of each element, where it can be zero while the element bends. What is left is a small error in the bending part: 1 − 1/(4n²) of it with n elements.",
+          "<b>Reduced, 1 point.</b> Shear strain dw/dx − θ hanya disemak di mid-point setiap element, di mana ia boleh sifar semasa element melentur. Yang tinggal ialah ralat kecil pada bahagian bending: 1 − 1/(4n²) daripadanya dengan n element.")
+      : t("<b>Full, 2 points.</b> dw/dx is constant and θ is linear in the element, so dw/dx − θ cannot vanish everywhere unless θ is constant: bending forces a false shear. The element behaves as if its bending stiffness were EI + kₛGA Lₑ²/12 = <b>" + K.num(fac, 3) + " × EI</b>.",
+          "<b>Full, 2 point.</b> dw/dx malar dan θ linear dalam element, jadi dw/dx − θ tidak boleh sifar di semua tempat kecuali θ malar: bending memaksa shear palsu. Element berkelakuan seolah-olah bending stiffness-nya EI + kₛGA Lₑ²/12 = <b>" + K.num(fac, 3) + " × EI</b>.");
+    var ro = UI.$("#roL"); ro.innerHTML = "";
+    K.ro(ro, t("Tip deflection, elements", "Tip deflection, element"), K.num(D[2 * ne] * 1e3, 4) + " <small>mm</small>", ne + (ne === 1 ? " element" : " elements") + ", " + (red ? "reduced" : "full"), "hot");
+    K.ro(ro, t("Exact (Timoshenko)", "Tepat (Timoshenko)"), K.num(ex * 1e3, 4) + " <small>mm</small>", "PL³/3EI + PL/(kₛGA)");
+    K.ro(ro, t("Elements ÷ exact", "Element ÷ tepat"), K.fix(100 * ratio, 1) + "<small>%</small>", ratio > 0.9 ? t("within 10%", "dalam lingkungan 10%") : t("locked: far too stiff", "locking: terlalu kaku"), ratio > 0.9 ? "good" : "");
+    K.ro(ro, "Lₑ / h", K.fix(Le / H, 2), t("locking grows as (Lₑ/h)²", "locking bertambah mengikut (Lₑ/h)²"));
+    K.table(UI.$("#tabL"), [t("Elements", "Element"), "full (2 points)", "reduced (1 point)"], NE3.map(function (n) {
+      var f = lin(r, n, false)[2 * n] / ex, rd = lin(r, n, true)[2 * n] / ex; return { cls: n === ne ? "sel" : "", cells: [String(n), K.fix(100 * f, 1) + "%", K.fix(100 * rd, 1) + "%"] }; }));
+    seen["L" + r + S.integ] = 1;
+    if (r === 20 && seen.L20full && seen.L20red) K.done("lock");
+  }
+  function render() { var c = tabs ? tabs.cur() : "recover"; if (c === "recover") renderR(); else if (c === "shear") renderS(); else renderL(); }
+
+  seg("#c-load", "load", [{ value: "we", label: "Worked Example 3.1 (uniform)" }, { value: "tri", label: "triangular" }], S.load, function (v) { S.load = v; render(); });
+  seg("#c-ne1", "ne1", NES.map(function (n) { return { value: n, label: String(n) }; }), S.ne1, function (v) { S.ne1 = +v; render(); });
+  slX = K.slider("#s-xp", { label: "x", min: 0, max: L0, step: 0.01, value: S.xp, fmt: function (v) { return K.fix(v, 3) + " m"; }, on: function (v) { S.xp = v; render(); } });
+  UI.$("#b-wall").addEventListener("click", function () { S.xp = 0; render(); });
+  UI.$("#b-gp").addEventListener("click", function () { S.xp = nearest(gaussPts(S.ne1), S.xp); render(); });
+  UI.$("#b-mid").addEventListener("click", function () { S.xp = nearest(midPts(S.ne1), S.xp); render(); });
+  slR = K.slider("#s-r", { label: "L/h", min: 2, max: 20, step: 0.1, value: S.r, fmt: function (v) { return K.fix(v, 1); }, on: function (v) { S.r = v; render(); } });
+  seg("#c-sl", "sl", [{ value: "P", label: "tip load P" }, { value: "q", label: "uniform load q" }], S.sl, function (v) { S.sl = v; render(); });
+  seg("#c-r3", "r3", R3.map(function (n) { return { value: n, label: String(n) }; }), S.r3, function (v) { S.r3 = +v; render(); });
+  seg("#c-ne3", "ne3", NE3.map(function (n) { return { value: n, label: String(n) }; }), S.ne3, function (v) { S.ne3 = +v; render(); });
+  seg("#c-integ", "integ", [{ value: "full", label: "full (2 points)" }, { value: "red", label: "reduced (1 point)" }], S.integ, function (v) { S.integ = v; render(); });
+  tabs = K.tabs(TABS, function () { render(); });
+  K.init({ lab: "beam-deep", render: render });
+  tabs.start();
+
+  /* read-only hook for the course's own checks: the numbers of ref/ref_beam_deep.py, from this Explorer's own functions */
+  function values() {
+    var o = { EI: EI, GA: GA };
+    ["we", "tri"].forEach(function (ld) {
+      var x0 = exactMV(ld, 0); o[ld + "_M_wall"] = x0[0]; o[ld + "_V_wall"] = x0[1];
+      NES.forEach(function (ne) {
+        var m = fem(ld, ne), er = errs(m), f0 = fld(m, 0, 0), p = ld + "_ne" + ne + "_";
+        o[p + "eM_end"] = er.eM_end; o[p + "eV_end"] = er.eV_end; o[p + "Mh_wall"] = f0[0]; o[p + "Vh_wall"] = f0[1]; o[p + "b2_wall"] = m.b[0][1]; o[p + "b1_wall"] = m.b[0][0];
+        if (ld === "tri") { o[p + "eM_gauss"] = er.eM_gauss; o[p + "eV_mid"] = er.eV_mid; }
+      });
+    });
+    ["P", "q"].forEach(function (ld) {
+      [20, 10, 5, 3, 2, 1].forEach(function (r) { var w = timo(r, ld); o[ld + "_r" + r + "_wb"] = w[0]; o[ld + "_r" + r + "_ws"] = w[1]; o[ld + "_r" + r + "_share"] = w[1] / w[0]; });
+      o[ld + "_r_10pct"] = r10(ld);
+    });
+    R3.forEach(function (r) {
+      var w = timo(r, "P"), ex = w[0] + w[1]; o["lock_r" + r + "_exact"] = ex;
+      NE3.forEach(function (n) { o["lock_r" + r + "_ne" + n + "_full"] = lin(r, n, false)[2 * n] / ex; o["lock_r" + r + "_ne" + n + "_red"] = lin(r, n, true)[2 * n] / ex; });
+    });
+    return o;
+  }
+  function sync() { check("#c-load", S.load); check("#c-ne1", S.ne1); check("#c-sl", S.sl); check("#c-r3", S.r3); check("#c-ne3", S.ne3); check("#c-integ", S.integ); }
+  window.DeepLab = { state: function () { var s = JSON.parse(JSON.stringify(S)); s.tab = tabs.cur(); return s; }, values: values,
+    set: function (o) { for (var k in o) if (k !== "tab") S[k] = o[k]; sync(); if (o.tab && o.tab !== tabs.cur()) tabs.show(o.tab); else render(); } };
+})();
+</script>

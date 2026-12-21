@@ -26,6 +26,9 @@ Key points:
 Quick check (not graded): What does the finite element method add to the physics of heat conduction?
 Options: Fourier’s law | Nothing — it only discretises the PDE | A heat-generation term
 Explanation shown after answering: Nothing. The physics is the energy balance and Fourier’s law; FEM is a numerical method that turns the resulting PDE into algebraic equations.
+Quick check (not graded): Temperature is a scalar field: one unknown at each node. How many unknowns will each node carry in plane stress, later in the course?
+Options: One: the stress | Two: the displacements u and v | Three: u, v and the temperature
+Explanation shown after answering: Plane stress is a vector field problem: each node carries the two displacement components u_i and v_i. The ideas of this part stay the same; only the matrices grow.
 
 [notes-n2] Notes 2. From the energy balance to the PDE
 Take a small rectangle dx by dy inside the plate, of unit thickness. The dependent variables are the heat fluxes q_x and q_y (W m^{−2}): energy per unit time per unit area crossing a face. Heat enters through the near faces and leaves through the far faces.
@@ -68,6 +71,9 @@ Key points:
 Quick check (not graded): What are the units of the heat-generation term q_h in (2.11)?
 Options: W m^{−2} | W m^{−3} | W m^{−1} K^{−1}
 Explanation shown after answering: q_h is heat generated per unit volume, W m^{−3}, the same as k ∂²T/∂x². A flux (W m^{−2}) is per unit area; conductivity is W m^{−1} K^{−1}.
+Quick check (not graded): A plate has constant, isotropic k and no heat generation. Which equation governs its steady temperature?
+Options: Poisson’s equation, k∇²T = −q_h | Laplace’s equation, ∂²T/∂x² + ∂²T/∂y² = 0 | Fourier’s law alone
+Explanation shown after answering: With q_h = 0 the right side of (2.11) vanishes and the constant k divides out: Laplace’s equation. Fourier’s law alone only links the flux to the gradient; it needs the energy balance to become an equation for T.
 
 [notes-n3] Notes 3. Boundary conditions: essential and natural
 A PDE alone is not a problem. On every part of the boundary we must specify either the temperature or the flux. There are only two kinds of condition, and the whole of the finite element treatment depends on telling them apart.
@@ -101,6 +107,9 @@ Key points:
 Quick check (not graded): An edge of the plate is insulated. In the finite element model, what must you do about it?
 Options: Impose ∂T/∂y = 0 on the nodes of that edge | Nothing: its boundary integral is zero | Set T = 0 on those nodes
 Explanation shown after answering: An insulated edge is a natural condition with q_b = 0, so the boundary term {b} it would produce is zero. No action is needed.
+Quick check (not graded): The right edge of a plate, n = (1, 0), receives q_b = +500 W m^{−2} (inward), and k_x = 2 W m^{−1} K^{−1}. What is ∂T/∂x on that edge?
+Options: +250 K m^{−1} | −250 K m^{−1} | 0
+Explanation shown after answering: On this edge (2.15) reads k_x ∂T/∂x = q_b, so ∂T/∂x = 500/2 = +250 K m^{−1}: the temperature rises towards the edge that is heated. Zero would be an insulated edge.
 
 [notes-n4] Notes 4. The four-node element and its shape functions
 The four-node rectangular element has one degree of freedom at each corner, the temperature T̂_i, numbered anticlockwise from the bottom-left corner. We need a rule for T at any point inside the element in terms of these four numbers. The rule is a polynomial with four coefficients.
@@ -145,6 +154,9 @@ Key points:
 Quick check (not graded): At the centre of the element (a/2, b/2), what is the value of each shape function?
 Options: 1 | 1/2 | 1/4
 Explanation shown after answering: N_i(a/2, b/2) = (a/2)(b/2)/(ab) = 1/4 for every i, and the four values sum to 1.
+Quick check (not graded): The point moves onto the bottom edge of the element, y = 0. Which shape functions are zero there?
+Options: N_1 and N_2 | N_3 and N_4 | None of them
+Explanation shown after answering: N_3 = xy/ab and N_4 = y(a − x)/ab both carry the factor y, so they vanish on y = 0. Only nodes 1 and 2 count there, and T varies linearly between them.
 
 [notes-n5] Notes 5. Gradient and flux inside an element
 Differentiate the approximation T = {N}{T̂}ᵀ and the derivatives land on the shape functions, because the nodal values are constants. The gradient at any point is a 2 × 4 matrix of shape-function derivatives times the nodal vector:
@@ -174,6 +186,9 @@ Key points:
 Quick check (not graded): At a point the temperature increases in the +x direction. The flux component q_x there is
 Options: positive | negative | zero
 Explanation shown after answering: q_x = −k ∂T/∂x. A positive gradient gives a negative flux: heat flows from hot to cold, towards −x.
+Quick check (not graded): Inside one four-node element, how does ∂T/∂x vary from point to point?
+Options: It is the same everywhere in the element | It changes with y only | It changes with x only
+Explanation shown after answering: Each ∂N_i/∂x is ±(b − y)/ab or ±y/ab: a function of y only. So ∂T/∂x is linear in y and does not change along x; ∂T/∂y is the other way round.
 
 [notes-n6] Notes 6. The pipeline: seven steps from PDE to answer
 The method is a pipeline of seven steps. This part covered the first two; Part 2 does the other five on the text’s worked example and runs the MATLAB script.
@@ -216,6 +231,9 @@ Key points:
 Quick check (not graded): For the §2.3 plate (cold top and left edges, insulated right and bottom edges, uniform heat generation), where is the hottest point?
 Options: The centre of the plate | The bottom-right corner | The top-left corner
 Explanation shown after answering: Heat can only leave through the two cold edges. The point farthest from both, where the two insulated edges meet, is the bottom-right corner.
+Quick check (not graded): Which two steps of the seven-step pipeline did this part cover?
+Options: The PDE with its boundary conditions, and the element with its shape functions | Galerkin and integration by parts | Assembly and solving
+Explanation shown after answering: Steps 1 and 2. Part 2 takes the other five: Galerkin, integration by parts, the element matrices, assembly with the essential conditions, and solving.
 
 [slides-1] Slide 1: 2D Heat Transfer Part 1 of 2
 SEAA 4243 Finite Element Method · 2L + 1T 2D Heat Transfer Part 1 of 2 From the energy balance to the shape functions of the four-node scalar element Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Two-Dimensional Finite Element Formulations for Heat, Solids and Fluids (with Matlab) , MSNM 2020 — Chapter 2

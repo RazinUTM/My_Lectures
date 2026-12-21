@@ -44,7 +44,9 @@
     var p = ld(PREFS, null); if (!p || typeof p !== "object") p = {};
     return { lang: p.lang === "en" || p.lang === "ms" ? p.lang : (C.lang || "ms"),
       theme: p.theme === "light" || p.theme === "dark" ? p.theme : "",
-      font: +p.font || +p.ts || 1, fold: !!p.fold, guided: !!p.guided };
+      font: +p.font || +p.ts || 1, guided: !!p.guided,
+      /* the page description is folded on a phone until the reader chooses otherwise: the contents start higher (10 Dec 2026) */
+      fold: p.fold == null ? !!(window.matchMedia && window.matchMedia("(max-width:600px)").matches) : !!p.fold };
   })();
   function savePrefs() { sv(PREFS, { lang: P.lang, theme: P.theme, font: P.font, fold: P.fold, guided: P.guided }); }
   function L2(en, ms) { return P.lang === "ms" ? ms : en; }
@@ -228,6 +230,28 @@
     var kids = Array.prototype.filter.call(o.childNodes, function (n) { return n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim() !== ""); });
     if (kids.length < 2 || kids.every(function (n) { return n.nodeType === 1 && n.tagName === "SPAN" && (n.classList.contains("en") || n.classList.contains("ms")); })) return;
     var w = document.createElement("span"); while (o.firstChild) w.appendChild(o.firstChild); o.appendChild(w);
+  });
+  /* Options in a new order on every visit (the lecturer, 10 Dec 2026: most of the right answers stood at "b", and a
+     student should answer from the question, not from a neighbour's letter). The options of a quick check, a recall
+     question and a multiple-choice exercise are shuffled when the page loads and lettered by their place (data-l;
+     data-k stays the key the answer is marked by). A feedback that names an option by its letter follows the new
+     letters, in the three forms the pages use: "(a)", "(answer a)" / "(jawapan a)" and "Option A" / "Pilihan A". So in
+     a feedback these forms must always mean an option. A "(b)" that is something else (a load case, a sub-figure) is
+     left alone when it follows a letter or a digit, as in "A(a)" or "Table 5.2(b)", or stands inside an element with
+     data-keep. Lines of working to spot (.errline) keep their order. */
+  $$(".qc, .q[data-ans]").forEach(function (q) {
+    var box = $(".opts", q), opts = box ? $$(".opt", box) : [], i, j, t, map = {}, fb = $(".fb", q), w, n, nodes = [];
+    if (opts.length < 2) return;
+    for (i = opts.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    opts.forEach(function (o, k) { box.appendChild(o); var l = "abcdefgh".charAt(k); o.setAttribute("data-l", l); map[o.getAttribute("data-k")] = l; });
+    if (!fb || !document.createTreeWalker) return;
+    w = document.createTreeWalker(fb, 4, null, false); while ((n = w.nextNode())) if (!(n.parentNode && n.parentNode.closest && n.parentNode.closest("[data-keep]"))) nodes.push(n);
+    nodes.forEach(function (x) {
+      var v = x.nodeValue, u = v.replace(/(^|[^A-Za-z0-9])\(([a-h])\)/g, function (m, p, c) { return p + "(" + (map[c] || c) + ")"; })
+        .replace(/\((answer|jawapan)(\s+)([a-h])\)/gi, function (m, wd, sp, c) { return "(" + wd + sp + (map[c] || c) + ")"; })
+        .replace(/\b(option|pilihan)(\s+)([A-H])\b/gi, function (m, wd, sp, c) { return c === c.toUpperCase() && map[c.toLowerCase()] ? wd + sp + map[c.toLowerCase()].toUpperCase() : m; });
+      if (u !== v) x.nodeValue = u;
+    });
   });
   $$(".qc").forEach(function (q) {
     var id = q.getAttribute("data-qc"), ans = q.getAttribute("data-ans"), opts = $$(".opt", q), fb = $(".fb", q);
@@ -444,21 +468,85 @@
   var lf = $("#labframe"), labLoaded = false, labArmed = false, labNote = null;
   if (lf) lf.addEventListener("load", function () { labLoaded = true; if (labNote) { labNote.remove(); labNote = null; } });
   function armLab() { if (!lf || labArmed) return; labArmed = true;
-    setTimeout(function () { if (!labLoaded && !labNote) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
+    setTimeout(function () { if (!labLoaded && !labNote && !isPhone()) { labNote = el("p", { class: "note" }, bi("The Explorer did not load inside this page. Open it in its own tab with the link below; tasks done there are still recorded here.", "Explorer tidak dimuatkan di dalam halaman ini. Buka dalam tab sendiri melalui pautan di bawah; tugasan yang selesai di situ tetap direkodkan di sini.")); lf.parentNode.insertBefore(labNote, lf); } }, 8000); }
   $$(".tk[data-ms] .tkself").forEach(function (b) { b.addEventListener("click", function () { var t = b.closest(".tk"); ST.lab[t.getAttribute("data-ms")] = true; save(); syncLab(); }); });
+
+  /* ---------- the Explorer shelf: the core Explorer, and the optional layered ones around it ----------
+     (1 Foundation, 2 Derivation, 3 Beyond the text). A card loads its Explorer into the frame. The optional ones keep
+     their own ticks in this browser (seaa4243-lab-<id>); the card shows "done/total", and the progress bar is unchanged. */
+  var XC = $$("#xshelf .xcard"), XCORE = C.lab ? C.lab.id : null, xcur = XCORE, xnow = $("#xnow"), xgrid = $("#v-lab .labgrid"), xown = $("#labown");
+  function xCard(id) { for (var i = 0; i < XC.length; i++) if (XC[i].getAttribute("data-xlab") === id) return XC[i]; return null; }
+  function xCounts() {
+    XC.forEach(function (b) { var ids = (b.getAttribute("data-ids") || "").split(" ").filter(Boolean); if (!ids.length) return;
+      var rec = ld(PFX + "-lab-" + b.getAttribute("data-xlab"), {}) || {}, d = ids.filter(function (i) { return rec[i]; }).length, t = d + "/" + ids.length;
+      $(".xn", b).textContent = t; b.classList.toggle("xdone", d === ids.length);
+      $$('#v-notes .xtry li[data-xlab="' + b.getAttribute("data-xlab") + '"] .xn').forEach(function (n) { n.textContent = t; n.classList.toggle("full", d === ids.length); }); });
+  }
+  function xMark(id) {   /* the frame shows this Explorer: mark its card, and give the frame the full width for an optional one */
+    var b = xCard(id); if (!b) return; xcur = id;
+    XC.forEach(function (c) { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", String(c === b)); });
+    if (xgrid) xgrid.classList.toggle("xmode", id !== XCORE);
+    if (xown) xown.setAttribute("href", b.getAttribute("data-file"));
+    if (xnow) { xnow.hidden = id === XCORE;
+      if (id !== XCORE) { xnow.innerHTML = bi("Showing <b>" + $("b", b).textContent + "</b>, an optional Explorer: its tasks and their ticks are inside it.", "Memaparkan <b>" + $("b", b).textContent + "</b>, Explorer pilihan: tugasan dan tandanya ada di dalamnya.") +
+        ' <button class="linkbtn" type="button">' + bi("← Back to the " + $("b", xCard(XCORE)).textContent, "← Kembali ke " + $("b", xCard(XCORE)).textContent) + "</button>";
+        $("button", xnow).addEventListener("click", function () { xShow(XCORE); }); } }
+  }
+  function xShow(id) { var b = xCard(id); if (!b || !lf) return; if (xcur !== id) { labLoaded = false; lf.setAttribute("src", b.getAttribute("data-file")); lf.setAttribute("title", $("b", b).textContent); } xMark(id); }
+  XC.forEach(function (b) { b.addEventListener("click", function () { xShow(b.getAttribute("data-xlab")); if (isPhone()) openLab(); }); });   /* on a phone the chosen Explorer opens full screen */
+  if (XC.length) {
+    window.addEventListener("message", function (ev) { var d = ev.data; if (!d) return;
+      if (d.type === PFX + "-lab") xCounts();                                   /* a task ticked in an Explorer */
+      else if (d.type === PFX + "-lab-hello" && xCard(d.lab)) xMark(d.lab); }); /* the student followed a link from one layer to the next */
+    window.addEventListener("focus", xCounts); window.addEventListener("storage", xCounts);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) xCounts(); });
+  }
 
   /* ---------- "Try it yourself": from a place in the notes to an Explorer task, and back ----------
      The notes carry <aside class="try" data-tasks="id id"> where a task fits the reading; the box is filled here from
      the task cards of the Explorer view (one text to maintain), each with a button that opens the Explorer on the
      task's tab. A bar at the top of the Explorer then leads back to the same place in the notes. */
   var tryRet = null, tryBar = null;
+  /* ---------- the Explorer on a phone: one full-screen layer (from SEAA 4333, 9 Dec 2026; here 10 Dec 2026) ----------
+     At 700 px and narrower the frame is not shown in the page: a button opens it over the whole screen, with one bar at
+     the bottom that leads back (to the tasks, or to the place in the notes that opened it). The phone's Back gesture
+     closes the layer too: opening it adds one history entry. */
+  var mqPhone = window.matchMedia ? window.matchMedia("(max-width:700px)") : null, labFull = false, labBar = null, labAfter = null, labTimer = 0;
+  function isPhone() { return !!(mqPhone && mqPhone.matches); }
+  function labDown() {
+    clearTimeout(labTimer); if (!labFull) return; labFull = false;
+    document.documentElement.classList.remove("labfull"); if (labBar) labBar.hidden = true; syncLab();
+    var f = labAfter; labAfter = null; if (f) f();
+  }
+  function closeLab(then) {
+    if (!labFull) return; labAfter = then || null;
+    var st = null; try { st = history.state; } catch (e) {}
+    if (st && st.rzlab) { labTimer = setTimeout(labDown, 500); try { history.back(); } catch (e) { labDown(); } } else labDown();
+  }
+  function openLab() {
+    if (!lf || labFull || !isPhone()) return; labFull = true;
+    if (!labBar) { labBar = el("div", { class: "labbar" }, '<button class="btn" type="button"></button>'); document.body.appendChild(labBar);
+      $("button", labBar).addEventListener("click", function () { closeLab(tryRet ? tryBack : null); }); }
+    var box = tryRet && document.getElementById(tryRet.id), lab = box ? secLabel(box) : null;
+    $("button", labBar).innerHTML = lab ? bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) : bi("← Back to the tasks", "← Kembali ke tugasan");
+    labBar.hidden = false; document.documentElement.classList.add("labfull");
+    try { history.pushState({ rzlab: 1 }, ""); } catch (e) {}
+  }
+  window.addEventListener("popstate", function () { if (labFull) labDown(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && labFull) closeLab(); });
+  if (mqPhone) { var mqf2 = function () { if (labFull && !isPhone()) closeLab(); }; if (mqPhone.addEventListener) mqPhone.addEventListener("change", mqf2); else if (mqPhone.addListener) mqPhone.addListener(mqf2); }
+  if (lf) { var lob = el("button", { class: "btn labopen", type: "button" }, bi("Open the Explorer · full screen", "Buka Explorer · skrin penuh"));
+    lob.addEventListener("click", openLab); lf.parentNode.insertBefore(lob, lf); }
   function tkCard(id) { return $('#v-lab .tk[data-ms="' + id + '"]'); }
   function labTabOf(card) { var m = /^\s*Tab\s+(\d+)/.exec(($("h4 .en", card) || card).textContent); return m ? +m[1] : 0; }
   function setLabTab(n) {
     if (!lf || !n) return;
     function go() { try { var d = lf.contentWindow.document, tabs = d.querySelectorAll("button.tab[data-tab]"), t = null;
+      /* a lazy frame that is not shown yet reports "loaded" for its empty first page: wait for the Explorer itself */
+      if (!tabs.length) { lf.addEventListener("load", go, { once: true }); return; }
       for (var i = 0; i < tabs.length; i++) { var k = tabs[i].querySelector(".n"); if (k && +k.textContent === n) { t = tabs[i]; break; } }
-      if (!t) t = tabs[n - 1]; if (t) lf.contentWindow.location.hash = t.getAttribute("data-tab"); } catch (e) {} }
+      if (!t) t = tabs[n - 1]; if (t) t.click();        /* the Explorer's own tab click: it adds no history entry, so Back still leaves the full-screen layer */
+    } catch (e) {} }
     if (labLoaded) go(); else lf.addEventListener("load", go, { once: true });
   }
   function secLabel(box) { var sec = box.closest("section.nsec"), h = sec && $("h2", sec);
@@ -477,7 +565,8 @@
     tryBar.innerHTML = '<button class="btn" type="button">' + bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) + '</button><span class="muted">' +
       bi("Task " + ($(".tkn", card) || {}).textContent + " is marked below the Explorer.", "Tugasan " + ($(".tkn", card) || {}).textContent + " ditanda di bawah Explorer.") + "</span>";
     $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
-    show("lab", { noscroll: true }); setLabTab(labTabOf(card));
+    show("lab", { noscroll: true }); if (xcur !== XCORE) xShow(XCORE); setLabTab(labTabOf(card));
+    if (isPhone()) { openLab(); return; }                  /* on a phone the task opens straight in the full-screen Explorer */
     setTimeout(function () { var nav = $(".navwrap"), g = $("#v-lab .labgrid") || tryBar;
       var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" });
@@ -494,6 +583,33 @@
     box.innerHTML = html + '</ul><p class="tryfoot">' + bi("A button at the top of the Explorer brings you back here to carry on reading.", "Butang di atas Explorer membawa anda kembali ke sini untuk menyambung bacaan.") + "</p>";
     $$("button[data-try]", box).forEach(function (b) { b.addEventListener("click", function () { tryOpen(box, b.getAttribute("data-try")); }); });
   });
+  function xOpen(box, id) {
+    var b = xCard(id); if (!b) return;
+    tryRet = { id: box.id };
+    if (!tryBar) { tryBar = el("div", { class: "tryback", role: "region", "aria-label": "Back to the notes" });
+      var lv = $("#v-lab"), vh = lv && $(".vhead", lv); if (vh) vh.parentNode.insertBefore(tryBar, vh.nextSibling); else if (lv) lv.insertBefore(tryBar, lv.firstChild); }
+    var lab = secLabel(box);
+    tryBar.innerHTML = '<button class="btn" type="button">' + bi("← Back to " + lab.en, "← Kembali ke " + lab.ms) + '</button><span class="muted">' +
+      bi($("b", b).textContent + " is optional: explore as far as you like.", $("b", b).textContent + " ialah pilihan: teroka sejauh mana yang anda mahu.") + "</span>";
+    $("button", tryBar).addEventListener("click", tryBack); tryBar.hidden = false;
+    show("lab", { noscroll: true }); xShow(id);
+    if (isPhone()) { openLab(); return; }
+    setTimeout(function () { var nav = $(".navwrap"), g = xgrid || tryBar;
+      var y = g.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - tryBar.offsetHeight - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: reduced ? "auto" : "smooth" }); }, 60);
+  }
+  $$("#v-notes aside.xtry[data-labs]").forEach(function (box) {
+    var sec = box.closest("section.nsec"), base = "more-" + (sec ? sec.id : "n"), id = base, k = 2;
+    while (document.getElementById(id)) id = base + "-" + k++; if (!box.id) box.id = id;
+    var ids = box.getAttribute("data-labs").split(/\s+/).filter(function (i) { return xCard(i); }); if (!ids.length) { box.hidden = true; return; }
+    var html = '<div class="h">' + bi("Explore further · optional", "Teroka lagi · pilihan") + "</div><ul>";
+    ids.forEach(function (i) { var b = xCard(i), d = $(".xd", b), en = $(".en", d), ms = $(".ms", d);
+      html += '<li data-xlab="' + i + '">' + $(".xlv", b).outerHTML + '<span class="tt"><b>' + $("b", b).textContent + "</b> · " + bi(en ? en.innerHTML : "", ms ? ms.innerHTML : "") +
+        '</span><span class="xn"></span><button class="btn ghost" type="button" data-xopen="' + i + '">' + bi("Open →", "Buka →") + "</button></li>"; });
+    box.innerHTML = html + '</ul><p class="tryfoot">' + bi("Not counted in your progress. A button at the top of the Explorer brings you back here.", "Tidak dikira dalam kemajuan anda. Butang di atas Explorer membawa anda kembali ke sini.") + "</p>";
+    $$("button[data-xopen]", box).forEach(function (bt) { bt.addEventListener("click", function () { xOpen(box, bt.getAttribute("data-xopen")); }); });
+  });
+  xCounts();
   $$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.getAttribute("data-view") !== "lab" && tryBar) { tryRet = null; tryBar.hidden = true; } }); });
 
   /* ---------- can-do checklist ---------- */
@@ -883,4 +999,46 @@
     goSlide: function (i) { if (current !== "slides") show("slides"); goSlide(i); }, current: function () { return current; }, lang: function () { return P.lang; } };
   if (VIEWS.length) { updateProgress(); fromHash(); }
   window.COURSE_API = { show: show, state: ST, save: save, fmt: fmt, bi: bi, saveFile: saveFile, makeZip: makeZip, lang: function () { return P.lang; } };
+})();
+
+/* Settings buttons that stay in reach (the lecturer, 12 Dec 2026: while teaching, BM/EN, theme, text size, QR and ⓘ
+   must not scroll away with the header). When the header's button group starts to leave the top of the screen, the
+   group itself moves to the right end of the progress row of the sticky tab bar, or, on a page without a tab bar, into
+   a small holder fixed at the top right; it goes back when the header returns. The buttons are the same elements, so
+   their handlers, titles and state go with them. A placeholder keeps the header's width, the holder is placed
+   absolutely and the progress bar only gets shorter, so nothing on the page moves. Same text in
+   SEAA4243-FEM/shared/course.js (the source of record), SEAA4333-RCD2/shared/course.js and the Lab S2 engine. */
+(function () {
+  var g = document.querySelector("#hdr .prefs"), home = g && g.parentNode;
+  if (!home || !window.requestAnimationFrame) return;
+  var nav = document.getElementById("navwrap"), row = nav && nav.querySelector(".prog"), dock = document.createElement("div"),
+    ph = document.createElement("span"), on = false, raf = 0, root = document.documentElement;
+  dock.className = "prefs-dock" + (row ? "" : " prefs-float");
+  ph.className = "prefs-ph"; ph.setAttribute("aria-hidden", "true");
+  (row || document.body).appendChild(dock);
+  function place(want) {
+    if (want === on) return;
+    var f = document.activeElement, keep = f && g.contains(f);
+    on = want;
+    if (want) {
+      ph.style.width = g.offsetWidth + "px"; ph.style.height = g.offsetHeight + "px";
+      home.insertBefore(ph, g); dock.appendChild(g);
+      if (row) row.style.paddingRight = (g.offsetWidth + 12) + "px";
+    } else {
+      home.insertBefore(g, ph); home.removeChild(ph);
+      if (row) row.style.paddingRight = "";
+    }
+    root.classList.toggle("prefs-docked", want);
+    if (keep && f.focus) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+  }
+  function check() {
+    raf = 0;
+    var r = (on ? ph : g).getBoundingClientRect();
+    place(r.height > 0 && r.top < 0);
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(check); }
+  addEventListener("scroll", soon, { passive: true });
+  addEventListener("resize", soon);
+  addEventListener("hashchange", soon);
+  check();
 })();

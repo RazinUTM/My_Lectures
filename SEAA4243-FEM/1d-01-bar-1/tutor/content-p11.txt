@@ -26,6 +26,9 @@ Key points:
 Quick check (not graded): Why is FEM called “nothing” in the text?
 Options: Its answers are only approximate solutions of an ODE or PDE | It cannot model real structures | It needs no boundary conditions
 Explanation shown after answering: FEM is a numerical method for differential equations: whatever it gives, displacement, force or stress, is an approximate solution of the governing ODE or PDE. That is why each topic begins with the equation.
+Quick check (not graded): What do FEM, FDM, BEM and the meshfree methods all make out of the differential equation?
+Options: A closed-form solution | Simultaneous algebraic equations, [k]{u} = {r} | A new law of mechanics
+Explanation shown after answering: They differ in how, but each one converts the continuous equation into an equivalent set of algebraic equations in matrix form, (1.14), which a computer solves.
 
 [notes-n2] Notes 2. The bar equation from equilibrium, and its boundary conditions
 Take a straight bar of length L, Young’s modulus E and area A, fixed at x = 0. It carries a distributed axial load q(x), force per unit length along +x, and an end load P at x = L. The unknown is the axial displacement u(x) of every cross-section.
@@ -56,6 +59,9 @@ Key points:
 Quick check (not graded): A bar has a known force at both ends and no displacement condition. What is wrong?
 Options: Nothing: two conditions are enough | The bar can move as a rigid body, so u is not unique | The ODE becomes first order
 Explanation shown after answering: Adding any constant to u leaves EA u″ and EA u′ unchanged, so every force condition is still satisfied: the solution is unique only up to a rigid-body shift. At least one essential condition is needed.
+Quick check (not graded): At the free end x = L of the cantilever bar, loaded by P, which condition holds, and of which kind is it?
+Options: u = 0, an essential condition | EA du/dx = P, a natural condition | EA du/dx = P, an essential condition
+Explanation shown after answering: At the free end the force is known, F = EA du/dx = P: a force condition, and force conditions are the natural ones. The essential condition, u = 0, is at the support x = 0.
 
 [notes-n3] Notes 3. The exact solution, the yardstick
 Before solving the bar numerically, solve it exactly. For constant EA and uniform q the ODE integrates twice, and the two boundary conditions fix the two constants:
@@ -76,6 +82,9 @@ Key points:
 Quick check (not graded): For the worked example, what is the axial force at mid-length, x = 2.5 m?
 Options: 10 kN | 15 kN | 20 kN
 Explanation shown after answering: F = P + q(L − x) = 10 + 2(2.5) = 15 kN: the end load plus the 5 kN of distributed load to the right of the section.
+Quick check (not graded): In the worked example the end load is doubled to P = 20 kN and q stays 2 kN m^{−1}. What is the tip displacement?
+Options: 12.5 × 10^{−6} m | 15.625 × 10^{−6} m | 18.75 × 10^{−6} m
+Explanation shown after answering: u(L) = PL/EA + qL²/2EA = 12.5 + 3.125 = 15.625 × 10^{−6} m. Only the part caused by P doubles; 18.75 would need both loads doubled, and 12.5 leaves q out. Set P = 20 in the figure above to see it.
 
 [notes-n4] Notes 4. Collocation: guess, satisfy, force the residual to zero
 Now pretend (1.4) is unknown. The basic numerical technique has three steps: guess a solution with unknown constants, satisfy the boundary conditions, and force the domain equation to hold at enough points.
@@ -106,6 +115,9 @@ Key points:
 Quick check (not graded): A cubic guess u = a_1 + a_2x + a_3x² + a_4x³ is used for the cantilever bar. At how many points must the residual be forced to zero?
 Options: two | three | four
 Explanation shown after answering: Four unknowns; the two boundary conditions give two equations, so two collocation points supply the rest.
+Quick check (not graded): In Worked Example 1.1 the solution has a_4 = a_5 = 0. Why?
+Options: The exact solution is a quadratic, so the cubic and quartic terms have nothing to add | The collocation points were too close together | The boundary conditions remove them
+Explanation shown after answering: For uniform q the exact u is a quadratic, and a quartic guess contains every quadratic: the residual can be made zero everywhere, which needs a_4 = a_5 = 0. With a load the guess cannot hold, the answer would depend on the points chosen, as the figure above shows.
 
 [notes-n5] Notes 5. The weighted residual method
 The weighted residual method (WRM) changes only step 3. Instead of making the residual zero at points, it makes integrals of the residual zero. If the residual should not exist, the area under it should not either:
@@ -137,6 +149,9 @@ Key points:
 Quick check (not graded): In the weighted residual method, which weight makes the support reaction exact?
 Options: w = 1 | w = x | w = x²
 Explanation shown after answering: ∫ 1 · R dx = EA u′(L) − EA u′(0) + ∫ q dx = 0 with EA u′(L) = P gives EA u′(0) = P + ∫ q dx: equilibrium of the whole bar.
+Quick check (not graded): Parabolic load, quadratic guess, and the single weight w = 1. Which result is exact?
+Options: The force at the support | The tip displacement | Neither of them
+Explanation shown after answering: Weight 1 is the equilibrium of the whole bar, so the force at the support is 13.33 kN, exact. The tip displacement is 6.7% low; it is the weight x that would make the tip exact.
 
 [notes-n6] Notes 6. From weighted residuals to finite elements
 Every numerical method in this course follows one pipeline. Learn to see it, and each new topic is the same pipeline with a different equation:
@@ -155,6 +170,12 @@ Key points:
 - ODE + BCs → guess → R ≠ 0 → force R to zero → [k]{u} = {r} → solve.
 - FEM = weighted residual with piecewise shape functions as both guess and weight (Galerkin).
 - Next: shape functions, integration by parts, [k] = (EA/L)[1 −1; −1 1], assembly.
+Quick check (not graded): In the Galerkin method of Part 2, what are the weight functions?
+Options: 1, x and x², as in Worked Example 1.2 | The shape functions themselves | The residual R(x)
+Explanation shown after answering: Galerkin uses the same functions twice: the guess is u = ΣN_iu_i and the weights are w_i = N_i. One weight for each unknown nodal displacement gives a square system.
+Quick check (not graded): Which of the three gaps do shape functions close?
+Options: The unknowns become nodal displacements, numbers an engineer can read | The differential equation is no longer needed | The bar no longer needs a support
+Explanation shown after answering: With u = ΣN_iu_i each unknown is the displacement of a node, not a constant such as a_3. The equation is still the starting point, and at least one essential condition is still needed.
 
 [slides-1] Slide 1: 1D Bar Element Part 1 of 2
 SEAA 4243 Finite Element Method · Week 1 · 2L + 1T 1D Bar Element Part 1 of 2 What every numerical method does, shown on the bar: the ODE from equilibrium, collocation and the weighted residual method Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Struc

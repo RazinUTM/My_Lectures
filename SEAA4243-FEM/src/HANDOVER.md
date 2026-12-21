@@ -1,4 +1,4 @@
-# SEAA 4243 — handover note (4 Dec 2026)
+# SEAA 4243 — handover note (4 Dec 2026, updated after the core Explorers became bilingual)
 
 Read this first in a new session. It records where the work stands, what is still open, and how to build and test.
 
@@ -22,18 +22,39 @@ Read this first in a new session. It records where the work stands, what is stil
 | Beam Explorer QR button | — | Only `beam.src.html` hides the floating QR button while scrolling on a phone (lines ~71 and ~801); `lab.css` now leaves room for it in every lab, so this local rule is redundant. Remove it or apply it to all labs. |
 | Figure scroll hint | — | `shared/course.js` `eqHints()` fades the edge of a scrollable equation; wide figures now scroll too (`Assets.fig`) but get no fade. |
 
-## Next task: layered Explorers
+## Layered Explorers: Weeks 1–7 are built (branch `claude/beautiful-bell-nkrou6`, not merged to `main`)
 
 The lecturer’s request (4 Dec 2026): more Explorers from different perspectives for different layers of students
-(those who grasp quickly and those who struggle), Explorers on the math derivations, going beyond the textbook.
-A design workflow (map the architecture, the content gaps and the pedagogy; three independent proposals; a judge
-that synthesizes one plan with a pilot on the Bar weeks) was run on 4 Dec 2026. Its plan is in
-`src/EXPLORER_PLAN.md` (full maps, proposals and scores in `src/design/explorer_design_2026-12-04.json`): the core lab stays
-the only tracked Explorer, with three optional routes beside it (Lihat dulu / See it first, Terbitan / Derive it, Cabar / Beyond the text)
-shown through a route switcher on the single Explorer iframe. Pilot: the two Bar weeks, six items. The plan lists decisions for the
-lecturer (route switcher, chip names, size budgets, beyond-textbook topics, timing); confirm those before building.
-Two of the plan's "pending" items are already done: the QR-button overlap (`lab.css`, 2 Dec) and table rules in equations
-(`render_eq.js` now strokes MathJax array lines for every set, so the `eqs_buck.py` workaround is no longer needed).
+(those who grasp quickly and those who struggle), Explorers on the math derivations, going beyond the textbook; not
+rationed by weekly lecture hours, since they are for exploring outside class. The pilot (Bar weeks) was shown the same
+day; the lecturer accepted it and the recommendations with it and asked for Weeks 3–7.
+
+`src/EXPLORER_PLAN.md` is the specification and the record of what was built:
+
+- 21 optional Explorers, three layers per week (1 · Foundation, 2 · Derivation, 3 · Beyond the text), around the seven
+  core Explorers, which are unchanged: `labs/bar-*` (6), `beam-*`, `truss-*`, `frame-*`, `buck-*`, `vib-*` (3 each);
+  sources `src/mj/labs/<id>.src.html`, shared kit `lab_kit.js` and `lab_kit.css`;
+- every 1D part page has the shelf on its Explorer tab (core first, then the layers) and “Explore further · optional”
+  boxes in the notes; the course home lists them by week and layer with the tasks done;
+- they do not count in the progress bar; each keeps its own ticks in the browser (`seaa4243-lab-<id>`);
+- numbers: `src/mj/labs/ref/ref_<id>.py` → `layers_ref.json`; test `src/tools/functest_layers.cjs` with the recipes in
+  `functest_layers_<week>.json`: 1065 checks pass; the seven 1D pages pass `functest_1d.cjs` (333 checks).
+
+Decided by the lecturer on 4 Dec 2026: not counted in progress; the three layer names; three per week; bilingual.
+
+Still open:
+
+| Item | Note |
+|---|---|
+| Wording | The 21 optional Explorers: checked by the lecturer on 4 Dec 2026. The Malay of the six core Explorers (about 840 strings, the AI’s) waits for him. |
+| Core Explorers bilingual | Done on 4 Dec 2026 for the six of Weeks 1–7 (`UI.i18n`, `UI.t`, `data-bm` in `lab_ui.js`; record in `EXPLORER_PLAN.md`, last section). The four 2D Explorers (`shape`, `heat`, `cant`, `stress`) are still English only. |
+| Notation of derivatives | Done in all 27 Explorers of Weeks 1–7: fractions, never primes (du/dx, d²w/dx²; stacked in an equation line). Not done in the part pages: about 330 primes in the text of `content_p11.py`–`content_p17.py`, about 20 equation lines (`eqs_bar.py`, `eqs_beam.py`: w'', w_h'') and some figure labels. Decide whether the notes follow. |
+| exact / tepat, slope / cerun | The core Explorers say “nilai exact” and “slope”; the part pages say “nilai tepat” and “cerun” for the same tasks. One decision, then one of the two is changed. |
+| Time derivatives | Dots are kept ({d̈}, ü), as the notes write them. The lecturer's notation card prefers fractions (d²{d}/dt²): change both the notes and the Explorers, or neither. |
+| QR posters and decks | No poster or slide points to an optional Explorer yet. |
+| Dr RJ | The tutor’s manifest does not list them: the “Explore further” boxes are filled by script and the shelf is not a section the pinned `tools/rz-tutor` extracts. |
+| Real devices | Touch dragging was tested in a desktop browser with touch emulation, not on a phone. |
+| More than three per week | Possible with the same kit: add a source, a `ref_*.py`, an entry in `more_labs` and a `MORE()` marker. |
 
 ## Build and test
 
@@ -56,8 +77,18 @@ node functest_1d.cjs 1d-07-vibration --ms '#b-m24=m24' --ms '#b-we=we51'
 node functest_1d.cjs 1d-06-buckling --ms '#b-we=we52' --ms 'label[for="ne-5"]=we52' --ms 'label[for="cs-1"]=we52' --ms 'label[for="cs-2"]=we52' --ms 'label[for="cs-3"]=euler' --ms 'button.tab[data-tab="load"]=euler' --ms '#b-r98=amplify' --ms 'button.tab[data-tab="conv"]=amplify' --ms 'label[for="cvm-3"]=conv'
 ```
 
+Core Explorers in two languages: `node functest_core.cjs [--only bar] [--left] [--shots <dir>] [--snap <file>] [--compare <file>]`
+(the same numbers in Malay as in English after every step of a fixed walk; `--snap` before a change of wording and
+`--compare` after it show that no English number moved; `--left` lists strings that read the same in both languages).
+On 4 Dec 2026: 168 checks pass.
+
+Layered Explorers: `cd SEAA4243-FEM/src/mj/labs/ref && python3 layers_ref.py` (reference numbers), then
+`cd ../../../tools && node functest_layers.cjs [--shots <dir>] [--only bar-knob] [--page 1d-03-beam]` (about 20 minutes for all).
+
 Truss (`1d-04-truss`) needs the tab-switching milestone chain; with only `--ms '#b-we=we41'` it checks the first task.
 On 2 Dec 2026 all seven passed (339 checks) and two builds in a row were byte-identical.
+On 4 Dec 2026, with the layered Explorers in, all seven passed again (333 checks; the truss run with `--ms '#b-we=we41'` only),
+and again after the core Explorers became bilingual.
 
 Rules kept so far: bilingual strings `B(en, ms)` with Malay narration and English technical terms; numbers only from
 `code/fe_*.py`; develop on a `claude/...` branch and merge to `main` only when the lecturer says so.

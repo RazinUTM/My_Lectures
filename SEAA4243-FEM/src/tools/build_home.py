@@ -48,6 +48,36 @@ for t, ps in groups.items():
     cards += f'<div class="topic">{t}</div><div class="parts">' + "".join(card(*p) for p in ps) + '</div>'
 
 labs = "".join(excard(*e) for e in EXPLORERS)
+
+
+# the optional, layered Explorers around each part's core one (PART["more_labs"] of its content file; src/EXPLORER_PLAN.md):
+# one row per part, three small cards; the count "done/total" is this browser's own record of each Explorer
+import importlib, re
+LEVEL = {1: "1 · Foundation", 2: "2 · Derivation", 3: "3 · Beyond the text"}
+
+
+def more_rows():
+    rows = ""
+    for n, slug, topic, part, *_ in COURSE_PARTS:
+        try: more = importlib.import_module(f"content_p{n}").PART.get("more_labs", [])
+        except ModuleNotFoundError: more = []
+        if not more: continue
+        cs = ""
+        for x in more:
+            ntask = len(re.findall(r'<li data-ms="', (HERE.parent / "mj" / "labs" / "out" / f'{x["id"]}.html').read_text()))
+            cs += (f'<a class="xhc" href="labs/{x["id"]}.html" data-xlab="{x["id"]}" data-n="{ntask}"><span class="xlv l{x["level"]}">{LEVEL[x["level"]]}</span><b>{x["name"]}</b>'
+                   f'<span class="xm">~{x["min"]} min · {B("Notes", "Nota")} {x["secs"]} · <span class="xn">0/{ntask}</span></span></a>')
+        rows += f'<div class="xhrow"><a class="xhw" href="{slug}/index.html#lab">{topic} · {part.split(" ·")[0]}</a><div class="xhl">{cs}</div></div>'
+    return rows
+
+
+MORE_ROWS = more_rows()
+MORE_LEAD = B("Around the core Explorer of each week there are three more, for your own time outside class. <b>1 · Foundation</b> if a section of the notes went too fast: one idea, one thing to drag. <b>2 · Derivation</b> to see where every term of the derivation comes from. <b>3 · Beyond the text</b> for questions the text does not ask. They are optional and do not change your progress; each keeps its own ticks.",
+              "Di sekeliling Explorer teras setiap minggu ada tiga lagi, untuk masa anda sendiri di luar kelas. <b>1 · Foundation</b> jika satu seksyen nota terasa terlalu laju: satu idea, satu benda untuk diseret. <b>2 · Derivation</b> untuk melihat dari mana datangnya setiap term dalam derivation. <b>3 · Beyond the text</b> untuk soalan yang tidak ditanya oleh teks. Semuanya pilihan dan tidak mengubah kemajuan anda; setiap satu menyimpan tandanya sendiri.")
+more_block = "" if not MORE_ROWS else (
+    '\n  <div class="topic" id="xmore" style="margin-top:22px">' + B("Optional Explorers, in three layers", "Explorer pilihan, dalam tiga lapisan") + '</div>'
+    '\n  <p class="lead" style="margin:0 0 6px">' + MORE_LEAD + '</p>'
+    '\n  <div class="xhome">' + MORE_ROWS + '</div>')
 allp = MAN["all"]
 
 body = f'''
@@ -76,7 +106,7 @@ body = f'''
   <div id="explorers"><div class="topic">{B("Explorers and Python code", "Explorer dan kod Python")}</div>
   <p class="lead" style="margin:0 0 10px">{B("Each Explorer runs in the browser, on a phone too. The Python code solves the same problems in the same notation: use it to check hand calculations, and for assignments and projects.", "Setiap Explorer berjalan dalam pelayar, termasuk telefon. Kod Python menyelesaikan masalah yang sama dengan notasi yang sama: guna untuk menyemak pengiraan tangan, dan untuk assignment serta projek.")}</p>
   <div class="parts">{labs}</div>
-  <div class="recbar" style="margin-top:12px">{zip_btn("all", "code/", "All Python code in one zip (" + kb(allp["bytes"]) + ")", "Semua kod Python dalam satu zip (" + kb(allp["bytes"]) + ")", "btn ghost")}<span class="savemsg" aria-live="polite"></span></div></div>
+  <div class="recbar" style="margin-top:12px">{zip_btn("all", "code/", "All Python code in one zip (" + kb(allp["bytes"]) + ")", "Semua kod Python dalam satu zip (" + kb(allp["bytes"]) + ")", "btn ghost")}<span class="savemsg" aria-live="polite"></span></div>{more_block}</div>
   <div id="myink"><div class="topic">{B("My notebook", "Buku Nota Saya")}</div>
   <div class="card">
     <p class="lead">{B("On the Slides tab of Heat Transfer Parts 1–2 (for now), “✎ My ink” lets you write on the slides as you used to on the PDF; the ink is kept, slide by slide, in this browser. “My notebook” under the slide shows the slides you wrote on, ready to print or save as a PDF for revision.", "Pada tab Slides bagi Heat Transfer Bahagian 1–2 (buat masa ini), “✎ Conteng saya” membolehkan anda menconteng atas slide seperti atas PDF dahulu; conteng itu disimpan, slide demi slide, dalam pelayar ini. “Buku Nota Saya” di bawah slide memaparkan slide yang anda conteng, sedia untuk dicetak atau disimpan sebagai PDF untuk ulang kaji.")}</p>
@@ -110,6 +140,10 @@ script = r'''
       sum+=pct;n++; if(st&&st.last&&(!latest||st.last>latest.t))latest={t:st.last,href:card.getAttribute("href")};});
     $("#overall").textContent=(n?Math.round(sum/n):0)+" %"; if(latest)$("#contbtn").setAttribute("href",latest.href);
   }
+  /* the optional Explorers: tasks done in this browser, from each Explorer's own record */
+  function xpaint(){ $$(".xhc[data-xlab]").forEach(function(a){var rec=ld("seaa4243-lab-"+a.getAttribute("data-xlab"))||{},n=Object.keys(rec).filter(function(k){return rec[k];}).length,m=+a.getAttribute("data-n");
+    n=Math.min(n,m); a.querySelector(".xn").textContent=n+"/"+m+(n>=m&&m?" ✓":""); a.classList.toggle("xdone",n>=m&&m>0);}); }
+  xpaint(); window.addEventListener("focus",xpaint);
   paint(); window.addEventListener("focus",paint); var lb=$("#btn-lang"); if(lb)lb.addEventListener("click",function(){setTimeout(paint,0);});
   $("#expbtn").addEventListener("click",function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("seaa4243-")===0){try{o[k]=JSON.parse(localStorage.getItem(k));}catch(e){}}}}catch(e){}
     var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),course:"SEAA4243",data:o},null,1)],{type:"application/json"});

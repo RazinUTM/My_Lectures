@@ -21,6 +21,9 @@ Mengapa separuh stiffness bagi beam di luar? Beam yang fixed di hujung jauhnya l
 Semakan pantas (tidak dimarkah): Sub-frame manakah yang memberi moment semua beam satu lantai dan column-nya dalam satu moment distribution bagi setiap kes load?
 Pilihan: Two-free-joint sub-frame | Continuous beam | One-level sub-frame | One-free-joint sub-frame
 Penjelasan yang dipaparkan selepas menjawab: One-level sub-frame mengekalkan seluruh lantai bersama column-nya. Two-free-joint sub-frame menyelesaikan satu beam pada satu masa; continuous beam tidak memberi moment column, dan one-free-joint sub-frame hanya memberi column bagi satu joint.
+Semakan pantas (tidak dimarkah): Dalam sub-frame, mengapakah beam di luar potongan diambil pada separuh stiffness-nya?
+Pilihan: Kerana ia memikul separuh load | Kerana joint jauhnya boleh berputar dalam frame sebenar, jadi beam yang fixed di hujung jauh terlalu kaku | Kerana kod mengurangkan setiap stiffness kepada separuh untuk keselamatan | Kerana separuh beam berada di luar sub-frame
+Penjelasan yang dipaparkan selepas menjawab: Potongan menjadikan hujung jauh beam fixed, tetapi dalam frame joint itu berputar. ½K mengambil kira fleksibiliti itu (RDF §11.0). Column mengekalkan stiffness penuh: hujung jauhnya dipegang oleh lantai yang turut dibebani.
 Isi penting:
 - Setiap sub-frame ialah potongan daripada frame yang sama; potongan menggantikan bahagian lain dengan hujung fixed, pin atau member ½K.
 - One-level: lantai bersama column-nya, K penuh. Two-free-joint: satu beam, column-nya, beam di sebelah pada ½K.
@@ -30,7 +33,14 @@ Isi penting:
 Member. Beam lantai itu, setiap satu pada stiffness penuh K = I/L; column tepat di atas dan tepat di bawah lantai, setiap satu dengan K_c = I_c/h bagi ketinggian tingkatnya sendiri, dengan hujung jauh fixed. Setiap joint lantai bebas berputar, termasuk joint hujung. Faktor ¾K continuous beam tidak digunakan: A dan D bukan lagi pin tetapi joint yang ditahan oleh column-nya.
 Distribution factor. Di setiap joint, setiap member yang bertemu di situ mengambil bahagiannya daripada moment tidak seimbang, termasuk column:
 PERSAMAAN (4.1): F = \frac{K}{\Sigma K},\qquad \Sigma K = K_{b,L} + K_{b,R} + K_{c,u} + K_{c,l}\qquad (K_b = I_b/L,\ \ K_c = I_c/h)
-Frame nota kursus (Contoh 2): K_b = 10 × 4.5/6 = 7.50 bagi setiap beam; K_{c,u} = 10 × 1.6/3.5 = 4.57 (tingkat di atas) dan K_{c,l} = 10 × 1.6/4.0 = 4.00 (tingkat di bawah). Di joint hujung A, ΣK = 7.50 + 4.57 + 4.00 = 16.07: F_{AB} = 0.467, F_{c,u} = 0.284, F_{c,l} = 0.249. Di B, ΣK = 23.57: F_{BA} = F_{BC} = 0.318, F_{c,u} = 0.194, F_{c,l} = 0.170. Faktor di setiap joint berjumlah 1, termasuk column. Nota membundarkan K_{c,u} kepada 4.6 dan mencetak 0.47, 0.28 dan 0.25 di A.
+Frame nota kursus (Contoh 2): K_b = 7.50 bagi setiap beam; K_{c,u} = 4.57 (tingkat di atas) dan K_{c,l} = 4.00 (tingkat di bawah). Di joint hujung A, ΣK = 16.07: F_{AB} = 0.467, F_{c,u} = 0.284, F_{c,l} = 0.249. Di B, ΣK = 23.57: F_{BA} = F_{BC} = 0.318, F_{c,u} = 0.194, F_{c,l} = 0.170. Faktor di setiap joint berjumlah 1, termasuk column. Nota membundarkan K_{c,u} kepada 4.6 dan mencetak 0.47, 0.28 dan 0.25 di A.
+Kiraan Contoh 2: stiffness dan distribution factor di A dan B Diberi Beam 250 × 600 (I = 4.5 × 10⁹ mm⁴) pada span 6 m; column 300 × 400 (I = 1.6 × 10⁹ mm⁴), 3.5 m di atas dan 4.0 m di bawah. K dalam 10⁵ mm³.
+- Setiap beam, pada stiffness penuh
+- Column di atas dan di bawah
+- Joint hujung A: satu beam dan dua column
+- Faktor di A
+- Joint dalaman B: dua beam dan dua column
+- Faktor di B Semak: 0.467 + 0.284 + 0.249 = 1.000 di A, dan 2 × 0.318 + 0.194 + 0.170 = 1.000 di B.
 [Rajah: One-level sub-frame: setiap beam pada stiffness penuh, setiap joint dengan column di atas dan di bawah yang hujung jauhnya fixed. Column mengambil bahagian daripada setiap imbangan di joint-nya, dan menyimpannya.]
 Imbangi dan carry over. Di setiap joint, jumlahkan moment hujung beam di situ (moment tidak seimbang U) dan beri setiap member −F × U: hujung beam mendapat bahagiannya, begitu juga column. Kemudian bawa separuh balancing moment setiap beam ke hujung jauh beam itu, termasuk ke A dan D, kerana kedua-duanya kini joint bebas. Tiada apa-apa dibawa dari column kembali ke lantai: separuh yang sampai di hujung jauhnya yang fixed kekal di situ.
 Moment column. Setiap imbangan di satu joint memberi dua column bahagian dalam nisbah K_{c,u} : K_{c,l}, dan tiada yang lain memasuki column, jadi moment column mengekalkan nisbah itu. Dengan joint dalam keseimbangan, ia boleh diperoleh daripada moment akhir beam sahaja, dan hujung jauh setiap column mengambil separuh, dengan tanda yang sama:
@@ -71,8 +81,15 @@ Dist. 3 1.31 −0.78 0.38 −1.04 1.15 −0.68 0.33 −0.91
 Dist. 4 0.18 −0.27 0.29 −0.09 0.16 −0.24 0.25 −0.08
 Σ 51.00 −8.46 −8.71 −24.07 44.63 −7.40 −7.62 −21.06
 Semak joint. Di B, moment beam berjumlah 200.39 − 184.52 = 15.87 kN m dan column memegang −8.46 + (−7.40) = −15.86: joint dalam keseimbangan, dengan pembundaran. (4.2) memberi M_{c,u} = −15.87 × 4.57/8.57 = −8.46 kN m. Di A, beam memikul hogging 95.63 kN m dan column 51.00 + 44.63 = 95.63: support hujung bukan lagi pin.
-Shear dan moment span diperoleh daripada moment hujung seperti dalam Unit 3 (3.6), kini dengan hogging di kedua-dua hujung setiap span. AB: V_{AB} = 57.53 × 3 + (95.63 − 200.39)/6 = 155.12 kN, x₀ = 2.70 m, M = 155.12²/(2 × 57.53) − 95.63 = 113.51 kN m. BC: 170.31 kN dan 81.96 kN m; CD: 105.45 kN dan 55.41 kN m. Hujung jauh column di A mengambil separuh melalui (4.3): 25.50 di atas column atas dan 22.31 di kaki column bawah.
+Shear dan moment span diperoleh daripada moment hujung seperti dalam Unit 3 (3.6), kini dengan hogging di kedua-dua hujung setiap span. AB: V_{AB} = 155.12 kN, x₀ = 2.70 m, M = 113.51 kN m. BC: 170.31 kN dan 81.96 kN m; CD: 105.45 kN dan 55.41 kN m. Hujung jauh column di A mengambil separuh melalui (4.3): 25.50 di atas column atas dan 22.31 di kaki column bawah.
 PERSAMAAN (4.4): V_L = \frac{wL}{2} + \frac{M_L - M_R}{L},\quad V_R = wL - V_L,\quad x_0 = \frac{V_L}{w},\quad M_{span} = \frac{V_L^{2}}{2w} - M_L\qquad (M_L,\ M_R \text{ hogging magnitudes})
+Kiraan Kes 1: semakan joint, shear dan moment span AB Diberi Daripada dua jadual: M_{AB} = −95.63, M_{BA} = 200.39, M_{BC} = −184.52 kN m; column di A 51.00 dan 44.63 kN m; w = 57.53 kN/m pada AB, L = 6 m.
+- Joint B: moment beam meninggalkan
+- Column atas di B melalui (4.2): seperti dalam jadual
+- Span AB: reaction di A, hogging di kedua-dua hujung
+- Di mana shear adalah sifar
+- Moment span AB
+- Hujung jauh column di A melalui (4.3) Span BC dan CD dengan cara yang sama: 170.31 kN dan 81.96 kN m; 105.45 kN dan 55.41 kN m.
 Envelope. Empat kes Load Set 1 dijalankan dengan cara yang sama; kes 2 ialah cerminan kes 1. Envelope mengekalkan, bagi setiap section, yang paling teruk daripada empat kes:
 Kesan (kN m) Empat cycle Kes Converge
 Hogging di A (beam AB) 104.84 3 105.29
@@ -88,6 +105,9 @@ Empat cycle berbanding converge: 104.84 berbanding 105.29 di A, 200.39 berbandin
 Semakan pantas (tidak dimarkah): Dalam one-level sub-frame frame nota, kes manakah yang memberi hogging terbesar di support hujung A?
 Pilihan: Kes 1: AB dan BC dibebani | Kes 3: AB dan CD dibebani | Kes 4: BC dibebani | Semua span dibebani
 Penjelasan yang dipaparkan selepas menjawab: Kes 3 (104.84 kN m, berbanding 95.63 dalam kes 1). Dengan BC ringan, joint B berputar ke arah BC; balancing moment di BA lebih besar, dan separuh daripadanya, yang dibawa ke A, menambah hogging di situ.
+Semakan pantas (tidak dimarkah): Dalam kes 1, column atas di A mengambil 51.00 kN m di joint. Berapakah moment di hujung jauhnya, satu tingkat di atas?
+Pilihan: 51.00 kN m | 25.50 kN m | 0 | 102.00 kN m
+Penjelasan yang dipaparkan selepas menjawab: Hujung jauh adalah fixed, jadi ia mengambil separuh moment di joint, dengan tanda yang sama: ½ × 51.00 = 25.50 kN m melalui (4.3). Sifar ialah bagi hujung jauh yang pin.
 Isi penting:
 - FEM seperti sebelum ini; setiap joint, termasuk A dan D, diimbangi dalam setiap baris; column mengambil bahagian dan menyimpannya.
 - Semak: ΣM = 0 di setiap joint, beam dan column bersama.
@@ -99,7 +119,12 @@ One-level sub-frame mengimbangi setiap joint lantai dalam setiap baris. RDF §11
 Member. Beam yang dipertimbangkan pada K penuh; di setiap dua joint hujungnya, column di atas dan di bawah, dengan hujung jauh fixed; beam di setiap sisi, jika ada, pada ½K dengan hujung jauh fixed. Beam hujung mempunyai satu jiran dan beam dalaman dua. Setiap beam lantai mendapat sub-frame-nya sendiri.
 PERSAMAAN (4.5): F_{BA} = \frac{K_{AB}}{K_{AB} + \tfrac12 K_{BC} + K_{c,u} + K_{c,l}}\qquad \text{(at B, in the sub-frame of beam AB)}
 [Rajah: Sub-frame bagi beam AB dan BC. Beam yang dikaji pada K penuh; jirannya pada ½K, fixed di hujung jauh; dua joint hujungnya bebas bersama column-nya.]
-Beam AB frame nota (Contoh 3). Di A, ΣK = 7.50 + 4.57 + 4.00 = 16.07 dan F_{AB} = 0.467, sama seperti one-level sub-frame. Di B, ΣK = 7.50 + 3.75 + 4.57 + 4.00 = 19.82: F_{BA} = 0.378, F_{BC} = 0.189, F_{c,u} = 0.231, F_{c,l} = 0.202. C adalah fixed: ia tidak diimbangi, dan tiada apa-apa dibawa kepadanya, kerana moment-nya tidak diperlukan. Hanya A dan B diimbangi dalam setiap baris.
+Beam AB frame nota (Contoh 3). Di A, ΣK = 16.07 dan F_{AB} = 0.467, sama seperti one-level sub-frame. Di B, BC di sebelah dikira separuh dan ΣK = 19.82: F_{BA} = 0.378, F_{BC} = 0.189, F_{c,u} = 0.231, F_{c,l} = 0.202. C adalah fixed: ia tidak diimbangi, dan tiada apa-apa dibawa kepadanya, kerana moment-nya tidak diperlukan. Hanya A dan B diimbangi dalam setiap baris.
+Kiraan Contoh 3: faktor dalam sub-frame beam AB Diberi K_{AB} = K_{BC} = 7.50, K_{c,u} = 4.57, K_{c,l} = 4.00; A dan B bebas, C fixed.
+- Joint A: sama seperti one-level sub-frame
+- Joint B: BC di sebelah pada separuh stiffness
+- Faktor beam di B
+- Faktor column di B Semak: 0.378 + 0.189 + 0.231 + 0.202 = 1.000.
 Kes load. Hanya span di dalam sub-frame yang penting. Bagi beam AB, nota menjalankan dua: AB dan BC kedua-duanya dibebani, bagi hogging di B; AB dibebani dan BC ringan, bagi sagging dalam AB dan moment column. Bebanan berbeza yang ketiga, AB ringan dan BC dibebani, memberi moment span terkecil AB, dan app serta Frame Lab turut menjalankannya. Bagi beam dalaman BC, empat kes Load Set 1 kesemuanya berbeza pada AB, BC dan CD.
 Apa yang dikekalkan. Daripada setiap sub-frame, kekalkan beam-nya sendiri sahaja: moment hujungnya, shear-nya dan moment span-nya, serta moment column di hujungnya. Dalam frame nota, beam AB dengan AB dan BC dibebani memberi M_{AB} = −97.09, M_{BA} = 195.45 kN m; dengan BC ringan, −105.09 dan 168.80 kN m serta moment span 122.91 kN m. Beam BC dengan AB dan BC dibebani memberi M_{BC} = −175.27 kN m; dengan BC sahaja, hogging 146.56 kN m di setiap hujung dan 98.33 kN m dalam span. Satu column tergolong dalam dua sub-frame (B dalam sub-frame AB dan BC): design bagi yang lebih besar, 30.23 kN m di atas B daripada sub-frame AB, berbanding 24.22 daripada sub-frame BC.
 Setiap beam diselesaikan dengan andaiannya sendiri bagi bahagian frame yang lain, jadi dua sisi satu joint tidak semestinya sama: di B, sub-frame AB memberi 195.45 kN m dan sub-frame BC 175.27. Itu bukan kesilapan. Setiap beam direka bentuk dengan nilainya sendiri; perbezaannya ialah moment yang diambil oleh column di B.
@@ -135,6 +160,9 @@ Yang mana betul? Tiada yang tepat: setiap satu ialah potongan daripada frame yan
 Semakan pantas (tidak dimarkah): Berbanding one-level sub-frame, continuous beam dengan column one-free-joint
 Pilihan: terlebih anggar sagging dalam span hujung dan moment column hujung, dan terkurang anggar moment column dalaman | terkurang anggar setiap moment | tepat apabila span sama panjang | terlebih anggar setiap moment column
 Penjelasan yang dipaparkan selepas menjawab: Dalam frame nota: sagging dalam AB +52 %, column di atas A +15 %, column di atas B −19 %. Span yang sama tidak menjadikannya tepat: span nota kesemuanya 6 m.
+Semakan pantas (tidak dimarkah): Continuous beam memberi sagging 186.58 kN m dalam AB; one-level sub-frame memberi 123.04. Mengapakah continuous beam lebih tinggi?
+Pilihan: Ia memikul lebih banyak load | Knife edge di A membenarkan hujung berputar bebas: tiada hogging di A, jadi lebih sagging dalam span | Ia menjalankan lima cycle dan bukan empat | Column menambah moment-nya kepada span
+Penjelasan yang dipaparkan selepas menjawab: Load adalah sama. Dalam frame, column di A memegang hujung beam (hogging 104.84 kN m), yang mengangkat keseluruhan diagram AB; pada knife edge moment itu sifar dan span lebih sagging. Satu cycle tambahan mengubah keputusan kurang daripada 1 kN m.
 Isi penting:
 - Continuous beam: sifar di support hujung, sagging tinggi dalam span hujung, satu moment di setiap support dalaman.
 - Column one-free-joint: tinggi di column hujung, rendah di column dalaman.
@@ -155,6 +183,9 @@ Apa pun modelnya, M_{span} = V_L²/2w − M_L apabila hujung kiri hogging, dan �
 Semakan pantas (tidak dimarkah): Anda menganalisis lantai nota dengan one-level sub-frame. Bagi hogging moment berapakah anda mereka bentuk bar atas AB di support hujung A?
 Pilihan: 0: support hujung adalah simple | 0.15 × 123.04 = 18.46 kN m | 104.84 kN m | 120.06 kN m
 Penjelasan yang dipaparkan selepas menjawab: Nilai envelope model yang anda gunakan: 104.84 kN m. 120.06 adalah bagi kaedah continuous beam (M_{c,u} + M_{c,l} one-free-joint sub-frame); 0.15M_{span} hanya had minimum bagi support yang diandaikan simple.
+Semakan pantas (tidak dimarkah): Di atas B, one-free-joint sub-frame memberi 24.25 kN m dan one-level sub-frame 30.29 kN m. Bagi nilai manakah kursus me-design column?
+Pilihan: 24.25 kN m, kaedah yang lebih mudah | Puratanya, 27.27 kN m | 30.29 kN m, yang lebih besar | Jumlahnya, 54.54 kN m
+Penjelasan yang dipaparkan selepas menjawab: Apabila kedua-dua nilai diketahui, kursus me-design bagi nilai yang lebih besar. Di joint dalaman, one-free-joint sub-frame tidak melihat carry-over daripada span di sebelah sana, jadi nilainya lebih rendah di situ.
 Isi penting:
 - Beam: envelope kaedah yang digunakan, kedua-dua muka setiap support dalaman.
 - Support hujung: nilai envelope sub-frame; dengan continuous beam, M_{c,u} + M_{c,l}; tidak pernah kurang daripada 0.15M_{span}.

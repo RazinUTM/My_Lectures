@@ -57,11 +57,11 @@ export function loadFigs() {
     let svg = rd(`figs/fig-${f.num.replace('.', '-')}.svg`).replace(/<\?xml[^>]*>\s*/, '').replace(/\s+xmlns:xlink="[^"]*"/, ' xmlns:xlink="http://www.w3.org/1999/xlink"');
     // glyph outlines repeat in every figure: keep one copy of each for the whole page
     const map = {};
-    svg = svg.replace(/<path id="(f\d+_\d+_font_[^"]+)" d="([^"]+)"\/>/g, (all, id, d) => {
+    svg = svg.replace(/<path id="(f[0-9A-Za-z]+(?:_\d+)?_font_[^"]+)" d="([^"]+)"\/>/g, (all, id, d) => {
       let g = glyph.get(d); if (!g) { g = 'gl' + (gN++).toString(36); glyph.set(d, g); glyphs += `<path id="${g}" d="${d}"/>`; }
       map[id] = g; return '';
     });
-    svg = svg.replace(/(xlink:href|href)="#(f\d+_\d+_font_[^"]+)"/g, (all, a, id) => (map[id] ? `${a}="#${map[id]}"` : all));
+    svg = svg.replace(/(xlink:href|href)="#(f[0-9A-Za-z]+(?:_\d+)?_font_[^"]+)"/g, (all, a, id) => (map[id] ? `${a}="#${map[id]}"` : all));
     let caption;
     try { caption = inline(caps[f.num] || f.caption); } catch (e) { throw new Error(`figs/captions.json, figure ${f.num}: ${e.message}`); }
     figs[f.num] = { caption, w: f.w, h: f.h, svg };
@@ -110,9 +110,17 @@ export function loadBook({ only = null, draft = false } = {}) {
   }
   const front = get('content/front.md', true), formulas = get('content/formulas.md', true);
   if (formulas) formulas.sections.forEach((s) => { const m = s.raw.match(/\(Chapters?\s+(\d+)/); s.ch = m ? +m[1] : 0; });
+  // Appendix B: each entry "2.2" or "10.1(c)" becomes a link; ids are what the overview filters by
   let types = [];
-  if (fs.existsSync(path.join(ROOT, 'content/types.json'))) types = JSON.parse(rd('content/types.json'));
-  else if (!draft && !only) errs.push('content/types.json: missing');
+  if (fs.existsSync(path.join(ROOT, 'content/types.json'))) {
+    const cell = (list, pre, ids) => list.map((x) => {
+      if (typeof x !== 'string') return `<a href="${x.href}">${inline(x.text)}</a>`;
+      const m = x.match(/^(\d+)\.(\d+)(.*)$/); if (!m) throw new Error('content/types.json: cannot read "' + x + '"');
+      const id = `${pre}-${m[1]}-${m[2]}`; if (!ids.includes(id)) ids.push(id);
+      return `<a href="#${id}">${m[1]}.${m[2]}</a>${m[3] ? inline(m[3]) : ''}`;
+    }).join(', ');
+    types = JSON.parse(rd('content/types.json')).map((g) => ({ group: g.group, items: g.items.map((it) => { const ids = []; const ex = cell(it.ex, 'ex', ids), pp = cell(it.pp, 'pp', ids); return { type: inline(it.type), plain: it.type.replace(/\$[^$]*\$/g, (m) => m.slice(1, -1).replace(/[\\{}^_]/g, '')), ids, ex: ex || '–', pp: (pp || '–') + (it.ppNote ? ' ' + inline(it.ppNote) : '') }; }) }));
+  } else if (!draft && !only) errs.push('content/types.json: missing');
 
   // references
   const { figs, glyphs } = loadFigs();

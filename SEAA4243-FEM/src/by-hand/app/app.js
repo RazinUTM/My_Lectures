@@ -61,7 +61,7 @@
     'ov.route': ['A good way to study a solution', 'Cara yang baik untuk belajar satu penyelesaian'],
     'ov.r1': ['Read the problem', 'Baca soalan'], 'ov.r2': ['Switch to Try first', 'Tukar ke Cuba dulu'], 'ov.r3': ['Work each step on paper', 'Buat setiap langkah atas kertas'], 'ov.r4': ['Check, then reveal', 'Semak, kemudian dedahkan'], 'ov.r5': ['Read the side notes', 'Baca side notes'], 'ov.r6': ['Do the practice problem', 'Buat practice problem'],
     'ov.continue': ['Continue', 'Sambung'], 'ov.start': ['Start with Example 1.1', 'Mula dengan Example 1.1'], 'ov.progress': ['Your progress', 'Kemajuan anda'],
-    'ov.pnote': ['Kept in this browser only. It is your own record, not a mark.', 'Disimpan dalam pelayar ini sahaja. Ia rekod anda sendiri, bukan markah.'], 'ov.reset': ['Reset progress', 'Set semula kemajuan'], 'ov.resetq': ['Clear all ticks and typed answers stored in this browser?', 'Padam semua tanda dan jawapan yang disimpan dalam pelayar ini?'],
+    'ov.pnote': ['Kept in this browser only. It is your own record, not a mark.', 'Disimpan dalam pelayar ini sahaja. Ia rekod anda sendiri, bukan markah.'], 'ov.reset': ['Reset progress', 'Set semula kemajuan'], 'ov.resetq': ['Click again to clear all ticks and typed answers', 'Klik sekali lagi untuk memadam semua tanda dan jawapan'],
     'ov.search': ['Search the questions', 'Cari soalan'], 'ov.searchph': ['e.g. stepped bar, settlement, buckling load, CST', 'cth. stepped bar, settlement, buckling load, CST'],
     'ov.kind': ['Show', 'Papar'], 'ov.k.all': ['All', 'Semua'], 'ov.k.ex': ['Worked examples', 'Worked examples'], 'ov.k.sq': ['Short questions', 'Soalan pendek'], 'ov.k.pp': ['Practice problems', 'Practice problems'],
     'ov.chap': ['Chapter', 'Bab'], 'ov.type': ['Question type (Appendix B)', 'Jenis soalan (Appendix B)'], 'ov.type.any': ['Any type', 'Semua jenis'], 'ov.todo': ['Not done yet', 'Belum selesai'],
@@ -70,7 +70,7 @@
     'tag.ex': ['Example', 'Example'], 'tag.sq': ['Short question', 'Soalan pendek'], 'tag.pp': ['Practice', 'Practice'], 'tag.steps': ['{n} steps', '{n} langkah'],
     'types.h': ['Index of question types', 'Indeks jenis soalan'], 'types.lead': ['Appendix B of the book: every worked example and practice problem under the type of question it answers. Name the type first, then follow its steps.', 'Appendix B buku: setiap worked example dan practice problem di bawah jenis soalan yang dijawabnya. Kenal pasti jenis soalan dahulu, kemudian ikut langkahnya.'],
     'types.type': ['Question type', 'Jenis soalan'], 'types.ex': ['Worked examples', 'Worked examples'], 'types.pp': ['Practice problems', 'Practice problems'],
-    'f.h': ['Formula sheet', 'Formula sheet'], 'f.open': ['Open as a page', 'Buka sebagai halaman'], 'close': ['Close', 'Tutup'], 'fig': ['Figure', 'Figure'], 'fig.zoom': ['Enlarge Figure {n}', 'Besarkan Figure {n}'],
+    'f.h': ['Formula sheet', 'Formula sheet'], 'f.open': ['Open as a page', 'Buka sebagai halaman'], 'close': ['Close', 'Tutup'], 'fig': ['Figure', 'Figure'], 'fig.zoom': ['Enlarge {n}', 'Besarkan {n}'], 'fig.sketch': ['Drawing in the book', 'Lukisan dalam buku'],
     'about.h': ['How to use this page and the book', 'Cara guna halaman ini dan buku'], 'about.app': ['This page', 'Halaman ini'],
     'guide.h': ['About this screen', 'Tentang skrin ini'],
     'g.tabs': ['Chapter tabs', 'Tab bab'], 'g.tabs.d': ['Overview lists everything and lets you search and filter. Each chapter tab opens that chapter; the count beside it is the number of items you have finished.', 'Gambaran menyenaraikan semuanya dan membolehkan carian serta tapisan. Setiap tab bab membuka bab itu; kiraan di sebelahnya ialah bilangan item yang anda sudah selesaikan.'],
@@ -136,32 +136,43 @@
   function doneOf(it) { return it.kind === 'example' ? !!(PR.ex[it.id] && PR.ex[it.id].done) : it.kind === 'short' ? PR.sq[it.id] === 'ok' : !!(PR.pp[it.id] && PR.pp[it.id].done); }
   function chCount(c) { var a = 0, b = 0; [c.examples || [], (c.short && c.short.items) || [], (c.practice && c.practice.items) || []].forEach(function (L) { L.forEach(function (x) { b++; if (doneOf(x)) a++; }); }); return [a, b]; }
   var TYPE_OF = {};   // item id -> [type index]
-  var TYPES = []; (B.types || []).forEach(function (g) { g.items.forEach(function (it) { var k = TYPES.length; TYPES.push({ group: g.group, type: it.type, ids: it.ids }); it.ids.forEach(function (id) { (TYPE_OF[id] = TYPE_OF[id] || []).push(k); }); }); });
+  var TYPES = []; (B.types || []).forEach(function (g) { g.items.forEach(function (it) { var k = TYPES.length; TYPES.push({ group: g.group, type: it.plain, ids: it.ids }); it.ids.forEach(function (id) { (TYPE_OF[id] = TYPE_OF[id] || []).push(k); }); }); });
 
   /* ---------- mathematics and figures ---------- */
   var MACROS = B.macros || {}, figN = 0;
   function figSvg(num, cls) {
     var f = B.figs[num]; if (!f) return '';
     var pre = 'f' + num.replace('.', '_') + '_', svg = f.svg.split(pre).join('k' + (++figN) + '_');
-    return svg.replace('<svg ', '<svg class="' + (cls || '') + '" role="img" aria-label="Figure ' + num + '" ');
+    return svg.replace('<svg ', '<svg class="' + (cls || '') + '" role="img" aria-label="' + esc(figName(num)) + '" ');
   }
-  function figCap(num) { var f = B.figs[num]; return '<b>' + t('fig') + ' ' + num + '</b>&ensp;' + (f ? f.caption : ''); }
+  /* the figure to pin beside a solution: the first numbered figure the item shows, else the first one its problem statement cites
+     (some problems use the figure of an earlier example) */
+  function problemFig(ex) {
+    var i, m;
+    for (i = 0; i < ex.figs.length; i++) if (!isSketch(ex.figs[i]) && B.figs[ex.figs[i]]) return ex.figs[i];
+    m = /data-figref="([^"]+)"/.exec(ex.problem || '');
+    return m && B.figs[m[1]] ? m[1] : '';
+  }
+  function isSketch(num) { return /^S/.test(num); }   // a drawing of the book without a figure number
+  function figName(num) { return isSketch(num) ? t('fig.sketch') : t('fig') + ' ' + num; }
+  function figCap(num) { var f = B.figs[num]; return (isSketch(num) ? '' : '<b>' + t('fig') + ' ' + num + '</b>&ensp;') + (f ? f.caption : ''); }
   function typeset(root) {
     $$('i-m:not([data-k]),d-m:not([data-k])', root).forEach(function (el) {
       var tex = el.textContent; el.setAttribute('data-k', '1');
       try { window.katex.render(tex, el, { displayMode: el.tagName === 'D-M', throwOnError: false, strict: 'ignore', macros: MACROS, trust: false }); } catch (e) { el.textContent = tex; el.classList.add('katex-error'); }
     });
-    $$('d-m[data-k="1"]', root).forEach(function (el) { el.setAttribute('data-k', '2'); if (el.scrollWidth > el.clientWidth + 2) { el.classList.add('wide'); el.tabIndex = 0; } });
+    markWide(root);
     $$('figure.fig[data-fig]:not([data-k])', root).forEach(function (fg) {
       var num = fg.getAttribute('data-fig'), f = B.figs[num]; fg.setAttribute('data-k', '1');
       if (!f) { fg.innerHTML = '<figcaption>[' + t('fig') + ' ' + num + ']</figcaption>'; return; }
-      fg.innerHTML = '<button type="button" class="fsvg" data-zoom="' + num + '" title="' + esc(t('fig.zoom', { n: num })) + '" style="width:' + Math.round(f.w * 1.6) + 'px">' + figSvg(num, 'bookfig') + '</button><figcaption>' + figCap(num) + '</figcaption>';
+      fg.innerHTML = '<button type="button" class="fsvg" data-zoom="' + num + '" title="' + esc(t('fig.zoom', { n: figName(num) })) + '" style="width:' + Math.round(f.w * 1.6) + 'px">' + figSvg(num, 'bookfig') + '</button><figcaption>' + figCap(num) + '</figcaption>';
       typeset(fg);
     });
   }
+  function markWide(root) { $$('d-m', root || view).forEach(function (el) { if (!el.clientWidth) return; var w = el.scrollWidth > el.clientWidth + 2; el.classList.toggle('wide', w); if (w) el.tabIndex = 0; else el.removeAttribute('tabindex'); }); }
   function zoom(num) {
     var f = B.figs[num]; if (!f) return; var d = $('#lightbox');
-    $('#lb-title').textContent = t('fig') + ' ' + num;
+    $('#lb-title').textContent = figName(num);
     $('.lb-body', d).innerHTML = '<figure style="margin:0">' + figSvg(num, 'bookfig') + '<figcaption>' + figCap(num) + '</figcaption></figure>';
     typeset(d); if (!d.open) d.showModal();
   }
@@ -222,7 +233,7 @@
   }
   function setToolbar(mod, title, controls) {
     $('#tb-mod').innerHTML = mod; $('#tb-title').innerHTML = title;
-    $('#controls').innerHTML = (controls || '') + '<span class="tb-grp"><button type="button" class="tbtn" id="tb-formulas" title="' + esc(t('f.h')) + ' (F)">' + ICON.book + '<span>' + esc(t('tb.formulas')) + '</span></button><button type="button" class="tbtn" id="tb-print" title="' + esc(t('tb.print')) + '" aria-label="' + esc(t('tb.print')) + '">' + ICON.print + '</button></span>';
+    $('#controls').innerHTML = (controls || '') + '<span class="tb-grp"><button type="button" class="tbtn" id="tb-formulas" title="' + esc(t('f.h')) + ' (F)">' + ICON.book + '<span>' + esc(t('tb.formulas')) + '</span></button><button type="button" class="tbtn" id="tb-print"' + (window.claude ? ' hidden' : '') + ' title="' + esc(t('tb.print')) + '" aria-label="' + esc(t('tb.print')) + '">' + ICON.print + '</button></span>';
     typeset($('#toolbar'));
   }
 
@@ -233,7 +244,7 @@
     var p = $('#panel'), lay = $('#layout');
     if (!c) { p.hidden = true; lay.classList.add('single'); p.innerHTML = ''; return; }
     p.hidden = false; lay.classList.remove('single');
-    var h = '<h2>' + esc(t('ch')) + ' ' + c.n + ' · ' + c.title + '</h2><ul class="plist">';
+    var h = '<button type="button" class="ptoggle" id="ptoggle" aria-expanded="false"><span>' + esc(t('ch')) + ' ' + c.n + ' · ' + c.title + '</span><span class="pt-k">' + esc(t('panel.contents')) + ' ▾</span></button><ul class="plist" id="pchap">';
     h += '<li><a href="#ch-' + c.n + '" aria-current="' + (cur === '') + '"><span class="c">' + c.n + '</span>' + esc(t('sec.intro')) + '</a></li>';
     SECS.forEach(function (s, i) {
       if (!secHas(c, s)) return;
@@ -244,7 +255,8 @@
     });
     h += '</ul>';
     if (ex) {
-      if (ex.figs.length && B.figs[ex.figs[0]]) h += '<div class="pfigw"><h2>' + esc(t('panel.figure')) + '</h2><button type="button" class="pfig" data-zoom="' + ex.figs[0] + '" title="' + esc(t('fig.zoom', { n: ex.figs[0] })) + '">' + figSvg(ex.figs[0], 'bookfig') + '</button></div>';
+      var pf = problemFig(ex);
+      if (pf) h += '<div class="pfigw"><h2>' + esc(t('panel.figure')) + ' · ' + esc(figName(pf)) + '</h2><button type="button" class="pfig" data-zoom="' + pf + '" title="' + esc(t('fig.zoom', { n: figName(pf) })) + '">' + figSvg(pf, 'bookfig') + '</button></div>';
       h += '<div class="psteps"><h2>' + esc(t('panel.steps')) + '</h2><ul class="plist" id="psteps"></ul><p class="pscore" id="pscore"></p></div>';
     }
     p.innerHTML = h; typeset(p);
@@ -275,6 +287,7 @@
     CUR = { name: 'ch' + n, ex: null, ch: c, sec: sec };
     renderNav('ch' + n); renderPanel(c, sec, null);
     var mod = esc(t('ch')) + ' ' + c.n, title = c.title + (sec ? ' · ' + esc(t('sec.' + sec)) : '');
+    if (sec && !secHas(c, sec)) { setToolbar(mod, title, ''); page('<section class="page"><p>' + esc(t('none')) + '</p></section>'); return; }
     var ctr = '';
     if (!sec) {
       var k = chCount(c), h = '<section class="page"><h2><span class="n">' + esc(t('ch')) + ' ' + c.n + '</span>' + c.title + '</h2>' + (c.intro ? '<div class="article txt">' + c.intro + '</div>' : '<p>' + esc(t('none')) + '</p>') + '</section><div class="tiles">';
@@ -359,6 +372,7 @@
     var sb = $('#sb-txt'); if (sb) { sb.textContent = t('try.bar', { a: open, b: rows.length }); $('#sb-next').hidden = open >= rows.length; $('#sb-all').hidden = open >= rows.length; $('#sb-reset').hidden = open === 0; }
     var total = 0, ok = 0; e.rows.forEach(function (r, k) { r.asks.forEach(function (a, j) { total++; if (st.ask[k + '-' + j] && st.ask[k + '-' + j].ok) ok++; }); });
     var sc = $('#pscore'); if (sc) sc.innerHTML = PR.mode === 'try' && total ? t('panel.score', { a: '<b>' + ok + '</b>', b: total }) : '';
+    markWide($('#sheet'));
     $$('#psteps button').forEach(function (b) { var r = D.getElementById('r' + b.getAttribute('data-row')); b.parentNode.className = r && r.classList.contains('locked') ? 'st-lock' : ''; });
   }
   function askMap(e) { var m = {}; e.rows.forEach(function (r, k) { r.asks.forEach(function (a, j) { m[k + '-' + j] = a; }); }); return m; }
@@ -435,14 +449,13 @@
     CUR = { name: 'formulas', ex: null }; renderNav('formulas'); renderPanel(null); setToolbar('Appendix A', esc(t('f.h')), '');
     page('<div class="print-head">SEAA 4243 · FEM by Hand · Formula sheet</div><section class="page"><h2><span class="n">A</span>' + esc(t('f.h')) + '</h2><div class="article drawer-like">' + formulasHtml(0) + '</div></section>');
   }
-  function idLink(id) { var it = byId[id]; var lab = id.replace(/^(ex|pp)-(\d+)-(\d+)$/, '$2.$3'); return it ? '<a href="#' + id + '" title="' + esc(strip(it.title)) + '">' + lab + (doneOf(it) ? ' ✓' : '') + '</a>' : '<span style="color:var(--muted)">' + lab + '</span>'; }
   function viewTypes() {
     CUR = { name: 'types', ex: null }; renderNav('types'); renderPanel(null); setToolbar('Appendix B', esc(t('types.h')), '');
     var h = '<section class="page"><h2><span class="n">B</span>' + esc(t('types.h')) + '</h2><p class="ov-count" style="margin-bottom:12px">' + esc(t('types.lead')) + '</p><div class="tblscroll"><table class="tbl typetbl"><thead><tr><th>' + esc(t('types.type')) + '</th><th>' + esc(t('types.ex')) + '</th><th>' + esc(t('types.pp')) + '</th></tr></thead><tbody>';
+    var k = 0;
     (B.types || []).forEach(function (g) {
       h += '<tr class="grp"><td colspan="3">' + esc(g.group) + '</td></tr>';
-      g.items.forEach(function (it) { var k = TYPES.map(function (x) { return x.type + '|' + x.group; }).indexOf(it.type + '|' + g.group);
-        h += '<tr><td><a href="#home" data-type="' + k + '">' + esc(it.type) + '</a></td><td>' + it.ids.filter(function (x) { return x[0] === 'e'; }).map(idLink).join(', ') + '</td><td>' + it.ids.filter(function (x) { return x[0] === 'p'; }).map(idLink).join(', ') + '</td></tr>'; });
+      g.items.forEach(function (it) { h += '<tr><td><a href="#home" data-type="' + (k++) + '" title="' + esc(t('ov.type')) + '">' + it.type + '</a></td><td>' + it.ex + '</td><td>' + it.pp + '</td></tr>'; });
     });
     page(h + '</tbody></table></div></section>');
   }
@@ -478,6 +491,7 @@
     if (el.closest('#tb-formulas')) { openFormulas(); return; }
     if (el.closest('#tb-print')) { window.print(); return; }
     if ((b = el.closest('[data-fj]'))) { var hh = $('[data-fs="' + b.getAttribute('data-fj') + '"]', b.closest('.drawer-body, .article')); if (hh) hh.scrollIntoView({ block: 'start' }); return; }
+    if ((b = el.closest('#ptoggle'))) { var po = $('#panel').classList.toggle('open'); b.setAttribute('aria-expanded', String(po)); return; }
     if ((b = el.closest('[data-row]'))) { var r = D.getElementById('r' + b.getAttribute('data-row')); if (r) r.scrollIntoView({ block: 'start' }); return; }
     // the sheet in Try-first mode
     if ((b = el.closest('.trybox .rv'))) { reveal(b.closest('.row').getAttribute('data-i')); return; }
@@ -499,7 +513,10 @@
     if ((b = el.closest('[data-ch]'))) { F.ch = +b.getAttribute('data-ch'); $$('[data-ch]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawList(); return; }
     if ((b = el.closest('#ov-todo'))) { F.todo = !F.todo; b.setAttribute('aria-pressed', String(F.todo)); drawList(); return; }
     if (el.closest('#ov-clear')) { F = { q: '', kind: 'all', ch: 0, type: -1, todo: false }; viewHome(); return; }
-    if (el.closest('#ov-reset')) { if (window.confirm(t('ov.resetq'))) { PR.ex = {}; PR.sq = {}; PR.pp = {}; PR.last = ''; savePR(); viewHome(); } return; }
+    if ((b = el.closest('#ov-reset'))) {   // asked twice on the button itself (a page inside a frame may not show a confirm box)
+      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = t('ov.resetq'); b.style.borderColor = 'var(--fail)'; b.style.color = 'var(--fail)'; setTimeout(function () { if (b.isConnected) { b.removeAttribute('data-sure'); b.textContent = t('ov.reset'); b.style.borderColor = ''; b.style.color = ''; } }, 6000); return; }
+      PR.ex = {}; PR.sq = {}; PR.pp = {}; PR.last = ''; savePR(); viewHome(); return;
+    }
     if ((b = el.closest('a[data-type]'))) { F = { q: '', kind: 'all', ch: 0, type: +b.getAttribute('data-type'), todo: false }; return; }
   });
   function viewStepsPanel() { var e = CUR.ex, ps = $('#psteps'); if (!e || !ps) return; ps.innerHTML = e.rows.map(function (r, k) { return '<li><button type="button" data-row="' + k + '"><span class="c">' + (r.type === 'step' ? r.n : '·') + '</span><span>' + (r.type === 'step' || r.type === 'other' ? r.title : esc(t('row.' + r.type))) + '</span></button></li>'; }).join(''); typeset(ps); applyMode(); }
@@ -531,6 +548,7 @@
   $('#btn-info').addEventListener('click', function () { var d = $('#guide'); $('#guide-title').textContent = t('guide.h'); $('#guide-body').innerHTML = guideHtml(); d.showModal(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs); } catch (e) {} }
   window.addEventListener('hashchange', route);
+  var rzT = 0; window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { markWide(view); }, 200); });
   window.addEventListener('beforeprint', function () { $$('.model[hidden], .ppans[hidden]').forEach(function (x) { x.setAttribute('data-ph', '1'); }); });
 
   /* ---------- start ---------- */

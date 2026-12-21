@@ -8,6 +8,8 @@ labels between the body text above and the caption), everything outside the box 
 copy of the page, and the page is written as SVG with the text as outlines, so that the figure
 looks exactly as in the book on every device. Boxes that the rule gets wrong are given by hand in
 figs/overrides.json ({"2.1": {"page": 24, "bbox": [x0, y0, x1, y1]}}, PDF points, page from 1).
+A drawing of the book that has no figure number (a sketch in the margin) is added there too, under the
+name "S<pdf page><letter>" with its printed caption: {"S59a": {"page": 59, "bbox": [...], "caption": "..."}}.
 Writes figs/fig-c-n.svg and figs/figs.json (number, caption, page, box). The PDF itself is not
 part of the repository. Needs PyMuPDF (a build-time tool only; nothing of it is shipped).
 """
@@ -126,7 +128,7 @@ def extract(pdf, num, pno, bb):
     page.apply_redactions(images=2, graphics=1, text=0)   # graphics=1: only what lies wholly outside; the crop hides the rest
     page.set_cropbox(bb)
     svg = page.get_svg_image(text_as_path=True)
-    return tidy_svg(svg, 'f' + num.replace('.', '_') + '_')
+    return tidy_svg(svg, 'f' + num.replace('.', '_') + '_')   # "f2_3_" or "fS59a_"
 
 
 def main():
@@ -167,8 +169,10 @@ def main():
             pix = doc[pno - 1].get_pixmap(clip=pad, dpi=150)
             pix.save(os.path.join(sheets, name + '-context.png'))
     def key(e):
-        a, b = e['num'].split('.')[:2]
-        return (int(a) if a.isdigit() else 99, int(re.sub(r'\D', '', b) or 0), e['num'])
+        if not re.match(r'^\d+\.\d+$', e['num']):      # unnumbered margin drawings "S<pdf page><letter>" come last
+            return (999, int(re.sub(r'\D', '', e['num']) or 0), e['num'])
+        a, b = e['num'].split('.')
+        return (int(a), int(b), e['num'])
     meta.sort(key=key)
     if not only:
         json.dump(meta, open(os.path.join(FIGS, 'figs.json'), 'w'), indent=1, ensure_ascii=False)

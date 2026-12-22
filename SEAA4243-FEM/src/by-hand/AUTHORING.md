@@ -85,6 +85,10 @@ Directives are single lines:
 - `::sketch 131 | what the drawing shows` marks a drawing of the book that has **no** figure number (a small diagram
   inside a solution, a sketch in a margin). The number is the PDF page. It is replaced later by the drawing itself.
   Tables, matrices and formulas are never sketches: transcribe them.
+- `::figure S107a` (an "S", the PDF page, a letter) is such a drawing after it has been cut out of the book
+  (`figs/overrides.json`, shown without a figure number, with its printed caption if it has one). Where a file
+  already has this line, the drawing is in place: **leave the line as it is**, never turn it back into `::sketch`
+  and never describe the drawing in words beside it. Check only that it stands in the step where the book prints it.
 - `::ask label | value | unit` (examples and practice problems) is one value the student can type to be checked.
   `label` is short and may hold mathematics (`$D_2$`, `$\sigma^1$ (strain route)`); `value` is the number as the book
   prints it, in the unit given, written plainly or with `e` (`8.798e-6`, `-44.66`, `0.6875`); `unit` is text or

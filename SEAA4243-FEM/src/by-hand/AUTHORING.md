@@ -257,3 +257,9 @@ It must print `ok`. Then read every line it prints:
   pages; make sure none of them belongs to your item.
 - `wide formula …`: break that formula over lines.
 - The `shots:` images are the rendered file: look at every one and compare with the page images, formula by formula.
+
+**A question that uses the figure of another one.** Write the statement as the book does ("For the element of
+Example 9.2 (Figure 9.3), …") and add nothing. The page shows that figure again under the statement by itself, with a
+line that says where it comes from: the figures the statement cites, else the figure of the first example or practice
+problem it names. Do not copy a `::figure` line into such a statement: the build counts each figure once, where the
+book prints it.

@@ -169,6 +169,27 @@ const ok = (c, msg) => { if (c) passes++; else { fails++; console.log('FAIL ' + 
     console.log(`calculations set downwards at ${w} px: ${tot.lines} lines, ${tot.one} one-line and ${tot.col} stacked chains, ${tot.alt} displays set as rows, ${tot.scaled} set smaller than 90%, ${tot.wide} scrolling sideways, ${lost} example(s) with changed words or symbols`);
     await s2.close();
   }
+  // ---- a question that builds on another one shows that figure again under its statement (never a figure twice, never an empty one)
+  {
+    const want = await p.evaluate(() => { const B = window.BOOK, o = []; const cites = (h) => /data-figref="|href="#(?:ex|pp)-\d+-\d+"/.test(h), own = (h) => /data-fig="/.test(h);
+      for (const c of B.chapters) { for (const e of c.examples) o.push({ id: e.id, route: e.id, sel: '.casebox', cites: cites(e.problem), own: own(e.problem) });
+        for (const q of c.practice.items) o.push({ id: q.id, route: 'ch-' + c.n + '-pp', sel: '#' + q.id, cites: cites(q.html), own: own(q.html) });
+        for (const q of c.short.items) o.push({ id: q.id, route: 'ch-' + c.n + '-sq', sel: '#' + q.id, cites: cites(q.q), own: false }); }
+      return o; });
+    let nAgain = 0, cur = '';
+    for (const it of want) {
+      if (it.route !== cur) { await go(p, it.route); cur = it.route; }
+      const r = await p.evaluate((sel) => { const c = document.querySelector(sel); if (!c) return null; const ag = [...c.querySelectorAll(':scope > .cb-text > figure.fig.again, :scope > .txt > figure.fig.again')];
+        return { again: ag.length, drawn: ag.filter((f) => f.querySelector('svg') && f.querySelector('.again-note a')).length, dup: ag.filter((f) => c.querySelectorAll('figure.fig[data-fig="' + f.getAttribute('data-fig') + '"]').length > 1).length }; }, it.sel);
+      if (!r) { ok(false, `${it.id}: its card is not on the page`); continue; }
+      if (it.own) ok(r.again === 0, `${it.id}: prints its own figure, yet another one is shown again`);
+      else if (it.cites) { ok(r.again >= 1, `${it.id}: cites a figure or another question but shows no figure`); nAgain += r.again ? 1 : 0; }
+      else ok(r.again === 0, `${it.id}: shows a figure again without citing anything`);
+      ok(r.drawn === r.again && r.dup === 0, `${it.id}: a figure shown again is empty, has no source line, or is shown twice`);
+    }
+    ok(nAgain >= 25, `only ${nAgain} questions show the figure of the question they build on`);
+    console.log(`figures shown again under a question that builds on another one: ${nAgain}`);
+  }
   await b.close();
   console.log(`${passes} checks passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);

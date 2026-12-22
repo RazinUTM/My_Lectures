@@ -17,6 +17,15 @@ Exception: the worked examples in the Examples tabs are adapted from the draft b
 and are published here with its authors' permission. Rights in them remain with those authors;
 the CC BY-NC-SA licence above does not extend to them.
 
+Exception: the page *FEM by Hand: Worked Solutions* (`by-hand/`, sources in `src/by-hand/content/` and
+`src/by-hand/figs/`) reproduces the text, the solutions and the figures of the draft book *Finite Element
+Method: Solving Problems by Hand, Step by Step* (Ahmad Razin Zainal Abidin, Yip Bao Fang and Airil Yasreen
+Mohd Yassin), for the students of SEAA 4243, with its authors' permission. All rights in that content remain
+with the authors: it is not covered by the CC BY-NC-SA licence and may not be redistributed, adapted or sold.
+The page's engine and build tools (`src/by-hand/app/`, `src/by-hand/tools/`) are code, under the MIT licence
+below. The page typesets its formulas with KaTeX (MIT License, Copyright (c) 2013-2020 Khan Academy and other
+contributors; `src/by-hand/vendor/katex/LICENSE`), whose fonts are under the SIL Open Font License 1.1.
+
 Exception: the lecturer's avatar (the illustrated portrait in `shared/avatar/`, in the Explorers and
 on the slides) is a likeness of Ahmad Razin Zainal Abidin. All rights reserved: it is not covered by
 the CC BY-NC-SA licence and may not be reused or adapted.

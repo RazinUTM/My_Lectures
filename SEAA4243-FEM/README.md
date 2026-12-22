@@ -21,6 +21,7 @@ Website: <https://razinutm.github.io/My_Lectures/SEAA4243-FEM/>
 | Plane Stress, Part 2 | [`04-plane-stress-2/`](04-plane-stress-2/) | Galerkin, [B], the 8 × 8 [k], consistent loads, assembly, the cantilever solved and checked |
 | Plane Stress, Part 3 | [`05-plane-stress-3/`](05-plane-stress-3/) | stress recovery, principal and von Mises stresses, accuracy and singularities, the 8-node element, the project |
 | ANSYS demo | [`06-ansys-demo/`](06-ansys-demo/) | the plate and the cantilever rebuilt in Workbench, four wrong models, verification against validation and the stage gates of the project |
+| FEM by Hand: Worked Solutions | [`by-hand/`](by-hand/) | the companion draft book as calculation sheets: all 68 worked examples, the short questions and the practice problems of its ten chapters, step by step, with a Try-first mode that checks the reader's own numbers, the formula sheet and the question types (sources and build: [`src/by-hand/`](src/by-hand/)) |
 
 The pages follow the lecturer's T&L app template, the same as the SEAA 4333 Units: a header with the
 way back (For My Students › My Lectures › SEAA 4243 › part), the lecturer's email, a foldable
@@ -43,6 +44,7 @@ SEAA4243-FEM/
 │   ├── slides/deck.html      slide sections, loaded by the Slides tab
 │   ├── slides/img/           slide images
 │   └── pdf/                  slides as PDF
+├── by-hand/index.html        FEM by Hand: Worked Solutions, one self-contained page (built from src/by-hand/)
 ├── labs/                     the Explorers (interactive, also linked by QR codes in the slides)
 ├── code/                     companion Python code and READMEs (the pages zip them on download)
 ├── tutor/                    course.json and extra/ for Dr RJ (each part folder has its own tutor/)

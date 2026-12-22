@@ -132,31 +132,41 @@ const ok = (c, msg) => { if (c) passes++; else { fails++; console.log('FAIL ' + 
   // ---------- without storage ----------
   const q = await mk(1280, 800); await q.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
   const e1 = errs.length; await q.goto(url + '#' + (ex ? ex.id : 'home')); await q.waitForTimeout(300); ok(errs.length === e1 && (await q.locator('#view').textContent()).length > 200, 'the page fails when storage is blocked: ' + errs.slice(e1).join(' | '));
-  // ---- calculations set downwards: a chain's continuation lines start with "=" under the "=" of its first line, and no text is lost
+  // ---- calculations set downwards: no word and no symbol is lost, nothing sticks out of the sheet on a phone, and short lines stay whole
   const bk = { ex: await p.evaluate(() => { const o = []; for (const c of window.BOOK.chapters) for (const e of c.examples) o.push({ id: e.id, rows: e.rows.map((r) => r.html).join('') }); return o; }) };
   for (const [w, h] of [[1440, 900], [390, 800]]) {
-    const s2 = await mk(w, h); let lines = 0, chains = 0, off = 0, lost = 0;
+    const s2 = await mk(w, h); const tot = { lines: 0, col: 0, one: 0, alt: 0, wide: 0, scaled: 0 }; let lost = 0;
     for (const e of bk.ex) {
       await go(s2, e.id);
       const r = await s2.evaluate(([html]) => {
-        const strip = (x) => x.replace(/\s+/g, '');
+        const strip = (x) => x.replace(/\s+/g, ''), norm = (x) => x.replace(/\\displaystyle|\\qquad|\\quad|\\ |\{\}|\s+/g, '');
         const src = document.createElement('div'); src.innerHTML = html;
-        const plain = (root) => { const c = root.cloneNode(true); c.querySelectorAll('.katex-mathml, .ans, aside, table, d-m, i-m, figure').forEach((x) => x.remove()); return strip(c.textContent); };
-        const a = plain(src), b = [...document.querySelectorAll('#sheet .calc .body')].map((x) => plain(x)).join('');
-        let off = 0, chains = 0;
-        document.querySelectorAll('#sheet .cl.cont').forEach((c) => {
-          const h = c._head, x = h && h.querySelector('.mrel:not(.mtight)'), y = c.querySelector('.mrel:not(.mtight)'); if (!x || !y) return; chains++;
-          const d = Math.abs(x.getBoundingClientRect().left - y.getBoundingClientRect().left), wide = x.getBoundingClientRect().left - c.getBoundingClientRect().left > c.parentNode.getBoundingClientRect().width * 0.45;
-          if (d > 2 && !wide) off++;
-        });
-        return { lines: document.querySelectorAll('#sheet .cl').length, chains, off, lost: a === b ? 0 : 1 };
+        const drop = '.katex-mathml, .ans, aside, table, d-m, i-m, figure';
+        const plain = (root) => { const c = root.cloneNode(true); c.querySelectorAll(drop).forEach((x) => x.remove()); return strip(c.textContent); };
+        const tex = (root, rendered) => { const c = root.cloneNode(true); c.querySelectorAll('.ans, aside, table, d-m, figure, .eqb').forEach((x) => x.remove()); return norm([...c.querySelectorAll('i-m')].map((x) => rendered ? x.querySelector('annotation').textContent : x.textContent).join('')); };
+        const bodies = [...document.querySelectorAll('#sheet .calc .body')];
+        const words = plain(src) === bodies.map((x) => plain(x)).join(''), maths = tex(src, false) === bodies.map((x) => tex(x, true)).join('');
+        // a display set again as rows holds the symbols of the display it stands for, in the same order
+        const env = (x) => norm(x.replace(/\\(?:begin|end)\{(?:aligned|gathered)\}|\\\\(?:\s*\[[^\]]*\])?|&/g, ''));
+        let blocks = 0; document.querySelectorAll('#sheet .eqsw').forEach((sw) => { const a = env(sw.firstChild.querySelector('annotation').textContent), b = env([...sw.lastChild.querySelectorAll('annotation')].map((x) => x.textContent).join('')); if (a !== b) blocks++; });
+        // mathematics that sticks out of its column without a scroller, and a page that scrolls sideways
+        let clip = 0; document.querySelectorAll('#sheet .katex').forEach((k) => { const rc = k.getBoundingClientRect(); if (!rc.width || k.closest('.wide, .tblscroll, table, .res')) return; const lim = (k.closest('.body, .out') || document.querySelector('#sheet')).getBoundingClientRect().right; if (rc.right > lim + 1.5) clip++; });
+        const q = (x) => document.querySelectorAll('#sheet ' + x).length;
+        // a short chain that fits must not be cut: in a line set as a column, the pieces side by side would be wider than the line or than 24 em
+        return { words, maths, blocks, clip, hover: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          lines: q('.cl'), col: q('.cl.eqn.g > .rh:not(.one)'), one: q('.cl.eqn.g > .rh.one'), alt: q('.eqsw.alt'), wide: q('.wide'), scaled: [...document.querySelectorAll('#sheet d-m, #sheet .eqb, #sheet .cl.eqn')].filter((x) => x.style.fontSize && parseFloat(x.style.fontSize) < 90).length };
       }, [e.rows]);
-      lines += r.lines; chains += r.chains; off += r.off; lost += r.lost;
-      ok(r.lost === 0, `${e.id} (${w} px): the words of the steps changed when the calculations were set downwards`);
-      ok(r.off === 0, `${e.id} (${w} px): ${r.off} continuation line(s) do not start under the "=" of their chain`);
+      for (const k in tot) tot[k] += r[k];
+      if (!r.words || !r.maths) lost++;
+      ok(r.words, `${e.id} (${w} px): the words of the steps changed when the calculations were set downwards`);
+      ok(r.maths, `${e.id} (${w} px): the mathematics of the running text changed when the calculations were set downwards`);
+      ok(r.blocks === 0, `${e.id} (${w} px): ${r.blocks} display(s) set as rows do not hold the symbols of the book's display`);
+      ok(r.clip === 0, `${e.id} (${w} px): ${r.clip} formula(s) stick out of the column without a scroller`);
+      ok(!r.hover, `${e.id} (${w} px): the page scrolls sideways`);
     }
-    ok(lines > 500 && chains > 100, `calculations set downwards (${w} px): only ${lines} lines and ${chains} chains`);
-    console.log(`calculations set downwards at ${w} px: ${lines} lines, ${chains} continuation lines, ${off} out of line, ${lost} example(s) with changed words`);
+    ok(tot.lines > 500 && tot.one > 100 && tot.col > 40, `calculations set downwards (${w} px): ${JSON.stringify(tot)}`);
+    if (w < 500) ok(tot.wide <= 12, `at ${w} px ${tot.wide} formulas need sideways scrolling (only the large matrices should)`); else ok(tot.wide === 0 && tot.scaled === 0, `at ${w} px ${tot.wide} formulas scroll and ${tot.scaled} are set smaller`);
+    console.log(`calculations set downwards at ${w} px: ${tot.lines} lines, ${tot.one} one-line and ${tot.col} stacked chains, ${tot.alt} displays set as rows, ${tot.scaled} set smaller than 90%, ${tot.wide} scrolling sideways, ${lost} example(s) with changed words or symbols`);
     await s2.close();
   }
   await b.close();

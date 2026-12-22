@@ -72,7 +72,7 @@ The cantilever of Figure 10.5c ($L = 3$ m, $EI = 3.0 \times 10^{4}\ \mathrm{kN\,
 :::
 
 ::ask tip deflection $w$ | -0.90 | mm
-::ask tip rotation $\theta$ | 0 | rad
+::ask tip rotation $\theta$ | 0 | -
 ::ask $b_1$ | 12 | kN
 ::ask $b_2$ | 18 | kN.m
 ::ask $M(0)$ | -18 | kN.m

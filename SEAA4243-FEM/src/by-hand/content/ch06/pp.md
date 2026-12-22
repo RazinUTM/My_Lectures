@@ -20,11 +20,11 @@ $$
 that is 0.48, 0.1, 0.3333, $-0.0833$ in the pattern of (6.2).
 :::
 
-::ask $12EI/L^3$ | 1.8432 | kN/m
-::ask $4EI/L$ | 3.84 | kN.m
-::ask entry $(1, 1)$ of $[k_G]$ | 0.48 | $\mathrm{m^{-1}}$
-::ask entry $(2, 2)$ of $[k_G]$ | 0.3333 | m
-::ask entry $(2, 4)$ of $[k_G]$ | -0.0833 | m
+::ask $12EI/L^3$ | 1.8432 | -
+::ask $4EI/L$ | 3.84 | -
+::ask entry $(1, 1)$ of $[k_G]$ | 0.48 | -
+::ask entry $(2, 2)$ of $[k_G]$ | 0.3333 | -
+::ask entry $(2, 4)$ of $[k_G]$ | -0.0833 | -
 
 # Practice Problem 6.2 — Pinned–pinned column, one element
 

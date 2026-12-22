@@ -161,16 +161,19 @@
   function figCap(num) { var f = B.figs[num]; return (isSketch(num) ? '' : '<b>' + t('fig') + ' ' + num + '</b>&ensp;') + (f ? f.caption : ''); }
 
   /* ---------- calculations set downwards ----------
-     The book runs a calculation on inside the line of a paragraph. On the sheet every sentence of a calculation takes a line of its own,
-     a chain a = b = c goes down with its equals signs under one another, and a display with several equalities is set the same way.
-     Only line breaks are added: no word and no symbol changes. */
+     The book runs a calculation on inside the line of a paragraph. On the sheet every sentence of a calculation takes a line of its own.
+     A chain a = b = c is cut into pieces "= b", "= c" that the browser sets side by side while they fit and under one another, in line
+     with the first "=", when they do not: the same rule gives short lines on a phone and fuller ones on a wide screen. A display of the
+     book that is a chain or an aligned block is set the same way, so that it never runs out of a narrow screen. Only line breaks are
+     added: no word and no symbol changes. */
   var CHAIN = { '=': 1, '\\approx': 1, '\\simeq': 1, '\\equiv': 1 }, ARROW = { '\\Rightarrow': 1, '\\Longrightarrow': 1, '\\implies': 1, '\\Leftrightarrow': 1 }, QUAD = { '\\quad': 1, '\\qquad': 1 };
+  function texTok(tex, i) { return /^\\(?:[a-zA-Z]+|[\s\S])?/.exec(tex.slice(i))[0]; }
   function scanTex(tex) {   // the relations, arrows and wide spaces at the top level of a formula; null if it is set in rows already or its brackets do not balance
     var out = [], d = 0, i = 0, m, c;
     while (i < tex.length) {
       c = tex.charAt(i);
       if (c === '\\') {
-        m = /^\\(?:[a-zA-Z]+|[\s\S])?/.exec(tex.slice(i))[0];
+        m = texTok(tex, i);
         if (m === '\\begin' || m === '\\{') d++; else if (m === '\\end' || m === '\\}') d--;
         else if (d === 0) { if (m === '\\\\' || m === '\\tag') return null; if (CHAIN[m] || ARROW[m] || QUAD[m]) out.push({ i: i, n: m.length, k: CHAIN[m] ? 'rel' : ARROW[m] ? 'arrow' : 'quad' }); }
         if (d < 0) return null; i += m.length; continue;
@@ -181,41 +184,109 @@
     }
     return d === 0 ? out : null;
   }
+  function topSplit(tex, rows) {   // an aligned block cut into its rows (at \\) or a row into its cells (at &), at the top level only
+    var out = [], d = 0, i = 0, a = 0, m, c, sp;
+    while (i < tex.length) {
+      c = tex.charAt(i);
+      if (c === '\\') {
+        m = texTok(tex, i);
+        if (m === '\\begin' || m === '\\{') d++; else if (m === '\\end' || m === '\\}') d--;
+        else if (m === '\\\\' && d === 0 && rows) { out.push(tex.slice(a, i)); i += 2; sp = /^\s*\[[^\]]*\]/.exec(tex.slice(i)); if (sp) i += sp[0].length; a = i; continue; }
+        i += m.length; continue;
+      }
+      if (c === '{' || c === '(' || c === '[') d++; else if (c === '}' || c === ')' || c === ']') d--;
+      else if (c === '&' && d === 0 && !rows) { out.push(tex.slice(a, i)); a = i + 1; }
+      i++;
+    }
+    out.push(tex.slice(a)); return out;
+  }
   function texSegs(tex) {   // the formula cut at its arrows and wide spaces: [{pre, body, rels: [offsets in body]}]
     var marks = scanTex(tex); if (!marks) return null;
     var segs = [], a = 0, pre = '';
-    function push(e) { var body = tex.slice(a, e), rels = []; marks.forEach(function (k) { if (k.k === 'rel' && k.i >= a && k.i < e) rels.push(k.i - a); }); if (body.trim() || pre) segs.push({ pre: pre, body: body, rels: rels }); }
-    marks.forEach(function (k) { if (k.k === 'rel') return; push(k.i); a = k.i + k.n; pre = k.k === 'arrow' ? tex.substr(k.i, k.n) + '\\ ' : ''; });
-    push(tex.length);
+    function push(e) { var body = tex.slice(a, e), rels = []; if (!body.trim()) return; marks.forEach(function (k) { if (k.k === 'rel' && k.i >= a && k.i < e) rels.push(k.i - a); }); segs.push({ pre: pre, body: body, rels: rels }); pre = ''; }
+    marks.forEach(function (k) { if (k.k === 'rel') return; push(k.i); a = k.i + k.n; if (k.k === 'arrow') pre = tex.substr(k.i, k.n) + '\\ '; });
+    push(tex.length); if (pre && segs.length) segs[segs.length - 1].body += ' ' + pre.replace(/\\ $/, '');
     return segs;
   }
   function isEq(tex) { var m = scanTex(tex); return !!m && m.some(function (k) { return k.k === 'rel'; }); }
-  function texOk(tex, display) { try { window.katex.renderToString(tex, { displayMode: !!display, throwOnError: true, strict: 'ignore', macros: MACROS, trust: false }); return true; } catch (e) { return false; } }
-  function texRows(tex) {   // a formula in a line of text as rows [{tex, cont}], or null when it stays whole
-    if (tex.length < 30) return null;
-    var segs = texSegs(tex), rows = []; if (!segs) return null;
-    segs.forEach(function (g) {
-      if (g.rels.length < 2 || g.body.length < 26) { rows.push({ tex: g.pre + g.body, cont: false }); return; }
-      rows.push({ tex: g.pre + g.body.slice(0, g.rels[1]), cont: false });
-      for (var j = 1; j < g.rels.length; j++) rows.push({ tex: '{}' + g.body.slice(g.rels[j], j + 1 < g.rels.length ? g.rels[j + 1] : g.body.length), cont: true });
+  function texOk(tex, pre) { try { window.katex.renderToString((pre || '') + tex, { displayMode: false, throwOnError: true, strict: 'ignore', macros: MACROS, trust: false }); return true; } catch (e) { return false; } }
+  function whole(tex, pre) { return scanTex(tex) !== null && texOk(tex, pre); }
+  function chunks(g, from, out) { for (var j = from; j < g.rels.length; j++) out.push('{}' + g.body.slice(g.rels[j], j + 1 < g.rels.length ? g.rels[j + 1] : g.body.length)); }
+  function upto2(g) { return g.body.slice(0, g.rels.length > 1 ? g.rels[1] : g.body.length); }
+  function clean(a) { return a.map(bare).filter(Boolean); }
+  /* a formula of the running text as its left side and its pieces: "a = b = c" gives {lhs: 'a', pcs: ['{}= b', '{}= c']}; null when it has no relation */
+  function texPieces(tex, pre) {
+    var segs = texSegs(tex); if (!segs || !segs.length || !segs[0].rels.length) return null;
+    var lhs = '', pcs = [];
+    segs.forEach(function (g, s) {
+      if (!g.rels.length) { pcs.push(g.pre + g.body); return; }
+      if (s === 0) { lhs = bare(g.body.slice(0, g.rels[0])); chunks(g, 0, pcs); } else { pcs.push(g.pre + upto2(g)); chunks(g, 1, pcs); }
     });
-    if (rows.length < 2) return null;
-    for (var i = 0; i < rows.length; i++) { rows[i].tex = rows[i].tex.trim(); if (!texOk(rows[i].tex)) return null; }
+    pcs = clean(pcs);
+    if ((lhs && !texOk(lhs, pre)) || !pcs.length || pcs.some(function (x) { return !texOk(x, pre); })) return null;
+    return { lhs: lhs, pcs: pcs };
+  }
+  function rhsPieces(tex) {   // the right-hand cell of an aligned row, "= b = c" or "\Rightarrow c = d", as pieces
+    var segs = texSegs(tex), pcs = []; if (!segs) return [tex.trim()];
+    segs.forEach(function (g, s) {
+      if (!g.rels.length) { pcs.push(g.pre + g.body); return; }
+      if (s === 0 && !g.body.slice(0, g.rels[0]).trim()) chunks(g, 0, pcs); else { pcs.push(g.pre + upto2(g)); chunks(g, 1, pcs); }
+    });
+    return clean(pcs);
+  }
+  /* a display as rows {lhs, pcs} or {full}: a line "a = b = c, \quad d = e" gives one row for each formula; an aligned or gathered block
+     of the book gives its own rows, each pair of cells "left & = right" one row. null when a part of it is not a whole formula. */
+  function bare(x) { return x.replace(/^(?:\s+|\\qquad(?![a-zA-Z])|\\quad(?![a-zA-Z])|\\ )+/, '').replace(/(?:\s+|\\qquad|\\quad|\\ )+$/, ''); }
+  function lineRows(tex, rows) {
+    var segs = texSegs(tex), cur = null; if (!segs) return false;
+    segs.forEach(function (g) {
+      if (!g.rels.length) { var x = bare(g.pre + g.body); if (!x) return; if (cur && cur.pcs) cur.pcs.push(x); else { cur = { full: x }; rows.push(cur); } return; }
+      if (cur && cur.pcs && g.pre) { cur.pcs.push(g.pre + upto2(g)); chunks(g, 1, cur.pcs); return; }
+      cur = { lhs: bare(g.pre + g.body.slice(0, g.rels[0])), pcs: [] }; chunks(g, 0, cur.pcs); rows.push(cur);
+    });
+    return true;
+  }
+  function displayRows(tex) {
+    var m = /^\s*\\begin\{(aligned|gathered)\}([\s\S]*)\\end\{\1\}\s*([.,;:]?)\s*$/.exec(tex), rows = [], ok = true, D2 = '\\displaystyle ';
+    if (m) {
+      topSplit(m[2], true).forEach(function (r) {
+        if (!r.trim() || !ok) return; var c = m[1] === 'aligned' ? topSplit(r, false) : [r], k, a, b, last;
+        if (c.length === 1) { ok = lineRows(c[0], rows); return; }
+        for (k = 0; k < c.length; k += 2) {
+          a = bare(c[k]); b = k + 1 < c.length ? bare(c[k + 1]) : ''; last = rows[rows.length - 1];
+          if (!a && !b) continue;
+          if (!b) { rows.push({ full: a }); continue; }
+          if (!a) { if (!isEq(b) && last && last.pcs && k) last.pcs[last.pcs.length - 1] += '\\quad ' + b; else if (/^(?:\{\}\s*)?(?:=|\\approx|\\simeq)/.test(b) && last && last.pcs) rhsPieces(b).forEach(function (x) { last.pcs.push(x); }); else ok = lineRows(b, rows) && ok; continue; }
+          rows.push({ lhs: a, pcs: rhsPieces(b) });
+        }
+      });
+      if (ok && m[3] && rows.length) { var z = rows[rows.length - 1]; if (z.full !== undefined) z.full += m[3]; else z.pcs[z.pcs.length - 1] += m[3]; }
+    } else ok = lineRows(tex, rows);
+    if (!ok || !rows.length) return null;
+    var n = -1;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.full === undefined) { r.pcs = clean(r.pcs); if (!r.pcs.length) { if (!r.lhs) return null; r.full = r.lhs; } }
+      if (r.full !== undefined ? !whole(r.full, D2) : (r.lhs && !whole(r.lhs, D2)) || r.pcs.some(function (x) { return !whole(x, D2); })) return null;
+      n += r.full !== undefined ? 1 : r.pcs.length;
+    }
+    rows.al = !!m; rows.n = n;   // n: the places where the display can be cut
     return rows;
   }
-  function texAligned(tex) {   // a display with a chain or with several formulas, as one aligned block; null when it stays as it is
-    if (tex.length < 40) return null;
-    var segs = texSegs(tex), lines = [], n = 0; if (!segs) return null;
-    for (var i = 0; i < segs.length; i++) {
-      var g = segs[i]; if (!g.rels.length) return null;
-      var chain = g.rels.length > 1 && g.body.length >= 26, end = chain ? g.rels[1] : g.body.length;
-      lines.push(g.pre + g.body.slice(0, g.rels[0]) + '&' + g.body.slice(g.rels[0], end));
-      if (chain) for (var j = 1; j < g.rels.length; j++) lines.push('&' + g.body.slice(g.rels[j], j + 1 < g.rels.length ? g.rels[j + 1] : g.body.length));
-      n++;
-    }
-    if (lines.length < 2) return null;
-    var out = '\\begin{aligned} ' + lines.map(function (x) { return x.trim(); }).join(' \\\\[2pt] ') + ' \\end{aligned}';
-    return texOk(out, true) ? out : null;
+  function mk(tag, cls) { var e = D.createElement(tag); if (cls) e.className = cls; return e; }
+  function im(tex, pre) { var e = D.createElement('i-m'); e.textContent = (pre || '') + tex; return e; }
+  function piece(tex, pre) { var p = mk('span', 'pc'); p.appendChild(im(tex, pre)); return p; }
+  function addPieces(box, pcs, pre) { var last = null; pcs.forEach(function (x) { last = piece(x, pre); box.appendChild(last); }); return last; }
+  function displayBlock(el) {   // beside the display of the book, the same display as rows that can wrap; layoutEq shows one of the two
+    var rows = displayRows(el.textContent), D2 = '\\displaystyle '; if (!rows) return;
+    var sw = mk('div', 'eqsw' + (rows.al ? ' al' : '') + (/\\begin\{(?:[bBpvV]?matrix|array|cases)\}/.test(el.textContent) ? ' mx' : '')), b = mk('div', 'eqb' + (rows.al ? ' al' : '')); sw.setAttribute('data-n', rows.n);
+    rows.forEach(function (r) {
+      if (r.full !== undefined) { var f = mk('span', 'ef'); f.appendChild(im(r.full, D2)); b.appendChild(f); return; }
+      var l = mk('span', 'el'), rh = mk('span', 'er'); if (r.lhs) l.appendChild(im(r.lhs, D2));
+      addPieces(rh, r.pcs, D2);
+      b.appendChild(l); b.appendChild(rh);
+    });
+    el.parentNode.replaceChild(sw, el); sw.appendChild(el); sw.appendChild(b);
   }
   var ABBR = /(?:\b(?:Eqs?|Figs?|No|vs|cf|Sec|approx|e\.g|i\.e)|\([A-Za-z0-9])$/;
   function sentences(text) {   // a text cut after the full stops (and check marks) that end a sentence: ['…. ', '…']
@@ -229,6 +300,28 @@
     return out;
   }
   var JOIN = /^([\s\S]*?)(\s*)\b((?:and|so|then|hence|or|thus|giving|while|where|but|with|i\.e\.)\s*)$/;
+  function eqRow(items) {   // one line of a calculation: what stands before the first "=" on the left, the pieces "= …" to its right
+    var k = -1, lead = 0, maths = 0, tail = 0, i, it;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (k < 0) { if (it.pz) k = i; else if (it.t !== undefined) lead += it.t.length; else if (it.el) lead += it.el.textContent.length; else maths++; }
+      else if (it.t !== undefined) tail += it.t.length; else if (it.el) tail += it.el.textContent.length; else tail += 6;
+    }
+    var grid = k >= 0 && lead <= 30 && maths <= 1 && tail <= 30, row = mk('span', 'cl eqn ' + (grid ? 'g' : 'flow')), lh = grid ? mk('span', 'lh') : row, rh = grid ? mk('span', 'rh') : row;
+    if (grid) { row.appendChild(lh); row.appendChild(rh); }
+    var last = null;   // in a grid row, what follows a piece (a unit, a comma, a few words) stays with that piece
+    items.forEach(function (it, n) {
+      var box = grid && n < k ? lh : grid && last ? last : rh;
+      if (it.t !== undefined) { box.appendChild(D.createTextNode(it.t)); return; }
+      if (it.el) { box.appendChild(it.el); return; }
+      if (!it.pz) { box.appendChild(it.m); return; }
+      var pcs = it.pz.pcs.slice();
+      if (it.pz.lhs) { if (grid && n === k) lh.appendChild(im(it.pz.lhs)); else pcs[0] = it.pz.lhs + ' ' + pcs[0].replace(/^\{\}/, ''); }
+      if (grid && last && last.lastChild.nodeType === 3 && /\s$/.test(last.lastChild.nodeValue)) rh.appendChild(D.createTextNode(' '));   // a space at the end of a piece would be lost
+      last = addPieces(rh, pcs);
+    });
+    return row;
+  }
   function stackPara(P) {
     var kids = [].slice.call(P.childNodes), i, sents = [[]], last = sents[0];
     for (i = 0; i < kids.length; i++) if (kids[i].nodeType === 1 && !/^(I-M|B|I|EM|STRONG|A|SPAN|SUB|SUP|CODE|BR)$/.test(kids[i].tagName)) return;
@@ -242,53 +335,78 @@
     if (!last.length) sents.pop();
     var any = false;
     sents.forEach(function (sn) {
-      var math = 0, text = 0, big = 0, split = false, lead = false;
+      var math = 0, text = 0, big = 0, chain = false, lead = false;
       sn.forEach(function (k, j) {
-        if (k.t) text += k.t.length; else if (k.el) text += k.el.textContent.length;
-        else { math += k.tex.length; k.eq = isEq(k.tex); k.rows = k.eq ? texRows(k.tex) : null; k.lead = /^\s*(?:\{\}\s*)?(?:=|\\approx|\\simeq)/.test(k.tex); if (k.eq && k.tex.length >= 16) big++; if (k.rows) split = true; if (k.lead && j) lead = true; }
+        if (k.t !== undefined) text += k.t.length; else if (k.el) text += k.el.textContent.length;
+        else { math += k.tex.length; k.eq = isEq(k.tex); k.pz = k.eq ? texPieces(k.tex) : null; k.lead = /^\s*(?:\{\}\s*)?(?:=|\\approx|\\simeq)/.test(k.tex); if (k.eq && k.tex.length >= 16) big++; if (k.pz && k.pz.pcs.length > 1 && k.tex.length >= 30) chain = true; if (k.lead && j) lead = true; }
       });
-      sn.calc = split || lead || big >= 2 || (big === 1 && math >= 0.6 * text);
+      sn.calc = chain || lead || big >= 2 || (big === 1 && math >= 0.6 * text);
       if (sn.calc) any = true;
     });
     if (!any) return;
-    var rows = [], cur = null, head = null;
-    function row(cls) { cur = D.createElement('span'); cur.className = 'cl ' + cls; rows.push(cur); return cur; }
+    var rows = [], cur = null, items = null;
+    function flush() { if (items && items.length) rows.push(eqRow(items)); items = null; }
     sents.forEach(function (sn) {
-      if (!sn.calc) { if (!cur || cur.className !== 'cl prose') row('prose'); sn.forEach(function (k) { cur.appendChild(k.t ? D.createTextNode(k.t) : k.m || k.el); }); return; }
-      row('eqn'); var prev = null, gap = null, gaps = 0;
+      if (!sn.calc) { flush(); if (!cur) { cur = mk('span', 'cl prose'); rows.push(cur); } sn.forEach(function (k) { cur.appendChild(k.t !== undefined ? D.createTextNode(k.t) : k.m || k.el); }); return; }
+      flush(); cur = null; items = []; var prev = null, gap = null, gaps = 0;
       sn.forEach(function (k) {
-        if (k.t) { gap = D.createTextNode(k.t); gaps++; cur.appendChild(gap); return; }
-        if (k.el) { gaps += 2; cur.appendChild(k.el); return; }
-        if (k.lead && cur.childNodes.length) { row('eqn cont'); cur._head = head; }
-        else if (k.eq && prev && gaps === 1 && gap.nodeValue.length <= 22 && (prev.tex.length >= 16 || k.tex.length >= 16)) {
-          var g = gap.nodeValue, c = Math.max(g.lastIndexOf(','), g.lastIndexOf(';'), g.lastIndexOf(':')), m = c < 0 ? JOIN.exec(g) : null, a = c >= 0 ? g.slice(0, c + 1) : m ? m[1] : null, b = c >= 0 ? g.slice(c + 1).replace(/^\s+/, '') : m ? m[3] : '';
-          if (a !== null) { gap.nodeValue = a; row('eqn'); if (b) cur.appendChild(D.createTextNode(b)); }
+        if (k.t !== undefined) { gap = { t: k.t }; gaps++; items.push(gap); return; }
+        if (k.el) { gaps += 2; items.push(k); return; }
+        if (k.eq && !k.lead && prev && gaps === 1 && gap.t.length <= 22 && (prev.tex.length >= 16 || k.tex.length >= 16)) {
+          var g = gap.t, c = Math.max(g.lastIndexOf(','), g.lastIndexOf(';'), g.lastIndexOf(':')), m = c < 0 ? JOIN.exec(g) : null, a = c >= 0 ? g.slice(0, c + 1) : m ? m[1] : null, b = c >= 0 ? g.slice(c + 1).replace(/^\s+/, '') : m ? m[3] : '';
+          if (a !== null) { gap.t = a; flush(); items = []; if (b) items.push({ t: b }); }
         }
-        if (k.rows) k.rows.forEach(function (r, j) {
-          if (j) { row('eqn' + (r.cont ? ' cont' : '')); cur._head = head; }
-          var el = D.createElement('i-m'); el.textContent = r.tex; cur.appendChild(el); if (!r.cont) head = el;
-        });
-        else { cur.appendChild(k.m); if (k.eq && !k.lead) head = k.m; }
+        items.push(k);
         if (k.eq) { prev = k; gaps = 0; gap = null; } else gaps += 2;
       });
+      flush();
     });
     while (P.firstChild) P.removeChild(P.firstChild);   // what is left are the pieces that were set again in the rows
-    if (rows.length < 2) { rows.forEach(function (r) { while (r.firstChild) P.appendChild(r.firstChild); }); return; }
     rows.forEach(function (r) { P.appendChild(r); }); P.classList.add('stk');
   }
   function stackAll(root) {
     $$('#sheet .calc .body, .ppans', root).forEach(function (box) {
       $$('p, li', box).forEach(function (P) { if (!P.closest('.ans, .note, table, .row-plan') && !P.classList.contains('stk')) stackPara(P); });
-      $$('d-m:not([data-k])', box).forEach(function (el) { if (el.closest('.note, table')) return; var t2 = texAligned(el.textContent); if (t2) el.textContent = t2; });
+      $$('d-m:not([data-k])', box).forEach(function (el) { if (!el.closest('.note, table')) displayBlock(el); });
     });
   }
-  function alignChains(root) {   // the "=" of a continuation line under the "=" of the line that starts the chain
-    $$('.cl.cont', root || view).forEach(function (r) {
-      var h = r._head, a = h && h.querySelector('.mrel:not(.mtight)'), b = r.querySelector('.mrel:not(.mtight)');
-      if (!a || !b || !r.offsetParent) return;
-      r.style.paddingLeft = '0'; var x0 = b.getBoundingClientRect().left;
-      r.style.paddingLeft = '10em'; var em = (b.getBoundingClientRect().left - x0) / 10, dx = a.getBoundingClientRect().left - x0;
-      r.style.paddingLeft = em > 0 && dx > 3 && dx < r.parentNode.getBoundingClientRect().width * 0.45 ? (dx / em).toFixed(2) + 'em' : '';
+  /* the measuring pass, after the mathematics is typeset and again when the width, the fonts or the text size change.
+     A chain stays on one line when the whole line is short (24 em, and it fits); otherwise each "= …" takes a line, under one another.
+     A block of the book keeps its rows whole while every row fits the column. What stands before the "=" goes on a line of its own when it
+     would take more than half the width (a phone). Whatever is still too wide is set smaller, down to 72%, and scrolls sideways below that. */
+  function layoutEq(root) {
+    var em = parseFloat(getComputedStyle(view).fontSize) || 14;
+    $$('.cl.eqn.g', root).forEach(function (row) {
+      var W = row.clientWidth; if (!W) return;
+      var lh = row.firstChild, rh = row.lastChild, pcs = $$('.pc', rh);
+      row.classList.remove('brk'); rh.classList.add('one');
+      var rg = D.createRange(); rg.selectNodeContents(rh); var lw = lh.getBoundingClientRect().width, rw = rg.getBoundingClientRect().width, big = 0;
+      if (lw + rw <= W + 1 && (pcs.length < 2 || lw + rw <= 24 * em)) return;   // the whole line is short: it stays one line
+      pcs.forEach(function (x) { big = Math.max(big, x.getBoundingClientRect().width); });
+      rh.classList.remove('one');
+      if (lw > 0.5 * W || (big > W - lw && lw > 3.2 * em)) row.classList.add('brk');
+    });
+    $$('.eqsw', root).forEach(function (sw) {   // the display as the book sets it while it fits (and, for a chain, while it is short)
+      sw.classList.remove('alt'); var W = sw.clientWidth, dm = sw.firstChild, kh = dm.querySelector('.katex-html'); if (!W || !kh) return;
+      var rg = D.createRange(); rg.selectNodeContents(kh); var nat = rg.getBoundingClientRect().width;
+      if (nat * (sw.classList.contains('mx') ? 0.72 : 1) > W + 1 || (!sw.classList.contains('al') && +sw.getAttribute('data-n') >= 1 && nat > 26 * em)) sw.classList.add('alt');
+    });
+    $$('.eqsw.alt > .eqb', root).forEach(function (b) {
+      var W = b.clientWidth; if (!W) return;
+      b.classList.remove('col', 'brk');
+      if (b.scrollWidth <= (b.classList.contains('al') ? W : Math.min(W, 26 * em)) + 1) return;
+      var l = 0, big = 0; $$('.el', b).forEach(function (x) { l = Math.max(l, x.getBoundingClientRect().width); }); $$('.pc', b).forEach(function (x) { big = Math.max(big, x.getBoundingClientRect().width); });
+      b.classList.add('col');
+      if (l > 0.42 * W || (big > W - l && l > 3.2 * em)) b.classList.add('brk');
+    });
+  }
+  function fitMath(root) {
+    layoutEq(root || view);
+    $$('d-m, .eqb, .cl.eqn', root || view).forEach(function (el) {
+      if (!el.clientWidth) return;
+      el.style.fontSize = ''; el.classList.remove('wide');
+      if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = Math.max(72, Math.floor(el.clientWidth / el.scrollWidth * 98)) + '%';
+      var w = el.scrollWidth > el.clientWidth + 2; el.classList.toggle('wide', w); if (w) el.tabIndex = 0; else el.removeAttribute('tabindex');
     });
   }
   function typeset(root) {
@@ -304,7 +422,7 @@
       typeset(fg);
     });
   }
-  function markWide(root) { alignChains(root); $$('d-m', root || view).forEach(function (el) { if (!el.clientWidth) return; var w = el.scrollWidth > el.clientWidth + 2; el.classList.toggle('wide', w); if (w) el.tabIndex = 0; else el.removeAttribute('tabindex'); }); }
+  function markWide(root) { fitMath(root); }
   function zoom(num) {
     var f = B.figs[num]; if (!f) return; var d = $('#lightbox');
     $('#lb-title').textContent = figName(num);
@@ -685,7 +803,7 @@
 
   $('#btn-theme').addEventListener('click', function () { P.theme = isDark() ? 'light' : 'dark'; savePrefs(); applyPrefs(); });
   $('#btn-lang').addEventListener('click', function () { P.lang = P.lang === 'ms' ? 'en' : 'ms'; savePrefs(); applyPrefs(); var y = window.scrollY; route(); window.scrollTo(0, y); });
-  $('#btn-font').addEventListener('click', function (e) { P.font = nextFont(P.font, e.shiftKey ? -1 : 1); savePrefs(); applyPrefs(); });
+  $('#btn-font').addEventListener('click', function (e) { P.font = nextFont(P.font, e.shiftKey ? -1 : 1); savePrefs(); applyPrefs(); markWide(view); });
   $('#btn-info').addEventListener('click', function () { var d = $('#guide'); $('#guide-title').textContent = t('guide.h'); $('#guide-body').innerHTML = guideHtml(); d.showModal(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs); } catch (e) {} }
   window.addEventListener('hashchange', route);

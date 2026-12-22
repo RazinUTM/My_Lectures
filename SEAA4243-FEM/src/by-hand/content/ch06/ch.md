@@ -13,6 +13,10 @@ A straight member under axial compression carries the load by shortening, until 
 
 ## What you must know
 
+::: note textbook | 1D book
+§5.5.1–5.5.3 derive the equation and $[k_G]$ by the Galerkin method; Worked Example 5.2 (Eqs. 5.85–5.89) is Example 6.6 here. The 2019 print writes $([k] + P\,[k_G])\{d\} = \mathbf{0}$; the 2026 revision writes $([k] - P\,[k_G])\{d\} = \mathbf{0}$ with $P$ positive in compression, as this book does.
+:::
+
 **The physical picture.** A column carries an axial load $P$ by shortening. If it is bent slightly, by $w(x)$, the load acquires a lever arm and adds the moment $P\,w$ to the bending, so a compressive load weakens the member’s resistance to bending (Figure 6.1). At the critical load $P_{cr}$ the bending stiffness and this loss balance exactly for one shape, and the bent shape is in equilibrium without any lateral load: the column buckles. The governing equation, with $P > 0$ in compression, is
 
 $$
@@ -20,10 +24,6 @@ $$
 EI\,\frac{\mathrm{d}^4 w}{\mathrm{d}x^4} + P\,\frac{\mathrm{d}^2 w}{\mathrm{d}x^2} = 0. && \text{(6.1)}
 \end{aligned}
 $$
-
-::: note textbook | 1D book
-§5.5.1–5.5.3 derive the equation and $[k_G]$ by the Galerkin method; Worked Example 5.2 (Eqs. 5.85–5.89) is Example 6.6 here. The 2019 print writes $([k] + P\,[k_G])\{d\} = \mathbf{0}$; the 2026 revision writes $([k] - P\,[k_G])\{d\} = \mathbf{0}$ with $P$ positive in compression, as this book does.
-:::
 
 ::figure 6.1
 

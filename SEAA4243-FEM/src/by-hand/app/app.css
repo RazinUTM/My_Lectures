@@ -133,11 +133,27 @@ main { display: grid; gap: 14px; min-width: 0; }
 .txt p { margin: 0 0 8px; } .txt p:last-child { margin-bottom: 0; }
 /* calculations set downwards: one line for each sentence of a calculation, a chain's "=" under one another (stackPara in app.js) */
 .cl { display: block; }
-.cl + .cl { margin-top: 3px; }
-.cl.eqn + .cl.prose, .cl.prose + .cl.eqn { margin-top: 7px; }
-.cl.cont { padding-left: 1.6em; }
-.chk p.stk > .cl:first-child, .box p.stk > .cl:first-child { display: inline; }
-li.stk > .cl:first-child { display: inline-block; vertical-align: top; }
+.cl + .cl { margin-top: 4px; }
+.cl.eqn + .cl.prose, .cl.prose + .cl.eqn { margin-top: 8px; }
+/* one line of a calculation: what stands before the first "=" | the pieces "= …", side by side or under one another (set by layoutEq) */
+.cl.eqn.g { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; max-width: 100%; }
+.cl.eqn.g > .lh { white-space: nowrap; }
+.cl.eqn.g.brk { display: block; } .cl.eqn.g.brk > .lh { display: block; white-space: normal; } .cl.eqn.g.brk > .rh { display: block; padding-left: 1.6em; margin-top: 3px; }
+.pc { display: block; max-width: 100%; white-space: normal; padding-left: 1.2em; text-indent: -1.2em; }
+.pc + .pc { margin-top: 3px; }
+.rh.one { white-space: nowrap; } .rh.one > .pc, .cl.eqn.flow > .pc { display: inline-block; vertical-align: baseline; margin-top: 0; }
+.cl.eqn.flow { padding-left: 1.6em; text-indent: -1.6em; }
+.cl.eqn.wide, .eqb.wide { overflow-x: auto; overflow-y: hidden; padding-bottom: 3px; }
+/* a display of the book as rows that can wrap: left side | pieces */
+.eqsw > .eqb { display: none; } .eqsw.alt > d-m { display: none; }
+.eqsw.alt > .eqb { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; row-gap: 6px; margin: 5px 0 10px; padding: 2px 0; max-width: 100%; }
+.eqb > .el { justify-self: end; white-space: nowrap; } .eqb > .ef { grid-column: 1 / -1; white-space: nowrap; }
+.eqb > .er { white-space: nowrap; min-width: 0; } .eqb > .er > .pc { display: inline-block; vertical-align: baseline; margin-top: 0; }
+.eqb.col > .er > .pc { display: block; } .eqb.col > .er > .pc + .pc { margin-top: 4px; }
+.eqb.col > .er, .eqb.col > .ef { white-space: normal; }
+.eqsw.alt > .eqb.brk { display: block; } .eqb.brk > .el { display: block; white-space: normal; justify-self: auto; } .eqb.brk > .er { display: block; padding-left: 1.6em; margin: 3px 0 7px; } .eqb.brk > .ef { display: block; margin-bottom: 6px; }
+.chk p.stk > .cl.flow:first-child, .box p.stk > .cl.flow:first-child, .chk p.stk > .cl.prose:first-child, .box p.stk > .cl.prose:first-child { display: inline; padding-left: 0; text-indent: 0; }
+li.stk > .cl.flow:first-child, li.stk > .cl.prose:first-child { display: inline-block; vertical-align: top; }
 .txt ul, .txt ol { margin: 0 0 8px; padding-left: 22px; } .txt li { margin: 2px 0; }
 .txt h4 { margin: 10px 0 4px; font-size: 14.5px; color: var(--navy); }
 i-m { white-space: normal; }
@@ -152,6 +168,7 @@ d-m .katex-display > .katex { text-align: left; }
 .tbl { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .tbl th, .tbl td { border: 1px solid var(--rule-strong); padding: 3px 10px; text-align: left; vertical-align: top; }
 .tbl th { background: var(--panel); font-weight: 700; font-size: 12.5px; }
+.tbl td:first-child, .tbl th:first-child { min-width: 8.5em; }
 .tbl .ar { text-align: right; } .tbl .ac { text-align: center; } .tbl .al { text-align: left; }
 .ans { border: 1.5px solid var(--ink); border-radius: 4px; padding: 7px 10px; margin: 6px 0 8px; background: var(--sheet); }
 .ans .lab { color: var(--navy); }
@@ -361,7 +378,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .55); }
   .calc h3 { break-after: avoid; }
   .casebox { border: 0; border-bottom: 1px solid #000; border-radius: 0; padding: 0 0 6px; margin-bottom: 6px; }
   .note, .ans, .chk, .sid, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  d-m { overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+  d-m, .eqb, .cl.eqn { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
   .model[hidden], .ppans[hidden] { display: block !important; }
   .print-head { display: block !important; font-size: 9pt; color: #333; border-bottom: 2px solid #000; padding-bottom: 3px; margin-bottom: 6px; }
   a { text-decoration: none; color: inherit; }

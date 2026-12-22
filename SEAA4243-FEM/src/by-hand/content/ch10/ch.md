@@ -13,6 +13,10 @@ A finite element answer is worth only as much as the judgement of its accuracy t
 
 ## What you must know
 
+::: note textbook | 1D and 2D books
+1D book: Table 2.3 (two linear against two quadratic elements), Table 3.3 (two against four beam elements) and Table 5.2 (frequencies with 2, 4 and 8 elements). 2D book: §3.4, Tables 3.1 and 3.2 (Q4 and Q8 meshes of the cantilever against commercial software).
+:::
+
 **What the model gets exactly.** The Galerkin solution is the best that the trial functions can do in the sense of strain energy (Chapter 1), so a quantity is exact when the exact solution, or the part of it that the quantity depends on, lies in the trial family. For elements with constant properties and consistent nodal loads, Chapters 1–9 give:
 
 | Model | Exact | Approximate |
@@ -21,10 +25,6 @@ A finite element answer is worth only as much as the judgement of its accuracy t
 | Beam and frame, Hermite elements | nodal deflections and rotations; $V$ and $M$ at the element ends from $\{b\}^e$ | deflection between nodes of a loaded element; $M$ by the curvature route |
 | Buckling and vibration | the mode shape of a uniform bar at the nodes, with equal elements (Example 7.1) | $P_{cr}$ and $\omega$: upper bounds that fall as the mesh is refined; the shape of the first mode early, its value later |
 | Heat and plane stress, Q4 | uniform gradients and stresses (the patch test, Examples 8.6 and 9.6); at the nodes, a field that varies in one direction only, on a mesh aligned with it (Example 8.4); the total of the reactions | other fields; a Q4 model in bending is too stiff |
-
-::: note textbook | 1D and 2D books
-1D book: Table 2.3 (two linear against two quadratic elements), Table 3.3 (two against four beam elements) and Table 5.2 (frequencies with 2, 4 and 8 elements). 2D book: §3.4, Tables 3.1 and 3.2 (Q4 and Q8 meshes of the cantilever against commercial software).
-:::
 
 ::: note keypoint | exact at the nodes
 In a one-dimensional model the nodes of a finer mesh join the exact set and the old nodal values do not change (Example 10.3). Refinement improves what lies between the nodes: deflections, forces from derivatives, and the eigenvalues.
@@ -42,6 +42,10 @@ In a one-dimensional model the nodes of a finer mesh join the exact set and the 
 
 A failed check proves an error; a passed check proves nothing about an error that the check cannot see (Example 10.1).
 
+::: note shortcut | 16 and 4
+Halving the element size divides the error of a Hermite eigenvalue by about 16, and that of a bar frequency or of a Q4 nodal value of a smooth field by about 4. Successive changes that shrink by a factor far from this, either way, mean that the meshes are outside the range of the rate, or that the rate is lower, as at a clamped corner.
+:::
+
 **Estimating the error.** Without an exact solution, two meshes, of size $h$ and $h/2$, and the rate $p$ give an estimate of the converged value (Richardson extrapolation):
 
 $$
@@ -51,10 +55,6 @@ Q \approx Q_{h/2} + \frac{Q_{h/2} - Q_h}{2^p - 1}, && \text{(10.1)}
 $$
 
 in which $Q_h$ and $Q_{h/2}$ are the results of the coarse and the halved mesh. The second term is the estimated error of $Q_{h/2}$, with the sign reversed. A third mesh gives the rate itself, $2^p \approx (Q_h - Q_{h/2})/(Q_{h/2} - Q_{h/4})$. The estimate holds only when both meshes are fine enough for the error to follow the rate (Example 10.5).
-
-::: note shortcut | 16 and 4
-Halving the element size divides the error of a Hermite eigenvalue by about 16, and that of a bar frequency or of a Q4 nodal value of a smooth field by about 4. Successive changes that shrink by a factor far from this, either way, mean that the meshes are outside the range of the rate, or that the rate is lower, as at a clamped corner.
-:::
 
 **Reporting a result.** State the model and the mesh; for each quantity, its route (the OTHER ROUTES notes of Chapters 2–9) and whether it is exact or approximate; and its error against an exact value or a finer mesh, as a percentage with its sign.
 

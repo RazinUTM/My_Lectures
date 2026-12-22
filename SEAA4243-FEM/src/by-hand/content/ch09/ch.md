@@ -13,6 +13,10 @@ A thin plate loaded in its own plane, such as a wall, the web of a beam or a bra
 
 ## What you must know
 
+::: note textbook | 2D book
+§3.1 derives the equilibrium equations and the constitutive and strain–displacement relations; §3.2–3.3 the elements and the stiffness matrix of the four-node rectangle, Eq. (3.42); §3.4 a cantilever (Example 9.7 here). The textbook writes the constitutive matrix $[E]$ and the engineering shear strain $\epsilon_{xy}$; many books write $[D]$ and $\gamma_{xy}$.
+:::
+
 **The physical picture.** In a thin plate the stresses on its faces are zero, so only $\sigma_{xx}$, $\sigma_{yy}$ and the shear stress $\sigma_{xy}$ act, and they vary over the plate. Equilibrium of a small piece with body forces $f_x$, $f_y$ per unit volume gives (2D book, Eqs. 3.4 and 3.6)
 
 $$
@@ -37,10 +41,6 @@ that is $\{\sigma\} = [E]\{\epsilon\}$, in which $E$ is Young’s modulus and $\
 $$
 [E] = \frac{E}{(1 + \nu)(1 - 2\nu)} \begin{bmatrix} 1 - \nu & \nu & 0 \\ \nu & 1 - \nu & 0 \\ 0 & 0 & \frac{1 - 2\nu}{2} \end{bmatrix}.
 $$
-
-::: note textbook | 2D book
-§3.1 derives the equilibrium equations and the constitutive and strain–displacement relations; §3.2–3.3 the elements and the stiffness matrix of the four-node rectangle, Eq. (3.42); §3.4 a cantilever (Example 9.7 here). The textbook writes the constitutive matrix $[E]$ and the engineering shear strain $\epsilon_{xy}$; many books write $[D]$ and $\gamma_{xy}$.
-:::
 
 **Boundary conditions.** Essential: prescribed displacements $u = \bar{u}$ or $v = \bar{v}$. Natural: prescribed tractions, $b_x = \sigma_{xx} n_x + \sigma_{xy} n_y$ and $b_y = \sigma_{xy} n_x + \sigma_{yy} n_y$ on an edge with outward normal $(n_x,\ n_y)$; a free edge has zero traction.
 

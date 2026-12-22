@@ -71,6 +71,7 @@
     'types.h': ['Index of question types', 'Indeks jenis soalan'], 'types.lead': ['Appendix B of the book: every worked example and practice problem under the type of question it answers. Name the type first, then follow its steps.', 'Appendix B buku: setiap worked example dan practice problem di bawah jenis soalan yang dijawabnya. Kenal pasti jenis soalan dahulu, kemudian ikut langkahnya.'],
     'types.type': ['Question type', 'Jenis soalan'], 'types.ex': ['Worked examples', 'Worked examples'], 'types.pp': ['Practice problems', 'Practice problems'],
     'f.h': ['Formula sheet', 'Formula sheet'], 'f.open': ['Open as a page', 'Buka sebagai halaman'], 'close': ['Close', 'Tutup'], 'fig': ['Figure', 'Figure'], 'fig.zoom': ['Enlarge {n}', 'Besarkan {n}'], 'fig.sketch': ['Drawing in the book', 'Lukisan dalam buku'],
+    'fig.again': ['Shown again here for this question · from {src}', 'Dipaparkan semula di sini untuk soalan ini · daripada {src}'],
     'tip.calc.k': ['Calculator', 'Calculator'], 'tip.calc.h': ['solve it in matrix mode.', 'selesaikan dalam matrix mode.'],
     'tip.calc.b': ['The lecturer\u2019s advice: enter the coefficient matrix as MatA and the right-hand side as MatB, then compute MatA\u207b\u00b9 \u00d7 MatB. For two to four unknowns the simultaneous-equation mode gives the same. Write the system and the answers on your paper; the lines of this step are the route by hand, which shows what the calculator does.',
       'Nasihat pensyarah: masukkan coefficient matrix sebagai MatA dan right-hand side sebagai MatB, kemudian kira MatA\u207b\u00b9 \u00d7 MatB. Untuk dua hingga empat unknown, mode simultaneous equation memberi jawapan yang sama. Tulis sistem dan jawapannya di atas kertas; baris-baris dalam langkah ini ialah cara by hand, yang menunjukkan apa yang calculator buat.'],
@@ -148,13 +149,33 @@
     var pre = 'f' + num.replace('.', '_') + '_', svg = f.svg.split(pre).join('k' + (++figN) + '_');
     return svg.replace('<svg ', '<svg class="' + (cls || '') + '" role="img" aria-label="' + esc(figName(num)) + '" ');
   }
-  /* the figure to pin beside a solution: the first numbered figure the item shows, else the first one its problem statement cites
-     (some problems use the figure of an earlier example) */
+  /* The figure of a question. Many questions of the book build on an earlier one ("the bar of Example 1.2", "the element of Example 9.2
+     (Figure 9.3)") and print no figure of their own. So that nobody has to leave the question to see what it is about, such a question shows
+     the figure again under its statement: the figures the statement cites, else the figure of the example or problem it refers to first.
+     It is the book's figure with the book's caption, and a line says where it comes from. */
+  function stmtOf(it) { return it.rows ? it.problem || '' : it.html || it.q || ''; }
+  function figsIn(html, attr) { var o = [], re = new RegExp(attr + '="([^"]+)"', 'g'), m; while ((m = re.exec(html))) if (B.figs[m[1]] && o.indexOf(m[1]) < 0) o.push(m[1]); return o; }
+  function stmtFigs(it, depth) {   // {own: figures the statement prints, again: figures to show again}
+    var html = stmtOf(it), own = figsIn(html, 'data-fig'); if (own.length) return { own: own, again: [] };
+    var again = figsIn(html, 'data-figref'), m = /href="#((?:ex|pp)-\d+-\d+)"/.exec(html), ref = m && byId[m[1]];
+    if (!again.length && ref && ref !== it && (depth || 0) < 4) { var r = stmtFigs(ref, (depth || 0) + 1); again = r.own.concat(r.again); }
+    return { own: [], again: again };
+  }
+  var FIGSRC = null;
+  function figSrc(num) {   // where the book prints the figure: an example, a practice problem or the text of a chapter
+    if (!FIGSRC) {
+      FIGSRC = {};
+      EX.forEach(function (e) { e.figs.forEach(function (n) { if (!FIGSRC[n]) FIGSRC[n] = '<a class="xr" href="#' + e.id + '">Example ' + e.num + '</a>'; }); });
+      PP.forEach(function (q) { figsIn(q.html || '', 'data-fig').forEach(function (n) { if (!FIGSRC[n]) FIGSRC[n] = '<a class="xr" href="#' + q.id + '">Practice Problem ' + q.num + '</a>'; }); });
+    }
+    return FIGSRC[num] || '<a class="xr" href="#ch-' + num.split('.')[0] + '">' + esc(t('ch')) + ' ' + num.split('.')[0] + '</a>';
+  }
+  function againHtml(it) { return stmtFigs(it).again.map(function (n) { return '<figure class="fig again" data-fig="' + n + '"></figure>'; }).join(''); }
+  /* the figure to pin beside a solution: the one of its statement (its own or the one shown again), else the first numbered figure of its steps */
   function problemFig(ex) {
-    var i, m;
-    for (i = 0; i < ex.figs.length; i++) if (!isSketch(ex.figs[i]) && B.figs[ex.figs[i]]) return ex.figs[i];
-    m = /data-figref="([^"]+)"/.exec(ex.problem || '');
-    return m && B.figs[m[1]] ? m[1] : '';
+    var f = stmtFigs(ex), all = f.own.concat(f.again, ex.figs), i;
+    for (i = 0; i < all.length; i++) if (!isSketch(all[i]) && B.figs[all[i]]) return all[i];
+    return '';
   }
   function isSketch(num) { return /^S/.test(num); }   // a drawing of the book without a figure number
   function figName(num) { return isSketch(num) ? t('fig.sketch') : t('fig') + ' ' + num; }
@@ -418,7 +439,7 @@
     $$('figure.fig[data-fig]:not([data-k])', root).forEach(function (fg) {
       var num = fg.getAttribute('data-fig'), f = B.figs[num]; fg.setAttribute('data-k', '1');
       if (!f) { fg.innerHTML = '<figcaption>[' + t('fig') + ' ' + num + ']</figcaption>'; return; }
-      fg.innerHTML = '<button type="button" class="fsvg" data-zoom="' + num + '" title="' + esc(t('fig.zoom', { n: figName(num) })) + '" style="width:' + Math.round(f.w * 1.6) + 'px">' + figSvg(num, 'bookfig') + '</button><figcaption>' + figCap(num) + '</figcaption>';
+      fg.innerHTML = '<button type="button" class="fsvg" data-zoom="' + num + '" title="' + esc(t('fig.zoom', { n: figName(num) })) + '" style="width:' + Math.round(f.w * 1.6) + 'px">' + figSvg(num, 'bookfig') + '</button><figcaption>' + figCap(num) + (fg.classList.contains('again') ? '<span class="again-note">' + t('fig.again', { src: figSrc(num) }) + '</span>' : '') + '</figcaption>';
       typeset(fg);
     });
   }
@@ -565,7 +586,7 @@
       setToolbar(mod, title, ctr);
       page('<div class="print-head">SEAA 4243 · FEM by Hand · ' + esc(t('ch')) + ' ' + c.n + ' · Short questions</div><section class="page"><h2><span class="n">' + c.n + '.4</span>' + esc(t('sec.sq')) + '</h2>' + (c.short.intro ? '<div class="article txt">' + c.short.intro + '</div>' : '') + '<p class="ov-count">' + esc(t('sec.sq.d')) + '</p></section><div class="qlist">' + items.map(function (q) {
         var r = PR.sq[q.id] || '';
-        return '<article class="qcard' + (r ? ' r-' + r : '') + '" id="' + q.id + '" data-sq="' + q.id + '"><h3><span class="c">(' + q.letter + ')</span><span class="q">' + q.q + '</span></h3><textarea aria-label="' + esc(t('sq.ph')) + '" placeholder="' + esc(t('sq.ph')) + '"></textarea><div class="acts"><button type="button" class="btn sq-show">' + esc(t('sq.show')) + '</button></div><div class="model txt" hidden><span class="ml">' + esc(t('sq.model')) + '</span>' + q.a + '</div><div class="rate" hidden><span>' + esc(t('sq.rate')) + '</span>' + [['ok', 'sq.ok'], ['part', 'sq.part'], ['no', 'sq.no']].map(function (x) { return '<button type="button" class="btn quiet' + (r === x[0] ? ' on' : '') + '" data-rate="' + x[0] + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></article>';
+        return '<article class="qcard' + (r ? ' r-' + r : '') + '" id="' + q.id + '" data-sq="' + q.id + '"><h3><span class="c">(' + q.letter + ')</span><span class="q">' + q.q + '</span></h3>' + (againHtml(q) ? '<div class="txt">' + againHtml(q) + '</div>' : '') + '<textarea aria-label="' + esc(t('sq.ph')) + '" placeholder="' + esc(t('sq.ph')) + '"></textarea><div class="acts"><button type="button" class="btn sq-show">' + esc(t('sq.show')) + '</button></div><div class="model txt" hidden><span class="ml">' + esc(t('sq.model')) + '</span>' + q.a + '</div><div class="rate" hidden><span>' + esc(t('sq.rate')) + '</span>' + [['ok', 'sq.ok'], ['part', 'sq.part'], ['no', 'sq.no']].map(function (x) { return '<button type="button" class="btn quiet' + (r === x[0] ? ' on' : '') + '" data-rate="' + x[0] + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></article>';
       }).join('') + '</div>' + secNav(c, sec));
       focusCard(focus); return;
     }
@@ -573,7 +594,7 @@
       setToolbar(mod, title, '');
       page('<div class="print-head">SEAA 4243 · FEM by Hand · ' + esc(t('ch')) + ' ' + c.n + ' · Practice problems</div><section class="page"><h2><span class="n">' + c.n + '.5</span>' + esc(t('sec.pp')) + '</h2>' + (c.practice.intro ? '<div class="article txt">' + c.practice.intro + '</div>' : '') + '<p class="ov-count">' + esc(t('pp.hint', { t: 1 })) + '</p></section><div class="qlist">' + c.practice.items.map(function (q) {
         var st = ppS(q.id), n = q.asks.length;
-        return '<article class="qcard' + (st.done ? ' r-ok' : '') + '" id="' + q.id + '" data-pp="' + q.id + '"><h3><span class="c">' + q.num + '</span><span class="q">' + (q.title || '') + '</span></h3><div class="txt">' + q.html + '</div>' + (n ? '<div class="asks">' + q.asks.map(function (a, k) { return askHtml(a, String(k), st.ask); }).join('') + '</div>' : '') + '<div class="acts">' + (n ? '<button type="button" class="btn pen pp-check">' + esc(t('pp.check')) + '</button>' : '') + '<button type="button" class="btn ghost pp-show">' + esc(t('pp.show')) + '</button><button type="button" class="btn quiet pp-done' + (st.done ? ' on' : '') + '">' + (st.done ? '✓ ' : '') + esc(t('pp.solved')) + '</button><span class="ppscore"></span></div><div class="ppans txt" hidden><b class="lab">' + esc(t('pp.answers')) + '</b> ' + q.answers + '</div></article>';
+        return '<article class="qcard' + (st.done ? ' r-ok' : '') + '" id="' + q.id + '" data-pp="' + q.id + '"><h3><span class="c">' + q.num + '</span><span class="q">' + (q.title || '') + '</span></h3><div class="txt">' + q.html + againHtml(q) + '</div>' + (n ? '<div class="asks">' + q.asks.map(function (a, k) { return askHtml(a, String(k), st.ask); }).join('') + '</div>' : '') + '<div class="acts">' + (n ? '<button type="button" class="btn pen pp-check">' + esc(t('pp.check')) + '</button>' : '') + '<button type="button" class="btn ghost pp-show">' + esc(t('pp.show')) + '</button><button type="button" class="btn quiet pp-done' + (st.done ? ' on' : '') + '">' + (st.done ? '✓ ' : '') + esc(t('pp.solved')) + '</button><span class="ppscore"></span></div><div class="ppans txt" hidden><b class="lab">' + esc(t('pp.answers')) + '</b> ' + q.answers + '</div></article>';
       }).join('') + '</div>' + secNav(c, sec));
       focusCard(focus); return;
     }
@@ -607,7 +628,7 @@
       seg(t('tb.mode'), 'mode', [['read', t('tb.read')], ['try', t('tb.try')]], PR.mode) + seg(t('tb.view'), 'view', [['detailed', t('tb.detailed')], ['compact', t('tb.compact')]], PR.view) +
       '<span class="tb-grp"><a class="tbtn" ' + (i > 0 ? 'href="#' + EX[i - 1].id + '"' : 'aria-disabled="true" disabled') + ' title="' + esc(t('tb.prev')) + '" aria-label="' + esc(t('tb.prev')) + '">' + ICON.prev + '</a><a class="tbtn" ' + (i < EX.length - 1 ? 'href="#' + EX[i + 1].id + '"' : 'aria-disabled="true" disabled') + ' title="' + esc(t('tb.next')) + '" aria-label="' + esc(t('tb.next')) + '">' + ICON.next + '</a></span>');
     var h = '<div class="print-head">SEAA 4243 Finite Element Method · FEM by Hand · Example ' + e.num + '</div>';
-    h += '<section class="casebox"><div class="cb-top"><span class="cb-eyebrow">' + esc(t('ex.eyebrow')) + ' · ' + esc(t('ch')) + ' ' + c.n + '</span>' + (e.exam ? '<span class="pill exam" title="' + esc(t('ex.examtype')) + '">' + e.exam + '</span>' : '') + e.tags.map(function (x) { return '<span class="pill">' + x + '</span>'; }).join('') + '<span class="pill done" id="donepill"' + (st.done ? '' : ' hidden') + '>✓ ' + esc(t('ex.done')) + '</span></div><h2 class="cb-title"><span class="cb-code">' + e.num + '</span>' + e.title + '</h2><div class="cb-text txt">' + e.problem + '</div>' + (e.problemNotes && e.problemNotes.length ? '<div class="pnotes">' + e.problemNotes.join('') + '</div>' : '') + '</section>';
+    h += '<section class="casebox"><div class="cb-top"><span class="cb-eyebrow">' + esc(t('ex.eyebrow')) + ' · ' + esc(t('ch')) + ' ' + c.n + '</span>' + (e.exam ? '<span class="pill exam" title="' + esc(t('ex.examtype')) + '">' + e.exam + '</span>' : '') + e.tags.map(function (x) { return '<span class="pill">' + x + '</span>'; }).join('') + '<span class="pill done" id="donepill"' + (st.done ? '' : ' hidden') + '>✓ ' + esc(t('ex.done')) + '</span></div><h2 class="cb-title"><span class="cb-code">' + e.num + '</span>' + e.title + '</h2><div class="cb-text txt">' + e.problem + againHtml(e) + '</div>' + (e.problemNotes && e.problemNotes.length ? '<div class="pnotes">' + e.problemNotes.join('') + '</div>' : '') + '</section>';
     h += '<section class="sheet" id="sheet"><div class="sheet-head"><span>' + esc(t('sheet.ref')) + '</span><span>' + esc(t('sheet.calc')) + '</span><span>' + esc(t('sheet.out')) + '</span></div>';
     e.rows.forEach(function (r, k) {
       var sid = r.type === 'step' ? t('row.step') + ' ' + r.n : t('sid.' + r.type), ttl = r.type === 'step' || r.type === 'other' ? r.title : esc(t('row.' + r.type));

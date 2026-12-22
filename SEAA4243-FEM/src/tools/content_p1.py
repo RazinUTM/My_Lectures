@@ -190,7 +190,7 @@ def notes(A):
         + '<tr><td>' + B("Insulated · natural, q<sub>b</sub> = 0", "Insulated · natural, q<sub>b</sub> = 0") + '</td><td>' + B("no flux", "tiada flux") + '</td><td>' + B("contributes nothing: the boundary integral is zero", "tiada sumbangan: boundary integral sifar") + '</td><td>' + B("do nothing", "tiada tindakan") + '</td></tr></table></div>'
         + NOTE("The most common error", "Kesilapan paling lazim", "Trying to “impose” an insulated edge. It needs no action at all. The names come from the integration by parts: the natural condition is the term that falls out of it; the essential one must be enforced on the unknowns.",
                "Cuba “mengenakan” tepi insulated. Ia tidak memerlukan apa-apa tindakan. Nama-namanya datang daripada integration by parts: natural condition ialah term yang terhasil daripadanya; essential condition mesti dikuatkuasakan pada unknown.")
-        + STEP("Worked example · label the plate (Activity 3, text Exercise 2.5)", "Contoh bekerja · label plat (Aktiviti 3, teks Latihan 2.5)",
+        + STEP("Worked example · label the plate (Activity 3, text Exercise 2.5)", "Worked example · label plat (Aktiviti 3, teks Latihan 2.5)",
                A.fig("fig_plate_ex5", "Plate 0.15 m × 0.05 m, k = 450 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 1 × 10<sup>7</sup> W m<sup>−3</sup>, unit thickness.",
                      "Plat 0.15 m × 0.05 m, k = 450 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 1 × 10<sup>7</sup> W m<sup>−3</sup>, ketebalan unit.", 440)
                + '<div class="tbl"><table><tr><th>' + B("Edge", "Tepi") + '</th><th>' + B("Type", "Jenis") + '</th><th>' + B("Equation", "Persamaan") + '</th><th>' + B("FEM action", "Tindakan FEM") + '</th></tr>'
@@ -253,7 +253,7 @@ def notes(A):
         + '<figcaption>' + B("One nodal value lifts one tent. In 1D the basis function of node i is a hat over the two elements that share it; in 2D it is a tent over every element around the node. That is why node i couples only to its neighbours and the global matrix is sparse (Part 2).",
                               "Satu nilai node mengangkat satu khemah. Dalam 1D, basis function bagi node i ialah topi (hat) merentasi dua element yang berkongsinya; dalam 2D ia khemah merentasi setiap element di sekeliling node. Sebab itulah node i hanya berkait dengan jirannya dan global matrix itu sparse (Part 2).")
         + '<span class="credit"> Images: Langtangen and Mardal, <i>Introduction to Numerical Methods for Variational Problems</i> (Springer, 2019), github.com/hplgit/fem-book, MIT licence.</span></figcaption></figure>'
-        + STEP("Worked example · evaluate and interpolate (Activity 4)", "Contoh bekerja · nilaikan dan interpolate (Aktiviti 4)",
+        + STEP("Worked example · evaluate and interpolate (Activity 4)", "Worked example · nilaikan dan interpolate (Aktiviti 4)",
                P("a = 2 m, b = 1 m, point (x, y) = (1.5, 0.3) m, nodal temperatures T̂ = {100, 140, 160, 120} K.", "a = 2 m, b = 1 m, titik (x, y) = (1.5, 0.3) m, nodal temperature T̂ = {100, 140, 160, 120} K.")
                + A.fig("fig_q4_point", "The point (1.5, 0.3) in the 2 m × 1 m element.", "Titik (1.5, 0.3) dalam element 2 m × 1 m.", 380)
                + A.eq("e_act4_N") + A.eq("e_act4_sum") + A.eq("e_act4_T")
@@ -287,7 +287,7 @@ def notes(A):
         + SB(P("Fourier’s law in matrix form: flux = −[E] × gradient. The same 2 × 4 matrix {∂}ᵀ{N} will be used twice: for the flux now, and for the conductance matrix in Part 2:",
                "Fourier’s law dalam bentuk matrix: flux = −[E] × gradient. Matrix 2 × 4 yang sama, {∂}ᵀ{N}, akan digunakan dua kali: untuk flux sekarang, dan untuk conductance matrix dalam Part 2:"))
         + A.eq("e_k_preview")
-        + STEP("Worked example · gradient and flux at (1.5, 0.3) (Activity 5)", "Contoh bekerja · gradient dan flux pada (1.5, 0.3) (Aktiviti 5)",
+        + STEP("Worked example · gradient and flux at (1.5, 0.3) (Activity 5)", "Worked example · gradient dan flux pada (1.5, 0.3) (Aktiviti 5)",
                P("Same element and data as Activity 4, with k<sub>x</sub> = k<sub>y</sub> = 2 W m<sup>−1</sup> K<sup>−1</sup>.", "Element dan data yang sama dengan Aktiviti 4, dengan k<sub>x</sub> = k<sub>y</sub> = 2 W m<sup>−1</sup> K<sup>−1</sup>.")
                + A.eq("e_act5_dN") + A.eq("e_act5_grad") + A.eq("e_act5_q") + A.eq("e_act5_qy")
                + P("Both components of the flux are negative: heat flows towards decreasing x and y, away from the hottest node 3 at (a, b).",
@@ -326,9 +326,9 @@ def notes(A):
              ("Element matrices [k], {q}, {b}", "Matrix element [k], {q}, {b}"), ("Assembly, then impose T̄", "Assembly, kemudian kenakan T̄"), ("Solve and post-process", "Selesaikan dan post-process")]
     body = (
         P("The method is a pipeline of seven steps. This part covered the first two; Part 2 does the other five on the text’s worked example and runs the MATLAB script.",
-          "Kaedah ini ialah satu pipeline tujuh langkah. Bahagian ini merangkumi dua langkah pertama; Part 2 membuat lima lagi pada contoh bekerja dalam teks dan menjalankan skrip MATLAB.")
+          "Kaedah ini ialah satu pipeline tujuh langkah. Bahagian ini merangkumi dua langkah pertama; Part 2 membuat lima lagi pada worked example dalam teks dan menjalankan skrip MATLAB.")
         + '<ol class="lo">' + "".join(f'<li>{B(e, m)}' + (' <span class="muted">· ' + B("this part", "bahagian ini") + '</span>' if i < 2 else "") + '</li>' for i, (e, m) in enumerate(steps)) + '</ol>'
-        + H3("Part 2’s worked example (text §2.3)", "Contoh bekerja Part 2 (teks §2.3)")
+        + H3("Part 2’s worked example (text §2.3)", "Worked example Part 2 (teks §2.3)")
         + A.fig("fig_plate_book", "A 1 m square plate with heat generation, two cold edges and two insulated edges, meshed with four elements.",
                 "Plat segi empat sama 1 m dengan heat generation, dua tepi sejuk dan dua tepi insulated, di-mesh dengan empat element.", 300)
         + SB(P("Square plate 1 m × 1 m, q<sub>h</sub> = 600 W m<sup>−3</sup>, k<sub>x</sub> = k<sub>y</sub> = 300 W m<sup>−1</sup> K<sup>−1</sup>; top and left edges at 0 °C, right and bottom edges insulated. "
@@ -343,7 +343,7 @@ def notes(A):
                  ("Line 10: step 6, assembly — the connectivity list [1 2 5 4] is the element’s global node numbers.", "Baris 10: langkah 6, assembly — senarai connectivity [1 2 5 4] ialah nombor node global bagi element itu."),
                  ("Lines 12–13: step 6, essential conditions by removing the rows and columns of the known nodes; step 7, solve with the backslash operator.", "Baris 12–13: langkah 6, essential condition dengan membuang baris dan lajur node yang diketahui; langkah 7, selesaikan dengan operator backslash.")]))
         + H3("To prepare", "Persediaan")
-        + LI([("Read text §2.2.2 and §2.3 (the worked example), about 12 pages.", "Baca teks §2.2.2 dan §2.3 (contoh bekerja), kira-kira 12 muka surat."),
+        + LI([("Read text §2.2.2 and §2.3 (the worked example), about 12 pages.", "Baca teks §2.2.2 dan §2.3 (worked example), kira-kira 12 muka surat."),
               ("Redo Activities 4 and 5 for the point (0.5, 0.8) m — or use the exercises tab, which gives you new numbers each time.", "Ulang Aktiviti 4 dan 5 untuk titik (0.5, 0.8) m — atau guna tab Latihan, yang memberi nombor baharu setiap kali."),
               ("Classify the edges of the §2.3 plate and predict the hottest point.", "Kelaskan tepi plat §2.3 dan ramalkan titik paling panas."),
               ("Bring MATLAB to the next session.", "Bawa MATLAB ke sesi seterusnya.")])
@@ -500,9 +500,9 @@ CALC = [
 ]
 
 LAB_TASKS = [
-    ("node3", ("Drag P onto node 3 (or press “P on node 3”). Read N<sub>1</sub>…N<sub>4</sub>: the Kronecker property.", "Seret P ke node 3 (atau tekan “P on node 3”). Baca N<sub>1</sub>…N<sub>4</sub>: sifat Kronecker."),
+    ("node3", ("Drag P onto node 3 (or press “P on node 3”). Read N<sub>1</sub>…N<sub>4</sub>: the Kronecker property.", "Seret P ke node 3 (atau tekan “P pada node 3”). Baca N<sub>1</sub>…N<sub>4</sub>: sifat Kronecker."),
               ("detected when P reaches node 3 on the 4-node element", "dikesan apabila P sampai ke node 3 pada 4-node element")),
-    ("act4", ("Press “Activity 4 point”: P = (1.5, 0.3). Compare with your hand answers from Activity 4 and 5.", "Tekan “Activity 4 point”: P = (1.5, 0.3). Bandingkan dengan jawapan tangan anda daripada Aktiviti 4 dan 5."),
+    ("act4", ("Press “Activity 4 point”: P = (1.5, 0.3). Compare with your hand answers from Activity 4 and 5.", "Tekan “Titik Aktiviti 4”: P = (1.5, 0.3). Bandingkan dengan jawapan tangan anda daripada Aktiviti 4 dan 5."),
              ("detected when P = (1.5, 0.3) in the 2 × 1 element", "dikesan apabila P = (1.5, 0.3) dalam element 2 × 1")),
     ("diag", ("Find three points where N<sub>1</sub> = N<sub>3</sub>. What line joins them?", "Cari tiga titik di mana N<sub>1</sub> = N<sub>3</sub>. Garis apakah yang menghubungkannya?"),
              ("detected after three distinct points with |N<sub>1</sub> − N<sub>3</sub>| &lt; 0.01", "dikesan selepas tiga titik berbeza dengan |N<sub>1</sub> − N<sub>3</sub>| &lt; 0.01")),

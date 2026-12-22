@@ -164,9 +164,9 @@ EQUATION : [equation f_we_beam: source not available in the page]
 EQUATION : [equation f_joint: source not available in the page]
 Both members are in compression: the column carries the 8.42 kN that the beam hands to it at the knee, and the beam is pushed by the 10 kN sideways load plus the 0.49 kN with which the pin pushes the foot of the column the same way (B_1 = +0.49). The knee moment is small, −2.47 kN m, because the pinned column is flexible in bending compared with the clamped beam.
 [Figure: Worked Example 4.2 deformed (exact shape inside each member; compare text Fig. 4.11).]
-## Why M comes from statics, not from EI v″
-The element’s own curvature, EI v_h″ from the Hermite cubic, is a straight line in each element: one element per member cannot follow the parabola of M under a uniform load. Statics from {b′} is exact on any mesh, because the nodal values are exact (Euler–Bernoulli elements with consistent loads). EI v_h″ converges to M only as the member is split into more elements, its error falling as h².
-[Figure: Along the beam of Worked Example 4.2: M(x) from {b′}, EI v_h″ with 1, 2, 4 elements, and V(x).]
+## Why M comes from statics, not from EI d²v/dx²
+The element’s own curvature, EI d²v_h/dx² from the Hermite cubic, is a straight line in each element: one element per member cannot follow the parabola of M under a uniform load. Statics from {b′} is exact on any mesh, because the nodal values are exact (Euler–Bernoulli elements with consistent loads). EI d²v_h/dx² converges to M only as the member is split into more elements, its error falling as h².
+[Figure: Along the beam of Worked Example 4.2: M(x) from {b′}, EI d²v_h/dx² with 1, 2, 4 elements, and V(x).]
 Tables 4.4–4.6: the “Software” column The “Software” reactions (0.50, 8.43, −10.50, 11.58, −8.78) match a run with the caption’s I = 1 × 10^{−4} m⁴, apart from B_2:
 EQUATION : [equation f_soft: source not available in the page]
 In Table 4.6, the “Software” b′^1_4 = −4.43 should read −8.43: an unloaded column has a constant axial force, so b′_4 = −b′_1. The “Software” D_4, D_5 of Table 4.4 (±5.00 × 10^{−6}) are not reproduced with either I.
@@ -174,7 +174,7 @@ Key points:
 - {d}^e from {D} → {d′} = [T]{d} → {b′} = [k′]{d′} − {q′}, from (4.8) with {r′} = {q′} + {b′}.
 - N_1 = −b′_1, V_1 = b′_2, M_1 = −b′_3; N_2 = b′_4, V_2 = −b′_5, M_2 = b′_6; M(x) = −b′_3 + b′_2x + qx²/2.
 - Worked Example 4.2: M = 0 (pin), −2.47 (knee, both members), 4.62 at 1.684 m, −8.79 kN m (clamp).
-- Largest sagging moment where V = 0; M from statics is exact, EI v_h″ is not.
+- Largest sagging moment where V = 0; M from statics is exact, EI d²v_h/dx² is not.
 Quick check (not graded): Member 2 of Worked Example 4.2 has b′_2 = 8.42 kN and q = −5 kN m^{−1}. Where is its largest sagging moment?
 Options: At mid-span, x = 2 m | At x = 1.684 m, where V = 0 | At the clamp
 Explanation shown after answering: V(x) = b′_2 + qx = 8.42 − 5x = 0 at x = 1.684 m, and M there is 4.62 kN m. The clamp carries the largest moment in size, −8.79 kN m, but it is hogging.
@@ -198,7 +198,7 @@ Slope-deflection, like most hand methods, neglects axial shortening. Making A te
 EQUATION : [equation f_pinned: source not available in the page]
 ## More elements per member?
 EQUATION : [equation f_mesh: source not available in the page]
-The text ends §4.3.3 by saying that denser meshes are needed for accuracy away from the nodes. For the displacement and the curvature EI v_h″ between nodes that is true; for the nodal values and for M from statics it is not, as the table shows. Exercise 4 of §4.5 asks exactly this: yes, a member may be split into more elements, and the nodal answers do not change.
+The text ends §4.3.3 by saying that denser meshes are needed for accuracy away from the nodes. For the displacement and the curvature EI d²v_h/dx² between nodes that is true; for the nodal values and for M from statics it is not, as the table shows. Exercise 4 of §4.5 asks exactly this: yes, a member may be split into more elements, and the nodal answers do not change.
 ## The software side
 The text’s MATLAB code (§4.4.2) builds [T], [k′], [K] and {F} and stops at {D}; its comment gives E in kN m^{−1}, which should be kN m^{−2}. The course code fe_frame.py (Explorer tab) follows the same steps and carries on to the reactions, {b′}, N, V, M, the moment diagram and the checks above; the Frame Explorer does all of it live.
 ## Next week
@@ -207,7 +207,7 @@ Key points:
 - Propped cantilever, one element: R_A = 5qL/8, M_A = −qL²/8, M_{max} = 9qL²/128 at 5L/8, exact.
 - Fixed-base portal (ρ = 2.5): base 13.28, top 11.72 kN m, sway 2.320 × 10^{−3} m, as slope-deflection, with A × 10⁴.
 - Hand methods neglect axial shortening; with the real A the sway is 0.24 % larger.
-- More elements per member leave the nodal values unchanged; only EI v_h″ between nodes improves.
+- More elements per member leave the nodal values unchanged; only EI d²v_h/dx² between nodes improves.
 Quick check (not graded): Why does the finite element portal match slope-deflection to six digits only when A is made very large?
 Options: Slope-deflection neglects axial shortening of the members | The beam-column element is wrong for small A | [T] needs a large A to be orthogonal
 Explanation shown after answering: The hand method assumes rigid members along their axes. A × 10⁴ makes the finite element members nearly so; with the real A the axial strains add 0.24 % to the sway, a real effect that the hand method leaves out.
@@ -303,7 +303,7 @@ Block 4 · from {b′} to N, V, M From {b′} to the designer’s signs: tension
 Activity 4 · answer, and the diagrams Both members in compression; the clamp moment governs (4.72) Check Rigid knee: b′^1_6 + b′^2_3 = −2.47 + 2.47 = 0, so both members carry M = −2.47 kN m there. Column: N = −8.42 kN, M from 0 at the pin. SEAA 4243 · Plane Truss and Frame — Part 2 29
 
 [slides-30] Slide 30: Nodal values are exact; the element’s curvature is a straight line
-Block 4 · why M comes from statics, not from EI v″ Nodal values are exact; the element’s curvature is a straight line Watch out Tables 4.4–4.6, “Software” column: the reactions 0.50, −10.50, 11.58, −8.78 match a run with the caption’s I = 1 × 10^{−4}. Table 4.6’s −4.43 should read −8.43. SEAA 4243 · Plane Truss and Frame — Part 2 30
+Block 4 · why M comes from statics, not from EI d²v/dx² Nodal values are exact; the element’s curvature is a straight line Watch out Tables 4.4–4.6, “Software” column: the reactions 0.50, −10.50, 11.58, −8.78 match a run with the caption’s I = 1 × 10^{−4}. Table 4.6’s −4.43 should read −8.43. SEAA 4243 · Plane Truss and Frame — Part 2 30
 
 [slides-31] Slide 31: A propped cantilever and a portal frame, by hand and by FE
 Block 4 · two classical checks A propped cantilever and a portal frame, by hand and by FE One element, D_4 and D_6 free (D_4 carries no load): every number to six decimals. Why Slope-deflection neglects axial shortening. A × 10⁴ does the same in FE: six digits. With the real A the sway grows by 0.24 %. SEAA 4243 · Plane Truss and Frame — Part 2 31

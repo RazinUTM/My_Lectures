@@ -3,7 +3,7 @@
 
 Names: k_* notes, x1_* / x2_* / x3_* the three worked examples, d_* slides only. Worked Example 5.2 uses k_we_*.
 Signs: P positive in COMPRESSION; the eigenproblem is written ([K] - P[KG]){D} = 0 (the text prints a plus sign,
-a slip: see code/fe_buckling.py). Beam signs as Week 3: w and q up +, M sagging + = EI w'', V = dM/dx.
+a slip: see code/fe_buckling.py). Beam signs as Week 3: w and q up +, M sagging + = EI d^2w/dx^2, V = dM/dx.
 Every number is printed by code/fe_buckling.py; check_numbers() below recomputes the typed ones and stops on a mismatch.
 Run: python3 eqs_buck.py  (needs `npm ci` in this folder once).
 """
@@ -29,7 +29,7 @@ EQS = [
  ("k_ode0", r"EI\,\frac{d^4w}{dx^4}+P\,\frac{d^2w}{dx^2}=0"),
  ("k_text_signs", r"\begin{aligned}&\text{text, with }w\text{ and }q\text{ down (Fig. 5.5):}\\ &\quad\frac{dV}{dx}=-q\ \ (5.66),\qquad \frac{dM}{dx}-P\frac{dw}{dx}=V\ \ (5.67)\\ &\quad EI\,\frac{d^2w}{dx^2}=-M\ \ (5.69)\qquad\Rightarrow\qquad\text{the same (5.70)}\end{aligned}"),
  ("k_gen", r"k^2=\frac{P}{EI}:\quad \frac{d^4w}{dx^4}+k^2\frac{d^2w}{dx^2}=0\ \Rightarrow\ w=a_1\sin kx+a_2\cos kx+a_3x+a_4"),
- ("k_pp", r"\begin{aligned}w(0)=w''(0)=0\ &\Rightarrow\ a_2=a_4=0\\ w(L)=w''(L)=0\ &\Rightarrow\ a_3=0,\quad a_1\sin kL=0\end{aligned}"),
+ ("k_pp", r"\begin{aligned}w(0)=\frac{d^2w}{dx^2}\bigg|_{x=0}=0\ &\Rightarrow\ a_2=a_4=0\\ w(L)=\frac{d^2w}{dx^2}\bigg|_{x=L}=0\ &\Rightarrow\ a_3=0,\quad a_1\sin kL=0\end{aligned}"),
  ("k_euler_n", r"\begin{aligned}a_1\neq0:&\quad \sin kL=0\ \Rightarrow\ kL=n\pi\ \Rightarrow\ P_n=\frac{n^2\pi^2EI}{L^2}\\ &\quad w_n=a_1\sin\frac{n\pi x}{L}\qquad(a_1\ \text{any value})\end{aligned}"),
 
  # ---------------- n3: Galerkin, [k] and [kG] -------------------------------------------------------------

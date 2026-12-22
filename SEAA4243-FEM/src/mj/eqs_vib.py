@@ -3,7 +3,7 @@
 
 Names: v_* notes, x1_* / x2_* / x3_* the three worked examples, d_* slides only. Worked Example 5.1 uses v_we_*,
 Worked Example 5.3 v_f_*. The eigenproblem is ([K] - lambda[M]){D} = 0 with lambda = omega^2 (Table 5.1, (5.26)).
-Beam signs as Weeks 3 and 6: w and q up +, M sagging + = EI w'', V = dM/dx; the text draws w and q down, and its
+Beam signs as Weeks 3 and 6: w and q up +, M sagging + = EI d^2w/dx^2, V = dM/dx; the text draws w and q down, and its
 equations differ in sign but give the same (5.36). The beam mass uses m24 = -3L^2 rho A L/420: (5.49) misprints -13L^2.
 Every number is printed by code/fe_vibration.py; check_numbers() below recomputes the typed ones and stops on a mismatch.
 Run: python3 eqs_vib.py  (needs `npm ci` in this folder once).
@@ -31,8 +31,8 @@ EQS = [
  ("v_beam_pde", r"M=EI\,\frac{\partial^2w}{\partial x^2}:\qquad EI\,\frac{\partial^4w}{\partial x^4}+\rho A\,\frac{\partial^2w}{\partial t^2}=q(x,t)"),
  ("v_beam_free", r"EI\,\frac{\partial^4w}{\partial x^4}+\rho A\,\frac{\partial^2w}{\partial t^2}=0,\qquad w,\ \frac{\partial w}{\partial x}\ \text{given where held}"),
  ("v_text_signs", r"\begin{aligned}&\text{text, with }w\text{ and }q\text{ down (Fig. 5.2):}\\ &\quad\frac{\partial V}{\partial x}-\rho A\,\frac{\partial^2w}{\partial t^2}=-q\ \ (5.32),\qquad EI\,\frac{\partial^2w}{\partial x^2}=-M\ \ (5.35)\\ &\quad\Rightarrow\quad\text{the same (5.36)}\end{aligned}"),
- ("v_bar_sep", r"\begin{aligned}u=U(x)\sin\omega t:\quad &EA\,U''+\rho A\,\omega^2U=0\quad\Rightarrow\quad U''+\Big(\frac{\omega}{c}\Big)^2U=0\\ &c=\sqrt{\frac{E}{\rho}},\qquad U=a\sin\frac{\omega x}{c}+b\cos\frac{\omega x}{c}\end{aligned}"),
- ("v_bar_exact", r"\begin{aligned}&U(0)=0\ \Rightarrow\ b=0;\qquad EA\,U'(L)=0\ \Rightarrow\ \cos\frac{\omega L}{c}=0\\ &\omega_n=\frac{(2n-1)\,\pi c}{2L},\qquad U_n=\sin\frac{(2n-1)\pi x}{2L}\qquad n=1,2,3,\ldots\end{aligned}"),
+ ("v_bar_sep", r"\begin{aligned}u=U(x)\sin\omega t:\quad &EA\,\frac{d^2U}{dx^2}+\rho A\,\omega^2U=0\quad\Rightarrow\quad \frac{d^2U}{dx^2}+\Big(\frac{\omega}{c}\Big)^2U=0\\ &c=\sqrt{\frac{E}{\rho}},\qquad U=a\sin\frac{\omega x}{c}+b\cos\frac{\omega x}{c}\end{aligned}"),
+ ("v_bar_exact", r"\begin{aligned}&U(0)=0\ \Rightarrow\ b=0;\qquad EA\,\frac{dU}{dx}\bigg|_{x=L}=0\ \Rightarrow\ \cos\frac{\omega L}{c}=0\\ &\omega_n=\frac{(2n-1)\,\pi c}{2L},\qquad U_n=\sin\frac{(2n-1)\pi x}{2L}\qquad n=1,2,3,\ldots\end{aligned}"),
  ("v_bar_exact_n", r"\begin{aligned}&c=\sqrt{\frac{200\times10^{6}}{76}}=1622.21\ \mathrm{m\,s^{-1}},\qquad L=4\ \mathrm{m}:\\ &\omega_n=637.04,\ \ 1911.13,\ \ 3185.21\ \mathrm{rad\,s^{-1}}\end{aligned}"),
  ("v_beam_exact", r"\begin{aligned}&\omega_n=(\beta_nL)^2\sqrt{\frac{EI}{\rho A L^4}}\\ &\text{cantilever: }\cos\beta L\,\cosh\beta L=-1,\qquad \beta_nL=1.8751,\ 4.6941,\ 7.8548,\ \ldots\end{aligned}"),
 

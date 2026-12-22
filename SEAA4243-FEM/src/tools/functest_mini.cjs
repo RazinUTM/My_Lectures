@@ -37,7 +37,7 @@ const PARTS = {
         const dT = P.TR - P.TL, q0 = -P.k * dT - P.qh / 2, qL = -P.k * dT + P.qh / 2, xm = P.qh > 0 ? Math.min(1, Math.max(0, 0.5 + P.k * dT / P.qh)) : (dT > 0 ? 1 : 0), Tm = P.TL + dT * xm + P.qh * xm * (1 - xm) / (2 * P.k);
         if (!near(num(o[0]), Tm, 0.051) || !near(num(o[1]), q0, 0.51) || !near(num(o[2]), qL, 0.51) || !new RegExp('= ' + P.qh.toFixed(0) + '$').test(o[3])) bad.push(JSON.stringify(P) + ': ' + o.join(' | '));
       }
-      ok(!bad.length, '§2: T_max, the two face fluxes and the energy check follow k T″ = −q_h for five walls: ' + bad.join(' ; '));
+      ok(!bad.length, '§2: T_max, the two face fluxes and the energy check follow k d²T/dx² = −q_h for five walls: ' + bad.join(' ; '));
       o = await outs(page, 'mini-n3');
       ok(o[0] === '20.0' && o[1] === '120.0' && o[2] === '−40' && o[3] === 'a load in {b}', '§3 q_b = +40 W/m² inward, k = 2: slope +20 K/m, 120 K on the right edge, q_x = −q_b = −40, a load in {b}: ' + o.join(' | '));
       await set(page, 'mini-n3', { qb: 0 }); o = await outs(page, 'mini-n3');
@@ -95,7 +95,7 @@ const PARTS = {
         await set(page, 'mini-n4', { t }); o = await outs(page, 'mini-n4'); const a3 = -2 * t * t / (2 * EA), F0 = 10 - 2 * EA * a3 * L, uL = 1e6 * (10 * L / EA - a3 * L * L), net = 2 * L * (1 / 3 - t * t);
         if (!near(num(o[0]), 1e8 * a3, 0.00051) || !near(num(o[1]), net, 0.00051) || !near(num(o[2]), F0, 0.0051) || !near(num(o[3]), uL, 0.00051) || !near(13.3333 - F0, net, 1e-3)) bad.push(t + ': ' + o.join(' '));
       }
-      ok(!bad.length, '§4: a3 from R(x_c) = 0, EA u′(0) and u(L) of the guess, and the area under R equal to the force missing at the support, at six points: ' + bad.join(' ; '));
+      ok(!bad.length, '§4: a3 from R(x_c) = 0, EA du/dx at x = 0 and u(L) of the guess, and the area under R equal to the force missing at the support, at six points: ' + bad.join(' ; '));
       await set(page, 'mini-n5', { n: 0 }); o = await outs(page, 'mini-n5');
       ok(o.join(' ') === '−1.283 + 1.283 −4.167 13.33 7.292' && /−6\.7%/.test(await txt(page, 'mini-n5')), '§5 weight 1, as in the notes: a3 = −q0/6EA, reaction 13.33 kN exact, tip 6.7% low: ' + o.join(' '));
       await set(page, 'mini-n5', { n: 1 }); o = await outs(page, 'mini-n5'); ok(o[2] === '15.00' && o[3] === '7.813' && o[1] === '−6.250', '§5 weight x: tip exact (7.813), reaction 15.00 kN, a3 = −q0/4EA: ' + o.join(' '));
@@ -177,11 +177,11 @@ const PARTS = {
       let bad = [];
       for (const P of [{ P: -5, q: -2, x: 2 }, { P: 0, q: -4, x: 0 }, { P: -10, q: 0, x: 3.25 }, { P: -7, q: -1.5, x: 0.75 }, { P: -3, q: -3.5, x: 4 }]) {
         await set(page, 'mini-n1', P); o = await outs(page, 'mini-n1');
-        // the exact solution must satisfy EI w″ = M: checked here by a central difference of w
+        // the exact solution must satisfy EI d²w/dx² = M: checked here by a central difference of w
         const h = 1e-3, xx = Math.min(L - h, Math.max(h, P.x)), d2 = EI * (w(P.P, P.q, xx + h) - 2 * w(P.P, P.q, xx) + w(P.P, P.q, xx - h)) / (h * h);
         if (!near(num(o[0]), 1e3 * w(P.P, P.q, P.x), 0.00051) || !near(num(o[1]), M(P.P, P.q, P.x), 0.0051) || !near(num(o[2]), V(P.P, P.q, P.x), 0.0051) || !near(d2, M(P.P, P.q, xx), 1e-3) || o[3] !== [V(P.P, P.q, 0), -M(P.P, P.q, 0)].map(v => v.toFixed(2)).join(' · ')) bad.push(JSON.stringify(P) + ': ' + o.join(' | ') + ' d2=' + d2);
       }
-      ok(!bad.length, '§1: w, M = EI w″ (central difference, written out here) and V of (3.52), and the reactions, at five states: ' + bad.join(' ; '));
+      ok(!bad.length, '§1: w, M = EI d²w/dx² (central difference, written out here) and V of (3.52), and the reactions, at five states: ' + bad.join(' ; '));
       o = await outs(page, 'mini-n2');
       ok(o[0] === '0.500 · 0.500 · 0.500 · −0.500' && o[1] === '1.000' && o[2] === '−2.051' && o[3] === '−2.101', '§2 at mid-length: N2 = L/8 = 0.5 m for L = 4 m (quick check 2); one cubic gives −2.051 against the exact −2.101 × 10⁻³ m: ' + o.join(' | '));
       await set(page, 'mini-n2', { t: 1 }); o = await outs(page, 'mini-n2'); ok(o[0] === '0.000 · 0.000 · 1.000 · 0.000' && o[2] === '−6.402' && o[3] === '−6.402', '§2 at node 2: N3 = 1, the others 0, w = the nodal value: ' + o.join(' | '));
@@ -216,7 +216,7 @@ const PARTS = {
       }
       ok(!bad.length, '§5: K33, K34 and K44 from (3.43) for four pairs of lengths; K34 = 0 only for equal lengths: ' + bad.join(' ; '));
       await set(page, 'mini-n6', { n: 2, P: -5, q: -2 }); o = await outs(page, 'mini-n6');
-      ok(o.join(' ') === '−35.33 −36.00 11.00 13.00', '§6 two elements, as in the notes: EI w″ = −35.33 against −b2 = −36 kN m; EI w‴ = 11 against b1 = 13 kN: ' + o.join(' '));
+      ok(o.join(' ') === '−35.33 −36.00 11.00 13.00', '§6 two elements, as in the notes: EI d²w/dx² = −35.33 against −b2 = −36 kN m; EI d³w/dx³ = 11 against b1 = 13 kN: ' + o.join(' '));
       const mesh = {}; for (const n of [1, 2, 4, 8]) { await set(page, 'mini-n6', { n }); mesh[n] = (await outs(page, 'mini-n6'))[0]; }
       ok(mesh[1] === '−33.33' && mesh[4] === '−35.83' && mesh[8] === '−35.96', '§6 the mesh list of the notes: −33.33, −35.33, −35.83, −35.96 for 1, 2, 4, 8 elements: ' + JSON.stringify(mesh));
       bad = [];
@@ -224,7 +224,7 @@ const PARTS = {
         await set(page, 'mini-n6', P); o = await outs(page, 'mini-n6'); const Le = L / P.n;
         if (!near(num(o[0]), M(P.P, P.q, 0) - P.q * Le * Le / 12, 0.0051) || !near(num(o[1]), M(P.P, P.q, 0), 0.0051) || !near(num(o[2]), V(P.P, P.q, Le / 2), 0.0051) || !near(num(o[3]), V(P.P, P.q, 0), 0.0051)) bad.push(JSON.stringify(P) + ': ' + o.join(' '));
       }
-      ok(!bad.length, '§6: the assembled solution gives EI w″(0) = M(0) − qL_e²/12, EI w‴ = the exact shear at the middle of element 1, and exact end forces, for six meshes and loads: ' + bad.join(' ; '));
+      ok(!bad.length, '§6: the assembled solution gives EI d²w/dx² at x = 0 equal to M(0) − qL_e²/12, EI d³w/dx³ = the exact shear at the middle of element 1, and exact end forces, for six meshes and loads: ' + bad.join(' ; '));
     }
   },
   '1d-04-truss': {
@@ -348,11 +348,11 @@ const PARTS = {
       const H1 = (t, L) => [(-6 * t + 6 * t * t) / L, 1 - 4 * t + 3 * t * t, (6 * t - 6 * t * t) / L, -2 * t + 3 * t * t];   // dN_i/dx of the Hermite functions
       for (const L of [1, 2, 3, 4.5, 6]) {
         await set(page, 'mini-n3', { L }); k = (await cells('mini-n3')).map(num);
-        // k_Gij = ∫ N_i′ N_j′ dx by Simpson's rule with 200 strips, written out here
+        // k_Gij = ∫ (dN_i/dx)(dN_j/dx) dx by Simpson's rule with 200 strips, written out here
         const ref = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let I = 0; const N = 200; for (let q = 0; q <= N; q++) { const h = H1(q / N, L); I += (q === 0 || q === N ? 1 : q % 2 ? 4 : 2) * h[i] * h[j]; } ref.push(I * L / N / 3); }
         if (k.length !== 16 || k.some((v, i) => !near(v, ref[i], 0.000051))) bad.push(L + ': ' + k.join(' '));
       }
-      ok(!bad.length, '§3: the sixteen entries equal ∫ N_i′N_j′ dx (Simpson, written out here) for five lengths (L = 3 m: quick check 3): ' + bad.join(' ; '));
+      ok(!bad.length, '§3: the sixteen entries equal ∫ (dN_i/dx)(dN_j/dx) dx (Simpson, written out here) for five lengths (L = 3 m: quick check 3): ' + bad.join(' ; '));
       o = await outs(page, 'mini-n4'); ok(o[0] === '5.00' && o[1] === '20', '§4 quick check 4: at 0.8 P_cr the deflection is 5 times as large, 20% of the stiffness is left: ' + o.join(' | '));
       bad = []; for (const r of [0, 0.5, 0.95, 0.98]) { await set(page, 'mini-n4', { r }); o = await outs(page, 'mini-n4'); if (!near(num(o[0]), 1 / (1 - r), 0.0051)) bad.push(r + ': ' + o[0]); }
       ok(!bad.length, '§4: 1/(1 − P/P_cr) = 1, 2, 20, 50, the last row of the table in the notes: ' + bad.join(' ; '));

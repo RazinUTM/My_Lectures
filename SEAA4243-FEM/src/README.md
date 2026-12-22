@@ -21,7 +21,8 @@ Order of work after a content change:
 
 1. Equations or figures changed: `python3 mj/eqs_<x>.py` or `mj/figs_<x>.py` (equations need `npm ci` in `mj/`).
 2. Deck changed: `python3 mj/build_wN.py` (1D: `mj/build_b1.py` … `mj/build_b7.py`, not published), then publish `mj/deck_wN/project/` to its claude.ai deck
-   (read the live files first; the site reads the same deck through `tools/build_part.py`).
+   (read the live files first; the site reads the same deck through `tools/build_part.py`). The decks draw their QR codes
+   with `segno` (`pip install segno`; `mj/decklib.py`).
 3. `./build.sh` for the site; `python3 tools/make_pdf.py <part-folder> <file>.pdf` for a slide PDF.
 4. Run the checks: `python3 tools/functest.py 01-heat-transfer-1`, `functest_p2.py` … `functest_p5.py`,
    `NODE_PATH=$(npm root -g) node tools/functest_mini.cjs 01-heat-transfer-1 http://localhost:8765` (the mini-Explorers inside
@@ -49,11 +50,15 @@ and before `KP()`. The build stops unless every one is placed exactly once. Thei
 (numpy) writes `layers_ref.json`; `NODE_PATH=$(npm root -g) node tools/functest_layers.cjs` checks the Explorers
 against it, alone and inside the part pages (recipes for the tasks in `tools/functest_layers.json`).
 
-Language and notation in the Explorers (4 Dec 2026): every Explorer of Weeks 1–7 follows the course language and theme and has
-a BM/EN button. `mj/labs/lab_ui.js` carries it: `UI.i18n(render)` at start-up, `UI.t(en, ms)` in the script,
-`<tag data-bm="Malay">English</tag>` in the page. Derivatives are written as fractions, never with primes: du/dx, d²w/dx² in a
-sentence, a label or a canvas; stacked (`UI.dd`, `UI.frac`, CSS `.fr`) in an equation on its own line; a prime means a local
-axis of the text only (x′, {d′}). `NODE_PATH=$(npm root -g) node tools/functest_core.cjs` checks that the six core Explorers
-show the same numbers in both languages.
+Language and notation in the Explorers and the notes (4 and 21 Dec 2026): all 31 Explorers of the course, the ten core ones
+(six for Weeks 1–7 and four 2D ones, `shape`, `heat`, `cant`, `stress`) and the 21 optional ones, follow the course language and
+theme and has a BM/EN button. `mj/labs/lab_ui.js` carries it: `UI.i18n(render)` at start-up, `UI.t(en, ms)` in the script,
+`<tag data-bm="Malay">English</tag>` in the page. Derivatives are written as fractions, never with primes, in the Explorers
+and, since 21 Dec, in the notes of Weeks 1–7 (text, equations, figures, mini-Explorers, slides, PDFs): du/dx, d²w/dx² in a
+sentence, a label or a canvas, EA du/dx|<sub>x=L</sub> at a point; stacked (`\frac`; `UI.dd`, `UI.frac`, CSS `.fr` in an
+Explorer) in an equation on its own line; partial in Week 7, where u and w depend on x and t. A prime means a local axis or
+quantity only (x′, u′₁, {d′}, [k′]); dots stay for time derivatives. Malay: “tepat” for exact, “slope” for slope.
+`NODE_PATH=$(npm root -g) node tools/functest_core.cjs` checks that the ten core Explorers show the same numbers in both
+languages (`--only shape,heat` for some).
 
 A fresh clone rebuilds to the committed pages byte for byte (checked 24 Nov 2026).

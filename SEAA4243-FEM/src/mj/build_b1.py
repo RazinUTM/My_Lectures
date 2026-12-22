@@ -42,7 +42,7 @@ D.content("map", "Course map · the first half", "Seven weeks of one-dimensional
           notes="One minute on the map. Each week adds one idea to the previous one: bar, then beam, then both at angles (truss and frame), then the eigenproblems. "
                 "After the mid-semester break the same ideas are used in two dimensions.")
 
-outs = ["Derive the bar ODE EA u″ = −q from equilibrium and Hooke’s law, and classify its boundary conditions as natural or essential.",
+outs = ["Derive the bar ODE EA d²u/dx² = −q from equilibrium and Hooke’s law, and classify its boundary conditions as natural or essential.",
         "Solve the bar ODE exactly for a cantilever bar with a distributed and an end load.",
         "Turn the ODE into [k]{u} = {r} by collocation, starting from a guessed polynomial.",
         "Apply the weighted residual method, and explain why the weight 1 gives the support reaction exactly."]
@@ -98,7 +98,7 @@ D.content("diffel", "Block 2 · the differential element", "The force changes ac
           notes="Spend time here. The same four steps give the beam equation, the equation of motion, the heat PDE and the plane-stress PDE.")
 D.content("hooke", "Block 2 · Hooke’s law closes the equation", "Equilibrium + material + kinematics = the bar ODE",
           col(D.eqpanel("b_hooke", "(2.3)–(2.5)", maxw=1200), D.eqpanel("b_F", "(2.6)–(2.7)", maxw=1200), D.panel(D.eq("b_ode", maxw=700), "(2.8)", bg=AMBER_PALE, border=AMBER), gap=24)
-          + callout("Units check: EA u″ is kN × m<sup>−1</sup>, the same as q (kN m<sup>−1</sup>).", "ok"),
+          + callout("Units check: EA d²u/dx² is kN × m<sup>−1</sup>, the same as q (kN m<sup>−1</sup>).", "ok"),
           notes="Write the three relations, substitute, and box the ODE. It is the domain equation of this week and the next.")
 D.content("bcs", "Block 2 · boundary conditions", "Two conditions for a second-order ODE — of two kinds",
           D.eqpanel("b_bc_types", maxw=1300)
@@ -157,7 +157,7 @@ D.content("demo", "Block 3 · software demo", "Worked Example 1.1 by computer",
           notes="Five minutes, lecturer at the screen: run fe_bar.py and show the same a_i as the hand solution.")
 D.activity("act3", 3, 8, "pairs · collocation by hand", "A cubic guess under a triangular load",
            D.card(D.h3("Data") + D.eqpanel("x2c_data", colw=1000, maxh=90, bg=WHITE)
-                  + D.ul(["(a) Write R(x).", "(b) Write the four equations: u(0) = 0, EA u′(L) = P, R(L/3) = 0, R(2L/3) = 0.", "(c) Solve. Is the answer exact? Why?"], 30, gap=10), extra="width:1050px"),
+                  + D.ul(["(a) Write R(x).", "(b) Write the four equations: u(0) = 0, EA du/dx|<sub>x=L</sub> = P, R(L/3) = 0, R(2L/3)&#160;=&#160;0.", "(c) Solve. Is the answer exact? Why?"], 30, gap=10), extra="width:1050px"),
            D.card(D.h3("Hint") + D.p("q = 6x/2 = 3x kN m<sup>−1</sup>, so R = 1000(2a<sub>3</sub> + 6a<sub>4</sub>x) + 3x.", 28), extra="flex:1"),
            "Eight minutes.",
            notes="Answer on the next slide; Example 2 on the page.")
@@ -165,7 +165,8 @@ D.content("act3-reveal", "Activity 3 · answer", "Exact again — because the re
           two_col(D.eqpanel("x2c_eqs", colw=900, maxh=260) + D.eqpanel("x2c_sol", colw=900, maxh=60),
                   callout("A cubic guess leaves a residual linear in x; zero at two points means zero everywhere.", "ok", 26),
                   lw=900)
-          + D.eqpanel("x2c_u", maxw=1200, maxh=70, bg=WHITE) + D.eqpanel("x2c_exact", maxw=1300, maxh=80, bg=WHITE),
+          + col(D.eqpanel("x2c_u", maxw=1200, maxh=78, bg=WHITE, pad="16px 40px"),
+                D.eqpanel("x2c_exact", maxw=1300, maxh=80, bg=WHITE, pad="16px 40px"), gap=16),
           notes="Ask what a quadratic guess would give: a residual 2EA a3 + 3x that cannot vanish everywhere.")
 
 # ---- block 4: weighted residual -----------------------------------------------------------------------
@@ -201,13 +202,13 @@ qr_lab(D, "qr", 10, "Bar Explorer: when the guess cannot hold the answer",
        [LABS["bar"]], "Pairs, one phone. The Explorer records the tasks on your Explorer tab too.",
        notes="Walk around. Expected: WRM 13.33 kN exact; R zero at L/√3; degree 6 for the sine load.")
 D.activity("act4", 4, 6, "individual · one weighted residual", "Set up and solve one weighted residual",
-           D.card(D.h3("A bar, L = 4 m, P = 5 kN, uniform q = 3 kN m<sup>−1</sup>") + D.ul(["Guess u = a<sub>1</sub> + a<sub>2</sub>x + a<sub>3</sub>x²; impose u(0) = 0 and EA u′(L) = P.", "Write ∫<sub>0</sub><sup>L</sup> R dx = 0 and find EA·a<sub>3</sub> and EA·a<sub>2</sub>.", "Compare EA·a<sub>2</sub> with P + qL. Is u exact?"], 30, gap=10), extra="width:1050px"),
-           D.card(D.h3("Hint") + D.p("R = EA u″ + q = 2EA a<sub>3</sub> + q, so ∫<sub>0</sub><sup>L</sup> R dx = 2EA a<sub>3</sub>L + qL.", 26), extra="flex:1"),
+           D.card(D.h3("A bar, L = 4 m, P = 5 kN, uniform q = 3 kN m<sup>−1</sup>") + D.ul(["Guess u = a<sub>1</sub> + a<sub>2</sub>x + a<sub>3</sub>x²; impose u(0) = 0 and EA du/dx|<sub>x=L</sub> = P.", "Write ∫<sub>0</sub><sup>L</sup> R dx = 0 and find EA·a<sub>3</sub> and EA·a<sub>2</sub>.", "Compare EA·a<sub>2</sub> with P + qL. Is u exact?"], 30, gap=10), extra="width:1050px"),
+           D.card(D.h3("Hint") + D.p("R = EA d²u/dx² + q = 2EA a<sub>3</sub> + q, so ∫<sub>0</sub><sup>L</sup> R dx = 2EA a<sub>3</sub>L + qL.", 26), extra="flex:1"),
            "Six minutes.",
            notes="Answer: EA a3 = -q/2 = -1.5 kN/m; EA a2 = P + qL = 5 + 12 = 17 kN; exact, because a quadratic holds the exact solution of a uniform load.")
 D.content("act4-reveal", "Activity 4 · answer", "A quadratic guess holds the exact solution of a uniform load",
           D.card(D.ul(["R = 2EA a<sub>3</sub> + q, so ∫<sub>0</sub><sup>L</sup> R dx = 2EA a<sub>3</sub>L + qL = 0 → EA a<sub>3</sub> = −q/2 = −1.5 kN m<sup>−1</sup>.",
-                       "EA u′(L) = P → EA a<sub>2</sub> = P − 2(EA a<sub>3</sub>)L = 5 + 12 = 17 kN = P + qL."], 30, gap=12))
+                       "EA du/dx|<sub>x=L</sub> = P → EA a<sub>2</sub> = P − 2(EA a<sub>3</sub>)L = 5 + 12 = 17 kN = P + qL."], 30, gap=12))
           + callout("Exact: u = (17x − 1.5x²)/EA is (1.4) with P = 5 kN, q = 3 kN m<sup>−1</sup>, because the quadratic guess contains the exact solution.", "ok", 26),
           notes="Thirty seconds; then the exit ticket.")
 
@@ -227,9 +228,9 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Three questions before yo
                                             "Which weight makes the support reaction exact in the weighted residual method, and why?"], 30, gap=12), extra="width:1050px"),
            D.card(D.h3("Answers next week") + D.p("Name and matric number on the sheet: for feedback, not marks.", 28), extra="flex:1"),
            "Five minutes.",
-           notes="Answers: EA u′(L) = P natural, u(0) = 0 essential; two points; w = 1, because ∫R dx = 0 is the force balance of the whole bar.")
+           notes="Answers: EA du/dx = P at x = L natural, u(0) = 0 essential; two points; w = 1, because ∫R dx = 0 is the force balance of the whole bar.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: the Galerkin bar element",
-          two_col(D.card(D.h3("Today in four lines") + D.ul(["ΣF<sub>x</sub> = 0 on a slice + Hooke → EA u″ = −q, (2.8).", "Natural (force) and essential (displacement) conditions; at least one essential.",
+          two_col(D.card(D.h3("Today in four lines") + D.ul(["ΣF<sub>x</sub> = 0 on a slice + Hooke → EA d²u/dx² = −q, (2.8).", "Natural (force) and essential (displacement) conditions; at least one essential.",
                                                               "Collocation: guess, satisfy the conditions, force R = 0 at points → [k]{u} = {r}.", "Weighted residual: ∫w R dx = 0; the weight 1 keeps the bar in equilibrium."], 28, gap=10)),
                   col(D.card(D.h3("Before Bar Part 2") + D.ul(["Read text §2.3–§2.6.", "Exercises on this part’s page (new numbers each attempt).", "Bar Explorer tasks 1–4 of Part 1 (Tab 1).", "Assignment 1 is released next week."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),

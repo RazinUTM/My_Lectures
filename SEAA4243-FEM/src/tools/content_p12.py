@@ -83,19 +83,19 @@ def notes(A):
                P("Because the unknowns are nodal displacements, a known displacement is simply a known dof: it is imposed after the equations are assembled and before they are solved. It is <b>essential</b> for a unique solution.",
                  "Oleh kerana unknown ialah nodal displacement, displacement yang diketahui hanyalah dof yang diketahui: ia dikenakan selepas persamaan di-assemble dan sebelum diselesaikan. Ia <b>essential</b> untuk penyelesaian unik."))
         + DEF("Strong form and weak form", "Strong form dan weak form",
-              "The ODE EA u″ = −q, which needs u″, is the strong form. After integration by parts the statement needs only u′: it has been “weakened”, hence the weak form.",
-              "ODE EA u″ = −q, yang memerlukan u″, ialah strong form. Selepas integration by parts pernyataan itu hanya memerlukan u′: ia telah “dilemahkan”, maka dipanggil weak form.")
+              "The ODE EA d²u/dx² = −q, which needs d²u/dx², is the strong form. After integration by parts the statement needs only du/dx: it has been “weakened”, hence the weak form.",
+              "ODE EA d²u/dx² = −q, yang memerlukan d²u/dx², ialah strong form. Selepas integration by parts pernyataan itu hanya memerlukan du/dx: ia telah “dilemahkan”, maka dipanggil weak form.")
         + A.eq("d_strong_weak")
         + NOTE("Bubnov–Galerkin and Petrov–Galerkin", "Bubnov–Galerkin dan Petrov–Galerkin",
                "When the weights are the shape functions themselves, the method is Bubnov–Galerkin, the one used in this course (and giving a symmetric [k]). With any other weights it is Petrov–Galerkin.",
                "Apabila weight ialah shape function itu sendiri, kaedah itu ialah Bubnov–Galerkin, yang digunakan dalam kursus ini (dan memberi [k] yang simetri). Dengan weight lain ia ialah Petrov–Galerkin.")
         + KP([("Guess = Σ N<sub>i</sub>u<sub>i</sub>: unknowns are nodal displacements (dofs).", "Guess = Σ N<sub>i</sub>u<sub>i</sub>: unknown ialah nodal displacement (dof)."),
-              ("Integration by parts: weak form (u′ only) and natural force terms.", "Integration by parts: weak form (u′ sahaja) dan natural force term."),
+              ("Integration by parts: weak form (du/dx only) and natural force terms.", "Integration by parts: weak form (du/dx sahaja) dan natural force term."),
               ("Essential (displacement) conditions are imposed after assembly.", "Essential (displacement) condition dikenakan selepas assembly.")])
         + QC("q1", "Why can a linear guess u = N<sub>1</sub>u<sub>1</sub> + N<sub>2</sub>u<sub>2</sub> be used only after integration by parts?", "Mengapa guess linear u = N<sub>1</sub>u<sub>1</sub> + N<sub>2</sub>u<sub>2</sub> hanya boleh digunakan selepas integration by parts?",
              [("a", "Its second derivative is zero, but its first derivative is not", "Second derivative-nya sifar, tetapi first derivative-nya tidak"), ("b", "It does not satisfy the boundary conditions", "Ia tidak memenuhi boundary condition"), ("c", "It has too many unknowns", "Ia mempunyai terlalu banyak unknown")],
-             "a", "In the strong form a linear u gives u″ = 0 and the residual carries no information about u<sub>1</sub>, u<sub>2</sub>. After integration by parts only u′ appears, which a linear guess has.",
-             "Dalam strong form, u linear memberi u″ = 0 dan residual tidak membawa maklumat tentang u<sub>1</sub>, u<sub>2</sub>. Selepas integration by parts hanya u′ muncul, dan guess linear memilikinya.")
+             "a", "In the strong form a linear u gives d²u/dx² = 0 and the residual carries no information about u<sub>1</sub>, u<sub>2</sub>. After integration by parts only du/dx appears, which a linear guess has.",
+             "Dalam strong form, u linear memberi d²u/dx² = 0 dan residual tidak membawa maklumat tentang u<sub>1</sub>, u<sub>2</sub>. Selepas integration by parts hanya du/dx muncul, dan guess linear memilikinya.")
         + QC("q1b", "Why are the force conditions called natural?", "Mengapa force condition dipanggil natural?",
              [("a", "They are imposed on the assembled equations before solving", "Ia dikenakan pada persamaan yang telah di-assemble sebelum penyelesaian"), ("b", "They appear by themselves in the boundary terms of the integration by parts", "Ia muncul dengan sendiri dalam boundary term integration by parts"), ("c", "They hold only for linear elements", "Ia hanya benar bagi linear element")],
              "b", "Integration by parts leaves the term [N<sub>i</sub> EA du/dx] at the two ends, and EA du/dx is the force there: a known force enters the equations without any extra step. It is the displacement conditions that are imposed after assembly.",
@@ -167,7 +167,7 @@ def notes(A):
                "Ia memberi nombor yang sama dengan teks dalam Worked Example 2.1 (b = P = 10 kN di hujung, B<sub>1</sub> = −20 kN di support).")
         + KP([("Weight with N<sub>i</sub>, integrate, integrate by parts: (2.27).", "Darab dengan N<sub>i</sub> sebagai weight, integrate, lakukan integration by parts: (2.27)."),
               ("[N<sub>i</sub> F]<sub>0</sub><sup>L</sup>: b<sub>1</sub> = −F(0), b<sub>2</sub> = F(L) for a linear element; the mid-node of a quadratic element gets none.", "[N<sub>i</sub> F]<sub>0</sub><sup>L</sup>: b<sub>1</sub> = −F(0), b<sub>2</sub> = F(L) bagi linear element; mid-node quadratic element tidak menerima apa-apa."),
-              ("Weak form (2.33): ∫ N<sub>i</sub>′EA N<sub>j</sub>′ dx u<sub>j</sub> = ∫ qN<sub>i</sub> dx + b<sub>i</sub>.", "Weak form (2.33): ∫ N<sub>i</sub>′EA N<sub>j</sub>′ dx u<sub>j</sub> = ∫ qN<sub>i</sub> dx + b<sub>i</sub>.")])
+              ("Weak form (2.33): ∫ (dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx) dx u<sub>j</sub> = ∫ qN<sub>i</sub> dx + b<sub>i</sub>.", "Weak form (2.33): ∫ (dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx) dx u<sub>j</sub> = ∫ qN<sub>i</sub> dx + b<sub>i</sub>.")])
         + QC("q3", "A linear element ends at a free tip loaded by P = 10 kN at its node 2. What are b<sub>1</sub> and b<sub>2</sub> if node 1 is shared with another element?", "Satu linear element berakhir pada hujung bebas yang dibebani P = 10 kN di node 2-nya. Berapakah b<sub>1</sub> dan b<sub>2</sub> jika node 1 dikongsi dengan element lain?",
              [("a", "b<sub>1</sub> = −F at node 1 (internal, cancels on assembly), b<sub>2</sub> = 10 kN", "b<sub>1</sub> = −F pada node 1 (dalaman, terbatal semasa assembly), b<sub>2</sub> = 10 kN"), ("b", "b<sub>1</sub> = 0, b<sub>2</sub> = 0", "b<sub>1</sub> = 0, b<sub>2</sub> = 0"), ("c", "b<sub>1</sub> = 10, b<sub>2</sub> = −10 kN", "b<sub>1</sub> = 10, b<sub>2</sub> = −10 kN")],
              "a", "At the tip the boundary term is the applied force, 10 kN. At the shared node the element’s b<sub>1</sub> is the pull of its neighbour, equal and opposite to the neighbour’s b<sub>2</sub>, so they cancel when assembled and the global load there is zero (the text writes them as 0 from the start).",
@@ -300,8 +300,8 @@ def notes(A):
 RECALL = [
     QC("r1", "Recall · in the weighted residual method, the weight that makes the support force exact is", "Ingat semula · dalam weighted residual method, weight yang menjadikan force di support tepat ialah",
        [("a", "1", "1"), ("b", "x", "x"), ("c", "x²", "x²")],
-       "a", "∫ 1 · R dx = 0 is the force balance of the whole bar, so EA u′(0) = P + ∫q dx for any guess.",
-       "∫ 1 · R dx = 0 ialah keseimbangan force seluruh bar, jadi EA u′(0) = P + ∫q dx bagi sebarang guess."),
+       "a", "∫ 1 · R dx = 0 is the force balance of the whole bar, so EA du/dx|<sub>x=0</sub> = P + ∫q dx for any guess.",
+       "∫ 1 · R dx = 0 ialah keseimbangan force seluruh bar, jadi EA du/dx|<sub>x=0</sub> = P + ∫q dx bagi sebarang guess."),
     QC("r2", "Recall · the essential boundary condition of the cantilever bar is", "Ingat semula · essential boundary condition bagi cantilever bar ialah",
        [("a", "EA du/dx = P at x = L", "EA du/dx = P pada x = L"), ("b", "u = 0 at x = 0", "u = 0 pada x = 0"), ("c", "q = 0", "q = 0")],
        "b", "A prescribed displacement is essential. In the finite element method it becomes a known dof imposed after assembly; the force condition at x = L becomes a load in {R}.",
@@ -311,8 +311,8 @@ RECALL = [
 QUICK = [
     MCQ("a1", "Integration by parts is applied in the Galerkin method mainly in order to", "Integration by parts digunakan dalam Galerkin method terutamanya untuk",
         [("a", "lower the derivative order and bring in the force boundary terms", "merendahkan peringkat derivative dan membawa masuk force boundary term"), ("b", "make [k] diagonal", "menjadikan [k] diagonal"), ("c", "remove the distributed load", "membuang distributed load")], "a",
-        "It turns u″ into u′ (so linear elements are admissible) and produces [N<sub>i</sub>EA u′]<sub>0</sub><sup>L</sup>, the natural conditions.",
-        "Ia menukar u″ kepada u′ (jadi linear element boleh digunakan) dan menghasilkan [N<sub>i</sub>EA u′]<sub>0</sub><sup>L</sup>, iaitu natural condition."),
+        "It turns d²u/dx² into du/dx (so linear elements are admissible) and produces [N<sub>i</sub>EA du/dx]<sub>0</sub><sup>L</sup>, the natural conditions.",
+        "Ia menukar d²u/dx² kepada du/dx (jadi linear element boleh digunakan) dan menghasilkan [N<sub>i</sub>EA du/dx]<sub>0</sub><sup>L</sup>, iaitu natural condition."),
     MCQ("a2", "For a linear element of length L, N<sub>2</sub> at x = L/4 equals", "Bagi linear element sepanjang L, N<sub>2</sub> pada x = L/4 bersamaan",
         [("a", "0.25", "0.25"), ("b", "0.75", "0.75"), ("c", "0.50", "0.50")], "a",
         "N<sub>2</sub> = x/L = 0.25; N<sub>1</sub> = 0.75, and the two add to 1.", "N<sub>2</sub> = x/L = 0.25; N<sub>1</sub> = 0.75, dan kedua-duanya berjumlah 1."),
@@ -444,10 +444,10 @@ GLOSSARY = [
     ("quadratic bar element", "Three nodes (ends and middle); quadratic N<sub>i</sub>; strain varies linearly.", "Tiga node (hujung dan tengah); N<sub>i</sub> kuadratik; strain berubah secara linear."),
     ("Kronecker delta", "N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub>: 1 if i = j, 0 otherwise; makes the dofs the nodal values.", "N<sub>i</sub>(x<sub>j</sub>) = δ<sub>ij</sub>: 1 jika i = j, 0 jika tidak; menjadikan dof sebagai nilai nodal."),
     ("partition of unity", "ΣN<sub>i</sub> = 1 everywhere; a rigid-body shift gives no strain.", "ΣN<sub>i</sub> = 1 di mana-mana; anjakan rigid body tidak memberi strain."),
-    ("integration by parts", "∫N<sub>i</sub>(EA u′)′ dx = [N<sub>i</sub>EA u′] − ∫N<sub>i</sub>′EA u′ dx; lowers the derivative and produces the boundary terms.", "∫N<sub>i</sub>(EA u′)′ dx = [N<sub>i</sub>EA u′] − ∫N<sub>i</sub>′EA u′ dx; merendahkan derivative dan menghasilkan boundary term."),
-    ("strong form · weak form", "The ODE with u″ · the integrated statement with u′ only, from which the element equations come.", "ODE dengan u″ · pernyataan ter-integrate dengan u′ sahaja, asal persamaan element."),
+    ("integration by parts", "∫N<sub>i</sub> d/dx(EA du/dx) dx = [N<sub>i</sub>EA du/dx] − ∫(dN<sub>i</sub>/dx) EA (du/dx) dx; lowers the derivative and produces the boundary terms.", "∫N<sub>i</sub> d/dx(EA du/dx) dx = [N<sub>i</sub>EA du/dx] − ∫(dN<sub>i</sub>/dx) EA (du/dx) dx; merendahkan derivative dan menghasilkan boundary term."),
+    ("strong form · weak form", "The ODE with d²u/dx² · the integrated statement with du/dx only, from which the element equations come.", "ODE dengan d²u/dx² · pernyataan ter-integrate dengan du/dx sahaja, asal persamaan element."),
     ("boundary term b<sub>i</sub>", "The external force on node i of the element, positive along +x: an applied load, a reaction, or an internal force that cancels on assembly.", "External force pada node i element, positif dalam arah +x: load yang dikenakan, reaction, atau internal force yang terbatal semasa assembly."),
-    ("element stiffness matrix [k]", "k<sub>ij</sub> = ∫N<sub>i</sub>′EA N<sub>j</sub>′ dx; (EA/L)[1 −1; −1 1] for the linear element.", "k<sub>ij</sub> = ∫N<sub>i</sub>′EA N<sub>j</sub>′ dx; (EA/L)[1 −1; −1 1] bagi linear element."),
+    ("element stiffness matrix [k]", "k<sub>ij</sub> = ∫(dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx) dx; (EA/L)[1 −1; −1 1] for the linear element.", "k<sub>ij</sub> = ∫(dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx) dx; (EA/L)[1 −1; −1 1] bagi linear element."),
     ("equivalent nodal loads {q}", "q<sub>i</sub> = ∫qN<sub>i</sub> dx: the distributed load shared to the nodes; they add up to the total load.", "q<sub>i</sub> = ∫qN<sub>i</sub> dx: distributed load yang dikongsi ke node; jumlahnya sama dengan jumlah load."),
     ("local and global numbering", "Each element numbers its own nodes 1, 2 (3); the mesh numbers all nodes along the bar.", "Setiap element menomborkan node sendiri 1, 2 (3); mesh menomborkan semua node di sepanjang bar."),
     ("assembly", "Adding each element’s [k] and {r} into the rows and columns of its global dofs: K<sub>IJ</sub> += k<sub>ij</sub>.", "Menambah [k] dan {r} setiap element ke dalam baris dan lajur dof global-nya: K<sub>IJ</sub> += k<sub>ij</sub>."),
@@ -477,7 +477,7 @@ def short_notes(A):
 
 EXAMPLES_INTRO = _INTRO11.replace(
     '<tr><td>' + B("Collocation", "Collocation") + '</td>',
-    '<tr><td>' + B("Shape functions and [k]", "Shape function dan [k]") + '</td><td>' + B("Node positions and the polynomial; wanted: N<sub>i</sub>, an entry of [k], the nodal loads.", "Kedudukan node dan polynomial; dikehendaki: N<sub>i</sub>, satu entri [k], nodal load.") + '</td><td>' + B("Nodal conditions, collect the u<sub>i</sub>, check δ<sub>ij</sub> and ΣN<sub>i</sub> = 1; integrate N<sub>i</sub>′EA N<sub>j</sub>′. Trap: loads that do not add up to the total.", "Nodal condition, kumpulkan u<sub>i</sub>, semak δ<sub>ij</sub> dan ΣN<sub>i</sub> = 1; integrate N<sub>i</sub>′EA N<sub>j</sub>′. Perangkap: load yang jumlahnya tidak sama dengan jumlah keseluruhan.") + '</td></tr>'
+    '<tr><td>' + B("Shape functions and [k]", "Shape function dan [k]") + '</td><td>' + B("Node positions and the polynomial; wanted: N<sub>i</sub>, an entry of [k], the nodal loads.", "Kedudukan node dan polynomial; dikehendaki: N<sub>i</sub>, satu entri [k], nodal load.") + '</td><td>' + B("Nodal conditions, collect the u<sub>i</sub>, check δ<sub>ij</sub> and ΣN<sub>i</sub> = 1; integrate (dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx). Trap: loads that do not add up to the total.", "Nodal condition, kumpulkan u<sub>i</sub>, semak δ<sub>ij</sub> dan ΣN<sub>i</sub> = 1; integrate (dN<sub>i</sub>/dx) EA (dN<sub>j</sub>/dx). Perangkap: load yang jumlahnya tidak sama dengan jumlah keseluruhan.") + '</td></tr>'
     + '<tr><td>' + B("Assemble and solve", "Assemble dan selesaikan") + '</td><td>' + B("A bar of two or three elements, supports and loads; wanted: U, reactions, end forces, stresses.", "Bar dua atau tiga element, support dan load; dikehendaki: U, reaction, end force, stress.") + '</td><td>' + B("Connectivity, [K], {R}, strike the supported dofs, solve, struck rows for reactions, {b} = [k]{u} − {q}. Trap: forgetting the q<sub>i</sub> in the reaction.", "Connectivity, [K], {R}, buang dof yang disokong, selesaikan, baris yang dibuang untuk reaction, {b} = [k]{u} − {q}. Perangkap: terlupa q<sub>i</sub> dalam reaction.") + '</td></tr>'
     + '<tr><td>' + B("Collocation", "Collocation") + '</td>', 1)
 

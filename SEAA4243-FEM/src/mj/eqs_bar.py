@@ -98,14 +98,14 @@ EQS = [
  ("x1_hang_tip", r"u(L)=\frac{50.154(4)-0.01925(16)}{1.0\times10^{5}}=2.003\times10^{-3}\ \mathrm{m}=2.003\ \mathrm{mm}"),
  ("x1_hang_F", r"F(0)=P+qL=50+0.154=50.154\ \mathrm{kN},\qquad \sigma_{\max}=\frac{F(0)}{A}=\frac{50.154}{5\times10^{-4}}=1.003\times10^{5}\ \mathrm{kN\,m^{-2}}=100.3\ \mathrm{MPa}"),
  ("x2c_data", r"L=2\ \mathrm{m},\quad EA=1000\ \mathrm{kN},\quad P=4\ \mathrm{kN},\quad q=6\,\frac{x}{L}\ \mathrm{kN\,m^{-1}},\quad u=a_1+a_2x+a_3x^2+a_4x^3"),
- ("x2c_eqs", r"\begin{aligned}u(0)=0:&\quad a_1=0\\EA\,u'(L)=P:&\quad 1000\,(a_2+4a_3+12a_4)=4\\R(\tfrac23)=0:&\quad 1000\,(2a_3+4a_4)+2=0\\R(\tfrac43)=0:&\quad 1000\,(2a_3+8a_4)+4=0\end{aligned}"),
+ ("x2c_eqs", r"\begin{aligned}u(0)=0:&\quad a_1=0\\EA\,\frac{du}{dx}\bigg|_{x=L}=P:&\quad 1000\,(a_2+4a_3+12a_4)=4\\R(\tfrac23)=0:&\quad 1000\,(2a_3+4a_4)+2=0\\R(\tfrac43)=0:&\quad 1000\,(2a_3+8a_4)+4=0\end{aligned}"),
  ("x2c_sol", r"a_4=-5\times10^{-4},\qquad a_3=0,\qquad a_2=0.004-12a_4=0.010"),
- ("x2c_u", r"u=0.010\,x-5\times10^{-4}\,x^3\ \mathrm{m},\qquad u(L)=0.016\ \mathrm{m},\qquad EA\,u'(0)=10\ \mathrm{kN}"),
- ("x2c_exact", r"EA\,u''=-6\frac{x}{2}\ \Rightarrow\ EA\,u=-\frac{x^3}{2}+C_1x,\ \ C_1=P+\frac{q_0L}{2}=10\ \Rightarrow\ u=\frac{10x-0.5x^3}{1000}"),
+ ("x2c_u", r"u=0.010\,x-5\times10^{-4}\,x^3\ \mathrm{m},\qquad u(L)=0.016\ \mathrm{m},\qquad EA\,\frac{du}{dx}\bigg|_{x=0}=10\ \mathrm{kN}"),
+ ("x2c_exact", r"EA\,\frac{d^2u}{dx^2}=-6\frac{x}{2}\ \Rightarrow\ EA\,u=-\frac{x^3}{2}+C_1x,\ \ C_1=P+\frac{q_0L}{2}=10\ \Rightarrow\ u=\frac{10x-0.5x^3}{1000}"),
  ("x3_colloc", r"\text{collocation: } a_3=-\frac{2}{8(8\times10^{6})}=-3.125\times10^{-8},\quad a_2=\frac{P}{EA}-2a_3L=1.5625\times10^{-6}"),
  ("x3_wrm", r"\text{weighted residual: } a_3=-\frac{2}{6(8\times10^{6})}=-4.167\times10^{-8},\quad a_2=\frac{P}{EA}-2a_3L=1.667\times10^{-6}"),
  ("x3_tips", r"u(L):\quad 7.031\times10^{-6}\ (-10.0\%),\qquad 7.292\times10^{-6}\ (-6.7\%),\qquad u_e(L)=7.813\times10^{-6}\ \mathrm{m}"),
- ("x3_react", r"EA\,u'(0)=EA\,a_2:\qquad 12.50\ \mathrm{kN}\ \ \text{(collocation)},\qquad 13.33\ \mathrm{kN}\ \ \text{(weighted residual)},\qquad P+\frac{q_0L}{3}=13.33\ \mathrm{kN}"),
+ ("x3_react", r"EA\,\frac{du}{dx}\bigg|_{x=0}=EA\,a_2:\qquad 12.50\ \mathrm{kN}\ \ \text{(collocation)},\qquad 13.33\ \mathrm{kN}\ \ \text{(weighted residual)},\qquad P+\frac{q_0L}{3}=13.33\ \mathrm{kN}"),
  ("x3_exact", r"u_e=\frac{1}{EA}\left[\Big(P+\frac{q_0L}{3}\Big)x-\frac{q_0x^4}{12L^2}\right],\qquad u_e(L)=\frac{PL+q_0L^2/4}{EA}"),
 
  # ---------------- Part 2 worked examples -------------------------------------------------------
@@ -121,7 +121,7 @@ EQS = [
  # ---------------- slides only ----------------------------------------------------------------
  ("d_family", r"\text{FEM}\quad\text{FDM}\quad\text{BEM}\quad\text{meshfree}\quad\longrightarrow\quad[k]\{u\}=\{r\}"),
  ("d_kur_idx", r"k_{ij}\,u_j=r_i\ \ \equiv\ \ \sum_{j}k_{ij}\,u_j=r_i"),
- ("d_strong_weak", r"\underbrace{EA\,\frac{d^2u}{dx^2}=-q}_{\text{strong: }u''\text{ needed}}\qquad\longrightarrow\qquad\underbrace{\int_0^L\frac{dN_i}{dx}\,EA\,\frac{du}{dx}\,dx=\int_0^L qN_i\,dx+b_i}_{\text{weak: only }u'\text{ needed}}"),
+ ("d_strong_weak", r"\underbrace{EA\,\frac{d^2u}{dx^2}=-q}_{\text{strong: }d^2u/dx^2\text{ needed}}\qquad\longrightarrow\qquad\underbrace{\int_0^L\frac{dN_i}{dx}\,EA\,\frac{du}{dx}\,dx=\int_0^L qN_i\,dx+b_i}_{\text{weak: only }du/dx\text{ needed}}"),
 ]
 
 

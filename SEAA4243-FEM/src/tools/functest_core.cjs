@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-/* Functional test of the six core Explorers of Weeks 1–7 (bar, beam, truss, frame, buckling, vibration) in two languages.
+/* Functional test of the core Explorers in two languages: the six of Weeks 1–7 (bar, beam, truss, frame, buckling,
+   vibration) and the four of the 2D parts (shape, heat, cant, stress).
 
    Each Explorer on its own, at 1280 px and 390 px, in English and in Malay: no page or console errors, no sideways
    scroll, the language follows the course preference, the BM/EN button works and is remembered. The Explorer is then
@@ -11,7 +12,7 @@
    --snap <file>      write the English numbers of the walk to a file
    --compare <file>   compare the English numbers of the walk with such a file (taken before a change of wording)
    --left             list the strings that read the same in Malay as in English (to find text left untranslated)
-   --only <id>        one Explorer;  --shots <dir>  screenshots in Malay
+   --only <id,id>     some Explorers;  --shots <dir>  screenshots in Malay
 
    NODE_PATH=$(npm root -g) node SEAA4243-FEM/src/tools/functest_core.cjs [--only bar] [--compare core_numbers.json] */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -21,7 +22,8 @@ const SITE = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), opt = k => args.indexOf(k) >= 0 ? args[args.indexOf(k) + 1] : null;
 const only = opt('--only'), snap = opt('--snap'), cmp = opt('--compare'), shots = opt('--shots'), left = args.includes('--left');
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const LABS = ['bar', 'beam', 'truss', 'frame', 'buckling', 'vibration'].filter(l => !only || l === only);
+/* the six core Explorers of Weeks 1–7 and the four of the 2D parts (Heat Transfer, Plane Stress) */
+const LABS = ['bar', 'beam', 'truss', 'frame', 'buckling', 'vibration', 'shape', 'heat', 'cant', 'stress'].filter(l => !only || only.split(',').includes(l));
 const WIDTHS = [1280, 390];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain' };

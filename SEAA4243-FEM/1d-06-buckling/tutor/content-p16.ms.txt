@@ -3,7 +3,7 @@ Buckling sebagai eigenproblem: struktur yang berubah bentuk tanpa load, persamaa
 
 [start-outcomes] Selepas bahagian ini, anda sepatutnya boleh
 1. Menerangkan maksud “ungoverned by the loads”, menulis pernyataan eigenproblem ([A] − λ[B]){d} = 0, dan menyatakan mengapa penyelesaian non-trivial-nya memerlukan determinant sifar.
-2. Menerbitkan beam ODE dengan axial load malar, EI w⁗ + P w″ = q, daripada equilibrium hirisan yang terpesong, dan menyelesaikan bentuk homogennya bagi tiang pinned (Euler).
+2. Menerbitkan beam ODE dengan axial load malar, EI d⁴w/dx⁴ + P d²w/dx² = q, daripada equilibrium hirisan yang terpesong, dan menyelesaikan bentuk homogennya bagi tiang pinned (Euler).
 3. Mengaplikasikan Galerkin untuk mendapat ([k] − P[k_G ]){d} = 0, menilai entri stress (geometric) stiffness matrix [k_G ], dan menerangkan tanda bagi term P.
 4. Meng-assemble [K] dan [K_G ], mengenakan support, mencari critical load dan buckling mode, dan membandingkannya dengan P_{cr} = π²EI/(KL)² Euler serta effective length.
 
@@ -56,13 +56,13 @@ Sebagai eigenproblem, (5.71) tidak memerlukan force (natural) condition; essenti
 ## Euler, daripada ODE
 Sebelum discretisation, selesaikan (5.71) secara tepat bagi tiang pinned pada kedua-dua hujung, kayu ukur minggu ini. Dengan k² = P/EI, ia mempunyai pekali malar:
 PERSAMAAN : [equation k_gen: source not available in the page]
-Hujung pinned menahan w dan tiada moment, jadi w = 0 dan w″ = 0 di situ. Empat condition, empat pemalar:
+Hujung pinned menahan w dan tiada moment, jadi w = 0 dan d²w/dx² = 0 di situ. Empat condition, empat pemalar:
 PERSAMAAN : [equation k_pp: source not available in the page]
 PERSAMAAN : [equation k_euler_n: source not available in the page]
 Eigenproblem dalam bentuk kecil Sama ada a_1 = 0, iaitu tiang lurus yang trivial, atau sin kL = 0, yang hanya berlaku pada load P_n. Pada load itu amplitud a_1 bebas. Yang terendah, P_1 = π²EI/L², ialah critical load Euler; yang lebih tinggi memerlukan tiang ditahan pada inflection point mode yang lebih rendah. Finite element method akan menghasilkan gambaran yang sama dalam bentuk matrix.
 Isi penting:
 - Moment tentang n pada hirisan terpesong menambah P dw: dM/dx + P dw/dx = V, (5.67).
-- EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), dengan P tidak diketahui dan hanya essential condition.
+- EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70); buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0, (5.71), dengan P tidak diketahui dan hanya essential condition.
 - Tiang pinned: sin kL = 0 → P_n = n²π²EI/L², mode sin(nπx/L) dengan sebarang amplitud.
 Semakan pantas (tidak dimarkah): Dalam hirisan Rajah 5.5, mengapa axial load pada muka kanan ialah P, dan bukan P + dP seperti bar dalam Minggu 1?
 Pilihan: Kerana P ialah axial load malar: tiada axial load bertindak di sepanjang member untuk mengubahnya | Kerana dP berperingkat kedua | Kerana hirisan itu dalam tension
@@ -87,7 +87,7 @@ Term baharu, iaitu P didarab derivative kedua, di-integrate by parts sekali. Per
 PERSAMAAN : [equation k_ibpP: source not available in the page]
 Mengumpulkan integral di sebelah kiri dan boundary term di sebelah kanan:
 PERSAMAAN (5.75): [equation k_weak: source not available in the page]
-Boundary term mengandungi transverse force hujung EI w‴ + P w′ dan moment hujung EI w″. Dalam eigenproblem tiada force atau couple dikenakan: pada hujung bebas ia hilang, dan pada support ia ialah reaction pada dof yang ditahan, yang dibuang. Seperti kata teks, integration by parts di sini bertujuan mengurangkan continuity yang diperlukan oleh N_i, bukan untuk membawa masuk force condition. Yang tinggal ialah eigenproblem element:
+Boundary term mengandungi transverse force hujung EI d³w/dx³ + P dw/dx dan moment hujung EI d²w/dx². Dalam eigenproblem tiada force atau couple dikenakan: pada hujung bebas ia hilang, dan pada support ia ialah reaction pada dof yang ditahan, yang dibuang. Seperti kata teks, integration by parts di sini bertujuan mengurangkan continuity yang diperlukan oleh N_i, bukan untuk membawa masuk force condition. Yang tinggal ialah eigenproblem element:
 PERSAMAAN (5.76): [equation k_eig_el: source not available in the page]
 Salah cetak dalam teks: tanda P (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) dan Exercise 5.1 dalam teks mempunyai “+P”. Integration by parts memberi −P, seperti yang ditunjukkan di atas, jadi pernyataan bagi P compression ialah ([k] − P[k_G]){d} = 0. Dengan tanda positif, setiap buckling load akan menjadi negatif, iaitu tension. Load yang dicetak positif kerana arahan MATLAB eig([K],[K_G]) dalam §5.7.2 menyelesaikan [K]{d} = P[K_G]{d}, iaitu bentuk negatif. Exercise 5.1 juga mencetak ODE-nya sebagai ∂⁴w/∂x⁴ + P ∂²w/∂x² = 0, tanpa EI yang ditakrifkan dalam baris berikutnya: baca EI ∂⁴w/∂x⁴ + P ∂²w/∂x² = 0, (5.71), jika tidak kedua-dua term itu tidak mempunyai unit yang sama.
 ## Dua matrix element
@@ -105,8 +105,8 @@ PERSAMAAN (5.55): [equation k_we_k: source not available in the page]
 PERSAMAAN (5.85): [equation k_we_kG: source not available in the page]
 Baca [k] − P[k_G] sebagai stiffness element di bawah P: compression mengurangkan stiffness. Apabila P bertambah, bending stiffness struktur semakin habis, sehingga pada critical load tiada lagi yang tinggal untuk menahan buckling mode.
 Isi penting:
-- Galerkin pada (5.71): IBP dua kali pada EI w⁗, sekali pada P w″; yang kedua memberi −P∫N_i′N_j′ dx.
-- ([k] − P[k_G]){d} = 0; [k] seperti Minggu 3; [k_G] = ∫N_i′N_j′ dx = (1/30L)[36 3L −36 3L; …], (5.82).
+- Galerkin pada (5.71): IBP dua kali pada EI d⁴w/dx⁴, sekali pada P d²w/dx²; yang kedua memberi −P∫(dN_i/dx)(dN_j/dx) dx.
+- ([k] − P[k_G]){d} = 0; [k] seperti Minggu 3; [k_G] = ∫(dN_i/dx)(dN_j/dx) dx = (1/30L)[36 3L −36 3L; …], (5.82).
 - “+P” dalam teks ialah salah cetak; eig([K],[K_G]) menyelesaikan bentuk negatif, jadi P positifnya ialah compression.
 Semakan pantas (tidak dimarkah): Entri stress stiffness matrix (5.82) yang manakah betul bagi element dengan panjang L = 3 m?
 Pilihan: k_{G22} = 4L/30 = 0.4 m | k_{G22} = 4EI/L | k_{G24} = +L/30 = 0.1 m
@@ -184,19 +184,19 @@ Penjelasan yang dipaparkan selepas menjawab: Setiap nilai lebih besar daripada 1
 [notes-n6] Nota 6. Euler, effective length dan convergence
 Formula Euler dalam Mekanik Bahan meliputi keadaan hujung lain melalui effective length L_{eff} = KL, iaitu panjang tiang pinned yang mempunyai critical load yang sama (L_e kekal sebagai panjang element):
 PERSAMAAN : [equation k_euler: source not available in the page]
-Menyelesaikan (5.71) dengan condition bagi setiap pasangan hujung (fixed: w = w′ = 0; pinned: w = w″ = 0; bebas: w″ = 0 dan EI w‴ + P w′ = 0) memberi characteristic equation dalam z = kL = L√(P/EI); punca pertamanya menentukan K. Dengan EI dan L daripada Worked Example 5.2 serta lapan element:
+Menyelesaikan (5.71) dengan condition bagi setiap pasangan hujung (fixed: w = dw/dx = 0; pinned: w = d²w/dx² = 0; bebas: d²w/dx² = 0 dan EI d³w/dx³ + P dw/dx = 0) memberi characteristic equation dalam z = kL = L√(P/EI); punca pertamanya menentukan K. Dengan EI dan L daripada Worked Example 5.2 serta lapan element:
 Hujung (node 1, node akhir) Characteristic equation z_1 = k_1L K = π/z_1 P_1 tepat (kN) P_1 FE, 8 el. (kN)
 pinned–pinned sin z = 0 3.1416 1 16 449.3 16 449.9
 fixed–free cos z = 0 1.5708 2 4112.34 4112.34
 fixed–pinned tan z = z 4.4934 0.6992 33 651.2 33 655.8
 fixed–fixed 2(1 − cos z) − z sin z = 0 6.2832 0.5 65 797.4 65 831.1
 [Rajah: Buckling mode pertama bagi empat tiang klasik, node 1 di bawah: lapan element (garisan) dan tepat (titik).]
-Membaca effective length daripada mode L_{eff} ialah jarak antara inflection point mode, iaitu titik dengan M = EI w″ = 0. Tiang fixed–free ialah separuh daripada tiang pinned sepanjang 2L (K = 2); mode fixed–fixed mempunyai inflection point pada L/4 dan 3L/4 (K = 0.5). Oleh kerana P berkadar dengan 1/K², tiang fixed–fixed membawa 16 kali load tiang fixed–free. Bagi fixed–pinned, tan z = z tiada punca yang kemas, z_1 = 4.4934, jadi K = 0.6992; jadual reka bentuk membundarkannya kepada 0.7 (33 570.1 kN, 0.24% lebih rendah).
+Membaca effective length daripada mode L_{eff} ialah jarak antara inflection point mode, iaitu titik dengan M = EI d²w/dx² = 0. Tiang fixed–free ialah separuh daripada tiang pinned sepanjang 2L (K = 2); mode fixed–fixed mempunyai inflection point pada L/4 dan 3L/4 (K = 0.5). Oleh kerana P berkadar dengan 1/K², tiang fixed–fixed membawa 16 kali load tiang fixed–free. Bagi fixed–pinned, tan z = z tiada punca yang kemas, z_1 = 4.4934, jadi K = 0.6992; jadual reka bentuk membundarkannya kepada 0.7 (33 570.1 kN, 0.24% lebih rendah).
 ## Convergence: dari atas, dengan h⁴
 Membahagi dua panjang element membahagi ralat buckling load pertama dengan lebih kurang 16, tanda ralat yang berkadar dengan h⁴; pinned–pinned:
 PERSAMAAN : [equation k_conv: source not available in the page]
 PERSAMAAN : [equation k_h4: source not available in the page]
-[Rajah: Convergence buckling load: setiap garis menghampiri cerun 4 pada paksi log-log (kiri); mode yang lebih tinggi memerlukan lebih banyak element (kanan).]
+[Rajah: Convergence buckling load: setiap garis menghampiri slope 4 pada paksi log-log (kiri); mode yang lebih tinggi memerlukan lebih banyak element (kanan).]
 Setiap load finite element berada di atas nilai tepat. Hermite cubic menghadkan bentuk yang boleh diambil oleh tiang, yang menjadikan model lebih kaku daripada tiang sebenar, jadi load converge dari atas: P_1 finite element ialah upper bound. Mode yang lebih tinggi mempunyai lebih banyak separuh gelombang untuk dimuatkan, jadi ia memerlukan lebih banyak element: load pinned–pinned keempat ialah 52.0%, 21.6% dan 0.75% terlalu tinggi dengan 2, 4 dan 8 element. Panduan kasar daripada nombor ini: dua element bagi setiap separuh gelombang memberi load dalam lingkungan lebih kurang 1%.
 Apa yang tidak diberitahu oleh linear buckling Eigenvalue ialah elastic critical load bagi tiang yang lurus sempurna. Tiang yang stocky akan yield dahulu: tiang dalam Worked Example 5.2 memerlukan σ = P_{cr}/A = 16 449/0.04 = 411 MPa untuk buckle, melebihi yield stress keluli struktur biasa, jadi ia akan remuk sebelum buckle. Tiang sebenar juga mempunyai kebengkokan awal, jadi ia mengikut amplification dalam §4. Kod reka bentuk menggabungkan kedua-dua kesan; P_{cr} daripada analisis ini ialah satu input kepadanya.
 ## Minggu hadapan, dan assignment
@@ -218,13 +218,13 @@ Penjelasan yang dipaparkan selepas menjawab: K turun daripada 1 kepada 0.5 dan P
 SEAA 4243 Finite Element Method · Week 6 · 2L + 1T Eigenproblems Part 1 of 2 · Buckling Ungoverned by the loads: the beam with a constant axial load, the stress stiffness matrix, and critical loads as eigenvalues of ([K] − P[K_G]){D} = 0 Assoc. Prof. Ts. Dr. Ahmad Razin Zainal Abidin · Dr. Yip Bao Fang Faculty of Civil Engineering, Universiti Teknologi Malaysia Text: Mohd Yassin et al., Finite Element Formulations for Statics and Dynamics of Plane Structures (with Matlab) , MSNM 2018 — §5.1–§5.2 and §5.5
 
 [slides-2] Slide 2: The beam element, and the frame where axial force and bending stayed apart
-Recap · Weeks 3 and 5 The beam element, and the frame where axial force and bending stayed apart (5.77), (3.43) Week 3 · the beam Hermite cubics N_1…N_4 on w_1, θ_1, w_2, θ_2; EI w⁗ = q; Galerkin with two integrations by parts gives the 4 × 4 [k] above. Week 5 · the frame The beam-column element put the bar and the beam side by side in one 6 × 6 matrix. The axial force N did not change the bending stiffness: the two were uncoupled. Today · they couple A compressive P acting on a bent member makes a moment. The bending s
+Recap · Weeks 3 and 5 The beam element, and the frame where axial force and bending stayed apart (5.77), (3.43) Week 3 · the beam Hermite cubics N_1…N_4 on w_1, θ_1, w_2, θ_2; EI d⁴w/dx⁴ = q; Galerkin with two integrations by parts gives the 4 × 4 [k] above. Week 5 · the frame The beam-column element put the bar and the beam side by side in one 6 × 6 matrix. The axial force N did not change the bending stiffness: the two were uncoupled. Today · they couple A compressive P acting on a bent member makes a moment. The bend
 
 [slides-3] Slide 3: Week 6 opens the eigenproblems: buckling now, vibration next week
 Course map · the first half Week 6 opens the eigenproblems: buckling now, vibration next week 1 Bar 1 ODE · collocation · WRM 2 Bar 2 Galerkin · [k] · Asg 1 3 Beam Euler–Bernoulli · 4 dofs 4 Truss transformation · Asg 2 5 Frame beam-column element 6 Buckling eigenproblem · Asg 3 7 Vibration [m] · frequencies · Test CLO1 · Weeks 1–3 Formulate 1D finite element problems and solve by hand calculation and computer software. Today’s ODE is the beam’s with one more term. CLO2 · Weeks 4–7 Apply 1D finite element formulation to
 
 [slides-4] Slide 4: By the end of this session you should be able to
-Learning outcomes · today By the end of this session you should be able to 1 Explain “ungoverned by the loads” and why a non-trivial solution of ([A] − λ[B]){d} = 0 needs a zero determinant. 2 Derive EI w⁗ + P w″ = q from a deflected slice, and Euler’s load of a pinned column from its homogeneous form. 3 Derive ([k] − P[k_G]){d} = 0 by Galerkin with the right sign, and evaluate entries of [k_G]. 4 Assemble and solve for the critical loads and modes, and compare with π²EI/(KL)² and the effective length. Why All four are
+Learning outcomes · today By the end of this session you should be able to 1 Explain “ungoverned by the loads” and why a non-trivial solution of ([A] − λ[B]){d} = 0 needs a zero determinant. 2 Derive EI d⁴w/dx⁴ + P d²w/dx² = q from a deflected slice, and Euler’s load of a pinned column from its homogeneous form. 3 Derive ([k] − P[k_G]){d} = 0 by Galerkin with the right sign, and evaluate entries of [k_G]. 4 Assemble and solve for the critical loads and modes, and compare with π²EI/(KL)² and the effective length. Why All
 
 [slides-5] Slide 5: Five blocks, five short activities, one break
 Session map · 180 minutes Five blocks, five short activities, one break 0:00 Eigen­problems 20 min A1 · 5 min 0:20 ODE from a slice 30 min A2 · 8 min 0:50 Galerkin, [k_G] 35 min A3 · 6 min 1:25 Break 10 min no activity 1:35 Critical loads 25 min A4 · 8 min 2:00 Worked Example 5.2 30 min QR · 10 min 2:30 Euler, convergence 30 min A5 exit How the activities work Amber slide = your turn. Pairs, on paper, 5–8 minutes. Hints on the slide; we go through the answers together. Activities 3 and 4 are the hand steps of this part’
@@ -245,16 +245,16 @@ Block 1 · trivial and non-trivial solutions {d} = {0} always works; anything el
 5 MIN Activity 1 · pairs · think and compute A column with no lateral load Discuss, then compute A straight pinned column carries an axial P and no lateral load. What is {R}? Which {D} always satisfies the equations? For ([A] − λ[B]){d} = {0} with [A] = [2 −1; −1 2] and [B] = [I], find the two λ that allow {d} ≠ {0}. For each λ, find {d} with d_1 = 1. Now double {d}: are the equations still satisfied? What does that say about the amplitude? Hint |[A] − λ[I]| = (2 − λ)² − 1. Set it to zero, then put each root back into t
 
 [slides-11] Slide 11: The beam equation with an axial load
-2 Block 2 · 0:20 – 0:50 The beam equation with an axial load Draw the slice deflected: the compressive P gains a lever arm dw, and the beam of Week 3 gains a term P w″. SEAA 4243 · Eigenproblems — Part 1 11
+2 Block 2 · 0:20 – 0:50 The beam equation with an axial load Draw the slice deflected: the compressive P gains a lever arm dw, and the beam of Week 3 gains a term P d²w/dx². SEAA 4243 · Eigenproblems — Part 1 11
 
 [slides-12] Slide 12: Moments on a deflected slice
-8 MIN Activity 2 · pairs · derive Moments on a deflected slice The slice of text Fig. 5.5, in the signs of Week 3 P is the same on both faces: no axial load acts along the member. Over dx the right face rises dw. Vertical equilibrium is that of Week 3: (a) Take ΣM_n = 0 about point n on the right face. Which term is new? (b) Divide by dx, differentiate once, and use dV/dx = q. (c) Put M = EI w″. Write the ODE, and its form when q = 0. Hint The left-hand P has a lever arm dw about n. Drop q dx²/2: it is of order dx². Eig
+8 MIN Activity 2 · pairs · derive Moments on a deflected slice The slice of text Fig. 5.5, in the signs of Week 3 P is the same on both faces: no axial load acts along the member. Over dx the right face rises dw. Vertical equilibrium is that of Week 3: (a) Take ΣM_n = 0 about point n on the right face. Which term is new? (b) Divide by dx, differentiate once, and use dV/dx = q. (c) Put M = EI d²w/dx². Write the ODE, and its form when q = 0. Hint The left-hand P has a lever arm dw about n. Drop q dx²/2: it is of order dx²
 
-[slides-13] Slide 13: EI w⁗ + P w″ = q: the beam with a constant axial load
-Activity 2 · answer EI w⁗ + P w″ = q: the beam with a constant axial load (5.65), (5.67) (5.68) (5.69) (5.70) (5.71) Watch out The text draws w and q down, so its (5.66), (5.67) and (5.69) carry other signs; they cancel and (5.70) is the same. SEAA 4243 · Eigenproblems — Part 1 13
+[slides-13] Slide 13: EI d⁴w/dx⁴ + P d²w/dx² = q: the beam with a constant axial load
+Activity 2 · answer EI d⁴w/dx⁴ + P d²w/dx² = q: the beam with a constant axial load (5.65), (5.67) (5.68) (5.69) (5.70) (5.71) Watch out The text draws w and q down, so its (5.66), (5.67) and (5.69) carry other signs; they cancel and (5.70) is the same. SEAA 4243 · Eigenproblems — Part 1 13
 
 [slides-14] Slide 14: Solve (5.71) for a pinned column: the eigenproblem in miniature
-Block 2 · Euler from the ODE Solve (5.71) for a pinned column: the eigenproblem in miniature Why A pin holds w and carries no moment: w = 0 and w″ = 0 at both ends. Four conditions, four constants. Check Either a_1 = 0, the straight column, or sin kL = 0 — only at the loads P_n, and then a_1 is free. P_1 = π²EI/L² is Euler’s load; FE gives the same picture as a matrix. SEAA 4243 · Eigenproblems — Part 1 14
+Block 2 · Euler from the ODE Solve (5.71) for a pinned column: the eigenproblem in miniature Why A pin holds w and carries no moment: w = 0 and d²w/dx² = 0 at both ends. Four conditions, four constants. Check Either a_1 = 0, the straight column, or sin kL = 0 — only at the loads P_n, and then a_1 is free. P_1 = π²EI/L² is Euler’s load; FE gives the same picture as a matrix. SEAA 4243 · Eigenproblems — Part 1 14
 
 [slides-15] Slide 15: Galerkin: [k] and the stress stiffness [k G ]
 3 Block 3 · 0:50 – 1:25 Galerkin: [k] and the stress stiffness [k_G] The Hermite cubics of Week 3, one more integration by parts, and a minus sign the text loses. SEAA 4243 · Eigenproblems — Part 1 15
@@ -262,14 +262,14 @@ Block 2 · Euler from the ODE Solve (5.71) for a pinned column: the eigenproblem
 [slides-16] Slide 16: One beam element: Hermite cubics on w 1 , θ 1 , w 2 , θ 2
 Block 3 · the guess, the residual, the weights One beam element: Hermite cubics on w_1, θ_1, w_2, θ_2 (5.72) (5.73) (3.19) Why The same N_i as Week 3: each is 1 at its own dof and 0 at the other three. (5.74) SEAA 4243 · Eigenproblems — Part 1 16
 
-[slides-17] Slide 17: Twice on EI w⁗, as in Week 3 — once on P w″, and watch the sign
-Block 3 · integration by parts Twice on EI w⁗, as in Week 3 — once on P w″, and watch the sign Watch out The text’s (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) and Exercise 5.1 print “+P”. Integration by parts gives −P, so for a compressive P the statement is ([k] − P[k_G]){d} = 0. Check With “+P” every buckling load would come out negative, a tension. eig([K],[K_G]) solves [K]{d} = P[K_G]{d}, the minus form. SEAA 4243 · Eigenproblems — Part 1 17
+[slides-17] Slide 17: Twice on EI d⁴w/dx⁴, as in Week 3 — once on P d²w/dx², and watch the sign
+Block 3 · integration by parts Twice on EI d⁴w/dx⁴, as in Week 3 — once on P d²w/dx², and watch the sign Watch out The text’s (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) and Exercise 5.1 print “+P”. Integration by parts gives −P, so for a compressive P the statement is ([k] − P[k_G]){d} = 0. Check With “+P” every buckling load would come out negative, a tension. eig([K],[K_G]) solves [K]{d} = P[K_G]{d}, the minus form. SEAA 4243 · Eigenproblems — Part 1 17
 
 [slides-18] Slide 18: Collect the integrals: [k] of Week 3 and the new [k G ]
 Block 3 · the element eigenproblem Collect the integrals: [k] of Week 3 and the new [k_G] (5.75) (5.76) Why No force or couple is applied: the boundary terms vanish at a free end and are reactions on struck dofs at a support. (5.78) (5.82) SEAA 4243 · Eigenproblems — Part 1 18
 
 [slides-19] Slide 19: Two entries of [k G ] by integration
-6 MIN Activity 3 · pairs · integrate Two entries of [k_G] by integration The Hermite shape functions (3.19) (a) Differentiate N_1 and N_3. How are N_1′ and N_3′ related? (b) Evaluate k_{G13} = ∫_0^L N_1′N_3′ dx and compare with (5.82). (c) Evaluate k_{G22} = ∫_0^L (N_2′)² dx; then both entries for L = 2 m. Hint N_3 = 1 − N_1, so N_3′ = −N_1′. With u = x/L, dx = L du and ∫_0^1 u²(1 − u)² du = 1/30. Six minutes. SEAA 4243 · Eigenproblems — Part 1 19
+6 MIN Activity 3 · pairs · integrate Two entries of [k_G] by integration The Hermite shape functions (3.19) (a) Differentiate N_1 and N_3. How are dN_1/dx and dN_3/dx related? (b) Evaluate k_{G13} = ∫_0^L (dN_1/dx)(dN_3/dx) dx and compare with (5.82). (c) Evaluate k_{G22} = ∫_0^L (dN_2/dx)² dx; then both entries for L = 2 m. Hint N_3 = 1 − N_1, so dN_3/dx = −dN_1/dx. With u = x/L, dx = L du and ∫_0^1 u²(1 − u)² du = 1/30. Six minutes. SEAA 4243 · Eigenproblems — Part 1 19
 
 [slides-20] Slide 20: 
 Break 10 minutes · back at 1:35
@@ -305,7 +305,7 @@ Block 4 · Worked Example 5.2 · validation Two elements give the critical load 
 5 Block 5 · 2:30 – 3:00 Euler, the effective length and convergence Four classical columns against π²EI/(KL)², loads that converge from above, and what linear buckling does not tell you. SEAA 4243 · Eigenproblems — Part 1 30
 
 [slides-31] Slide 31: L eff = KL: the length of the equivalent pinned column
-Block 5 · the effective length L_{eff} = KL: the length of the equivalent pinned column Why L_{eff} is the distance between the inflection points of the mode, where M = EI w″ = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load. Ends (node 1, last node) Characteristic equation K = π/z_1 P_1 exact (kN) P_1 FE, 8 el. (kN) pinned–pinned sin z = 0 1 16 449.3 16 449.9 fixed–free cos z = 0 2 4112.34 4112.34 fixed–pinned tan z = z 0.6992 33 651.2 33 655.8 fixed–fixed 2(1 − cos z) − z sin z = 0 0.5 65 797.4 65 831.1
+Block 5 · the effective length L_{eff} = KL: the length of the equivalent pinned column Why L_{eff} is the distance between the inflection points of the mode, where M = EI d²w/dx² = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load. Ends (node 1, last node) Characteristic equation K = π/z_1 P_1 exact (kN) P_1 FE, 8 el. (kN) pinned–pinned sin z = 0 1 16 449.3 16 449.9 fixed–free cos z = 0 2 4112.34 4112.34 fixed–pinned tan z = z 0.6992 33 651.2 33 655.8 fixed–fixed 2(1 − cos z) − z sin z = 0 0.5 65 797.4 65 8
 
 [slides-32] Slide 32: Halve the elements and the error falls towards 1/16 — always from above
 Block 5 · convergence · table: pinned–pinned Halve the elements and the error falls towards 1/16 — always from above Watch out Linear buckling gives the elastic load of a perfectly straight column. Stocky columns yield first (411 MPa here); real columns are crooked. Design codes use P_{cr} as one input. SEAA 4243 · Eigenproblems — Part 1 32
@@ -314,7 +314,7 @@ Block 5 · convergence · table: pinned–pinned Halve the elements and the erro
 5 MIN Activity 5 · individual · exit ticket Effective lengths Four columns, each EI = 20 000 kN m² and L = 3 m (a) Give K and L_{eff} for pinned–pinned, fixed–free, fixed–pinned and fixed–fixed. (b) Find P_{cr} of the fixed–free column. How many times larger is the fixed–fixed one? (c) Two elements give 16 573 kN for a column whose Euler load is 16 449 kN. Can a finer mesh give less than 16 449 kN? Why? Hint L_{eff} is the distance between inflection points (M = 0). P_{cr} = π²EI/(KL)² ∝ 1/K². Name and matric number on
 
 [slides-34] Slide 34: Next week: free vibration, the other eigenproblem
-Wrap-up · what to take away and what to prepare Next week: free vibration, the other eigenproblem Today in four lines {R} = {0}: |[K] − P[K_G]| = 0 for a non-trivial {D}; one dof of each mode set to 1. EI w⁗ + P w″ = q (5.70); buckling: EI w⁗ + P w″ = 0 (5.71). [k_G] = ∫N_i′N_j′ dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip. Worked Example 5.2: P_1 = 16 573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699, 0.5. Before vibration Assignment 3, released today. Exercises on this part’s page (new numbers each attem
+Wrap-up · what to take away and what to prepare Next week: free vibration, the other eigenproblem Today in four lines {R} = {0}: |[K] − P[K_G]| = 0 for a non-trivial {D}; one dof of each mode set to 1. EI d⁴w/dx⁴ + P d²w/dx² = q (5.70); buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0 (5.71). [k_G] = ∫(dN_i/dx)(dN_j/dx) dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip. Worked Example 5.2: P_1 = 16 573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699, 0.5. Before vibration Assignment 3, released today. Exercises on this part’
 
 [examples-y1] Contoh 1 · Worked Example 5.2: tiang pinned dua element
 Jenis soalan assemble [K_G], reduce, interpret the eigenvalues, compare with Euler Unit kN, m Sumber text §5.5.4, Worked Example 5.2 20 markah Soalan A steel column 4 m long with a 0.2 m square section (E = 200 × 10^6 kN m^{−2}) is pinned at both ends and modelled with two beam elements of 2 m (Fig. 5.6), node 1 at the top. (a) Write the element stress stiffness matrix and assemble the global [K_G]. (b) Impose the supports and write the reduced eigenproblem. (c) A computer gives P = 16 573.1, 80 000, 214 538 and 400 000 kN; verify P_2 by hand and explain why it is exact for this mesh. (d) Compare P_1 with Euler and comment on the column.
@@ -440,7 +440,7 @@ Ditanda sendiri: dikesan apabila keempat-empat kes support telah ditunjukkan den
 Ditanda sendiri: dikesan apabila P/P_{cr} ditetapkan sekurang-kurangnya 0.95 dan di bawah 1 · tidak ditanda? tanda selesai
 (Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
 
-[lab-conv] Tugasan Explorer 4 · Tab 3: Baca cerun ralat P_1 bagi empat tiang itu. Adakah load FE pernah di bawah nilai tepat? Kemudian pilih mode 4: berapa element yang diperlukan oleh tiang pinned–pinned untuk berada dalam lingkungan 1%?
+[lab-conv] Tugasan Explorer 4 · Tab 3: Baca slope ralat P_1 bagi empat tiang itu. Adakah load FE pernah di bawah nilai tepat? Kemudian pilih mode 4: berapa element yang diperlukan oleh tiang pinned–pinned untuk berada dalam lingkungan 1%?
 Ditanda sendiri: dikesan apabila mode 4 dipilih · tidak ditanda? tanda selesai
 (Medan jawapan tugasan ini disemak dalam halaman ini; ia tidak dimasukkan di sini.)
 
@@ -494,10 +494,10 @@ buckling (critical) load P_{cr}: Compressive load terendah yang padanya bentuk e
 buckling mode: Bentuk {D} yang sepadan dengan buckling load, ditakrifkan sehingga satu faktor; satu dof ditetapkan kepada 1.
 
 [glossary-beam-column] Glosari: beam-column
-beam-column: Member yang membawa bending dan axial load bersama; ODE-nya ialah EI w⁗ + P w″ = q, (5.70).
+beam-column: Member yang membawa bending dan axial load bersama; ODE-nya ialah EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70).
 
 [glossary-stress-geometric-stiffness-matrix-k-g] Glosari: stress (geometric) stiffness matrix [k_G ]
-stress (geometric) stiffness matrix [k_G ]: ∫ N_i ′N_j ′ dx = (1/30L)[36 3L −36 3L; …], (5.82); ia tidak mengandungi EI, dan P[k_G ] ditolak daripada [k].
+stress (geometric) stiffness matrix [k_G ]: ∫ (dN_i /dx)(dN_j /dx) dx = (1/30L)[36 3L −36 3L; …], (5.82); ia tidak mengandungi EI, dan P[k_G ] ditolak daripada [k].
 
 [glossary-k-p-k-g-d-0] Glosari: ([K] − P[K_G ]){D} = 0
 ([K] − P[K_G ]){D} = 0: Eigenproblem buckling bagi struktur yang di-assemble dan disokong; teks mencetak tanda positif, satu kesilapan.
@@ -512,7 +512,7 @@ effective length L_{eff} = KL: Panjang tiang pinned yang mempunyai critical load
 effective length factor K: 1 pinned–pinned, 2 fixed–free, 0.699 fixed–pinned (0.7 dalam reka bentuk), 0.5 fixed–fixed.
 
 [glossary-inflection-point] Glosari: inflection point
-inflection point: Titik dengan curvature sifar, M = EI w″ = 0; bentuk yang buckle boleh dipotong di situ dan di-pin tanpa perubahan.
+inflection point: Titik dengan curvature sifar, M = EI d²w/dx² = 0; bentuk yang buckle boleh dipotong di situ dan di-pin tanpa perubahan.
 
 [glossary-antisymmetric-mode] Glosari: antisymmetric mode
 antisymmetric mode: Mode yang ganjil tentang tengah ketinggian, jadi deflection di tengah ketinggian sifar (mode 2 dan 4 dalam Worked Example 5.2).

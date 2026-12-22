@@ -17,16 +17,16 @@ The unknowns u_1, u_2 are the displacements at the nodes, the degrees of freedom
 - It produces boundary terms that are exactly the force conditions: they appear by themselves, so they are called natural .
 ## 3 · The displacement conditions at the end
 Because the unknowns are nodal displacements, a known displacement is simply a known dof: it is imposed after the equations are assembled and before they are solved. It is essential for a unique solution.
-Strong form and weak form The ODE EA u″ = −q, which needs u″, is the strong form. After integration by parts the statement needs only u′: it has been “weakened”, hence the weak form.
+Strong form and weak form The ODE EA d²u/dx² = −q, which needs d²u/dx², is the strong form. After integration by parts the statement needs only du/dx: it has been “weakened”, hence the weak form.
 EQUATION : [equation d_strong_weak: source not available in the page]
 Bubnov–Galerkin and Petrov–Galerkin When the weights are the shape functions themselves, the method is Bubnov–Galerkin, the one used in this course (and giving a symmetric [k]). With any other weights it is Petrov–Galerkin.
 Key points:
 - Guess = Σ N_iu_i: unknowns are nodal displacements (dofs).
-- Integration by parts: weak form (u′ only) and natural force terms.
+- Integration by parts: weak form (du/dx only) and natural force terms.
 - Essential (displacement) conditions are imposed after assembly.
 Quick check (not graded): Why can a linear guess u = N_1u_1 + N_2u_2 be used only after integration by parts?
 Options: Its second derivative is zero, but its first derivative is not | It does not satisfy the boundary conditions | It has too many unknowns
-Explanation shown after answering: In the strong form a linear u gives u″ = 0 and the residual carries no information about u_1, u_2. After integration by parts only u′ appears, which a linear guess has.
+Explanation shown after answering: In the strong form a linear u gives d²u/dx² = 0 and the residual carries no information about u_1, u_2. After integration by parts only du/dx appears, which a linear guess has.
 Quick check (not graded): Why are the force conditions called natural?
 Options: They are imposed on the assembled equations before solving | They appear by themselves in the boundary terms of the integration by parts | They hold only for linear elements
 Explanation shown after answering: Integration by parts leaves the term [N_i EA du/dx] at the two ends, and EA du/dx is the force there: a known force enters the equations without any extra step. It is the displacement conditions that are imposed after assembly.
@@ -81,7 +81,7 @@ Sign convention in this course The text writes the boundary terms with reactions
 Key points:
 - Weight with N_i, integrate, integrate by parts: (2.27).
 - [N_i F]_0^L: b_1 = −F(0), b_2 = F(L) for a linear element; the mid-node of a quadratic element gets none.
-- Weak form (2.33): ∫ N_i′EA N_j′ dx u_j = ∫ qN_i dx + b_i.
+- Weak form (2.33): ∫ (dN_i/dx) EA (dN_j/dx) dx u_j = ∫ qN_i dx + b_i.
 Quick check (not graded): A linear element ends at a free tip loaded by P = 10 kN at its node 2. What are b_1 and b_2 if node 1 is shared with another element?
 Options: b_1 = −F at node 1 (internal, cancels on assembly), b_2 = 10 kN | b_1 = 0, b_2 = 0 | b_1 = 10, b_2 = −10 kN
 Explanation shown after answering: At the tip the boundary term is the applied force, 10 kN. At the shared node the element’s b_1 is the pull of its neighbour, equal and opposite to the neighbour’s b_2, so they cancel when assembled and the global load there is zero (the text writes them as 0 from the start).
@@ -202,7 +202,7 @@ Session map · 180 minutes Six blocks, five short activities, one break 0:00 Gal
 1 Block 1 · 0:00 – 0:15 What Galerkin changes Shape functions and dofs, integration by parts, and displacement conditions imposed at the end. SEAA 4243 · 1D Bar Element — Part 2 6
 
 [slides-7] Slide 7: The Galerkin weighted residual method
-Block 1 · three changes The Galerkin weighted residual method 1 · Shape functions and dofs The unknowns u_i are nodal displacements: numbers an engineer can check. 2 · Integration by parts Lowers u″ to u′ and produces the force (natural) boundary terms by itself. 3 · Essential conditions last A known displacement is a known dof: imposed after assembly, before solving. SEAA 4243 · 1D Bar Element — Part 2 7
+Block 1 · three changes The Galerkin weighted residual method 1 · Shape functions and dofs The unknowns u_i are nodal displacements: numbers an engineer can check. 2 · Integration by parts Lowers d²u/dx² to du/dx and produces the force (natural) boundary terms by itself. 3 · Essential conditions last A known displacement is a known dof: imposed after assembly, before solving. SEAA 4243 · 1D Bar Element — Part 2 7
 
 [slides-8] Slide 8: Degrees of freedom and shape functions
 2 Block 2 · 0:15 – 0:40 Degrees of freedom and shape functions From a polynomial with as many constants as nodes to functions that are 1 at their own node and 0 at the others. SEAA 4243 · 1D Bar Element — Part 2 8
@@ -464,16 +464,16 @@ Kronecker delta: N_i (x_j ) = δ_{ij} : 1 if i = j, 0 otherwise; makes the dofs 
 partition of unity: ΣN_i = 1 everywhere; a rigid-body shift gives no strain.
 
 [glossary-integration-by-parts] Glossary: integration by parts
-integration by parts: ∫N_i (EA u′)′ dx = [N_i EA u′] − ∫N_i ′EA u′ dx; lowers the derivative and produces the boundary terms.
+integration by parts: ∫N_i d/dx(EA du/dx) dx = [N_i EA du/dx] − ∫(dN_i /dx) EA (du/dx) dx; lowers the derivative and produces the boundary terms.
 
 [glossary-strong-form-weak-form] Glossary: strong form · weak form
-strong form · weak form: The ODE with u″ · the integrated statement with u′ only, from which the element equations come.
+strong form · weak form: The ODE with d²u/dx² · the integrated statement with du/dx only, from which the element equations come.
 
 [glossary-boundary-term-b-i] Glossary: boundary term b_i
 boundary term b_i: The external force on node i of the element, positive along +x: an applied load, a reaction, or an internal force that cancels on assembly.
 
 [glossary-element-stiffness-matrix-k] Glossary: element stiffness matrix [k]
-element stiffness matrix [k]: k_{ij} = ∫N_i ′EA N_j ′ dx; (EA/L)[1 −1; −1 1] for the linear element.
+element stiffness matrix [k]: k_{ij} = ∫(dN_i /dx) EA (dN_j /dx) dx; (EA/L)[1 −1; −1 1] for the linear element.
 
 [glossary-equivalent-nodal-loads-q] Glossary: equivalent nodal loads {q}
 equivalent nodal loads {q}: q_i = ∫qN_i dx: the distributed load shared to the nodes; they add up to the total load.

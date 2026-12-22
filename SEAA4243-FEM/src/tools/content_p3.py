@@ -225,7 +225,7 @@ def notes(A):
         + A.eq("p_strain_matrix", "(3.14), (3.15)")
         + NOTE("The factor that loses marks", "Faktor yang menghilangkan markah",
                "ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x, the sum of the two slopes. Halving it, or using the tensor shear strain with the text’s [E], halves the shear stress.",
-               "ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x, hasil tambah dua cerun. Membahagi dua nilainya, atau menggunakan tensor shear strain dengan [E] dalam teks, menjadikan shear stress separuh.")
+               "ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x, hasil tambah dua slope. Membahagi dua nilainya, atau menggunakan tensor shear strain dengan [E] dalam teks, menjadikan shear stress separuh.")
         + H3("Assemble the PDE", "Bina PDE")
         + SB(P("Substitute the strains into Hooke’s law and Hooke’s law into equilibrium. The result is two PDEs in the two displacements, written once with the three matrices:",
                "Gantikan strain ke dalam Hooke’s law dan Hooke’s law ke dalam equilibrium. Hasilnya dua PDE dalam dua displacement, ditulis sekali dengan tiga matrix:"))
@@ -475,7 +475,7 @@ EX_JS = r"""
              {id:"sxx", label:["σ<sub>xx</sub>","σ<sub>xx</sub>"], unit:"MPa", fn:function(P){ return P.E*1e3/(1-P.nu*P.nu)*(P.a2+P.nu*P.b3)*1e-4; }, rtol:0.005, atol:0.05},
              {id:"sxy", label:["σ<sub>xy</sub>","σ<sub>xy</sub>"], unit:"MPa", fn:function(P){ return P.E*1e3/(2*(1+P.nu))*(P.a3+P.b2)*1e-4; }, rtol:0.005, atol:0.05}],
     hints: [function(P){ return bi("(3.13): ε<sub>xx</sub> = ∂u/∂x, ε<sub>yy</sub> = ∂v/∂y, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x (the engineering shear strain, both slopes added).",
-                                      "(3.13): ε<sub>xx</sub> = ∂u/∂x, ε<sub>yy</sub> = ∂v/∂y, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x (engineering shear strain, kedua-dua cerun ditambah)."); },
+                                      "(3.13): ε<sub>xx</sub> = ∂u/∂x, ε<sub>yy</sub> = ∂v/∂y, ε<sub>xy</sub> = ∂u/∂y + ∂v/∂x (engineering shear strain, kedua-dua slope ditambah)."); },
             function(P){ return bi("(3.10): σ<sub>xx</sub> = E/(1 − ν²)(ε<sub>xx</sub> + ν ε<sub>yy</sub>); σ<sub>xy</sub> = G ε<sub>xy</sub> with G = E/(2(1 + ν)). 1 GPa × 10<sup>−4</sup> = 0.1 MPa.",
                                       "(3.10): σ<sub>xx</sub> = E/(1 − ν²)(ε<sub>xx</sub> + ν ε<sub>yy</sub>); σ<sub>xy</sub> = G ε<sub>xy</sub> dengan G = E/(2(1 + ν)). 1 GPa × 10<sup>−4</sup> = 0.1 MPa."); },
             function(P){ return bi("E/(1 − ν²) = "+fmt(P.E/(1-P.nu*P.nu),2)+" GPa; G = "+fmt(P.E/(2*(1+P.nu)),2)+" GPa.","E/(1 − ν²) = "+fmt(P.E/(1-P.nu*P.nu),2)+" GPa; G = "+fmt(P.E/(2*(1+P.nu)),2)+" GPa."); }],
@@ -500,10 +500,10 @@ LAB_TASKS = [
                "Tukar support pada tepi kiri kepada “Vertical only: v = 0”. Apa yang dilaporkan oleh Explorer, dan rigid motion manakah yang dibiarkan bebas?"),
      ("detected when the vertical-only support leaves the model unsolvable", "dikesan apabila support vertical-only menjadikan model tidak boleh diselesaikan")),
     ("thick", ("Open “Model data” and change the thickness t (for example to 0.02 m). How does the tip deflection change, and where does t enter the equations?",
-               "Buka “Model data” dan tukar ketebalan t (contohnya kepada 0.02 m). Bagaimana tip deflection berubah, dan di mana t masuk ke dalam persamaan?"),
+               "Buka “Data model” dan tukar ketebalan t (contohnya kepada 0.02 m). Bagaimana tip deflection berubah, dan di mana t masuk ke dalam persamaan?"),
      ("detected when t differs from 0.01 m with the text’s data otherwise", "dikesan apabila t berbeza daripada 0.01 m dengan data teks yang lain")),
     ("nu0", ("Set ν = 0 in “Model data” and compare plane stress with plane strain on the same mesh. Why are they now identical?",
-             "Tetapkan ν = 0 dalam “Model data” dan bandingkan plane stress dengan plane strain pada mesh yang sama. Mengapa kedua-duanya kini sama?"),
+             "Tetapkan ν = 0 dalam “Data model” dan bandingkan plane stress dengan plane strain pada mesh yang sama. Mengapa kedua-duanya kini sama?"),
      ("detected when ν = 0 has been solved in both idealisations on the same mesh", "dikesan apabila ν = 0 telah diselesaikan dalam kedua-dua idealisation pada mesh yang sama")),
 ]
 

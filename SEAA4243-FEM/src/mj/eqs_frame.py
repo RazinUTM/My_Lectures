@@ -143,7 +143,7 @@ assert abs(x3Mm - x3pc["Mmax"]) < 1e-9 and abs(ff.end_actions(X3, 1)["M1"] - x3p
 
 M2x = lambda x: float(ff.member_actions(R, 2, [x])[2][0])
 
-# mesh study (as fe_frame's __main__): WE 4.2 refined keeps its nodal values; the propped cantilever's EI v_h''
+# mesh study (as fe_frame's __main__): WE 4.2 refined keeps its nodal values; the propped cantilever's EI d^2v_h/dx^2
 for _n in (2, 4, 8):
     _rr = ff.solve_frame(**ff.refine(ff.we42_model(), _n))
     assert np.allclose(_rr["D"][:9], ff.solve_frame(**ff.we42_model())["D"], rtol=1e-9, atol=1e-15) and abs(_rr["B"][9] - B[9]) < 1e-9
@@ -238,7 +238,7 @@ EQS = [
      f"{ff.end_actions(RFa, 1)['M1']:.2f}", f"{ff.end_actions(RFa, 3)['M1']:.2f}", f"{ff.end_actions(RFa, 1)['M2']:.2f}", f"{ff.end_actions(RFa, 3)['M2']:.2f}", sci(RFa["D"][3], 4))),
  ("f_pinned", r"\begin{aligned}&\text{pinned bases:}\quad \Delta=\frac{Hh^2}{12}\Big(\frac{2h}{EI_c}+\frac{L_b}{EI_b}\Big)=%s\ \mathrm{m}\\ &\text{FE } (A\times10^4):\quad D_4=%s\ \mathrm{m}\\ &M_{\text{knee}}=\frac{Hh}{2}=%s\ \mathrm{kN\,m}\ \text{in both}\end{aligned}"
   % (sci(PP["sway"], 4), sci(RPP["D"][3], 4), f"{PP['Mknee']:.0f}")),
- ("f_mesh", r"\begin{aligned}&\text{Worked Example 4.2, 1, 2, 4, 8 elements per member:}\\ &\quad D_3,\ D_4,\ D_6,\ B_9\ \text{unchanged}\\ &\text{propped cantilever, 1, 2, 4, 8 elements:}\\ &\quad \max|EI\,v_h''-M|=%s\ \mathrm{kN\,m}\ \ (\text{ratio } 4)\end{aligned}"
+ ("f_mesh", r"\begin{aligned}&\text{Worked Example 4.2, 1, 2, 4, 8 elements per member:}\\ &\quad D_3,\ D_4,\ D_6,\ B_9\ \text{unchanged}\\ &\text{propped cantilever, 1, 2, 4, 8 elements:}\\ &\quad \max\bigg|EI\,\frac{d^2v_h}{dx^2}-M\bigg|=%s\ \mathrm{kN\,m}\ \ (\text{ratio } 4)\end{aligned}"
   % r",\ ".join(g3(v) for v in MESH_ERR)),
  ("x2_coef", r"\begin{array}{l|ccccc} (\times10^{3}) & EA/L & 12EI/L^3 & 6EI/L^2 & 4EI/L & 2EI/L\\ \hline \text{el. 1, column, } L=4 & %s & %s & %s & %s & %s\\ \text{el. 2, beam, } L=6 & %s & %s & %s & %s & %s\end{array}"
   % tuple(g3(v / 1e3, 4) for v in X2c1 + X2c2)),

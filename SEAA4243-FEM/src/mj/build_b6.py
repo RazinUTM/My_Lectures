@@ -37,7 +37,7 @@ D.add("cover",
 
 D.content("recap", "Recap · Weeks 3 and 5", "The beam element, and the frame where axial force and bending stayed apart",
           D.eqpanel("k_kdef", "(5.77), (3.43)", maxw=1300, pad=TIGHT)
-          + row(D.card(D.h3("Week 3 · the beam") + D.p("Hermite cubics N<sub>1</sub>…N<sub>4</sub> on w<sub>1</sub>, θ<sub>1</sub>, w<sub>2</sub>, θ<sub>2</sub>; EI w⁗ = q; Galerkin with two integrations by parts gives the 4 × 4 [k] above.", 27), extra="flex:1"),
+          + row(D.card(D.h3("Week 3 · the beam") + D.p("Hermite cubics N<sub>1</sub>…N<sub>4</sub> on w<sub>1</sub>, θ<sub>1</sub>, w<sub>2</sub>, θ<sub>2</sub>; EI d⁴w/dx⁴ = q; Galerkin with two integrations by parts gives the 4 × 4 [k] above.", 27), extra="flex:1"),
                 D.card(D.h3("Week 5 · the frame") + D.p("The beam-column element put the bar and the beam side by side in one 6 × 6 matrix. The axial force N did not change the bending stiffness: the two were uncoupled.", 27), extra="flex:1"),
                 D.card(D.h3("Today · they couple") + D.p("A compressive P acting on a bent member makes a moment. The bending stiffness becomes [k] − P[" + kG + "], and at the critical load it is used up.", 27), extra="flex:1"), align="stretch"),
           notes="Two minutes. Ask: how many dofs has a beam element, and what are they? (Four: w1, theta1, w2, theta2.) What is k22? (4EI/L.) "
@@ -59,7 +59,7 @@ D.content("map", "Course map · the first half", "Week 6 opens the eigenproblems
                 "Assignment 3 is released today and uses this week's code and Explorer. The test is in Week 7.")
 
 outs = ["Explain “ungoverned by the loads” and why a non-trivial solution of ([A] − λ[B]){d} = 0 needs a zero determinant.",
-        "Derive EI w⁗ + P w″ = q from a deflected slice, and Euler’s load of a pinned column from its homogeneous form.",
+        "Derive EI d⁴w/dx⁴ + P d²w/dx² = q from a deflected slice, and Euler’s load of a pinned column from its homogeneous form.",
         "Derive ([k] − P[" + kG + "]){d} = 0 by Galerkin with the right sign, and evaluate entries of [" + kG + "].",
         "Assemble and solve for the critical loads and modes, and compare with π²EI/(KL)² and the effective length."]
 D.content("outcomes", "Learning outcomes · today", "By the end of this session you should be able to",
@@ -115,8 +115,8 @@ D.activity("act1", 1, 5, "pairs · think and compute", "A column with no lateral
                  "In buckling lambda is P and the lowest root is the critical load.")
 
 # ---- block 2: the ODE --------------------------------------------------------------------------
-D.divider("d2", "2", "The beam equation with an axial load", "Draw the slice deflected: the compressive P gains a lever arm dw, and the beam of Week 3 gains a term P&nbsp;w″.",
-          "Block 2 · 0:20 – 0:50", section="Block 2: the deflected slice, equilibrium, EI w'''' + P w'' = q, the buckling statement, Euler from the ODE",
+D.divider("d2", "2", "The beam equation with an axial load", "Draw the slice deflected: the compressive P gains a lever arm dw, and the beam of Week 3 gains a term P&nbsp;d²w/dx².",
+          "Block 2 · 0:20 – 0:50", section="Block 2: the deflected slice, equilibrium, EI d^4w/dx^4 + P d^2w/dx^2 = q, the buckling statement, Euler from the ODE",
           notes="Thirty minutes, one activity. Students derive the moment equation themselves from the slice; the next slides close the ODE and solve it for a pinned column.")
 D.activity("act2", 2, 8, "pairs · derive", "Moments on a deflected slice",
            D.card(D.h3("The slice of text Fig. 5.5, in the signs of Week 3")
@@ -124,14 +124,14 @@ D.activity("act2", 2, 8, "pairs · derive", "Moments on a deflected slice",
                   + D.eq("k_equil_v", maxw=836)
                   + D.ul(["(a) Take ΣM<sub>n</sub> = 0 about point n on the right face. Which term is new?",
                           "(b) Divide by dx, differentiate once, and use dV/dx = q.",
-                          "(c) Put M = EI w″. Write the ODE, and its form when q = 0."], 29, gap=10), extra="width:900px"),
+                          "(c) Put M = EI d²w/dx². Write the ODE, and its form when q = 0."], 29, gap=10), extra="width:900px"),
            col(figbox(D.fig("fig_slice", width=660)),
                D.card(D.h3("Hint") + D.p("The left-hand P has a lever arm dw about n. Drop q dx²/2: it is of order dx².", 27)), gap=24, extra="flex:1"),
            "Eight minutes. Units: kN and m.",
-           notes="Answer on the next slide: -M + (M + dM) - V dx - q dx^2/2 + P dw = 0, so dM/dx + P dw/dx = V (5.67). Differentiating and using dV/dx = q: M'' + P w'' = q (5.68). "
-                 "With M = EI w'': EI w'''' + P w'' = q (5.70); with q = 0, EI w'''' + P w'' = 0 (5.71). "
+           notes="Answer on the next slide: -M + (M + dM) - V dx - q dx^2/2 + P dw = 0, so dM/dx + P dw/dx = V (5.67). Differentiating and using dV/dx = q: d^2M/dx^2 + P d^2w/dx^2 = q (5.68). "
+                 "With M = EI d^2w/dx^2: EI d^4w/dx^4 + P d^2w/dx^2 = q (5.70); with q = 0, EI d^4w/dx^4 + P d^2w/dx^2 = 0 (5.71). "
                  "Common slips: expanding P as P + dP (it is constant here, unlike the bar of Week 1), and forgetting the slice must be drawn deflected for P to have a lever arm.")
-D.content("ode", "Activity 2 · answer", "EI w⁗ + P w″ = q: the beam with a constant axial load",
+D.content("ode", "Activity 2 · answer", "EI d⁴w/dx⁴ + P d²w/dx² = q: the beam with a constant axial load",
           D.eqpanel("k_equil_m", "(5.65), (5.67)", pad=TIGHT)
           + row(D.eqpanel("k_M2", "(5.68)", pad=TIGHT), D.eqpanel("k_curv", "(5.69)", pad=TIGHT),
                 D.panel(D.eq("k_ode"), "(5.70)", bg=AMBER_PALE, border=AMBER, pad=TIGHT), gap=20, extra="justify-content:center")
@@ -142,7 +142,7 @@ D.content("ode", "Activity 2 · answer", "EI w⁗ + P w″ = q: the beam with a 
 D.content("euler", "Block 2 · Euler from the ODE", "Solve (5.71) for a pinned column: the eigenproblem in miniature",
           D.eqpanel("k_gen", pad=TIGHT)
           + row(D.eqpanel("k_pp", pad=TIGHT),
-                callout("A pin holds w and carries no moment: w = 0 and w″ = 0 at both ends. Four conditions, four constants.", "why", 26), gap=24, align="stretch")
+                callout("A pin holds w and carries no moment: w = 0 and d²w/dx² = 0 at both ends. Four conditions, four constants.", "why", 26), gap=24, align="stretch")
           + row(D.panel(D.eq("k_euler_n"), bg=AMBER_PALE, border=AMBER, pad=TIGHT),
                 callout("Either a<sub>1</sub> = 0, the straight column, or sin kL = 0 — only at the loads P<sub>n</sub>, and then a<sub>1</sub> is free. P<sub>1</sub> = π²EI/L² is Euler’s load; FE gives the same picture as a matrix.", "ok", 26), gap=24, align="stretch"),
           notes="k^2 = P/EI turns (5.71) into an ODE with constant coefficients; the general solution has four constants. Pinned ends give a2 = a4 = a3 = 0 and a1 sin kL = 0. "
@@ -152,7 +152,7 @@ D.content("euler", "Block 2 · Euler from the ODE", "Solve (5.71) for a pinned c
 # ---- block 3: Galerkin ---------------------------------------------------------------------------
 D.divider("d3", "3", "Galerkin: [k] and the stress stiffness [k<sub>G</sub>]", "The Hermite cubics of Week 3, one more integration by parts, and a minus sign the text loses.",
           "Block 3 · 0:50 – 1:25", section="Block 3: the Hermite guess, residual and weights, integration by parts, the element eigenproblem, [k] and [kG]",
-          notes="Thirty-five minutes, one activity. Everything is Week 3 except the term P w'', which is integrated by parts once.")
+          notes="Thirty-five minutes, one activity. Everything is Week 3 except the term P d^2w/dx^2, which is integrated by parts once.")
 D.content("galerkin", "Block 3 · the guess, the residual, the weights", "One beam element: Hermite cubics on w<sub>1</sub>, θ<sub>1</sub>, w<sub>2</sub>, θ<sub>2</sub>",
           row(D.eqpanel("k_interp", "(5.72)", maxw=720, pad=TIGHT), D.eqpanel("k_resid", "(5.73)", maxw=520, pad=TIGHT), gap=24, extra="justify-content:center")
           + row(D.eqpanel("k_N", "(3.19)", maxh=190, pad=TIGHT, bg=WHITE),
@@ -160,12 +160,12 @@ D.content("galerkin", "Block 3 · the guess, the residual, the weights", "One be
           + D.eqpanel("k_weight", "(5.74)", pad=TIGHT),
           notes="The guess is the Hermite interpolation of Week 3. Substituted into (5.71) it leaves a residual. Galerkin: weight the residual with each shape function in turn, four equations for the four dofs. "
                 "The dofs d_j are constants and come out of the integral.")
-D.content("ibp", "Block 3 · integration by parts", "Twice on EI w⁗, as in Week 3 — once on P w″, and watch the sign",
+D.content("ibp", "Block 3 · integration by parts", "Twice on EI d⁴w/dx⁴, as in Week 3 — once on P d²w/dx², and watch the sign",
           D.eqpanel("k_ibp4", pad=TIGHT)
           + D.panel(D.eq("k_ibpP"), bg=AMBER_PALE, border=AMBER, pad=TIGHT)
           + row(callout("The text’s (5.75), (5.76), (5.83), (5.84), (5.87), (5.88) and Exercise 5.1 print “+P”. Integration by parts gives −P, so for a compressive P the statement is ([k] − P[" + kG + "]){d} = 0.", "warn", 26),
                 callout("With “+P” every buckling load would come out negative, a tension. eig([K],[" + KG + "]) solves [K]{d} = P[" + KG + "]{d}, the minus form.", "ok", 26), gap=24, align="stretch"),
-          notes="Work the second integration on the board: integral of u dv = [u v] - integral of v du with u = N_i and dv = P N_j'' dx. The minus sign in maroon is the whole point. "
+          notes="Work the second integration on the board: integral of u dv = [u v] - integral of v du with u = N_i and dv = P (d^2N_j/dx^2) dx. The minus sign in maroon is the whole point. "
                 "Ask: if the text's plus sign were right, what sign would the buckling loads have? (Negative: tension, which cannot buckle a column.)")
 D.content("matrices", "Block 3 · the element eigenproblem", "Collect the integrals: [k] of Week 3 and the new [k<sub>G</sub>]",
           row(D.eqpanel("k_weak", "(5.75)", maxw=820, pad=TIGHT),
@@ -178,13 +178,13 @@ D.content("matrices", "Block 3 · the element eigenproblem", "Collect the integr
                 "As the text says, the integrations by parts here lower the continuity needed of N_i; they do not bring in force conditions.")
 D.activity("act3", 3, 6, "pairs · integrate", "Two entries of [k<sub>G</sub>] by integration",
            D.card(D.h3("The Hermite shape functions (3.19)") + D.eq("k_N", maxw=900)
-                  + D.ul(["(a) Differentiate N<sub>1</sub> and N<sub>3</sub>. How are N<sub>1</sub>′ and N<sub>3</sub>′ related?",
-                          "(b) Evaluate k<sub>G13</sub> = ∫<sub>0</sub><sup>L</sup> N<sub>1</sub>′N<sub>3</sub>′ dx and compare with (5.82).",
-                          "(c) Evaluate k<sub>G22</sub> = ∫<sub>0</sub><sup>L</sup> (N<sub>2</sub>′)² dx; then both entries for L = 2 m."], 29, gap=10), extra="width:1050px"),
-           D.card(D.h3("Hint") + D.p("N<sub>3</sub> = 1 − N<sub>1</sub>, so N<sub>3</sub>′ = −N<sub>1</sub>′. With u = x/L, dx = L du and ∫<sub>0</sub><sup>1</sup> u²(1 − u)² du = 1/30.", 28), extra="flex:1"),
+                  + D.ul(["(a) Differentiate N<sub>1</sub> and N<sub>3</sub>. How are dN<sub>1</sub>/dx and dN<sub>3</sub>/dx related?",
+                          "(b) Evaluate k<sub>G13</sub> = ∫<sub>0</sub><sup>L</sup> (dN<sub>1</sub>/dx)(dN<sub>3</sub>/dx) dx and compare with (5.82).",
+                          "(c) Evaluate k<sub>G22</sub> = ∫<sub>0</sub><sup>L</sup> (dN<sub>2</sub>/dx)² dx; then both entries for L = 2 m."], 29, gap=10), extra="width:1050px"),
+           D.card(D.h3("Hint") + D.p("N<sub>3</sub> = 1 − N<sub>1</sub>, so dN<sub>3</sub>/dx = −dN<sub>1</sub>/dx. With u = x/L, dx = L du and ∫<sub>0</sub><sup>1</sup> u²(1 − u)² du = 1/30.", 28), extra="flex:1"),
            "Six minutes.",
-           notes="Answer: N1' = -6x/L^2 + 6x^2/L^3 and N3' = -N1'. kG13 = -(36/L^6) integral of x^2 (L - x)^2 dx = -(36/L^6)(L^5/30) = -36/(30L), as in (5.79)-(5.81). "
-                 "N2' = 1 - 4x/L + 3x^2/L^2; kG22 = L integral of (1 - 4u + 3u^2)^2 du = 4L/30 = 2L/15. "
+           notes="Answer: dN1/dx = -6x/L^2 + 6x^2/L^3 and dN3/dx = -dN1/dx. kG13 = -(36/L^6) integral of x^2 (L - x)^2 dx = -(36/L^6)(L^5/30) = -36/(30L), as in (5.79)-(5.81). "
+                 "dN2/dx = 1 - 4x/L + 3x^2/L^2; kG22 = L integral of (1 - 4u + 3u^2)^2 du = 4L/30 = 2L/15. "
                  "For L = 2 m: kG13 = -0.600 and kG22 = 0.267, the entries of (5.85) used in Worked Example 5.2 (checked with fe_buckling.kG_integrated).")
 
 D.add("break", f'<div style="display:flex;flex-direction:column;gap:24px;flex:1;justify-content:center;align-items:center">'
@@ -274,10 +274,10 @@ cases = table(["Ends (node 1, last node)", "Characteristic equation", "K = π/z<
                ["fixed–fixed", "2(1 − cos z) − z sin z = 0", "0.5", "65&nbsp;797.4", "65&nbsp;831.1"]], [24, 30, 14, 16, 16], size=24)
 D.content("cases", "Block 5 · the effective length", "L<sub>eff</sub> = KL: the length of the equivalent pinned column",
           row(D.eqpanel("k_euler", pad=TIGHT),
-              callout("L<sub>eff</sub> is the distance between the inflection points of the mode, where M = EI w″ = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load.", "why", 26), gap=24, align="stretch")
+              callout("L<sub>eff</sub> is the distance between the inflection points of the mode, where M = EI d²w/dx² = 0. P ∝ 1/K²: fixed–fixed carries 16 times the fixed–free load.", "why", 26), gap=24, align="stretch")
           + row(col(cases, D.p("z = kL = L√(P/EI); EI and L of Worked Example 5.2. Design tables round K = 0.6992 to 0.7 (33&nbsp;570.1 kN, 0.24% lower).", 24, MUTED), gap=16, extra="flex:1"),
                 figbox(D.fig("fig_cases", width=800)), gap=28, align="start"),
-          notes="Solving (5.71) with the conditions of each pair of ends (fixed: w = w' = 0; pinned: w = w'' = 0; free: w'' = 0 and EI w''' + P w' = 0) gives a characteristic equation in z; its first root sets K. "
+          notes="Solving (5.71) with the conditions of each pair of ends (fixed: w = dw/dx = 0; pinned: w = d^2w/dx^2 = 0; free: d^2w/dx^2 = 0 and EI d^3w/dx^3 + P dw/dx = 0) gives a characteristic equation in z; its first root sets K. "
                 "Read K off the modes in the figure: the fixed-free column is half of a pinned column of length 2L (K = 2); the fixed-fixed mode has inflection points at L/4 and 3L/4 (K = 0.5). "
                 "Every FE load in the last column is a little above the exact one.")
 D.content("conv", "Block 5 · convergence · table: pinned–pinned", "Halve the elements and the error falls towards 1/16 — always from above",
@@ -297,8 +297,8 @@ D.activity("exit", 5, 5, "individual · exit ticket", "Effective lengths",
                  "(b) fixed-free Pcr = pi^2 (20 000)/6^2 = 5483 kN; fixed-fixed is 16 times larger, 87 730 kN (fe_buckling.exact_loads). "
                  "(c) No: the Hermite FE loads converge from above (an upper bound), with error proportional to h^4; the assumed cubic shapes make the model stiffer.")
 D.content("summary", "Wrap-up · what to take away and what to prepare", "Next week: free vibration, the other eigenproblem",
-          two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = {0}: |[K] − P[" + KG + "]| = 0 for a non-trivial {D}; one dof of each mode set to 1.", "EI w⁗ + P w″ = q (5.70); buckling: EI w⁗ + P w″ = 0 (5.71).",
-                                                              "[" + kG + "] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip.", "Worked Example 5.2: P<sub>1</sub> = 16&nbsp;573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699, 0.5."], 28, gap=10))
+          two_col(D.card(D.h3("Today in four lines") + D.ul(["{R} = {0}: |[K] − P[" + KG + "]| = 0 for a non-trivial {D}; one dof of each mode set to 1.", "EI d⁴w/dx⁴ + P d²w/dx² = q (5.70); buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0 (5.71).",
+                                                              "[" + kG + "] = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx = (1/30L)[36 3L −36 3L; …] (5.82); the text’s +P is a slip.", "Worked Example 5.2: P<sub>1</sub> = 16&nbsp;573.1 kN, 0.75% above π²EI/L²; K = 1, 2, 0.699, 0.5."], 28, gap=10))
                   + D.eqpanel("k_next", maxw=820, pad=TIGHT, bg=WHITE),
                   col(D.card(D.h3("Before vibration") + D.ul(["Assignment 3, released today.", "Exercises on this part’s page (new numbers each attempt).", "Buckling Explorer tasks 1–4.", "Read text §5.3–§5.4 and §5.6 (pp. 154–171 and 182–192)."], 28, gap=10)),
                       D.p("Questions: arazin@utm.my · Office M50-02-29", 26, MUTED)),

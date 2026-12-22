@@ -71,7 +71,7 @@
       if (s.q === 0) return ["With q = 0 the same force, P = " + fx(s.P, 0) + " kN, crosses every section, so u is a straight line and u(L) = PL/EA: the elongation formula of Mechanics of Materials.",
                              "Dengan q = 0, force yang sama, P = " + fx(s.P, 0) + " kN, melintasi setiap keratan, jadi u ialah garis lurus dan u(L) = PL/EA: formula pemanjangan daripada Mekanik Bahan."];
       return ["F at a section is the end load plus the distributed load still to its right. The slope of u is the strain, du/dx = F/EA, so u is steepest at the support, where F = " + fx(r.F0, 1) + " kN, and flattest at the tip, where F = P = " + fx(s.P, 0) + " kN" + (s.P === 0 ? " (a free end: zero slope)" : "") + ".",
-              "F pada satu keratan ialah end load ditambah distributed load yang masih di sebelah kanannya. Kecerunan u ialah strain, du/dx = F/EA, jadi u paling curam di support, di mana F = " + fx(r.F0, 1) + " kN, dan paling landai di hujung, di mana F = P = " + fx(s.P, 0) + " kN" + (s.P === 0 ? " (hujung bebas: kecerunan sifar)" : "") + "."];
+              "F pada satu keratan ialah end load ditambah distributed load yang masih di sebelah kanannya. Slope u ialah strain, du/dx = F/EA, jadi u paling curam di support, di mana F = " + fx(r.F0, 1) + " kN, dan paling landai di hujung, di mana F = P = " + fx(s.P, 0) + " kN" + (s.P === 0 ? " (hujung bebas: slope sifar)" : "") + "."];
     }
   });
 

@@ -9,8 +9,8 @@
      bm-load     §4  a uniform load or a point load at a on an element -> the four equivalent nodal loads and the
                      two checks of the notes                                                                       (Eq. (3.45))
      bm-assem    §5  two elements of lengths L_1, L_2 -> K_33, K_34, K_44 at the shared node                        (Eq. (3.48))
-     bm-recover  §6  the cantilever with 1, 2, 4 or 8 elements -> EI w'' and EI w''' at the wall against the end
-                     forces b_2 and b_1                                                                            (Eqs (3.65), (3.66))
+     bm-recover  §6  the cantilever with 1, 2, 4 or 8 elements -> EI d^2w/dx^2 and EI d^3w/dx^3 at the wall against
+                     the end forces b_2 and b_1                                                                    (Eqs (3.65), (3.66))
    The framework is ../../shared/mini.js (a copy of SEAA4333-RCD2/shared/mini.js). Signs of the notes: w, q and P
    positive upward, M sagging, V = dM/dx, rotation and couples positive anticlockwise. Fixed and said on the page:
    the cantilever of Worked Example 3.1, EI = 26 660 kN m², L = 4 m. bm-recover assembles and solves the elements in
@@ -50,7 +50,7 @@
     out: function (s, r) {
       return [
         { sym: "w(x)", v: r.wx, d: 3, unit: "× 10<sup>−3</sup> m", sub: ["at x = " + fx(s.x, 2) + " m", "pada x = " + fx(s.x, 2) + " m"] },
-        { sym: "M(x)", v: r.Mx, d: 2, unit: "kN m", sub: ["= EI w″, sagging positive", "= EI w″, sagging positif"] },
+        { sym: "M(x)", v: r.Mx, d: 2, unit: "kN m", sub: ["= EI d²w/dx², sagging positive", "= EI d²w/dx², sagging positif"] },
         { sym: "V(x)", v: r.Vx, d: 2, unit: "kN", sub: "= dM/dx" },
         { sym: "B<sub>1</sub> · B<sub>2</sub>", v: sg(r.B1, 2) + " · " + sg(r.B2, 2), unit: "kN · kN m", sub: ["the reactions: V(0) and −M(0)", "reaction: V(0) dan −M(0)"] }
       ];
@@ -70,7 +70,7 @@
     note: function (s, r) {
       if (s.P === 0 && s.q === 0) return ["No load: no moment, no shear and no deflection. Give the beam a load.", "Tiada load: tiada moment, tiada shear dan tiada deflection. Berikan load kepada beam."];
       return ["M at a section is the moment of the loads to its right, P(L − x) + q(L − x)²/2, so it is largest at the wall and zero at the free tip; V is its slope. The two things the wall must supply are the natural quantities there: B<sub>1</sub> = V(0) = " + sg(r.B1, 2) + " kN and B<sub>2</sub> = −M(0) = " + sg(r.B2, 2) + " kN m" + (s.P === -5 && s.q === -2 ? ", the 13 kN and 36 kN m of the worked example." : "."),
-              "M pada satu keratan ialah moment bagi load di sebelah kanannya, P(L − x) + q(L − x)²/2, jadi ia paling besar di dinding dan sifar di hujung bebas; V ialah kecerunannya. Dua perkara yang mesti dibekalkan oleh dinding ialah natural quantity di situ: B<sub>1</sub> = V(0) = " + sg(r.B1, 2) + " kN dan B<sub>2</sub> = −M(0) = " + sg(r.B2, 2) + " kN m" + (s.P === -5 && s.q === -2 ? ", iaitu 13 kN dan 36 kN m dalam worked example." : ".")];
+              "M pada satu keratan ialah moment bagi load di sebelah kanannya, P(L − x) + q(L − x)²/2, jadi ia paling besar di dinding dan sifar di hujung bebas; V ialah slope-nya. Dua perkara yang mesti dibekalkan oleh dinding ialah natural quantity di situ: B<sub>1</sub> = V(0) = " + sg(r.B1, 2) + " kN dan B<sub>2</sub> = −M(0) = " + sg(r.B2, 2) + " kN m" + (s.P === -5 && s.q === -2 ? ", iaitu 13 kN dan 36 kN m dalam worked example." : ".")];
     }
   });
 
@@ -214,7 +214,7 @@
     }
   });
 
-  /* ------------------------------------------------------------------ §6: EI w'' against the end forces */
+  /* ------------------------------------------------------------------ §6: EI d^2w/dx^2 against the end forces */
   function beamFE(n, P, q) {     /* n elements on the cantilever: assemble, strike D1 and D2, solve by Gauss elimination */
     var Le = LB / n, nd = 2 * (n + 1), K = [], R = [], i, j, e, a, b, f, D = [], m, t,
         c = EI / (Le * Le * Le), ke = [[12 * c, 6 * Le * c, -12 * c, 6 * Le * c], [6 * Le * c, 4 * Le * Le * c, -6 * Le * c, 2 * Le * Le * c], [-12 * c, -6 * Le * c, 12 * c, -6 * Le * c], [6 * Le * c, 2 * Le * Le * c, -6 * Le * c, 4 * Le * Le * c]],
@@ -236,8 +236,8 @@
   }
   RZMini.add("bm-recover", {
     title: ["The moment at the wall: from the field, or from the end forces?", "Moment di dinding: daripada field, atau daripada end force?"],
-    lead: ["The cantilever of the worked example, assembled and solved here. Change the number of elements and the loads, and compare EI w″ of the FE field with the end force b<sub>2</sub> of element 1.",
-           "Cantilever dalam worked example, di-assemble dan diselesaikan di sini. Ubah bilangan element dan load, dan bandingkan EI w″ daripada field FE dengan end force b<sub>2</sub> bagi element 1."],
+    lead: ["The cantilever of the worked example, assembled and solved here. Change the number of elements and the loads, and compare EI d²w/dx² of the FE field with the end force b<sub>2</sub> of element 1.",
+           "Cantilever dalam worked example, di-assemble dan diselesaikan di sini. Ubah bilangan element dan load, dan bandingkan EI d²w/dx² daripada field FE dengan end force b<sub>2</sub> bagi element 1."],
     state: { n: 2, P: -5, q: -2 },
     controls: [
       { k: "n", type: "seg", label: ["Elements", "Element"], opts: [[1, "1"], [2, "2"], [4, "4"], [8, "8"]] },
@@ -248,9 +248,9 @@
     out: function (s, r) {
       var dm = Math.abs(r.Mh - r.M0), dv = Math.abs(r.Vh - r.V0);
       return [
-        { sym: ["EI w″ at the wall", "EI w″ di dinding"], v: r.Mh, d: 2, unit: "kN m", tone: dm < 0.005 ? "good" : "", sub: dm < 0.005 ? ["equal to the exact M(0)", "sama dengan M(0) tepat"] : ["exact M(0) = " + sg(r.M0, 2) + " · off by " + fx(dm, 2), "M(0) tepat = " + sg(r.M0, 2) + " · beza " + fx(dm, 2)] },
+        { sym: ["EI d²w/dx² at the wall", "EI d²w/dx² di dinding"], v: r.Mh, d: 2, unit: "kN m", tone: dm < 0.005 ? "good" : "", sub: dm < 0.005 ? ["equal to the exact M(0)", "sama dengan M(0) tepat"] : ["exact M(0) = " + sg(r.M0, 2) + " · off by " + fx(dm, 2), "M(0) tepat = " + sg(r.M0, 2) + " · beza " + fx(dm, 2)] },
         { sym: ["−b<sub>2</sub> of element 1", "−b<sub>2</sub> bagi element 1"], v: sg(-r.b2, 2), unit: "kN m", tone: "good", sub: ["= M(0), exact on every mesh", "= M(0), tepat pada setiap mesh"] },
-        { sym: ["EI w‴ at the wall", "EI w‴ di dinding"], v: r.Vh, d: 2, unit: "kN", tone: dv < 0.005 ? "good" : "", sub: dv < 0.005 ? ["equal to the exact V(0)", "sama dengan V(0) tepat"] : ["exact V(0) = " + sg(r.V0, 2) + " · off by " + fx(dv, 2), "V(0) tepat = " + sg(r.V0, 2) + " · beza " + fx(dv, 2)] },
+        { sym: ["EI d³w/dx³ at the wall", "EI d³w/dx³ di dinding"], v: r.Vh, d: 2, unit: "kN", tone: dv < 0.005 ? "good" : "", sub: dv < 0.005 ? ["equal to the exact V(0)", "sama dengan V(0) tepat"] : ["exact V(0) = " + sg(r.V0, 2) + " · off by " + fx(dv, 2), "V(0) tepat = " + sg(r.V0, 2) + " · beza " + fx(dv, 2)] },
         { sym: ["b<sub>1</sub> of element 1", "b<sub>1</sub> bagi element 1"], v: sg(r.b1, 2), unit: "kN", tone: "good", sub: ["= V(0), exact on every mesh", "= V(0), tepat pada setiap mesh"] }
       ];
     },
@@ -262,14 +262,15 @@
       for (i = 0; i <= 40; i++) c.push([X(LB * i / 40), Y(r.c.M(LB * i / 40))]); g.poly(c, "mut dash");
       for (e = 0; e < r.n; e++) { xa = X(e * r.Le); xb = X((e + 1) * r.Le); g.line(xa, Y(r.el[e].M0), xb, Y(r.el[e].ML), "acc"); g.line(xb, ya - 4, xb, ya + 4, "ink"); g.circle(xb, Y(r.c.M((e + 1) * r.Le)), r.n > 4 ? 2.5 : 3.5, "dotgold"); }
       g.circle(x0, Y(r.M0), 4.5, "dotgold"); g.text(x0 - 6, Y(r.M0) + 4, sg(r.M0, 1), "num", "e");
-      g.text(W - 8, 14, g.L(["dashed: exact M · line: EI w″ · dots: from {b}", "putus-putus: M tepat · garis: EI w″ · titik: daripada {b}"]), "mu sm", "e");
+      var lab = g.text(W - 8, 14, g.L(["dashed: exact M · line: EI d²w/dx² · dots: from {b}", "putus-putus: M tepat · garis: EI d²w/dx² · titik: daripada {b}"]), "mu sm", "e");
+      if (lab.getComputedTextLength() > W - 16) { lab.setAttribute("textLength", W - 16); lab.setAttribute("lengthAdjust", "spacingAndGlyphs"); }   // the longer Malay label on a phone
       g.text(x0, H - 8, "0", "mu sm", "m"); g.text(x1, H - 8, "4 m", "mu sm", "m"); g.text((x0 + x1) / 2, H - 8, r.n + " × " + fx(r.Le, 1) + " m", "num", "m");
     },
     note: function (s, r) {
-      if (s.q === 0) return ["With a tip load alone the exact w is a cubic, the element is a cubic too, and everything is exact with one element: EI w″ = M and EI w‴ = V everywhere.",
-                             "Dengan tip load sahaja, w tepat ialah cubic, element juga cubic, dan semuanya tepat dengan satu element: EI w″ = M dan EI w‴ = V di mana-mana."];
-      return ["EI w″ is a straight line in each element where the exact moment is a parabola: right on average, and off at each element end by the fixed-end moment |q|L<sub>e</sub>²/12 = " + fx(Math.abs(s.q) * r.Le * r.Le / 12, 2) + " kN m. Halving the elements divides that error by four; the shear from EI w‴ improves only by two. The end forces from {b} = [k]{d} − {q} need no refinement" + (r.n === 2 && s.P === -5 && s.q === -2 ? ": −35.33 against −36 kN m, as in the notes." : "."),
-              "EI w″ ialah garis lurus dalam setiap element sedangkan moment tepat ialah parabola: betul secara purata, dan berbeza di setiap hujung element sebanyak fixed-end moment |q|L<sub>e</sub>²/12 = " + fx(Math.abs(s.q) * r.Le * r.Le / 12, 2) + " kN m. Membahagi dua element membahagi ralat itu dengan empat; shear daripada EI w‴ bertambah baik hanya dengan faktor dua. End force daripada {b} = [k]{d} − {q} tidak memerlukan mesh yang lebih halus" + (r.n === 2 && s.P === -5 && s.q === -2 ? ": −35.33 berbanding −36 kN m, seperti dalam nota." : ".")];
+      if (s.q === 0) return ["With a tip load alone the exact w is a cubic, the element is a cubic too, and everything is exact with one element: EI d²w/dx² = M and EI d³w/dx³ = V everywhere.",
+                             "Dengan tip load sahaja, w tepat ialah cubic, element juga cubic, dan semuanya tepat dengan satu element: EI d²w/dx² = M dan EI d³w/dx³ = V di mana-mana."];
+      return ["EI d²w/dx² is a straight line in each element where the exact moment is a parabola: right on average, and off at each element end by the fixed-end moment |q|L<sub>e</sub>²/12 = " + fx(Math.abs(s.q) * r.Le * r.Le / 12, 2) + " kN m. Halving the elements divides that error by four; the shear from EI d³w/dx³ improves only by two. The end forces from {b} = [k]{d} − {q} need no refinement" + (r.n === 2 && s.P === -5 && s.q === -2 ? ": −35.33 against −36 kN m, as in the notes." : "."),
+              "EI d²w/dx² ialah garis lurus dalam setiap element sedangkan moment tepat ialah parabola: betul secara purata, dan berbeza di setiap hujung element sebanyak fixed-end moment |q|L<sub>e</sub>²/12 = " + fx(Math.abs(s.q) * r.Le * r.Le / 12, 2) + " kN m. Membahagi dua element membahagi ralat itu dengan empat; shear daripada EI d³w/dx³ bertambah baik hanya dengan faktor dua. End force daripada {b} = [k]{d} − {q} tidak memerlukan mesh yang lebih halus" + (r.n === 2 && s.P === -5 && s.q === -2 ? ": −35.33 berbanding −36 kN m, seperti dalam nota." : ".")];
     }
   });
 })();

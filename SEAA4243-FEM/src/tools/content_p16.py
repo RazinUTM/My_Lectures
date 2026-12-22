@@ -4,7 +4,7 @@ modes, Worked Example 5.2, Euler and the effective length, convergence. Text: Mo
 for Statics and Dynamics of Plane Structures (with Matlab), MSNM 2018, Sections 5.1-5.2 and 5.5.
 
 P is positive in compression and the eigenproblem is written with a MINUS sign (the text prints a plus sign, a slip that the
-notes point out where students meet it). Beam signs as Week 3: w and q up +, M sagging + = EI w'', V = dM/dx.
+notes point out where students meet it). Beam signs as Week 3: w and q up +, M sagging + = EI d^2w/dx^2, V = dM/dx.
 Every number is printed by code/fe_buckling.py (src/mj/eqs_buck.py checks the typed ones against it)."""
 from sitelib import B, P, LI, OL, H3, DEF, NOTE, OK, STEP, KP, TRY, QC, SB, XSTEP, ANS, CHK, PLAN, PIC, INTERP, SCHEME, MORE, MINI
 from content_p1 import MCQ
@@ -27,8 +27,8 @@ PART = {
          "blurb": ("A rigid bar on a rotational spring: the load P acts on the sway it causes. Add the increments one by one, see the series 1/(1 − P/P<sub>cr</sub>), then set H = 0 and push the bar yourself.",
                    "Satu bar rigid di atas rotational spring: load P bertindak pada sway yang dihasilkannya. Tambah increment satu demi satu, lihat series 1/(1 − P/P<sub>cr</sub>), kemudian set H = 0 dan tolak sendiri bar itu.")},
         {"id": "buck-kg", "level": 2, "name": "Stress Stiffness Explorer", "min": 15, "secs": "§3–§4",
-         "blurb": ("Where [k<sub>G</sub>] comes from: the shortening ½∫(w′)² dx that P works through, each entry as ∫N<sub>i</sub>′N<sub>j</sub>′ dx, and the Rayleigh quotient of a trial shape.",
-                   "Dari mana [k<sub>G</sub>] datang: shortening ½∫(w′)² dx yang dilalui kerja P, setiap entri sebagai ∫N<sub>i</sub>′N<sub>j</sub>′ dx, dan Rayleigh quotient bagi satu trial shape.")},
+         "blurb": ("Where [k<sub>G</sub>] comes from: the shortening ½∫(dw/dx)² dx that P works through, each entry as ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, and the Rayleigh quotient of a trial shape.",
+                   "Dari mana [k<sub>G</sub>] datang: shortening ½∫(dw/dx)² dx yang dilalui kerja P, setiap entri sebagai ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, dan Rayleigh quotient bagi satu trial shape.")},
         {"id": "buck-imperf", "level": 3, "name": "Imperfection Explorer", "min": 15, "secs": "§6",
          "blurb": ("Beyond the eigenvalue: a column with an initial bow and the Southwell plot, first yield against Euler and the squash load, and a stepped column that has no formula.",
                    "Selepas eigenvalue: tiang dengan bengkok awal dan Southwell plot, first yield berbanding Euler dan squash load, dan tiang berperingkat yang tiada formula.")},
@@ -56,8 +56,8 @@ PART = {
 OUTCOMES = [
     ("Explain what “ungoverned by the loads” means, write the eigenproblem statement ([A] − λ[B]){d} = 0, and say why its non-trivial solution needs a zero determinant.",
      "Menerangkan maksud “ungoverned by the loads”, menulis pernyataan eigenproblem ([A] − λ[B]){d} = 0, dan menyatakan mengapa penyelesaian non-trivial-nya memerlukan determinant sifar."),
-    ("Derive the beam ODE with a constant axial load, EI w⁗ + P w″ = q, from the equilibrium of a deflected slice, and solve its homogeneous form for a pinned column (Euler).",
-     "Menerbitkan beam ODE dengan axial load malar, EI w⁗ + P w″ = q, daripada equilibrium hirisan yang terpesong, dan menyelesaikan bentuk homogennya bagi tiang pinned (Euler)."),
+    ("Derive the beam ODE with a constant axial load, EI d⁴w/dx⁴ + P d²w/dx² = q, from the equilibrium of a deflected slice, and solve its homogeneous form for a pinned column (Euler).",
+     "Menerbitkan beam ODE dengan axial load malar, EI d⁴w/dx⁴ + P d²w/dx² = q, daripada equilibrium hirisan yang terpesong, dan menyelesaikan bentuk homogennya bagi tiang pinned (Euler)."),
     ("Apply Galerkin to obtain ([k] − P[k<sub>G</sub>]){d} = 0, evaluate entries of the stress (geometric) stiffness matrix [k<sub>G</sub>], and explain the sign of the P term.",
      "Mengaplikasikan Galerkin untuk mendapat ([k] − P[k<sub>G</sub>]){d} = 0, menilai entri stress (geometric) stiffness matrix [k<sub>G</sub>], dan menerangkan tanda bagi term P."),
     ("Assemble [K] and [K<sub>G</sub>], impose the supports, find the critical loads and buckling modes, and compare them with Euler’s P<sub>cr</sub> = π²EI/(KL)² and the effective length.",
@@ -151,7 +151,7 @@ def notes(A):
         + H3("Euler, from the ODE", "Euler, daripada ODE")
         + SB(P("Before discretising, solve (5.71) exactly for a column pinned at both ends, the yardstick of this week. With k² = P/EI it has constant coefficients:", "Sebelum discretisation, selesaikan (5.71) secara tepat bagi tiang pinned pada kedua-dua hujung, kayu ukur minggu ini. Dengan k² = P/EI, ia mempunyai pekali malar:"))
         + A.eq("k_gen")
-        + SB(P("A pinned end holds w and has no moment, so w = 0 and w″ = 0 there. Four conditions, four constants:", "Hujung pinned menahan w dan tiada moment, jadi w = 0 dan w″ = 0 di situ. Empat condition, empat pemalar:"))
+        + SB(P("A pinned end holds w and has no moment, so w = 0 and d²w/dx² = 0 there. Four conditions, four constants:", "Hujung pinned menahan w dan tiada moment, jadi w = 0 dan d²w/dx² = 0 di situ. Empat condition, empat pemalar:"))
         + A.eq("k_pp") + A.eq("k_euler_n")
         + OK("The eigenproblem in miniature", "Eigenproblem dalam bentuk kecil",
              "Either a<sub>1</sub> = 0, the trivial straight column, or sin kL = 0, which happens only at the loads P<sub>n</sub>. At those loads the amplitude a<sub>1</sub> is free. "
@@ -161,7 +161,7 @@ def notes(A):
         + MINI("bk-euler")
         + MORE("buck-pdelta")
         + KP([("Moments about n on the deflected slice add P dw: dM/dx + P dw/dx = V, (5.67).", "Moment tentang n pada hirisan terpesong menambah P dw: dM/dx + P dw/dx = V, (5.67)."),
-              ("EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), with P unknown and only essential conditions.", "EI w⁗ + P w″ = q, (5.70); buckling: EI w⁗ + P w″ = 0, (5.71), dengan P tidak diketahui dan hanya essential condition."),
+              ("EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70); buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0, (5.71), with P unknown and only essential conditions.", "EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70); buckling: EI d⁴w/dx⁴ + P d²w/dx² = 0, (5.71), dengan P tidak diketahui dan hanya essential condition."),
               ("Pinned column: sin kL = 0 → P<sub>n</sub> = n²π²EI/L², mode sin(nπx/L) of any amplitude.", "Tiang pinned: sin kL = 0 → P<sub>n</sub> = n²π²EI/L², mode sin(nπx/L) dengan sebarang amplitud.")])
         + QC("q2", "In the slice of Fig. 5.5, why is the axial load on the right face P, and not P + dP as for the bar in Week 1?", "Dalam hirisan Rajah 5.5, mengapa axial load pada muka kanan ialah P, dan bukan P + dP seperti bar dalam Minggu 1?",
              [("a", "Because P is a constant axial load: no axial load acts along the member to change it", "Kerana P ialah axial load malar: tiada axial load bertindak di sepanjang member untuk mengubahnya"), ("b", "Because dP is of second order", "Kerana dP berperingkat kedua"), ("c", "Because the slice is in tension", "Kerana hirisan itu dalam tension")],
@@ -188,9 +188,9 @@ def notes(A):
                + A.eq("k_ibpP"))
         + SB(P("Collecting the integrals on the left and the boundary terms on the right:", "Mengumpulkan integral di sebelah kiri dan boundary term di sebelah kanan:"))
         + A.eq("k_weak", "(5.75)")
-        + SB(P("The boundary terms hold the end transverse force EI w‴ + P w′ and the end moment EI w″. In an eigenproblem no force or couple is applied: at a free end they vanish, and at a support they are reactions on held dofs, which are struck out. "
+        + SB(P("The boundary terms hold the end transverse force EI d³w/dx³ + P dw/dx and the end moment EI d²w/dx². In an eigenproblem no force or couple is applied: at a free end they vanish, and at a support they are reactions on held dofs, which are struck out. "
                "As the text puts it, the integrations by parts here serve to lower the continuity required of N<sub>i</sub>, not to bring in force conditions. What remains is the element eigenproblem:",
-               "Boundary term mengandungi transverse force hujung EI w‴ + P w′ dan moment hujung EI w″. Dalam eigenproblem tiada force atau couple dikenakan: pada hujung bebas ia hilang, dan pada support ia ialah reaction pada dof yang ditahan, yang dibuang. "
+               "Boundary term mengandungi transverse force hujung EI d³w/dx³ + P dw/dx dan moment hujung EI d²w/dx². Dalam eigenproblem tiada force atau couple dikenakan: pada hujung bebas ia hilang, dan pada support ia ialah reaction pada dof yang ditahan, yang dibuang. "
                "Seperti kata teks, integration by parts di sini bertujuan mengurangkan continuity yang diperlukan oleh N<sub>i</sub>, bukan untuk membawa masuk force condition. Yang tinggal ialah eigenproblem element:"))
         + A.eq("k_eig_el", "(5.76)")
         + NOTE("A misprint in the text: the sign of P", "Salah cetak dalam teks: tanda P",
@@ -217,8 +217,8 @@ def notes(A):
                "Baca [k] − P[k<sub>G</sub>] sebagai stiffness element di bawah P: compression mengurangkan stiffness. Apabila P bertambah, bending stiffness struktur semakin habis, sehingga pada critical load tiada lagi yang tinggal untuk menahan buckling mode."))
         + MINI("bk-kg")
         + MORE("buck-kg")
-        + KP([("Galerkin on (5.71): IBP twice on EI w⁗, once on P w″; the second gives −P∫N<sub>i</sub>′N<sub>j</sub>′ dx.", "Galerkin pada (5.71): IBP dua kali pada EI w⁗, sekali pada P w″; yang kedua memberi −P∫N<sub>i</sub>′N<sub>j</sub>′ dx."),
-              ("([k] − P[k<sub>G</sub>]){d} = 0; [k] as Week 3; [k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82).", "([k] − P[k<sub>G</sub>]){d} = 0; [k] seperti Minggu 3; [k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82)."),
+        + KP([("Galerkin on (5.71): IBP twice on EI d⁴w/dx⁴, once on P d²w/dx²; the second gives −P∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx.", "Galerkin pada (5.71): IBP dua kali pada EI d⁴w/dx⁴, sekali pada P d²w/dx²; yang kedua memberi −P∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx."),
+              ("([k] − P[k<sub>G</sub>]){d} = 0; [k] as Week 3; [k<sub>G</sub>] = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx = (1/30L)[36 3L −36 3L; …], (5.82).", "([k] − P[k<sub>G</sub>]){d} = 0; [k] seperti Minggu 3; [k<sub>G</sub>] = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx = (1/30L)[36 3L −36 3L; …], (5.82)."),
               ("The text’s “+P” is a misprint; eig([K],[K<sub>G</sub>]) solves the minus form, so its positive P are compressive.", "“+P” dalam teks ialah salah cetak; eig([K],[K<sub>G</sub>]) menyelesaikan bentuk negatif, jadi P positifnya ialah compression.")])
         + QC("q3", "Which entry of the stress stiffness matrix (5.82) is right for an element of length L = 3 m?", "Entri stress stiffness matrix (5.82) yang manakah betul bagi element dengan panjang L = 3 m?",
              [("a", "k<sub>G22</sub> = 4L/30 = 0.4 m", "k<sub>G22</sub> = 4L/30 = 0.4 m"), ("b", "k<sub>G22</sub> = 4EI/L", "k<sub>G22</sub> = 4EI/L"), ("c", "k<sub>G24</sub> = +L/30 = 0.1 m", "k<sub>G24</sub> = +L/30 = 0.1 m")],
@@ -343,21 +343,21 @@ def notes(A):
         P("Euler’s formula of Mechanics of Materials covers other end conditions through the <b>effective length</b> L<sub>eff</sub> = KL, the length of the pinned column with the same critical load (L<sub>e</sub> stays the element length):",
           "Formula Euler dalam Mekanik Bahan meliputi keadaan hujung lain melalui <b>effective length</b> L<sub>eff</sub> = KL, iaitu panjang tiang pinned yang mempunyai critical load yang sama (L<sub>e</sub> kekal sebagai panjang element):")
         + A.eq("k_euler")
-        + SB(P("Solving (5.71) with the conditions of each pair of ends (fixed: w = w′ = 0; pinned: w = w″ = 0; free: w″ = 0 and EI w‴ + P w′ = 0) gives a characteristic equation in z = kL = L√(P/EI); its first root sets K. "
+        + SB(P("Solving (5.71) with the conditions of each pair of ends (fixed: w = dw/dx = 0; pinned: w = d²w/dx² = 0; free: d²w/dx² = 0 and EI d³w/dx³ + P dw/dx = 0) gives a characteristic equation in z = kL = L√(P/EI); its first root sets K. "
                "With the EI and L of Worked Example 5.2 and eight elements:",
-               "Menyelesaikan (5.71) dengan condition bagi setiap pasangan hujung (fixed: w = w′ = 0; pinned: w = w″ = 0; bebas: w″ = 0 dan EI w‴ + P w′ = 0) memberi characteristic equation dalam z = kL = L√(P/EI); punca pertamanya menentukan K. "
+               "Menyelesaikan (5.71) dengan condition bagi setiap pasangan hujung (fixed: w = dw/dx = 0; pinned: w = d²w/dx² = 0; bebas: d²w/dx² = 0 dan EI d³w/dx³ + P dw/dx = 0) memberi characteristic equation dalam z = kL = L√(P/EI); punca pertamanya menentukan K. "
                "Dengan EI dan L daripada Worked Example 5.2 serta lapan element:"))
         + cases
         + A.fig("fig_cases", "First buckling modes of the four classical columns, node 1 at the bottom: eight elements (lines) and exact (dots).", "Buckling mode pertama bagi empat tiang klasik, node 1 di bawah: lapan element (garisan) dan tepat (titik).", 560)
         + OK("Reading the effective length off the mode", "Membaca effective length daripada mode",
-             "L<sub>eff</sub> is the distance between the inflection points of the mode, where M = EI w″ = 0. The fixed–free column is half of a pinned column of length 2L (K = 2); the fixed–fixed mode has inflection points at L/4 and 3L/4 (K = 0.5). "
+             "L<sub>eff</sub> is the distance between the inflection points of the mode, where M = EI d²w/dx² = 0. The fixed–free column is half of a pinned column of length 2L (K = 2); the fixed–fixed mode has inflection points at L/4 and 3L/4 (K = 0.5). "
              "Since P is proportional to 1/K², the fixed–fixed column carries 16 times the load of the fixed–free one. For fixed–pinned, tan z = z has no neat root, z<sub>1</sub> = 4.4934, so K = 0.6992; design tables round it to 0.7 (33 570.1 kN, 0.24% lower).",
-             "L<sub>eff</sub> ialah jarak antara inflection point mode, iaitu titik dengan M = EI w″ = 0. Tiang fixed–free ialah separuh daripada tiang pinned sepanjang 2L (K = 2); mode fixed–fixed mempunyai inflection point pada L/4 dan 3L/4 (K = 0.5). "
+             "L<sub>eff</sub> ialah jarak antara inflection point mode, iaitu titik dengan M = EI d²w/dx² = 0. Tiang fixed–free ialah separuh daripada tiang pinned sepanjang 2L (K = 2); mode fixed–fixed mempunyai inflection point pada L/4 dan 3L/4 (K = 0.5). "
              "Oleh kerana P berkadar dengan 1/K², tiang fixed–fixed membawa 16 kali load tiang fixed–free. Bagi fixed–pinned, tan z = z tiada punca yang kemas, z<sub>1</sub> = 4.4934, jadi K = 0.6992; jadual reka bentuk membundarkannya kepada 0.7 (33 570.1 kN, 0.24% lebih rendah).")
         + H3("Convergence: from above, with h⁴", "Convergence: dari atas, dengan h⁴")
         + SB(P("Halving the element length divides the error of the first buckling load by about 16, the signature of an error proportional to h⁴; pinned–pinned:", "Membahagi dua panjang element membahagi ralat buckling load pertama dengan lebih kurang 16, tanda ralat yang berkadar dengan h⁴; pinned–pinned:"))
         + A.eq("k_conv") + A.eq("k_h4")
-        + A.fig("fig_conv", "Convergence of the buckling loads: every line tends to slope 4 on log-log axes (left); higher modes need more elements (right).", "Convergence buckling load: setiap garis menghampiri cerun 4 pada paksi log-log (kiri); mode yang lebih tinggi memerlukan lebih banyak element (kanan).", 680)
+        + A.fig("fig_conv", "Convergence of the buckling loads: every line tends to slope 4 on log-log axes (left); higher modes need more elements (right).", "Convergence buckling load: setiap garis menghampiri slope 4 pada paksi log-log (kiri); mode yang lebih tinggi memerlukan lebih banyak element (kanan).", 680)
         + SB(P("Every finite element load lies above the exact one. The Hermite cubics restrict the shapes the column may take, which makes the model stiffer than the real column, so the loads converge from above: the finite element P<sub>1</sub> is an upper bound. "
                "Higher modes have more half-waves to fit, so they need more elements: the fourth pinned–pinned load is 52.0%, 21.6% and 0.75% high with 2, 4 and 8 elements. A rule of thumb from these numbers: two elements per half-wave give a load within about 1%.",
                "Setiap load finite element berada di atas nilai tepat. Hermite cubic menghadkan bentuk yang boleh diambil oleh tiang, yang menjadikan model lebih kaku daripada tiang sebenar, jadi load converge dari atas: P<sub>1</sub> finite element ialah upper bound. "
@@ -410,8 +410,8 @@ QUICK = [
         "{R} = {0}: hanya persamaan homogen di-discretise. P bukan load yang diberi tetapi eigenvalue yang tidak diketahui, ditentukan oleh E, I, L dan support."),
     MCQ("a2", "Which statement about the stress stiffness matrix [k<sub>G</sub>] of (5.82) is true?", "Pernyataan manakah tentang stress stiffness matrix [k<sub>G</sub>] dalam (5.82) yang betul?",
         [("a", "It contains EI, like [k]", "Ia mengandungi EI, seperti [k]"), ("b", "It depends only on the element length, and P[k<sub>G</sub>] is subtracted from [k]", "Ia hanya bergantung pada panjang element, dan P[k<sub>G</sub>] ditolak daripada [k]"), ("c", "It is the mass matrix of the beam", "Ia ialah mass matrix bagi beam")], "b",
-        "[k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx depends only on L; P carries the force units. Compression reduces the stiffness: [k] − P[k<sub>G</sub>].",
-        "[k<sub>G</sub>] = ∫N<sub>i</sub>′N<sub>j</sub>′ dx hanya bergantung pada L; P membawa unit force. Compression mengurangkan stiffness: [k] − P[k<sub>G</sub>]."),
+        "[k<sub>G</sub>] = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx depends only on L; P carries the force units. Compression reduces the stiffness: [k] − P[k<sub>G</sub>].",
+        "[k<sub>G</sub>] = ∫(dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx hanya bergantung pada L; P membawa unit force. Compression mengurangkan stiffness: [k] − P[k<sub>G</sub>]."),
     MCQ("a3", "In Worked Example 5.2, P<sub>2</sub> = 12EI/L<sub>e</sub>² exactly. Why?", "Dalam Worked Example 5.2, P<sub>2</sub> = 12EI/L<sub>e</sub>² dengan tepat. Mengapa?",
         [("a", "Mode 2 is antisymmetric with w<sub>2</sub> = 0, so each half is one pinned–pinned element", "Mode 2 antisimetri dengan w<sub>2</sub> = 0, jadi setiap separuh ialah satu element pinned–pinned"), ("b", "It is a coincidence of the numbers", "Ia kebetulan nombor"), ("c", "Mode 2 is exact for any mesh", "Mode 2 tepat bagi sebarang mesh")], "a",
         "With node 2 still, each 2 m half is a one-element pinned–pinned column, whose lowest load is 12EI/L<sub>e</sub>² (§4); likewise P<sub>4</sub> = 60EI/L<sub>e</sub>². The exact P<sub>2</sub> is 65 797 kN, so 80 000 kN is 21.6% high.",
@@ -436,15 +436,15 @@ ERRSPOT = (
         "Seorang pelajar menerbitkan pernyataan buckling bagi beam element dan menggunakannya pada Worked Example 5.2. Satu baris mengandungi kesilapan. Yang mana?") + '</p>'
     + '<div class="conf"><span>' + B("Before you answer:", "Sebelum menjawab:") + '</span><button type="button" data-c="sure">' + B("Sure", "Yakin") + '</button><button type="button" data-c="unsure">' + B("Not sure", "Tidak pasti") + '</button></div>'
     + '<div class="errline">'
-    + '<button type="button" data-k="1"><span class="ln">1</span><span>' + B("Weight the residual of (5.71): ∫ N<sub>i</sub>(EI w⁗ + P w″) dx = 0 with w = N<sub>j</sub>d<sub>j</sub>.", "Darabkan residual (5.71) dengan weight function: ∫ N<sub>i</sub>(EI w⁗ + P w″) dx = 0 dengan w = N<sub>j</sub>d<sub>j</sub>.") + '</span></button>'
-    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("Integrate the first term by parts twice: (∫ N<sub>i</sub>″ EI N<sub>j</sub>″ dx) d<sub>j</sub> + boundary terms.", "Integrate by parts term pertama dua kali: (∫ N<sub>i</sub>″ EI N<sub>j</sub>″ dx) d<sub>j</sub> + boundary term.") + '</span></button>'
-    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("Integrate the second term by parts once: ∫ N<sub>i</sub> P N<sub>j</sub>″ dx = [N<sub>i</sub> P N<sub>j</sub>′] + P ∫ N<sub>i</sub>′N<sub>j</sub>′ dx.", "Integrate by parts term kedua sekali: ∫ N<sub>i</sub> P N<sub>j</sub>″ dx = [N<sub>i</sub> P N<sub>j</sub>′] + P ∫ N<sub>i</sub>′N<sub>j</sub>′ dx.") + '</span></button>'
+    + '<button type="button" data-k="1"><span class="ln">1</span><span>' + B("Weight the residual of (5.71): ∫ N<sub>i</sub>(EI d⁴w/dx⁴ + P d²w/dx²) dx = 0 with w = N<sub>j</sub>d<sub>j</sub>.", "Darabkan residual (5.71) dengan weight function: ∫ N<sub>i</sub>(EI d⁴w/dx⁴ + P d²w/dx²) dx = 0 dengan w = N<sub>j</sub>d<sub>j</sub>.") + '</span></button>'
+    + '<button type="button" data-k="2"><span class="ln">2</span><span>' + B("Integrate the first term by parts twice: (∫ (d²N<sub>i</sub>/dx²) EI (d²N<sub>j</sub>/dx²) dx) d<sub>j</sub> + boundary terms.", "Integrate by parts term pertama dua kali: (∫ (d²N<sub>i</sub>/dx²) EI (d²N<sub>j</sub>/dx²) dx) d<sub>j</sub> + boundary term.") + '</span></button>'
+    + '<button type="button" data-k="3"><span class="ln">3</span><span>' + B("Integrate the second term by parts once: ∫ N<sub>i</sub> P (d²N<sub>j</sub>/dx²) dx = [N<sub>i</sub> P dN<sub>j</sub>/dx] + P ∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx.", "Integrate by parts term kedua sekali: ∫ N<sub>i</sub> P (d²N<sub>j</sub>/dx²) dx = [N<sub>i</sub> P dN<sub>j</sub>/dx] + P ∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx.") + '</span></button>'
     + '<button type="button" data-k="4"><span class="ln">4</span><span>' + B("No end forces act, so the boundary terms drop out: ([k] + P[k<sub>G</sub>]){d} = 0.", "Tiada end force bertindak, jadi boundary term hilang: ([k] + P[k<sub>G</sub>]){d} = 0.") + '</span></button>'
     + '<button type="button" data-k="5"><span class="ln">5</span><span>' + B("For Worked Example 5.2, |[K] + P[K<sub>G</sub>]| = 0 gives P<sub>1</sub> = −16 573 kN: the column buckles in tension.", "Bagi Worked Example 5.2, |[K] + P[K<sub>G</sub>]| = 0 memberi P<sub>1</sub> = −16 573 kN: column itu buckle dalam tension.") + '</span></button>'
     + '</div><p class="fb" hidden><span class="meta"></span> '
-    + B("Line 3: integration by parts gives ∫ N<sub>i</sub> P N<sub>j</sub>″ dx = [N<sub>i</sub> P N<sub>j</sub>′] − P ∫ N<sub>i</sub>′N<sub>j</sub>′ dx, with a minus sign. Lines 4 and 5 follow correctly from the slip, and line 5 is the check that catches it: a straight column cannot buckle under tension. "
+    + B("Line 3: integration by parts gives ∫ N<sub>i</sub> P (d²N<sub>j</sub>/dx²) dx = [N<sub>i</sub> P dN<sub>j</sub>/dx] − P ∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, with a minus sign. Lines 4 and 5 follow correctly from the slip, and line 5 is the check that catches it: a straight column cannot buckle under tension. "
         "With the minus sign, ([K] − P[K<sub>G</sub>]){D} = 0 gives P<sub>1</sub> = +16 573 kN, compression. The text prints the same plus sign in (5.75)–(5.76); its numbers are right only because eig([K],[K<sub>G</sub>]) solves the minus form.",
-        "Baris 3: integration by parts memberi ∫ N<sub>i</sub> P N<sub>j</sub>″ dx = [N<sub>i</sub> P N<sub>j</sub>′] − P ∫ N<sub>i</sub>′N<sub>j</sub>′ dx, dengan tanda negatif. Baris 4 dan 5 menyusul dengan betul daripada kesilapan itu, dan baris 5 ialah semakan yang menangkapnya: tiang lurus tidak boleh buckle di bawah tension. "
+        "Baris 3: integration by parts memberi ∫ N<sub>i</sub> P (d²N<sub>j</sub>/dx²) dx = [N<sub>i</sub> P dN<sub>j</sub>/dx] − P ∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx, dengan tanda negatif. Baris 4 dan 5 menyusul dengan betul daripada kesilapan itu, dan baris 5 ialah semakan yang menangkapnya: tiang lurus tidak boleh buckle di bawah tension. "
         "Dengan tanda negatif, ([K] − P[K<sub>G</sub>]){D} = 0 memberi P<sub>1</sub> = +16 573 kN, iaitu compression. Teks mencetak tanda positif yang sama dalam (5.75)–(5.76); nombornya betul hanya kerana eig([K],[K<sub>G</sub>]) menyelesaikan bentuk negatif.")
     + '</p></div>'
 )
@@ -544,7 +544,7 @@ LAB_TASKS = [
                  "Tab 2: Letakkan lateral load q yang kecil pada tiang dan naikkan P dari 0 ke arah P<sub>cr</sub>. Bilakah deflection menjadi dua kali ganda? Tolak P hingga 0.95 P<sub>cr</sub> atau lebih: apa yang berlaku kepada w dan det([K] − P[K<sub>G</sub>])?"),
                 ("detected when P/P<sub>cr</sub> is set to at least 0.95 and below 1", "dikesan apabila P/P<sub>cr</sub> ditetapkan sekurang-kurangnya 0.95 dan di bawah 1")),
     ("conv", ("Tab 3: Read the slope of the error of P<sub>1</sub> for the four columns. Is the FE load ever below the exact one? Then choose mode 4: how many elements does the pinned–pinned column need to be within 1%?",
-              "Tab 3: Baca cerun ralat P<sub>1</sub> bagi empat tiang itu. Adakah load FE pernah di bawah nilai tepat? Kemudian pilih mode 4: berapa element yang diperlukan oleh tiang pinned–pinned untuk berada dalam lingkungan 1%?"),
+              "Tab 3: Baca slope ralat P<sub>1</sub> bagi empat tiang itu. Adakah load FE pernah di bawah nilai tepat? Kemudian pilih mode 4: berapa element yang diperlukan oleh tiang pinned–pinned untuk berada dalam lingkungan 1%?"),
              ("detected when mode 4 is chosen", "dikesan apabila mode 4 dipilih")),
 ]
 
@@ -558,13 +558,13 @@ GLOSSARY = [
     ("buckling", "Sudden sideways deformation of a member under compression, away from the plane in which the load acts.", "Deformation ke tepi yang mendadak bagi member di bawah compression, menjauhi satah tempat load bertindak."),
     ("buckling (critical) load P<sub>cr</sub>", "The lowest compressive load at which a bent equilibrium shape exists; the smallest root of |[K] − P[K<sub>G</sub>]| = 0.", "Compressive load terendah yang padanya bentuk equilibrium melentur wujud; punca terkecil |[K] − P[K<sub>G</sub>]| = 0."),
     ("buckling mode", "The shape {D} that goes with a buckling load, defined up to a factor; one dof is set to 1.", "Bentuk {D} yang sepadan dengan buckling load, ditakrifkan sehingga satu faktor; satu dof ditetapkan kepada 1."),
-    ("beam-column", "A member carrying bending and axial load together; its ODE is EI w⁗ + P w″ = q, (5.70).", "Member yang membawa bending dan axial load bersama; ODE-nya ialah EI w⁗ + P w″ = q, (5.70)."),
-    ("stress (geometric) stiffness matrix [k<sub>G</sub>]", "∫ N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82); it carries no EI, and P[k<sub>G</sub>] is subtracted from [k].", "∫ N<sub>i</sub>′N<sub>j</sub>′ dx = (1/30L)[36 3L −36 3L; …], (5.82); ia tidak mengandungi EI, dan P[k<sub>G</sub>] ditolak daripada [k]."),
+    ("beam-column", "A member carrying bending and axial load together; its ODE is EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70).", "Member yang membawa bending dan axial load bersama; ODE-nya ialah EI d⁴w/dx⁴ + P d²w/dx² = q, (5.70)."),
+    ("stress (geometric) stiffness matrix [k<sub>G</sub>]", "∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx = (1/30L)[36 3L −36 3L; …], (5.82); it carries no EI, and P[k<sub>G</sub>] is subtracted from [k].", "∫ (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx = (1/30L)[36 3L −36 3L; …], (5.82); ia tidak mengandungi EI, dan P[k<sub>G</sub>] ditolak daripada [k]."),
     ("([K] − P[K<sub>G</sub>]){D} = 0", "The buckling eigenproblem of the assembled, supported structure; the text prints a plus sign, a slip.", "Eigenproblem buckling bagi struktur yang di-assemble dan disokong; teks mencetak tanda positif, satu kesilapan."),
     ("Euler load", "π²EI/L² for a pinned column; in general π²EI/(KL)².", "π²EI/L² bagi tiang pinned; secara umum π²EI/(KL)²."),
     ("effective length L<sub>eff</sub> = KL", "The length of the pinned column with the same critical load; the distance between inflection points of the mode.", "Panjang tiang pinned yang mempunyai critical load yang sama; jarak antara inflection point mode."),
     ("effective length factor K", "1 pinned–pinned, 2 fixed–free, 0.699 fixed–pinned (0.7 in design), 0.5 fixed–fixed.", "1 pinned–pinned, 2 fixed–free, 0.699 fixed–pinned (0.7 dalam reka bentuk), 0.5 fixed–fixed."),
-    ("inflection point", "A point of zero curvature, M = EI w″ = 0; a buckled shape can be cut there and pinned without change.", "Titik dengan curvature sifar, M = EI w″ = 0; bentuk yang buckle boleh dipotong di situ dan di-pin tanpa perubahan."),
+    ("inflection point", "A point of zero curvature, M = EI d²w/dx² = 0; a buckled shape can be cut there and pinned without change.", "Titik dengan curvature sifar, M = EI d²w/dx² = 0; bentuk yang buckle boleh dipotong di situ dan di-pin tanpa perubahan."),
     ("antisymmetric mode", "A mode odd about mid-height, so the mid-height deflection is zero (modes 2 and 4 of Worked Example 5.2).", "Mode yang ganjil tentang tengah ketinggian, jadi deflection di tengah ketinggian sifar (mode 2 dan 4 dalam Worked Example 5.2)."),
     ("upper bound", "The finite element buckling loads are never below the exact ones: an assumed shape makes the model stiffer.", "Buckling load finite element tidak pernah di bawah nilai tepat: bentuk andaian menjadikan model lebih kaku."),
     ("amplification factor 1/(1 − P/P<sub>cr</sub>)", "How much an axial compression magnifies the lateral deflection of a column carrying a small lateral load.", "Berapa banyak axial compression membesarkan deflection sisi tiang yang membawa lateral load kecil."),

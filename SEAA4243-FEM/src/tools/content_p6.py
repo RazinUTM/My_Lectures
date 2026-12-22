@@ -584,7 +584,7 @@ LAB_TASKS = [
                "Model salah (c): tukar support kepada “Vertical only: v = 0”. Apa yang dilaporkan oleh Explorer — dan apa yang akan dilakukan ANSYS?"),
      ("detected when the vertical-only support leaves the model unsolvable", "dikesan apabila support vertical-only menjadikan model tidak boleh diselesaikan")),
     ("thick", ("Wrong model (d): in “Model data”, change the thickness t. Check that the deflection scales exactly as 1/t while the reaction stays the same.",
-               "Model salah (d): dalam “Model data”, tukar ketebalan t. Semak bahawa deflection berskala tepat sebagai 1/t manakala reaction kekal sama."),
+               "Model salah (d): dalam “Data model”, tukar ketebalan t. Semak bahawa deflection berskala tepat sebagai 1/t manakala reaction kekal sama."),
      ("detected when t differs from 0.01 m with the text’s data otherwise", "dikesan apabila t berbeza daripada 0.01 m dengan data teks yang lain")),
 ]
 

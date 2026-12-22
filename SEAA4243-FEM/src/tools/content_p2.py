@@ -115,7 +115,7 @@ def notes(A):
                "Source yang seragam dikongsi sama rata antara empat node, kerana setiap N<sub>i</sub> mempunyai integral yang sama ab/4 di atas element. Flux ke dalam yang seragam pada satu tepi dikongsi sama rata oleh dua node tepi itu, kerana di sepanjang tepi hanya shape function mereka yang bukan sifar dan setiap satu ber-integral kepada separuh panjang."))
         + A.eq("w_qconst", "(2.39)") + A.eq("w_bedge", "(2.40)")
         + A.fig("fig_edge_flux", "A uniform inward flux on the right edge becomes two equal nodal loads q<sub>b</sub>b/2 at nodes 2 and 3.", "Flux ke dalam yang seragam pada tepi kanan menjadi dua nodal load yang sama q<sub>b</sub>b/2 pada node 2 dan 3.", 420)
-        + STEP("Worked example · the text’s element (Activity 2)", "Contoh bekerja · element dalam teks (Aktiviti 2)",
+        + STEP("Worked example · the text’s element (Activity 2)", "Worked example · element dalam teks (Aktiviti 2)",
                P("a = b = 0.5 m, k<sub>x</sub> = k<sub>y</sub> = 300 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 600 W m<sup>−3</sup>, unit thickness.", "a = b = 0.5 m, k<sub>x</sub> = k<sub>y</sub> = 300 W m<sup>−1</sup> K<sup>−1</sup>, q<sub>h</sub> = 600 W m<sup>−3</sup>, ketebalan unit.")
                + A.eq("w_act2") + A.eq("w_k251", "(2.51)") + A.eq("w_r252", "(2.52)")
                + P("All four elements of the 2 × 2 mesh are identical, so one [k] and one {r} serve the whole mesh. Row check: 200 − 50 − 100 − 50 = 0.", "Keempat-empat element mesh 2 × 2 serupa, jadi satu [k] dan satu {r} mencukupi untuk seluruh mesh. Semakan baris: 200 − 50 − 100 − 50 = 0."))
@@ -162,7 +162,7 @@ def notes(A):
              "a", "Node 1 belongs to element 1 only and node 9 to element 4 only: no element holds both, so nothing is ever added to K<sub>19</sub>. s<sub>3</sub> links opposite corners of one element, such as nodes 1 and 5.",
              "Node 1 hanya dimiliki element 1 dan node 9 hanya dimiliki element 4: tiada element yang mengandungi kedua-duanya, jadi tiada apa yang ditambah kepada K<sub>19</sub>. s<sub>3</sub> mengaitkan bucu bertentangan dalam satu element, seperti node 1 dan 5.")
     )
-    S.append(("n3", "The worked example and its connectivity table", "Contoh bekerja dan connectivity table-nya", body))
+    S.append(("n3", "The worked example and its connectivity table", "Worked example dan connectivity table-nya", body))
 
     # ---- n4: assembly and Dirichlet ----
     body = (
@@ -207,7 +207,7 @@ def notes(A):
                OL([("Find the element that contains the point.", "Cari element yang mengandungi titik itu."), ("Convert to local coordinates: subtract the element’s origin (its local node 1).", "Tukar kepada koordinat local: tolak origin element (node local 1-nya)."), ("Evaluate N<sub>1</sub>…N<sub>4</sub> there and multiply by the element’s nodal temperatures, in local order from the connectivity table.", "Nilaikan N<sub>1</sub>…N<sub>4</sub> di situ dan darab dengan nodal temperature element itu, mengikut susunan local daripada connectivity table.")])
                + A.eq("w_local") + A.eq("w_interp"))
         + A.fig("fig_mesh_point", "The point (0.3, 0.2) m lies in element 1.", "Titik (0.3, 0.2) m terletak dalam element 1.", 330)
-        + STEP("Worked example · T at (0.3, 0.2) (Activity 6, the assignment pattern)", "Contoh bekerja · T pada (0.3, 0.2) (Aktiviti 6, pola tugasan)",
+        + STEP("Worked example · T at (0.3, 0.2) (Activity 6, the assignment pattern)", "Worked example · T pada (0.3, 0.2) (Aktiviti 6, pola tugasan)",
                A.eq("w_act6_N") + A.eq("w_act6_T")
                + P("Element 1 has node 1 at the origin, so local = global here. For the point (0.8, 0.2) the element would be 2, with local (0.3, 0.2) — the same N — but the nodal values {T<sub>2</sub>, T<sub>3</sub>, T<sub>6</sub>, T<sub>5</sub>}.",
                    "Element 1 mempunyai node 1 pada origin, jadi local = global di sini. Bagi titik (0.8, 0.2) element-nya ialah 2, dengan local (0.3, 0.2) — N yang sama — tetapi nilai node {T<sub>2</sub>, T<sub>3</sub>, T<sub>6</sub>, T<sub>5</sub>}."))
@@ -527,7 +527,7 @@ def examples(A):
     X.append(("y2", "A 2 × 2 mesh with a prescribed temperature and an inward flux", "Mesh 2 × 2 dengan temperature ditetapkan dan flux ke dalam", body))
 
     # ---- Example 3: the textbook's worked example (companion 8.7) ----
-    head = ('<div class="xhead"><h2>' + B("Example 3 · Plate with a heat source: the textbook’s worked example", "Contoh 3 · Plat dengan heat source: contoh bekerja dalam teks") + '</h2>'
+    head = ('<div class="xhead"><h2>' + B("Example 3 · Plate with a heat source: the textbook’s worked example", "Contoh 3 · Plat dengan heat source: worked example dalam teks") + '</h2>'
             '<div class="xmeta"><span><b>' + B("Exam type", "Jenis soalan") + '</b> 2 × 2 mesh, assembly, symmetry, energy balance, accuracy</span><span><b>' + B("Units", "Unit") + '</b> W, m, °C</span><span><b>' + B("Source", "Sumber") + '</b> FEM by Hand, Example 8.7 (textbook §2.3)</span><span><b>20 ' + B("marks", "markah") + '</b></span></div></div>')
     q = ('<div class="xq"><span class="qlabel">' + B("Question", "Soalan") + '</span>The square plate of the figure, 1 m by 1 m and of unit thickness, generates Q = 600 W m<sup>−3</sup> and has k = 300 W m<sup>−1</sup> °C<sup>−1</sup>. Its left and top edges are held at 0 °C; its bottom and right edges are insulated. '
          'With four equal Q4 elements, (a) form [k] and {r} of an element, (b) assemble, apply the boundary conditions and solve, and (c) check the energy balance and compare with the exact solution.</div>')

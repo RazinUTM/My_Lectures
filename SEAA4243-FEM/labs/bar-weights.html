@@ -920,7 +920,7 @@ var K = (function () {
   }
   function fix(v, d) { var s = (+v).toFixed(d); return minus(/^-0(\.0*)?$/.test(s) ? s.slice(1) : s); }
   function zero(v, scale) { return Math.abs(v) < 1e-10 * (scale || 1) ? 0 : v; }
-  function pct(a, e) { if (Math.abs(e) < 1e-300) return "—"; var p = 100 * (a - e) / e; return Math.abs(p) < 0.0005 ? t("exact", "exact") : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 0.1 ? 3 : Math.abs(p) < 10 ? 2 : 1) + "%"; }
+  function pct(a, e) { if (Math.abs(e) < 1e-300) return "—"; var p = 100 * (a - e) / e; return Math.abs(p) < 0.0005 ? t("exact", "tepat") : (p > 0 ? "+" : "−") + Math.abs(p).toFixed(Math.abs(p) < 0.1 ? 3 : Math.abs(p) < 10 ? 2 : 1) + "%"; }
   function ro(host, k, v, s, cls) { var d = UI.el("div", { class: "ro" + (cls ? " " + cls : "") }); d.appendChild(UI.el("span", { class: "k" }, k)); var vv = UI.el("span", { class: "v" }); vv.innerHTML = v; d.appendChild(vv); var ss = UI.el("span", { class: "s" }); ss.innerHTML = s || ""; d.appendChild(ss); host.appendChild(d); }
   function table(host, head, rows, cls) {
     host.innerHTML = ""; var wrap = UI.el("div", { class: "table-wrap" }), tb = UI.el("table", cls ? { class: cls } : null), tr = UI.el("tr");
@@ -1250,8 +1250,8 @@ var K = (function () {
     /* the error of u for the five methods */
     var emax = 0, lg10 = S.scale === "log", el = METHODS.map(function (k) { var w = measures(S.load, n, k); emax = Math.max(emax, w.mx);
       return { f: function (x) { var e = w.u(x) - Bb.u(x); if (Math.abs(e) < 1e-11 * w.um) e = 0; return lg10 ? Math.log10(Math.max(100 * Math.abs(e) / w.um, 1e-7)) : e; }, color: UI.css(COL[k]), lw: k === m ? 3.4 : 1.8, dash: DASH[k], n: 400 }; });
-    var eo = lg10 ? { x: [0, L], xlabel: "x (m)", ylabel: "log₁₀ of |u − u exact| / max |u exact|, in %", aspect: 2.1, maxh: 300, lines: el, yzero: false, yrange: [-7.3, 1.6] }
-                  : { x: [0, L], xlabel: "x (m)", ylabel: "u − u exact", unit: "m", aspect: 2.1, maxh: 300, lines: el };
+    var eo = lg10 ? { x: [0, L], xlabel: "x (m)", ylabel: t("log₁₀ of |u − u exact| / max |u exact|, in %", "log₁₀ bagi |u − u tepat| / maks. |u tepat|, dalam %"), aspect: 2.1, maxh: 300, lines: el, yzero: false, yrange: [-7.3, 1.6] }
+                  : { x: [0, L], xlabel: "x (m)", ylabel: t("u − u exact", "u − u tepat"), unit: "m", aspect: 2.1, maxh: 300, lines: el };
     if (emax === 0 && !lg10) eo.yrange = [-1e-7, 1e-7];
     K.chart(UI.$("#cvE"), eo);
     var lg = UI.$("#lgE"); lg.innerHTML = ""; METHODS.forEach(function (k) { var sp = UI.el("span"), ii = UI.el("i"); ii.style.background = UI.css(COL[k]); ii.style.height = k === m ? "4px" : "2px"; sp.appendChild(ii); sp.appendChild(document.createTextNode(mname(k))); lg.appendChild(sp); });
